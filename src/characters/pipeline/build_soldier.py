@@ -12,7 +12,7 @@ near = lambda f: any(skinw[i] > .35 for i in f) or min(np.linalg.norm(wrist - h.
 body = h.mesh('body', ['body'], near, source_uv=True); eyes = h.fitted('eyes', 'makehuman/makehuman/data/eyes/high-poly/high-poly.mhclo', lambda u, v: not (u > .87 and v < .14))
 U.repack(body, scale=lambda c: 1.25 if c.z > 1.4 else 1.0)
 col = h.mesh('collider', ['helper-tights']); uniform = G.uniform(h, col); transfer = lambda o: transfer_weights(full, o, rig)
-transfer(uniform); U.unwrap(uniform, U.face_regions(uniform, h), rig); boots = G.boots(h); transfer(boots); U.smart(boots)
+transfer(uniform); soften_weights(uniform, h); U.unwrap(uniform, U.face_regions(uniform, h), rig); boots = G.boots(h); transfer(boots); U.smart(boots)
 vest = S.vest(h, col, uniform); helmet = S.helmet(h, full); [U.smart(o) for o in (vest, helmet)]
 transfer_weights(full, vest, rig, ['pelvis', 'spine_01', 'spine_02', 'spine_03']); [rigid(o, rig, 'head') for o in (helmet, eyes)]; h.skin(body, rig)
 col.hide_render = full.hide_render = True
@@ -21,8 +21,8 @@ mats = {'body': ('skin', (.55, .36, .28), .5), 'eyes': ('eye', (.5, .5, .5), .1)
 for o in (body, eyes, uniform, boots, vest, helmet): o.data.materials.clear(); o.data.materials.append(material(*mats[o.name])); print(o.name, 'tris', sum(len(p.vertices) - 2 for p in o.data.polygons), 'atlas m %.2f' % U.texel_metres(o))
 if tex:
     ao = lambda o, n=1024: np.asarray(T.Image.fromarray(T.bake_ao(o, n, 20)).resize((2048, 2048), T.Image.BICUBIC))
-    T.skin(body, 'skin_' + ID, h, ao=ao(body)); T.cloth(uniform, 'uniform_' + ID, h, (.225, .245, .205), ao=ao(uniform)); T.cloth(boots, 'boots_' + ID, h, (.105, .09, .078), rough=.62, dirt=.75, ao=ao(boots))
-    T.cloth(vest, 'gear_' + ID, h, (.15, .158, .135), dirt=.25, ao=ao(vest)); T.cloth(helmet, 'headgear_' + ID, h, (.18, .19, .165), rough=.7, dirt=.15, ao=ao(helmet)); T.weave()
+    T.skin(body, 'skin_' + ID, h, ao=ao(body)); T.cloth(uniform, 'uniform_' + ID, h, (.40, .415, .345), ao=ao(uniform)); T.cloth(boots, 'boots_' + ID, h, (.235, .195, .165), rough=.62, dirt=.75, ao=ao(boots))
+    T.cloth(vest, 'gear_' + ID, h, (.31, .305, .255), dirt=.25, ao=ao(vest)); T.cloth(helmet, 'headgear_' + ID, h, (.345, .35, .30), rough=.7, dirt=.15, ao=ao(helmet)); T.weave()
     im = T.Image.open(SRC + '/makehuman/makehuman/data/eyes/materials/brown_eye.png').convert('RGB'); a = np.asarray(im, np.float32) / 255; g = a.mean(-1, keepdims=True); iris = np.clip((a[..., :1] - a[..., 2:]) * 5 - .6, 0, 1)
     a = a * (1 - iris) + iris * (g * np.array([1.05, 1.0, .86]) * 1.7 + np.array([.01, .02, .02])); os.makedirs(T.TEX + '/shared', exist_ok=True); T.Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(T.TEX + '/shared/eye.webp', quality=92)      # grey-green iris
 if pv:

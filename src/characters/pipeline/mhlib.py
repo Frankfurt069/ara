@@ -156,6 +156,17 @@ def transfer_weights(src, ob, rig, names=None):
         out[v.index] = np.array(poly_3d_calc([pts[i] for i in t], p)) @ W[list(t)]
     write_weights(ob, out, names); bind(ob, rig)
 
+def soften_weights(ob, h, iterations=4):
+    """For trousers: the seam between the legs follows the pelvis, then all weights are evened out along the cloth."""
+    names = [g.name for g in ob.vertex_groups]; W = np.zeros((len(ob.data.vertices), len(names)))
+    for v in ob.data.vertices:
+        for g in v.groups: W[v.index, g.group] = g.weight
+    co = np.array([v.co[:] for v in ob.data.vertices]); ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+    hip = float(h.co[h.joints['joint-pelvis']].mean(0)[2]); k = (1 - ss(.012, .06, np.abs(co[:, 0]))) * ss(hip - .24, hip - .13, co[:, 2]) * (1 - ss(hip, hip + .08, co[:, 2])); P = np.zeros(len(names)); P[names.index('pelvis')] = 1
+    W = W * (1 - k[:, None]) + P * k[:, None]; e = np.array([x.vertices[:] for x in ob.data.edges]); n = np.bincount(e.ravel(), minlength=len(W))[:, None]
+    for _ in range(iterations): S = np.zeros_like(W); np.add.at(S, e[:, 0], W[e[:, 1]]); np.add.at(S, e[:, 1], W[e[:, 0]]); W = W * .5 + S / np.maximum(n, 1) * .5
+    write_weights(ob, W, names)
+
 def rigid(ob, rig, bone):
     ob.vertex_groups.clear(); ob.vertex_groups.new(name=bone).add(range(len(ob.data.vertices)), 1, 'REPLACE'); bind(ob, rig)
 

@@ -2,7 +2,7 @@
 //   hop    a low edge, no hands            vault  over cover, left hand on the edge, the speed carries through
 //   climb  up to chest height              pull   above the chest, both hands; pulling back lets go
 //   over   a high but thin wall: pulled up and dropped on the far side
-// The jump key starts it on the ground; holding the key in the air grabs a ledge as soon as it is in reach. Looking up climbs on top instead of vaulting.
+// The jump key starts it on the ground, also when it is tapped a little early; holding the key in the air grabs a ledge as soon as it is in reach. Looking up climbs on top instead of vaulting.
 // Detection moves small probes through world.capsuleMove, so railings and invisible walls count, which rays would miss. Nothing starts without
 // room for the whole way and firm ground at its end, and never out of the map or into water.
 //
@@ -18,15 +18,16 @@ const { clamp, lerp } = MathUtils, UP = new Vector3(0, 1, 0), DOWN = new Vector3
 // TUNING.mantle holds the live copy; a TUNING.mantle in tuning.js overrides single values. Metres, seconds, m/s, radians.
 export const MANTLE = Object.freeze({
   // reach: free space in front of the body, plus some for every m/s; heights of the edge above the feet
-  gap: 0.4, gapSpeed: 0.075, minGround: 0.46, minAir: 0.12, maxHeight: 2.08, maxAngle: 1.2, inward: 0.6,
+  gap: 0.42, gapSpeed: 0.1, minGround: 0.46, minAir: 0.12, maxHeight: 2.08, maxAngle: 1.2, inward: 0.6,
   // what counts as what
   hopHeight: 0.72, chest: 1.38, vaultDepth: 0.8, vaultDepthSpeed: 0.05, standDepth: 0.38, maxDrop: 6.5, landDrop: 1.75, lookUp: 0.42, tucked: 1,
+  assist: 0.4, // seconds after a tapped jump during which low cover in the way is still vaulted
   // time: base + height * perMetre
   hopTime: 0.2, hopPer: 0.14, vaultTime: 0.3, vaultPer: 0.12, climbTime: 0.3, climbPer: 0.22, overTime: 0.42, overPer: 0.22, runFactor: 0.9,
   // speed over the ground when it ends
   vaultKeep: 0.92, vaultMin: 3.8, climbExit: 2.4,
   // camera: eye above the edge while passing it, sink on landing, tilt
-  passEye: 0.92, climbEye: 0.74, sink: 0.17, roll: 0.085, pitch: 0.06, fov: 3,
+  passEye: 0.92, climbEye: 0.74, sink: 0.17, roll: 0.09, pitch: 0.085, fov: 3,
 });
 
 // Smooth curve through up to six points. Inner slopes are chosen so that it never overshoots.
@@ -145,7 +146,7 @@ export function create(p, ctx, { tune, world, intent }) {
 
   // ---- the way over: curves for distance, feet and eyes ----
   const along = curve(), feet = curve(), eyes = curve(), side = curve(), from = new Vector3(), across = new Vector3(), rest = spring();
-  let t = 0, time = 1, tuck = 0, handAt = 0, handed = false, wait = 0, hint = 0, active = false, pass = 0;
+  let t = 0, time = 1, tuck = 0, handAt = 0, handed = false, wait = 0, hint = 0, tap = 0, active = false, pass = 0;
   function begin() {
     const { kind, h, face, far, dist, end, land, crouch } = plan, m = plan.dir, v = p.vel, up = p.grounded ? 0 : clamp(v.y, -3, 5); across.set(-m.z, 0, m.x);
     const speed = clamp(v.x * m.x + v.z * m.z, 0, 8), slip = clamp(v.x * across.x + v.z * across.z, -3, 3), run = speed > 5.4 ? s.runFactor : 1, tall = kind === 'pull' || kind === 'over', across_ = kind === 'vault' || kind === 'over';
@@ -174,6 +175,7 @@ export function create(p, ctx, { tune, world, intent }) {
      view.left.weight = view.right.weight = 0; view.progress = 1;
     ended.reason = reason; ended.kind = view.kind; ended.speed = Math.hypot(p.vel.x, p.vel.z); events.emit('player:mantle:end', ended);
   }
+  events.on('player:jump', (e) => { if (!e?.mantle) tap = s.assist; });
   function tryStart() { if (active || !p.alive || !find()) return false; begin(); return true; }
 
   return {
@@ -192,13 +194,14 @@ export function create(p, ctx, { tune, world, intent }) {
       if (plan.land) { landed.speed = plan.kind === 'hop' ? 2.2 : 3.4; landed.surface = p.surface; events.emit('player:land', landed); }
     },
     tick(dt) {
-      wait -= dt; hint -= dt; if (active) return;
+      wait -= dt; hint -= dt; tap -= dt; if (active) return;
       const forward = intent.forward > 0;
-      if (!p.grounded && forward && input.down('jump') && wait <= 0) { wait = 1 / 60; if (tryStart()) { intent.jumpBuffer = 0; if (p.stance === 'slide') p.parts.slide.cancel('mantle'); return; } }
+      const held = input.down('jump'); // a tap is forgiven when it came a little early for a vault
+      if (!p.grounded && forward && (held || tap > 0) && wait <= 0) { wait = 1 / 60; if (find() && (held || plan.kind === 'vault')) { begin(); intent.jumpBuffer = 0; if (p.stance === 'slide') p.parts.slide.cancel('mantle'); return; } }
       if (hint <= 0) { hint = 0.1; view.ready = p.grounded && forward && p.stance !== 'slide' && find() ? plan.kind : ''; }
     },
     cancel(reason) { finish(reason); },
-    reset() { active = view.active = p.mantling = false; t = tuck = wait = hint = view.progress = view.weight = view.left.weight = view.right.weight = 0; view.ready = ''; rest.clear(); },
+    reset() { active = view.active = p.mantling = false; t = tuck = wait = hint = tap = view.progress = view.weight = view.left.weight = view.right.weight = 0; view.ready = ''; rest.clear(); },
     camera(rig, dt) {
       const motion = clamp(settings.cameraShake, 0, 1), calm = 0.3 + 0.7 * motion, kind = view.kind, u = view.progress;
       if (active) rig.y += tuck; else { rig.y += rest.step(210, 25, dt); }
@@ -209,7 +212,7 @@ export function create(p, ctx, { tune, world, intent }) {
       const swing = Math.sin(Math.PI * u) ** 2, first = Math.sin(Math.PI * Math.min(1, u / 0.45)) ** 2, second = u < 0.35 ? 0 : Math.sin(Math.PI * (u - 0.35) / 0.65) ** 2;
       if (kind === 'vault') { rig.roll += s.roll * swing * calm; rig.pitch -= s.pitch * 0.75 * swing * calm; rig.fov += s.fov * swing; }
       else if (kind === 'hop') rig.pitch -= s.pitch * 0.35 * swing * calm;
-      else { const k = kind === 'climb' ? 0.65 : 1; rig.pitch += (first * 0.5 - second * 1.1) * s.pitch * k * calm; rig.roll += (second * 0.55 - first * 0.3) * s.roll * k * calm; }
+      else { const k = kind === 'climb' ? 0.75 : 1; rig.pitch += (first * 0.5 - second * 1.1) * s.pitch * k * calm; rig.roll += (second * 0.55 - first * 0.3) * s.roll * k * calm; }
     },
   };
 }

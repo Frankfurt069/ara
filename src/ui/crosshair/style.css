@@ -1,0 +1,17 @@
+/* The map is full of rust and brick, so marks on the aim point use a hotter red than the panels. */
+.hud__full { --mark-foe: #ff3a22; } :root[data-vision='rotgruen'] .hud__full, :root[data-vision='blaugelb'] .hud__full { --mark-foe: var(--foe); }
+/* Aiming marks, hit marks and damage direction. Geometry comes from JS in device pixels; only transform, opacity and visibility change while playing. */
+.glyph { position: absolute; overflow: visible; will-change: transform, opacity; transform-origin: 0 0; }
+.glyph__line { fill: rgb(4 12 13 / .72); stroke: rgb(4 12 13 / .72); stroke-linejoin: miter; }
+.reticle, .hitmarker { visibility: hidden; --reticle: var(--salt); }
+.reticle .glyph__line { fill: none; }
+.reticle .glyph__fill { fill: var(--reticle); } .reticle.is-foe .glyph__fill { fill: var(--mark-foe); }
+:root[data-contrast] .glyph__line { stroke: #000; }
+.hitmarker .v { display: none; } .hitmarker .glyph__line { fill: none; stroke: rgb(4 12 13 / .6); }
+.hitmarker:is([data-kind='limb'], [data-kind='torso'], [data-kind='head']) .glyph__fill { fill: var(--salt); }
+.hitmarker:is([data-kind='kill'], [data-kind='headkill']) .glyph__fill { fill: var(--mark-foe); }
+.hitmarker[data-kind='limb'] .v0, .hitmarker:is([data-kind='torso'], [data-kind='kill']) .v1, .hitmarker:is([data-kind='head'], [data-kind='headkill']) .v2 { display: inline; }
+.hurt__wedge { visibility: hidden; }
+.hurt__edge { fill: none; stroke: rgb(4 12 13 / .5); stroke-width: .16; stroke-linejoin: round; } .hurt__body { fill: var(--mark-foe); }
+.fuse { position: absolute; left: 50%; top: calc(50% + 3.25rem); width: 5rem; height: .25rem; margin-left: -2.5rem; background: rgb(4 12 13 / .6); outline: var(--hair) solid rgb(4 12 13 / .6); visibility: hidden; }
+.fuse > i { position: absolute; inset: 0; background: var(--salt); transform-origin: 0 50%; will-change: transform; } .fuse.is-late > i { background: var(--mark-foe); }

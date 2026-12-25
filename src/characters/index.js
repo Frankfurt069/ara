@@ -5,7 +5,6 @@ import { createLibrary } from './library.js';
 import { Character } from './character.js';
 import { VARIANTS, variant } from './variants.js';
 import { preload } from './weaponProp.js';
-import { debugShapes } from './hitbox.js';
 const ATTACH = ['gear', 'locomotion', 'aim', 'lod'];
 
 export async function create(ctx) {
@@ -23,12 +22,6 @@ export async function create(ctx) {
   sys.release = (c) => { const i = sys.active.indexOf(c); if (i < 0) return; sys.active.splice(i, 1); for (const h of [...ATTACH, 'death']) c.hook(h, 'detach'); c.root.removeFromParent(); const id = c.variant.id; if (!sys.pool.has(id)) sys.pool.set(id, []); sys.pool.get(id).push(c); };
   sys.update = (dt, t) => { if (ctx.state === 'paused') return; for (let i = 0; i < sys.active.length; i++) sys.active[i].update(dt, t); };
 
-  // ?soldiers=stand,walk,strafe,run,crouch,fire,dead,up  shows a line-up in the yard. &hitboxes=1 draws the capsules.
-  if (ctx.params.has('soldiers')) {
-    const P = { stand: {}, walk: { speed: 1.6 }, strafe: { strafe: 1.8 }, back: { speed: -1.6 }, jog: { speed: 3.6 }, run: { speed: 6, sprint: true }, crouch: { crouch: 1 }, fire: { firing: true }, up: { aimPitch: 0.5 }, down: { aimPitch: -0.5 }, dead: {} };
-    const [x, y, z] = (ctx.params.get('at') ?? '0,0,12').split(',').map(Number), list = ctx.params.get('soldiers').split(',');
-    sys.lineup = list.map((n, i) => { const [pose, v] = n.split(':'), c = sys.spawn({ variant: v, yaw: Math.PI }); c.root.position.set(x + (i - (list.length - 1) / 2) * 1.3, y, z); c.setMotion(P[pose] ?? {}); if (pose === 'dead') c.die({ x: 0, y: 0, z: -1 }); return c; });
-    if (ctx.params.has('hitboxes')) setTimeout(() => sys.lineup.forEach((c) => ctx.scene.add(debugShapes(c))), 1500);
-  }
+  if (ctx.params.has('soldiers')) { const { showLineup } = await import('./lineup.js'); sys.lineup = showLineup(ctx, sys); }
   return sys;
 }

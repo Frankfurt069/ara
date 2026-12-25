@@ -11,7 +11,7 @@ export function poseDeath(c, dt) {
   const bend = kneel * (1 - 0.72 * fall); rig.move('pelvis', 0, -0.42 * bend, 0.1 * bend);
   for (const [k, s] of [['l', -1], ['r', 1]]) {
     rig.turn(`thigh_${k}`, 1.05 * bend + 0.12 * fall * (s + 1), 0, s * 0.16 * fall); rig.turn(`calf_${k}`, -1.9 * bend - 0.35 * fall * (s + 1), 0, 0);
-    rig.turn(`upperarm_${k}`, 0.35 * fall * back, 0, s * (0.25 - 0.55 * fall)); rig.turn(`lowerarm_${k}`, 0.5 * kneel, 0, s * 0.2); rig.curl(k, 0.45);
+    rig.turn(`upperarm_${k}`, -0.24 * fall * back, 0, s * (0.25 - 0.55 * fall)); rig.turn(`lowerarm_${k}`, 0.6 * bend - 0.12 * fall * back, 0, s * 0.2); rig.curl(k, 0.45);
   }
   rig.turn('spine_01', -0.22 * bend, 0, 0); rig.turn('spine_02', -0.2 * bend + 0.06 * fall, 0.1 * fall, 0.08 * fall); rig.turn('neck_01', -0.35 * bend + 0.15 * fall * back, 0.35 * fall, 0); rig.turn('head', -0.1 * bend, 0.3 * fall, 0);
 }

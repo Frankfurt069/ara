@@ -64,7 +64,7 @@ def cloth(ob, name, h, base, size=2048, rough=.86, dirt=.6, ao=None):
     """Atlas: colour variation, sun fade on top, dirt and wet from below, AO. The weave itself is a tiled detail normal (weave.webp)."""
     r = attributes(ob, size); P = r['pos'].reshape(-1, 3); n1, n2 = fbm(P, 9, 4).reshape(size, size), fbm(P, 60, 4, seed=3).reshape(size, size); z, up = r['pos'][..., 2], r['nor'][..., 2]
     occ = ao if ao is not None else np.ones((size, size)); c = np.ones((size, size, 3), np.float32) * base * (.80 + .40 * n1)[..., None] * (.9 + .2 * n2)[..., None] * (1 + .10 * np.clip(up, 0, 1))[..., None]
-    low = np.clip(1 - z / .75, 0, 1) ** 1.6 * (.35 + 1.1 * n2) * dirt; low = np.clip(low + dirt * .3 * np.clip(n1 - .55, 0, 1) * 2, 0, .85)[..., None]; c = c * (1 - low) + np.array([.205, .175, .14]) * low * (.8 + .4 * n2)[..., None]
+    low = np.clip(1 - z / .75, 0, 1) ** 1.6 * (.35 + 1.1 * n2) * dirt; low = np.clip(low + dirt * .3 * np.clip(n1 - .55, 0, 1) * 2, 0, .85)[..., None]; c = c * (1 - low) + np.array([.33, .285, .225]) * low * (.8 + .4 * n2)[..., None]
     c *= (.55 + .45 * occ)[..., None]; save(name, '2k', color=c, normal=height_to_normal(fbm(P, 160, 3, seed=8).reshape(size, size), .9), orm=np.stack([occ, np.clip(rough - .18 * low[..., 0] + .12 * (n2 - .5), .3, 1), np.zeros((size, size))], -1))
 
 def weave(size=1024, threads=64):

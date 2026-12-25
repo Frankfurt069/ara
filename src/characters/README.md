@@ -4,7 +4,8 @@
 `setMotion({ speed, strafe, crouch, aimPitch, aimYaw, sprint, firing })` (speed = m/s forward, strafe = m/s to the right), `play('reload'|'hit')`,
 `hitTest(origin, dir, maxDist)`, `die(dir)` (dir = flight direction of the shot, world), `muzzle(out)`, `headPosition(out)`, `setWeapon(id)`, `dispose()` (back to the pool).
 
-Look at it: `node tools/test/shot.mjs <out> --q "autostart=1&noai=1&soldiers=stand,walk,run,crouch,dead&at=0,0,12" --view front:0,1.5,15:0,1,12` (`&hitboxes=1` draws the capsules, `stand:<variant>` picks a variant).
+Look at it alone (about 10 s): `node src/characters/dev/shot.mjs <out> --q "soldiers=stand,walk,run,crouch,dead" --view a:1.6,1.5,4.2:0,0.95,0` (options in the file header, poses in lineup.js,
+`stand:<variant>`, `hitboxes=1`, `quality=ultra`, `--times 0.1,0.2` for motion). In the game: `node tools/test/shot.mjs <out> --q "autostart=1&noai=1&soldiers=stand,run" --view a:0,31.5,5.5:0,30.95,0` (stage 30 m above the map, `&at=x,y,z` moves it).
 
 ## Files to replace, no code needed
 - `public/models/characters/<slot>_<id>.glb`, slots body, uniform, boots, gear, headgear, extra. Skinned to the 53-bone rig, rest pose of the pipeline, faces -Z.

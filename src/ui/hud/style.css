@@ -1,0 +1,61 @@
+/* Each widget has a fixed size and "contain", so a new figure never makes the rest of the page lay itself out again. */
+.hud-ammo, .hud-vitals, .hud-compass, .hud-round, .hud-hint { position: relative; contain: size layout style; isolation: isolate; }
+.hud-ammo .num, .hud-vitals .num, .hud-compass .num, .hud-round .num { line-height: 1; }
+/* A soft shade out of the corner for snow-white salt and open sky. Long, weak ramps, so it reads as lens falloff and not as a panel. */
+.hud-ammo::before, .hud-vitals::before, .hud-round::before { content: ''; position: absolute; z-index: -1; width: 46rem; height: 26rem; pointer-events: none; opacity: .62;
+  background: radial-gradient(farthest-side at var(--corner), rgb(5 14 16 / .8), rgb(5 14 16 / .52) 32%, rgb(5 14 16 / .2) 62%, rgb(5 14 16 / .05) 84%, transparent); }
+.hud-ammo::before { --corner: 100% 100%; right: calc(-1 * var(--safe-x)); bottom: calc(-1 * var(--safe-y)); } .hud-vitals::before { --corner: 0 100%; left: calc(-1 * var(--safe-x)); bottom: calc(-1 * var(--safe-y)); } .hud-round::before { --corner: 0 0; left: calc(-1 * var(--safe-x)); top: calc(-1 * var(--safe-y)); }
+
+/* Ammunition */
+.hud-ammo { width: 19rem; height: 11.25rem; display: grid; grid-template-rows: 2.25rem 1.5rem 4.25rem 1.5rem 1.75rem; justify-items: end; align-items: end; }
+.hud-ammo__status { grid-row: 1; } .hud-ammo__head { grid-row: 2; } .hud-ammo__count { grid-row: 3; } .hud-mag { grid-row: 4; } .hud-ammo__kit { grid-row: 5; }
+.hud-ammo.is-unarmed { visibility: hidden; }
+.hud-ammo__status { display: flex; align-items: center; gap: .5rem; align-self: start; font-size: var(--t-s); font-weight: 680; font-stretch: 106%; color: var(--foe); } .hud-ammo.is-loading .hud-ammo__status { color: var(--good); }
+.hud-ammo__head { display: flex; gap: .75rem; align-items: baseline; white-space: nowrap; line-height: 1.2; } .hud-ammo__name { font-weight: 720; font-stretch: 112%; } .hud-ammo__mode { font-size: var(--t-xs); color: var(--text-2); }
+.hud-ammo__count { display: flex; align-items: baseline; gap: .875rem; contain: layout style; }
+.hud-ammo__now { min-width: 8rem; text-align: right; font-size: 4.75rem; font-weight: 760; letter-spacing: -.015em; transform-origin: 100% 100%; } .hud-ammo__rest { min-width: 3.5rem; text-align: right; font-size: 1.875rem; font-weight: 560; color: var(--salt-2); }
+.hud-mag { position: relative; height: 1.5rem; filter: drop-shadow(0 0 .1rem rgb(4 12 13 / .8)); } .hud-mag__row { display: block; width: 100%; height: 100%; } .hud-mag > .hud-mag__row { opacity: .3; }
+.hud-mag__cut { position: absolute; inset: 0; overflow: hidden; } .hud-mag__inner { width: 100%; height: 100%; }
+.hud-mag__load { position: absolute; inset: auto 0 -.375rem; height: .1875rem; background: var(--good); transform-origin: 0 0; opacity: 0; } .is-loading .hud-mag__load { opacity: 1; }
+.is-low .hud-mag__inner, .is-low .hud-ammo__now { color: var(--foe); } .is-dry .hud-mag > .hud-mag__row { color: var(--foe); opacity: .55; }
+.hud-ammo__kit { display: flex; gap: 1.25rem; align-items: center; height: 1.25rem; white-space: nowrap; }
+.hud-kit { display: inline-flex; align-items: center; gap: .3rem; font-size: var(--t-s); } .hud-kit .num { font-size: 1.125rem; } .hud-kit__icon { width: 1.25rem; height: 1.25rem; filter: drop-shadow(0 0 .1rem rgb(4 12 13 / .8)); } .hud-kit__key { display: grid; place-items: center; min-width: 1.125rem; height: 1.125rem; padding: 0 .25rem; margin-left: .125rem; line-height: 1; color: var(--text-2); box-shadow: inset 0 0 0 var(--hair) rgb(234 240 238 / .5); } .hud-kit.is-none { opacity: .42; }
+
+/* Health and armour */
+.hud-vitals { width: 27rem; height: 4.5rem; display: grid; grid-template-columns: 6.25rem 1fr; gap: 1rem; align-items: end; }
+.hud-vitals__now { font-size: 4rem; font-weight: 760; letter-spacing: -.015em; text-align: right; line-height: .84 !important; contain: layout style; }
+.hud-vitals__bars { display: grid; gap: .375rem; }
+.hud-armor { display: grid; grid-template-columns: 1rem 13.25rem 3rem; gap: .5rem; align-items: center; color: var(--good); } .hud-armor__icon { width: 1rem; height: 1.2rem; filter: drop-shadow(0 0 .1rem rgb(4 12 13 / .8)); }
+.hud-armor__cells { display: grid; grid-template-columns: repeat(5, 1fr); gap: .1875rem; } .hud-armor__cells span { height: .5rem; overflow: hidden; background: rgb(6 15 17 / .55); box-shadow: inset 0 0 0 var(--hair) rgb(234 240 238 / .22); } .hud-armor__cells i { display: block; height: 100%; background: var(--good); }
+.hud-vitals__plate { font-size: 1.25rem; } .hud-armor.is-bare { opacity: .45; color: var(--salt); }
+.hud-gauge { position: relative; height: 1rem; overflow: hidden; background: rgb(6 15 17 / .62); clip-path: polygon(0 0, calc(100% - .5rem) 0, calc(100% - .5rem) .375rem, 100% .375rem, 100% 100%, 0 100%); }
+.hud-gauge i { position: absolute; inset: 0; } .hud-gauge__fill { background: linear-gradient(#f7faf9, var(--salt) 40%, #c3d0cc); } .hud-gauge__lost { background: var(--foe); } .hud-gauge__flash { background: var(--foe); opacity: 0; }
+.hud-gauge__scale { display: flex; justify-content: space-between; height: .3125rem; margin-top: -.125rem; } .hud-gauge__scale i { width: var(--hair); background: var(--salt); opacity: .7; }
+.hud-vitals.is-low .hud-vitals__now { color: var(--foe); } .hud-vitals.is-low .hud-gauge__fill { background: var(--foe); } .hud-vitals.is-low .hud-gauge__lost { background: var(--salt); }
+.hud-vitals.is-low:not(.is-down) .hud-vitals__now { animation: hud-beat .9s ease-in-out infinite; } @keyframes hud-beat { 50% { opacity: .5; } } :root[data-calm] .hud-vitals__now { animation: none !important; }
+
+/* Compass */
+.hud-compass { width: 36rem; height: 5.75rem; }
+.hud-compass__window { position: absolute; inset: 0 0 auto; height: 2.5rem; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+.hud-compass__window::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(5 14 16 / .55), rgb(5 14 16 / .28)); }
+.hud-tape { position: absolute; left: 0; top: 0; width: 144rem; height: 2.5rem; will-change: transform; } .hud-tape path { stroke: var(--salt); fill: none; } .hud-tape__thin { stroke-width: 1; opacity: .6; } .hud-tape__bold { stroke-width: 2; }
+.hud-tape text { text-anchor: middle; fill: var(--salt); font-family: var(--sans); font-size: 13px; font-stretch: 82%; font-weight: 560; } .hud-tape .hud-tape__main { font-size: 21px; font-weight: 800; font-stretch: 112%; } .hud-tape .hud-tape__half { font-size: 16px; font-weight: 680; font-stretch: 100%; } .hud-tape .hud-tape__deg { opacity: .8; }
+.hud-compass__pin { position: absolute; left: 50%; top: 2.125rem; width: .125rem; height: .5rem; margin-left: -.0625rem; background: var(--salt); }
+.hud-compass__read { position: absolute; left: 50%; top: 2.625rem; width: 3.25rem; height: 1.5rem; margin-left: -1.625rem; display: grid; place-items: center; background: var(--salt); color: var(--ink); text-shadow: none; font-size: 1.125rem; clip-path: polygon(0 0, calc(100% - .375rem) 0, calc(100% - .375rem) .375rem, 100% .375rem, 100% 100%, 0 100%); }
+.hud-compass__zone { position: absolute; inset: 4.375rem 0 auto; text-align: center; font-size: var(--t-s); font-weight: 640; font-stretch: 108%; line-height: 1.3; }
+.hud-compass__marks { position: absolute; left: 0; top: 2.625rem; } .hud-foe { position: absolute; left: 0; top: 0; } .hud-foe i { position: absolute; left: -.4375rem; top: 0; width: .875rem; height: .75rem; background: var(--foe); clip-path: polygon(50% 0, 100% 100%, 0 100%); opacity: 0; }
+
+/* Round and score */
+.hud-round { width: 24rem; height: 10rem; }
+.hud-round__top { display: flex; gap: .875rem; height: 4.25rem; } .hud-round__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.hud-round__plate { position: relative; flex: none; width: 4.25rem; height: 4.25rem; display: grid; place-items: center; background: var(--salt); color: var(--ink); text-shadow: none; font-size: 3rem; clip-path: polygon(0 0, calc(100% - .75rem) 0, calc(100% - .75rem) .75rem, 100% .75rem, 100% 100%, 0 100%); } .is-heavy .hud-round__plate { background: var(--rust); color: #fff; }
+.hud-round__title { font-size: 1.375rem; line-height: 1.2; font-weight: 760; font-stretch: 114%; white-space: nowrap; } .hud-round__info { min-height: 1.4em; font-size: var(--t-m); font-weight: 560; font-variant-numeric: tabular-nums; } .is-hot .hud-round__info { color: var(--foe); }
+.hud-round__bar { width: 14rem; height: .3125rem; margin-top: auto; overflow: hidden; background: rgb(6 15 17 / .55); } .hud-round__bar i { display: block; height: 100%; background: var(--foe); } .hud-round__teams:not([hidden]) + .hud-round__text i { background: var(--good); }
+.hud-round__teams { display: flex; gap: .1875rem; } .hud-round__teams b { min-width: 4rem; height: 4.25rem; padding: 0 .5rem; display: grid; place-items: center; font-size: 2.25rem; color: #fff; text-shadow: none; background: var(--teal); } .hud-round__teams b + b { background: var(--rust); clip-path: polygon(0 0, calc(100% - .75rem) 0, calc(100% - .75rem) .75rem, 100% .75rem, 100% 100%, 0 100%); }
+.hud-round__score { display: flex; align-items: baseline; gap: .4375rem; margin-top: .75rem; height: 2rem; } .hud-round__points { font-size: 2rem; } .hud-round__unit { font-size: var(--t-s); color: var(--text-2); }
+.hud-round__rest { display: flex; gap: .5rem; align-self: center; margin-left: 1rem; } .hud-round__rest i { width: .625rem; height: .625rem; rotate: 45deg; box-shadow: inset 0 0 0 .125rem var(--salt); opacity: .45; } .hud-round__rest i.is-on { background: var(--salt); opacity: 1; }
+.hud-round__goal { margin-top: .5rem; font-size: var(--t-m); font-weight: 560; opacity: 0; transition: opacity .4s; } .hud-round__goal.is-on { opacity: 1; }
+
+.hud-hint { width: 30rem; height: 2.5rem; display: flex; align-items: center; justify-content: center; gap: .625rem; font-weight: 640; opacity: 0; transition: opacity var(--slow); } .hud-hint.is-on { opacity: 1; }
+/* Notices share the top centre with the compass. */
+[data-hud='on'] > .layer--top .notices { top: calc(var(--safe-y) + 6.5rem); }

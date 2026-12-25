@@ -8,13 +8,14 @@ export function poseArms(c, dt) {
   s.kick = Math.max(0, s.kick - dt * 9); if (m.firing) { s.shot -= dt; if (s.shot <= 0) { s.shot = 0.09; s.kick = 1; } } else s.shot = 0;
   s.flinch = Math.max(0, s.flinch - dt * 4.5); s.reload = Math.max(0, s.reload - dt);
   const pitch = m.aimPitch, r = s.reload > 0 ? Math.sin(Math.min(1, s.reload / 2.1) * Math.PI) : 0, fl = Math.sin(s.flinch * Math.PI) * 0.22;
-  rig.add('spine_02', pitch * 0.3 + fl, 0.1 * run, fl * s.flinchSide); rig.add('spine_03', pitch * 0.3 - s.kick * 0.012, 0.1 * run, 0); rig.add('neck_01', pitch * 0.15 - fl * 0.5, -0.12 * run, 0); rig.add('head', pitch * 0.25 - 0.05 * run + 0.12 * r, -0.14 * run + m.aimYaw * 0.3, -0.1 * run);
+  // The torso blades to the right so that the left shoulder leads, neck and head turn back to the target and lean onto the stock.
+  rig.add('spine_02', pitch * 0.3 + fl, -0.16 * run + m.aimYaw * 0.3, fl * s.flinchSide); rig.add('spine_03', pitch * 0.3 - s.kick * 0.012, -0.2 * run + m.aimYaw * 0.3, 0); rig.add('neck_01', pitch * 0.15 - fl * 0.5 - 0.08 * run, 0.15 * run, -0.06 * run); rig.add('head', pitch * 0.25 - 0.1 * run + 0.12 * r, 0.21 * run + m.aimYaw * 0.4, -0.12 * run);
   rig.add('clavicle_r', 0, 0.16 * run, 0.05 * run); rig.add('clavicle_l', 0, -0.22 * run, 0);
   rig.refresh('spine_01'); c.model.getWorldQuaternion(q);
   // Pivot: right shoulder pocket. The gun is placed so that its butt sits there.
   rig.pos('upperarm_r', shoulder); c.model.worldToLocal(shoulder);
   qa.setFromEuler(e.set(lerp(-0.62, pitch, run) - 0.35 * r + s.kick * 0.012, lerp(0.75, m.aimYaw, run) + 0.18 * r, 0.35 * r + (1 - run) * 0.25, 'YXZ'));
-  v.set(-0.075, lerp(-0.12, 0.035, run) - 0.05 * r, -0.03 + s.kick * 0.014); t.copy(W.butt).negate().applyQuaternion(qa);
+  v.set(lerp(-0.075, -0.09, run), lerp(-0.12, 0.05, run) - 0.05 * r, -0.03 + s.kick * 0.014); t.copy(W.butt).negate().applyQuaternion(qa);
   socket.position.copy(shoulder).add(v).add(t); socket.quaternion.copy(qa); socket.updateWorldMatrix(false, true);
   const wq = q.multiply(qa);                                                                                // weapon in world space
   t.copy(W.hand_r); al.set(-0.1, -0.12, -1); si.set(0, 1, -0.25); reach('r', 0.4, -1, 0.35);

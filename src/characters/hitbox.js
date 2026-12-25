@@ -3,7 +3,7 @@ import * as THREE from 'three';
 const V = THREE.Vector3;
 // part, bone a, bone b (null = along the bone's own axis), radius, extension beyond a and b in metres
 const SHAPES = [
-  ['head', 'head', null, 0.108, 0.02, 0.135], ['torso', 'neck_01', 'head', 0.075, 0, 0], ['torso', 'spine_01', 'neck_01', 0.175, 0, -0.10], ['torso', 'pelvis', 'spine_01', 0.165, 0.02, 0], ['torso', 'clavicle_l', 'upperarm_l', 0.09, 0, 0], ['torso', 'clavicle_r', 'upperarm_r', 0.09, 0, 0],
+  ['head', 'head', null, 0.112, 0.0, 0.085], ['torso', 'neck_01', 'head', 0.075, 0, 0], ['torso', 'spine_01', 'neck_01', 0.175, 0, -0.10], ['torso', 'pelvis', 'spine_01', 0.165, 0.02, 0], ['torso', 'clavicle_l', 'upperarm_l', 0.09, 0, 0], ['torso', 'clavicle_r', 'upperarm_r', 0.09, 0, 0],
   ...['l', 'r'].flatMap((s) => [['limb', `upperarm_${s}`, `lowerarm_${s}`, 0.068, 0, 0], ['limb', `lowerarm_${s}`, `hand_${s}`, 0.055, 0, 0.12], ['limb', `thigh_${s}`, `calf_${s}`, 0.095, 0, 0], ['limb', `calf_${s}`, `foot_${s}`, 0.072, 0, 0.03], ['limb', `foot_${s}`, `ball_${s}`, 0.06, 0.03, 0.08]]),
 ];
 const a = new V(), b = new V(), ab = new V(), ao = new V(), pt = new V(), cx = new V(), best = { point: new V(), normal: new V() };

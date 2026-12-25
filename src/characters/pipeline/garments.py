@@ -73,7 +73,7 @@ def uniform(h, collider, levels=1, tris=15000):
     """One mesh: jacket to the hip, trousers bloused over the boots."""
     ob = h.mesh('uniform', ['helper-tights']); co = lambda: np.array([v.co[:] for v in ob.data.vertices])
     arm, leg = bone_weight(h, ob, 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r'), bone_weight(h, ob, 'thigh_l', 'thigh_r', 'calf_l', 'calf_r')
-    offset(ob, .010 + .007 * arm + .013 * leg)
+    offset(ob, .009 + .007 * arm + .007 * leg)
     # cut at the boot shaft; neck and wrist stay as the helper has them
     bm = bmesh.new(); bm.from_mesh(ob.data); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, .175 + h.lift), plane_no=(0, 0, -1), clear_outer=True); bm.to_mesh(ob.data); bm.free()
     subdivide(ob, levels); rim = edge_loops(ob); c = co()

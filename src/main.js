@@ -3,6 +3,7 @@ import { Events } from './core/events.js';
 import { Input } from './core/input.js';
 import { loadSettings } from './core/settings.js';
 import { DynamicResolution } from './core/dynamicResolution.js';
+import { firstQuality, gpuName, guard, noGraphics } from './core/safety.js';
 
 // Order matters: a system may use everything created before it. A system that is missing or fails is reported and skipped.
 const SYSTEMS = [
@@ -12,13 +13,15 @@ const SYSTEMS = [
   ['mode', () => import('./modes/index.js')], ['render', () => import('./core/render.js')],
 ];
 const canvas = document.getElementById('game');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { noGraphics(e); throw e; }
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
-const settings = loadSettings();
+const settings = loadSettings(), gpu = gpuName(renderer.getContext());
+firstQuality(settings, gpu);
 const ctx = { THREE, renderer, canvas, uiRoot: document.getElementById('ui'), settings, events: new Events(), input: new Input(canvas),
   scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(settings.fov, 1, 0.05, 600), time: 0, dt: 0, state: 'loading', errors: [], params: new URLSearchParams(location.search) };
-window.__ARA = ctx;
+window.__ARA = ctx; ctx.gpu = gpu; guard(ctx, gpu);
 const resize = () => { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, settings.maxPixelRatio) * dyn.scale); renderer.setSize(w, h, false); ctx.camera.aspect = w / h; ctx.camera.updateProjectionMatrix(); ctx.events.emit('resize', { w, h, scale: dyn.scale }); };
 const dyn = (ctx.dynres = new DynamicResolution(settings, () => resize()));
 addEventListener('resize', resize); resize();

@@ -21,7 +21,7 @@ export function poseLegs(c, dt) {
     if (f < duty) { const t = f / duty; along = 0.5 - t; lift = smoothstep(t, 0.72, 1) * 0.07; pitch = lerp(0.18, 0, clamp(t * 5, 0, 1)) - smoothstep(t, 0.7, 1) * 0.55; }
     else { const t = (f - duty) / (1 - duty), u = t * t * (3 - 2 * t); along = u - 0.5; lift = 0.07 * (1 - t) + Math.sin(t * Math.PI) * lerp(0.07, 0.24, run); pitch = lerp(-0.55 - 0.5 * run, 0.18, u); }
     const reach = stride * duty * moving * 0.92, idleZ = side < 0 ? -0.13 : 0.12, idleX = side * (0.015 + 0.05 * m.crouch), k0 = 1 - moving;
-    target.set(rest.x * lerp(1, 0.72, moving) + dirX * along * reach + idleX * k0, rest.y + lift * moving, rest.z + dirZ * along * reach + idleZ * k0 * (1 + 0.8 * m.crouch)).applyMatrix4(c.model.matrixWorld);
+    target.set(rest.x * lerp(1, 0.72, moving) + dirX * along * reach * 0.7 + idleX * k0, rest.y + lift * moving, rest.z + dirZ * along * reach + idleZ * k0 * (1 + 0.8 * m.crouch)).applyMatrix4(c.model.matrixWorld);
     pole.set(side * (0.12 + 0.2 * m.crouch), 0.1, -1).applyQuaternion(q);
     rig.ik(`thigh_${k}`, `calf_${k}`, `foot_${k}`, target, pole);
     qr.setFromEuler(e.set(pitch * moving, -side * 0.16 * k0, 0)); rig.setWorldQuat(`foot_${k}`, qr.premultiply(q).multiply(rig.rest[`foot_${k}`].mq)); if (pitch < 0) rig.turn(`ball_${k}`, -pitch * 0.8 * moving, 0, 0);

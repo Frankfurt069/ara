@@ -1,0 +1,36 @@
+// node src/ui/hud/check.mjs <outDir> [--bg picture.png] [--size 1920x1080] [state ...]   HUD pictures with the real weapon rules, plus a layout and memory measurement.
+import { createRequire } from 'node:module'; import { createServer } from 'vite'; import fs from 'node:fs';
+const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright'), a = process.argv.slice(2), out = a.shift(); if (!out) throw new Error('usage: check.mjs <outDir>'); let size = [1920, 1080], bg = null; const names = [];
+while (a.length) { const x = a.shift(); if (x === '--size') size = a.shift().split('x').map(Number); else if (x === '--bg') bg = a.shift(); else names.push(x); }
+// Each state changes the stand-in game. Runs in the page.
+const STATES = {
+  wave: `set({ hp: 100, armor: 50, ammo: 23 })`, hurt: `set({ hp: 58, armor: 0, ammo: 7 })`, low: `set({ hp: 21, armor: 0, ammo: 0 }); hud.enemiesLeft = 2; hud.lives = 0`,
+  prep: `set({ hp: 88, armor: 34, ammo: 31 }); Object.assign(hud, { phase: 'break', timer: 2.4, round: 12, objective: 'Nachladen und Stellung wählen', hint: 'Nächste Schicht sofort beginnen' })`,
+  lmg: `load('amboss6', 'dorn45'); set({ ammo: 63 }); Object.assign(hud, { round: 5, roundName: 'Schwerlast', roundKind: 'schwerlast' })`, shotgun: `load('brecher12', 'dorn45'); set({ ammo: 4 })`, sniper: `load('lanze338', 'wespe9'); set({ ammo: 3 })`, smg: `load('wespe9', 'dorn45'); set({ ammo: 19 })`,
+  reload: `set({ ammo: 6 }); m.idle(); m.startReload(); m.t = m.duration * 0.55`, teams: `Object.assign(hud, { round: 0, roundName: '', title: 'Teamgefecht', phase: 'play', timer: 312, scoreLimit: 75, lives: null, enemiesTotal: 0, teams: { own: { name: 'Wir', score: 41 }, foe: { name: 'Sie', score: 38 } } })`,
+};
+const setup = async () => {
+  const c = window.__ARA, { Machine } = await import('/src/weapons/machine.js'), m = new Machine({ shot() { c.events.emit('weapon:fire', {}); }, empty() {}, phase(phase, kind, duration) { c.events.emit('weapon:reload', { phase, kind, duration }); }, switched() {}, melee() {}, thrown() {} });
+  const hud = { mode: 'wellen', title: 'Schichtdienst', objective: 'Halte das Salzwerk', hint: '', phase: 'wave', timer: null, round: 4, roundName: 'Frühschicht', roundKind: 'normal', enemiesLeft: 7, enemiesTotal: 12, lives: 2, respawnIn: null, teams: null, scoreLimit: null, score: 4350 };
+  c.weapons = { machine: m, get current() { return m.current; }, get slots() { return m.slots; }, get ammo() { return m.current.ammo; }, get reserve() { return m.current.reserve; }, get grenades() { return m.grenades; }, get state() { return m.state; } };
+  c.mode = Object.assign(c.mode, { hud, score: 4350, handlesUi: true }); c.player.armor = 50; c.player.health = 100;
+  const V = c.THREE.Vector3; window.T = { c, m, hud, set({ hp, armor, ammo }) { if (hp != null) c.player.health = hp; if (armor != null) c.player.armor = armor; if (ammo != null) { m.current.ammo = ammo; if (ammo > m.current.stats.mag) m.current.stats.chamber = 1; } if (hp < 100) c.events.emit('player:hurt', { amount: 1 }); }, load(...ids) { m.setLoadout(ids); m.current.reserve -= 20; } };
+  c.events.emit('mode:start', {}); for (const [x, z] of [[-14, -4], [4, -3], [30, 20]]) c.events.emit('enemy:fire', { pos: new V(x, 1, z), enemy: { alive: true } });
+};
+fs.mkdirSync(out, { recursive: true }); const cache = fs.realpathSync(out) + '/.vite-' + process.pid, server = await createServer({ cacheDir: cache, server: { port: 0, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'silent' }); await server.listen();
+const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), url = `http://127.0.0.1:${server.httpServer.address().port}/src/ui/dev/preview.html?state=playing`; let bad = 0;
+try {
+  const open = async (w, h) => { const pg = await br.newPage({ viewport: { width: w, height: h } }); pg.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text())) { bad++; console.log(`[${m.type()}]`, m.text().slice(0, 160)); } }); pg.on('requestfailed', (r) => console.log('[request]', r.url())); pg.on('pageerror', (e) => { bad++; console.log('[pageerror]', e.message); }); await pg.goto(url); await pg.waitForFunction(() => window.__ARA?.ready, null, { timeout: 80000 }); await pg.evaluate(setup); if (bg) await pg.evaluate((b) => { __ARA.scene.background = null; document.body.style.background = `url(data:image/png;base64,${b}) center/cover`; }, fs.readFileSync(bg, 'base64')); return pg; };
+  if (names[0] !== 'measure') for (const n of names.length ? names : Object.keys(STATES)) { const pg = await open(...size); await pg.evaluate(`(() => { const { c, m, hud, set, load } = T; ${STATES[n]}; })()`); await pg.waitForTimeout(n === 'hurt' ? 250 : 900); await pg.evaluate(() => document.querySelector('vite-error-overlay')?.remove()); await pg.screenshot({ path: `${out}/${n}.png` }); console.log(n, JSON.stringify(await pg.evaluate(() => __ARA.errors.map((e) => e.name))), process.env.DBG ? await pg.evaluate(process.env.DBG) : ''); await pg.close(); }
+  if (!names.length || names[0] === 'measure') {
+    // Everything moves at once: turning, firing, damage, score. The drawing loop of the preview is stopped, only the HUD runs.
+    const pg = await open(1280, 720), cdp = await pg.context().newCDPSession(pg); await cdp.send('Performance.enable'); await pg.waitForTimeout(500); await pg.evaluate(() => __ARA.renderer.setAnimationLoop(null));
+    const read = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
+    for (const mode of ['ruhig', 'gefecht']) {
+      const before = await read(), js = await pg.evaluate((mode) => new Promise((done) => { const { c, m, hud } = T; let n = 0, t = 0, sum = 0, max = 0; const frame = () => { n++; t += 1 / 120; if (mode === 'gefecht') { c.player.yaw += 0.013; if (n % 9 === 0) { if (m.current.ammo > 0) m.current.ammo--; else m.current.ammo = 30; c.events.emit('weapon:fire', {}); } if (n % 40 === 0) { c.player.health = c.player.health > 20 ? c.player.health - 13 : 100; c.events.emit('player:hurt', {}); c.mode.score += 100; hud.enemiesLeft = (hud.enemiesLeft + 11) % 12; } } const a = performance.now(); c.ui.update(1 / 120, t); const d = performance.now() - a; sum += d; max = Math.max(max, d); if (n < 600) requestAnimationFrame(frame); else done({ frames: n, avgMs: sum / n, maxMs: max }); }; requestAnimationFrame(frame); }), mode), after = await read();
+      const f = js.frames, layouts = (after.LayoutCount - before.LayoutCount) / f; console.log('measure', mode, JSON.stringify({ updateMs: +js.avgMs.toFixed(3), maxMs: +js.maxMs.toFixed(2), layoutsPerFrame: +layouts.toFixed(2), layoutUsPerFrame: Math.round(((after.LayoutDuration - before.LayoutDuration) / f) * 1e6), styleUsPerFrame: Math.round(((after.RecalcStyleDuration - before.RecalcStyleDuration) / f) * 1e6), nodes: after.Nodes }));
+      if (layouts > 1.01) { bad++; console.log('FAIL more than one layout per frame'); }
+    }
+    await pg.close();
+  }
+} catch (e) { bad++; console.log('FAILED', e.message); } finally { await br.close(); await server.close(); fs.rmSync(cache, { recursive: true, force: true }); } process.exitCode = bad ? 1 : 0;
