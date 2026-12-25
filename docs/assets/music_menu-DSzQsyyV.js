@@ -1,0 +1,1 @@
+var e=(e,t)=>{t.events.on(`state`,t=>{t?.state===`menu`&&e.music(`menu`)}),t.state===`menu`&&e.music(`menu`)};export{e as default};

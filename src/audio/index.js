@@ -3,7 +3,7 @@ import { createGraph } from './engine/graph.js';
 import { createBank } from './engine/bank.js';
 import { createSpatial } from './engine/spatial.js';
 import { createVoices } from './engine/voices.js';
-import { loadManifest, PARTS } from './engine/manifest.js';
+import { loadManifest, normalise, PARTS } from './engine/manifest.js';
 
 const PART_FILES = import.meta.glob('./parts/*.js');
 const NOTHING = Object.freeze({ stop() {}, set() {}, playing: false });
@@ -22,11 +22,14 @@ export async function create(ctx) {
   const music = await safely('music', async () => (await import('./music.js')).createMusic({ ac, graph, bank, sounds, ctx }));
 
   const parts = [], taps = [];
-  const find = (id) => { const d = sounds.get(id); if (!d && id) unknown.add(id); return d; };
+  const find = (id) => { const d = sounds.get(id) ?? (typeof id === 'string' && id.startsWith('ui_') ? sounds.get('ui.' + id.slice(3)) : undefined); // the menu shell writes ui_click
+    if (!d && id) unknown.add(id); return d; };
   const audio = {
     ac, graph, bank, sounds, spatial, reverb, director: music, buses: graph.buses, unknown, parts: manifest.parts,
     get stats() { return { ...voices.stats, sounds: sounds.size, files: bank.files.size, loaded: bank.loaded, decodedMB: +(bank.bytes / 1048576).toFixed(1), missing: bank.missing.length, unknown: [...unknown], limiter: graph.limiter, state: ac.state, zone: spatial.zone, reverb: reverb?.zone ?? null }; },
     has: (id) => sounds.has(id),
+    /** Add or replace an entry while running (tests, tools). */
+    define(id, entry) { const d = normalise(id, entry, bank); sounds.set(id, d); return bank.loadDef(d, 0); },
     /** First id of the list that exists, or null. */
     pick(...ids) { for (const id of ids) if (sounds.has(id)) return id; unknown.add(ids[ids.length - 1]); return null; },
     /** One-shot. opts: { pos, follow, volume, rate, delay, key, bus, fadeIn }. Without pos it is the player's own sound. Returns a token for stop(), 0 when nothing plays. */

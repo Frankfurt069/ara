@@ -35,7 +35,7 @@ def _load_obj():
 
 class Human:
     """targets: {'macrodetails/caucasian-male-young': 1.0, 'head/head-oval': .3, ...}"""
-    def __init__(self, targets, lift=0.026):
+    def __init__(self, targets, lift=0.022):
         """lift: boot sole thickness, the body stands this far above the ground."""
         self.lift = lift
         self.v, self.vt, self.groups = _load_obj()
@@ -54,7 +54,7 @@ class Human:
     def to_blender(self, v):
         return np.stack([-v[:, 0], v[:, 2], v[:, 1] - self.ground], 1) * 0.1 + np.array([0, 0, self.lift])
 
-    def mesh(self, name, groups, keep=None):
+    def mesh(self, name, groups, keep=None, source_uv=False):
         """Mesh object from OBJ groups. keep(face_vertex_ids) filters faces. Vertex attribute "mh" stores the source index."""
         faces = [f for g in groups for f in self.groups[g] if keep is None or keep(f[0])]
         used = sorted({i for f, _ in faces for i in f}); remap = {o: n for n, o in enumerate(used)}
@@ -62,10 +62,34 @@ class Human:
         me.from_pydata(self.co[used].tolist(), [], [[remap[i] for i in f] for f, _ in faces])
         uv = me.uv_layers.new(name='UVMap')
         uv.data.foreach_set('uv', self.vt[[i for _, t in faces for i in t]].ravel())
+        if source_uv: me.uv_layers.new(name='mhUV'); me.uv_layers['mhUV'].data.foreach_set('uv', self.vt[[i for _, t in faces for i in t]].ravel()); me.uv_layers.active = me.uv_layers['UVMap']
         at = me.attributes.new('mh', 'INT', 'POINT'); at.data.foreach_set('value', used)
         me.shade_smooth()
         ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob)
         return ob
+
+    def fitted(self, name, mhclo, keep_uv=None):
+        """MakeHuman .mhclo asset (path below SRC) fitted to this body. keep_uv(u, v) drops faces, e.g. a transparent cornea."""
+        path = SRC + '/' + mhclo; rows, scale, on = [], {}, False
+        for line in open(path):
+            p = line.split()
+            if not p or p[0] == '#': continue
+            if p[0] == 'obj_file': obj = os.path.join(os.path.dirname(path), p[1])
+            elif p[0][1:] == '_scale': scale['xyz'.index(p[0][0])] = abs(self.v[int(p[1]), 'xyz'.index(p[0][0])] - self.v[int(p[2]), 'xyz'.index(p[0][0])]) / float(p[3])
+            elif p[0] == 'verts': on = True
+            elif on and p[0].lstrip('-').isdigit():
+                q = [float(x) for x in p]; rows.append(q if len(q) == 9 else [q[0]] * 3 + [1, 0, 0, 0, 0, 0])
+            elif on: break
+        r = np.array(rows); ids = r[:, :3].astype(int); v = (self.v[ids] * r[:, 3:6, None]).sum(1) + r[:, 6:9] * [scale.get(i, 1) for i in range(3)]
+        vt, faces = [], []
+        for line in open(obj):
+            p = line.split()
+            if p and p[0] == 'vt': vt.append([float(x) for x in p[1:3]])
+            elif p and p[0] == 'f': c = [q.split('/') for q in p[1:]]; faces.append(([int(q[0]) - 1 for q in c], [int(q[1]) - 1 for q in c]))
+        if keep_uv: faces = [f for f in faces if keep_uv(*np.mean([vt[i] for i in f[1]], 0))]
+        used = sorted({i for f, _ in faces for i in f}); remap = {o: n for n, o in enumerate(used)}; me = bpy.data.meshes.new(name)
+        me.from_pydata(self.to_blender(v)[used].tolist(), [], [[remap[i] for i in f] for f, _ in faces]); me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array([vt[i] for _, t in faces for i in t]).ravel()); me.shade_smooth()
+        ob = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob); return ob
 
     def armature(self, name='rig'):
         bones = json.load(open(MP + 'rigs/standard/rig.game_engine.json'))
@@ -157,7 +181,12 @@ def material(name, color=(.5, .5, .5), rough=.8, metal=0, images=None):
 def export(path, objects, images=False):
     """Skinned GLB without animation. Materials keep only their name: the game assigns the textures (src/characters/materials.js)."""
     bpy.ops.object.select_all(action='DESELECT')
-    for o in objects: o.select_set(True)
+    for o in objects:
+        o.select_set(True)
+        if o.type == 'MESH':
+            for n in [u.name for u in o.data.uv_layers if u.name != 'UVMap']: o.data.uv_layers.remove(o.data.uv_layers[n])
+            for n in ('mh',): 
+                if n in o.data.attributes: o.data.attributes.remove(o.data.attributes[n])
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_animations=False, export_yup=True, export_apply=False,
         export_tangents=False, export_skins=True, export_all_influences=False, export_def_bones=False, export_image_format='AUTO' if images else 'NONE')

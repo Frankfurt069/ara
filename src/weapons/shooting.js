@@ -5,12 +5,12 @@ import { damageAt, spreadAngle, spreadDir } from './ballistics.js';
 import { MELEE } from './data.js';
 const SOFT = { glass: 1, wood: 1, fabric: 1, salt: 0.5, metal: 0.35, dirt: 0.3, concrete: 0.3 };
 export function createShooting(w, ctx) {
-  const V = () => new THREE.Vector3(), aim = V(), dir = V(), from = V(), end = V(), muzzle = V(), eject = V(), vel = V(), back = V(), probe = V(), side = V(), top = V(), { events } = ctx;
+  const V = () => new THREE.Vector3(), aim = V(), dir = V(), from = V(), end = V(), muzzle = V(), viewMuzzle = V(), VIEW = { view: true, world: muzzle }, eject = V(), vel = V(), back = V(), probe = V(), side = V(), top = V(), { events } = ctx;
   const fire = { weapon: '', origin: V(), dir: V(), suppressed: false, muzzle }, spread = { ads: 0, move: 0, air: false, low: false, bloom: 0 };
   // The AI team may emit hit/kill itself; then we stay silent.
   let sawHit = false, sawKill = false; events.on('hit', () => { sawHit = true; }); events.on('kill', () => { sawKill = true; });
   function strike(h, damage, d, weapon) {
-    const e = h.enemy, before = e?.alive !== false, info = { part: h.part, dir: d, point: h.point, weapon, from: ctx.camera.position }; sawHit = sawKill = false;
+    const e = h.enemy, before = e?.alive !== false, info = { part: h.part, dir: d, point: h.point, weapon, fromPos: ctx.player?.pos ?? ctx.camera.position, scaled: true }; sawHit = sawKill = false;
     const r = ctx.ai?.damage ? ctx.ai.damage(e, damage, info) : e?.damage?.(damage, info), killed = before && (r === true || r?.killed === true || e?.alive === false || e?.health <= 0);
     ctx.fx?.blood?.(h.point, h.normal); if (!sawHit) events.emit('hit', { part: h.part, damage, killed, point: h.point, enemy: e }); if (killed && !sawKill) events.emit('kill', { enemy: e, weapon, headshot: h.part === 'head' });
   }
@@ -20,7 +20,7 @@ export function createShooting(w, ctx) {
       const wall = ctx.world?.raycast?.(from, d, max - travelled) ?? null, foe = ctx.ai?.hitTest?.(from, d, wall ? wall.distance : max - travelled) ?? null;
       if (foe) { strike(foe, damageAt(s, travelled + foe.distance, foe.part) * power, d, s.id); end.copy(foe.point); return; }
       if (!wall) { end.copy(from).addScaledVector(d, max - travelled); return; }
-      end.copy(wall.point); ctx.fx?.impact?.(wall.point, wall.normal, wall.surface); ctx.fx?.decal?.(wall.point, wall.normal, 'bullet');
+      end.copy(wall.point); ctx.fx?.impact?.(wall.point, wall.normal, wall.surface);
       const depth = s.penetration * (SOFT[wall.surface] ?? 0.3); if (depth < 0.01) return;
       // Look back from behind the wall: an exit face within reach means the bullet goes through.
       probe.copy(wall.point).addScaledVector(d, depth); const out = ctx.world.raycast(probe, back.copy(d).negate(), depth - 0.002); if (!out) return;
@@ -34,7 +34,8 @@ export function createShooting(w, ctx) {
     shot(index) {
       const s = w.current.stats, cam = ctx.camera, rig = w.rig; cam.getWorldDirection(aim); rig.toWorld(rig.parts.muzzle, muzzle); const a = api.spread();
       for (let i = 0; i < s.pellets; i++) { spreadDir(dir, aim, a, i, s.pellets); bullet(s, dir); if (s.tracerEvery && index % s.tracerEvery === 0 && !s.suppressed) ctx.fx?.tracer?.(muzzle, end); }
-      ctx.fx?.muzzle?.(muzzle, aim, s.suppressed ? 'suppressed' : s.flash); rig.kickFlash(s.suppressed ? 0.25 : 1); if (!s.cycle) api.shell();
+      // The flash is drawn in the viewmodel scene (opts.view, opts.world = same point in the level); the level gets its own light.
+      ctx.fx?.muzzle?.(rig.parts.muzzle.getWorldPosition(viewMuzzle), aim, s.suppressed ? 'suppressed' : s.flash, VIEW); if (!s.suppressed) ctx.fx?.light?.(muzzle, 0xffb566, 28, 0.06, 9); rig.kickFlash(s.suppressed ? 0.25 : 1); if (!s.cycle) api.shell();
       fire.weapon = s.id; fire.suppressed = s.suppressed; fire.origin.copy(cam.position); fire.dir.copy(aim); events.emit('weapon:fire', fire);
     },
     shell() { const c = ctx.camera; w.rig.toWorld(w.rig.parts.ejection, eject); side.set(1, 0, 0).applyQuaternion(c.quaternion); top.set(0, 1, 0).applyQuaternion(c.quaternion); vel.copy(side).multiplyScalar(2.1 + Math.random() * 0.8).addScaledVector(top, 1.3 + Math.random() * 0.6); if (ctx.player?.vel) vel.add(ctx.player.vel); ctx.fx?.shell?.(eject, vel, w.current.stats.flash); },

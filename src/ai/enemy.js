@@ -4,7 +4,6 @@ import { KITS } from './config.js';
 import { createBody } from './body.js';
 import { yawTo } from './geometry.js';
 
-const PART_SCALE = { head: 2.4, torso: 1, limb: 0.75 };
 let nextId = 1;
 
 export class Enemy {
@@ -50,18 +49,18 @@ export class Enemy {
 
   /**
    * The one place where enemies lose health; also emits `hit` and `kill`, so the caller must not.
-   * info: { part, dir, point, weapon, fromPos, scaled, source }. With scaled: true the amount already includes the part multiplier.
+   * amount is final: the weapon has already applied distance and body part. info: { part, dir, point, weapon, source }.
    * source 'enemy' means friendly fire: no events for the player. Returns { damage, killed }.
    */
   damage(amount, info = {}) {
     if (!this.alive || !(amount > 0)) return { damage: 0, killed: false };
-    const { ai } = this, part = info.part ?? 'torso', damage = info.scaled ? amount : amount * (PART_SCALE[part] ?? 1);
+    const { ai } = this, part = info.part ?? 'torso', damage = amount;
     this.health -= damage;
     const killed = this.health <= 0, byPlayer = info.source !== 'enemy';
     if (byPlayer) ai.ctx.events?.emit('hit', { part, damage, killed, point: info.point ?? this.eye.clone(), enemy: this });
     if (killed) { this.health = 0; ai.kill(this, info); return { damage, killed }; }
     this.mind.suppression = Math.min(1, this.mind.suppression + 0.45);
-    const from = info.fromPos ?? (byPlayer && ai.target.alive ? ai.target.pos : null);
+    const from = byPlayer && ai.target.alive ? ai.target.pos : null;
     if (from) { ai.hooks.perception.alert(this, from, 1); this.lookYaw(yawTo(this.pos, from)); }
     if ((damage > 28 || part === 'head') && ai.time > this.staggerReadyAt && this.state !== 'grenade') { this.staggerReadyAt = ai.time + 2.2; ai.go(this, 'stagger', part); }
     else this.body.play('hit');

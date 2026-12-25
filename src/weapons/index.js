@@ -15,7 +15,7 @@ export async function create(ctx) {
     shot(i) { shooting.shot(i); hooks.on('shot', i); }, empty() { events.emit('weapon:empty', { weapon: machine.current.id }); hooks.on('empty'); },
     phase(phase, kind, duration) { if (phase === 'eject') shooting.shell(); events.emit('weapon:reload', { weapon: machine.current.id, phase, kind, duration }); hooks.on('phase', phase, kind); },
     switched() { present(); events.emit('weapon:switch', { weapon: machine.current.id }); }, melee() { hooks.on('melee', shooting.melee()); }, thrown(kind, cooked) { hooks.on('throw', kind, cooked); },
-    phases: (id, kind) => hooks?.byName.reload?.phases?.(id, kind),
+    phases: (id, kind) => hooks?.phases(id, kind),
   });
   const rig = new Viewmodel(ctx, (m) => hooks?.on('model', rig, m.id));
   const present = () => { const c = machine.current; rig.show(c.id, c.stats.equipped); hooks?.on('switch', c.id); };
@@ -27,7 +27,7 @@ export async function create(ctx) {
     get current() { return machine.current; }, get slots() { return machine.slots; }, get ammo() { return machine.current.ammo; }, get reserve() { return machine.current.reserve; }, get state() { return machine.state; }, get grenades() { return machine.grenades; },
     get hidden() { return this.forceHidden || (!frozen && ((ctx.debug?.pinned ?? false) || !(ctx.state === 'playing' || ctx.state === 'paused') || ctx.player?.alive === false)); },
     get busy() { return machine.blocksSprint; }, get mobility() { return machine.current.stats.mobility; }, get adsFov() { return machine.current.stats.view.zoom; }, get zoomSens() { return machine.current.stats.view.zoomSens; },
-    spread: () => shooting.spread(), get hooks() { return hooks?.byName ?? {}; },
+    spread: () => shooting.spread(), makeGrenade: (kind = 'frag') => hooks?.byName.grenade?.mesh?.(kind), get hooks() { return hooks?.byName ?? {}; },
     setLoadout(ids) { const list = toList(ids); if (!list.length) return Promise.resolve(); machine.setLoadout(list); present(); events.emit('weapon:switch', { weapon: machine.current.id }); return Promise.all(machine.slots.map((s) => rig.load(s.id))); },
     refill() { machine.refill(); adsToggle = false; present(); hooks?.on('reset'); },
     debug: {
@@ -42,7 +42,7 @@ export async function create(ctx) {
     },
   };
   // The menu may send ids, objects, or { primary, secondary, attachments:{ id:[..] } }.
-  function toList(l) { if (!l) return []; const a = Array.isArray(l) ? l : [l.primary, l.secondary], at = l.attachments ?? {}; return a.filter(Boolean).map((e) => (typeof e === 'string' ? { id: e, attachments: Array.isArray(at) ? at : at[e] ?? [] } : e)).filter((e) => WEAPONS[e.id]); }
+  function toList(l) { if (!l) return []; const a = Array.isArray(l) ? l : [l.primary, l.secondary], at = l.attachments ?? {}; return a.filter(Boolean).map((e) => (typeof e === 'string' ? { id: e, attachments: Object.values((Array.isArray(at) ? at : at[e]) ?? []).filter(Boolean) } : e)).filter((e) => WEAPONS[e.id]); }
   function read(on) {
     intent.fire = on && input.down('fire'); intent.firePressed = on && input.pressed('fire'); if (settings.toggleAds) { if (on && input.pressed('ads')) adsToggle = !adsToggle; if (machine.action !== 'idle' && machine.action !== 'cycle') adsToggle = false; } intent.ads = on && (settings.toggleAds ? adsToggle : input.down('ads'));
     intent.reload = on && input.pressed('reload'); intent.melee = on && input.pressed('melee'); intent.inspect = on && input.pressed('inspect'); intent.slot = on ? (input.pressed('weapon1') ? 0 : input.pressed('weapon2') ? 1 : -1) : -1; intent.cycle = on ? Math.sign(input.wheel) : 0; intent.frag = on && input.down('grenade'); intent.smoke = on && input.down('tactical');
@@ -52,7 +52,7 @@ export async function create(ctx) {
     motion.side = p.vel.x * c - p.vel.z * s; motion.forward = -p.vel.x * s - p.vel.z * c; motion.up = p.vel.y; motion.speed = Math.hypot(p.vel.x, p.vel.z); motion.grounded = p.grounded !== false;
   }
   shooting = createShooting(w, ctx); rig.show(machine.current.id, []); hooks = await loadHooks(w, ctx); hooks.on('switch', machine.current.id);
-  events.on('ui:start', (e) => w.setLoadout(e?.loadout ?? DEFAULT_LOADOUT)); events.on('player:respawn', () => w.refill()); events.on('player:land', (e) => hooks.on('land', e?.speed ?? 0)); events.on('player:jump', () => hooks.on('jump'));
+  events.on('ui:start', (e) => w.setLoadout(Array.isArray(e?.loadout) && e.attachments ? { primary: e.loadout[0], secondary: e.loadout[1], attachments: e.attachments } : e?.loadout ?? DEFAULT_LOADOUT)); events.on('player:respawn', () => w.refill()); events.on('player:land', (e) => hooks.on('land', e?.speed ?? 0)); events.on('player:jump', () => hooks.on('jump'));
   const q = params?.get('weapon'), first = WEAPONS[q] ? [q, q === 'dorn45' ? 'falk7' : 'dorn45'] : DEFAULT_LOADOUT;
   // Do not hang the loading screen on a stalled download; the placeholder is swapped as soon as the model arrives.
   await Promise.race([w.setLoadout(first), new Promise((r) => setTimeout(r, 20000))]); if (params?.has('ads')) { const f = () => w.debug.freeze({ ads: Number(params.get('ads')) || 1 }); f(); }

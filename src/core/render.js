@@ -1,19 +1,41 @@
 import * as THREE from 'three';
-import { EffectComposer, RenderPass, EffectPass, BloomEffect, SMAAEffect, VignetteEffect, ToneMappingEffect, ToneMappingMode, Pass, BrightnessContrastEffect, HueSaturationEffect } from 'postprocessing';
-import { N8AOPostPass } from 'n8ao';
-class ViewmodelPass extends Pass {
-  constructor(ctx) { super('Viewmodel'); this.ctx = ctx; this.needsSwap = false; }
-  render(r, input) { const w = this.ctx.weapons; if (!w?.viewmodelScene || w.hidden) return; const a = r.autoClear, s = r.shadowMap.autoUpdate; r.autoClear = false; r.shadowMap.autoUpdate = false; r.setRenderTarget(input); r.clearDepth(); r.render(w.viewmodelScene, w.viewmodelCamera); r.autoClear = a; r.shadowMap.autoUpdate = s; }
-}
+import { tierOf } from './tiers.js';
+import { GpuTimer } from './gpuTimer.js';
+import { Hooks, RENDER_HOOKS } from './hooks.js';
+import { Pipeline } from './render/pipeline.js';
+import { defaultSlots, sceneSlots } from './render/defaultPasses.js';
+// ctx.render: owns the picture. Specialist files are listed in hooks.js, picture passes in render/pipeline.js, numbers in tiers.js.
+const WAIT_FOR_TEXTURES = 60000;
 export async function create(ctx) {
-  const { renderer, scene, camera, settings } = ctx; renderer.toneMapping = THREE.NoToneMapping;
-  const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType }), q = settings.quality;
-  composer.addPass(new RenderPass(scene, camera));
-  if (q !== 'low') { const ao = new N8AOPostPass(scene, camera); ao.configuration.aoRadius = 1.6; ao.configuration.intensity = 2.6; ao.configuration.halfRes = q !== 'ultra'; ao.configuration.gammaCorrection = false; ao.setQualityMode(q === 'ultra' ? 'High' : 'Performance'); composer.addPass(ao); }
-  composer.addPass(new ViewmodelPass(ctx));
-  const vig = new VignetteEffect({ darkness: 0.42, offset: 0.28 });
-  const fx = [new BloomEffect({ intensity: 0.55, luminanceThreshold: 1, luminanceSmoothing: 0.3, mipmapBlur: true }), new ToneMappingEffect({ mode: ToneMappingMode.AGX }), new HueSaturationEffect({ saturation: 0.16 }), new BrightnessContrastEffect({ contrast: 0.14, brightness: 0.01 }), vig];
-  composer.addPass(new EffectPass(camera, ...fx)); if (q !== 'low') composer.addPass(new EffectPass(camera, new SMAAEffect()));
-  const size = () => { const s = renderer.getSize(new THREE.Vector2()); composer.setSize(s.x, s.y, false); }; ctx.events.on('resize', size); size();
-  return { composer, update(dt) { const p = ctx.player; vig.darkness = 0.42 + (p ? (1 - p.health / 100) * 0.45 : 0); composer.render(dt); } };
+  const { renderer, scene, camera, settings, events } = ctx, hooks = new Hooks(ctx), pipeline = new Pipeline(renderer), gpu = new GpuTimer(renderer);
+  renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoft no longer exists in three
+  ctx.tier = tierOf(settings); let basics = null, broken = 0;
+  const render = { pipeline, composer: pipeline.composer, gpu, hooks, tier: ctx.tier, update };
+  const plain = () => { basics = defaultSlots(pipeline, ctx, render.tier); };
+
+  // Textures first: nobody should see grey walls after pressing start.
+  const progress = (from, to) => (v) => events.emit('load:progress', { name: 'textures', value: from + (to - from) * v });
+  if (ctx.assets?.library) { ctx.assets.library.onProgress = progress(0.91, 0.96); if (!(await ctx.assets.settled(WAIT_FOR_TEXTURES))) console.warn('[render] textures are still loading'); ctx.assets.library.onProgress = null; }
+  sceneSlots(pipeline, ctx); plain();
+  for (const name of RENDER_HOOKS) await hooks.load(name, render);
+  if (hooks.failed.has('post.create')) plain();
+  pipeline.resize(); events.on('resize', () => pipeline.resize());
+  events.on('settings:changed', () => {
+    const tier = tierOf(settings); if (tier === render.tier) return; render.tier = ctx.tier = tier;
+    ctx.assets?.setTier?.(tier); if (!hooks.has('post', 'setTier')) plain(); for (const name of RENDER_HOOKS) hooks.call(name, 'setTier', tier);
+    ctx.dynres?.refresh?.(); pipeline.resize();
+  });
+  await hooks.call('perf', 'warm', progress(0.96, 1));
+
+  function update(dt, t) {
+    hooks.call('perf', 'frameStart'); hooks.call('sky', 'update', dt, t); hooks.call('shadows', 'update', dt, t); basics?.update(dt); hooks.call('post', 'update', dt, t); hooks.call('perf', 'update', dt, t);
+    gpu.begin(); try { draw(dt); } finally { gpu.end(); }
+    const ms = gpu.poll(); if (ms) ctx.dynres?.addGpuSample?.(ms); hooks.call('perf', 'frameEnd');
+  }
+  // A failing pass costs effects, never the picture: first the default passes, then the bare scene.
+  function draw(dt) {
+    if (broken < 2) try { pipeline.render(dt); return; } catch (e) { hooks.report('pipeline', `render${broken}`, e); if (++broken === 1) try { plain(); } catch { broken = 2; } }
+    renderer.setRenderTarget(null); renderer.toneMapping = THREE.AgXToneMapping; renderer.autoClear = true; renderer.render(scene, camera);
+  }
+  return render;
 }

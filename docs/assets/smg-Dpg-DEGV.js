@@ -1,0 +1,1 @@
+import{t}from"./_weapon-jIZRY2Qa.js";var e=(e,n)=>t(e,n,[`wespe9`,`dorn45`]);export{e as default};

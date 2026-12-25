@@ -115,7 +115,7 @@ const props = [
   container(-12, 19, 0.06, { mat: 'paintTeal' }), container(-11.4, 24, 1.5, { mat: 'paintOchre' }), container(12, 27, 0.02, { mat: 'rust' }), container(12.2, 27, 0.05, { mat: 'paintTeal', y: 2.6 }),
   container(27, 15.6, 1.62, { mat: 'paintOchre' }), container(-34, 1, 1.5, { mat: 'paintTeal' }), container(32, 2, 0.1, { mat: 'rust' }),
   container(1, 14.6, 1.38, { mat: 'paintOchre' }), container(36.6, 23.4, 0.12, { mat: 'paintTeal' }),
-  container(-4.6, 2.2, 0.5, { mat: 'paintTeal' }), container(-25, -2.6, 1.45, { mat: 'rust' }), container(18, -8.4, 1.36, { mat: 'paintOchre' }),
+  container(-4.6, 2.2, 0.5, { mat: 'paintTeal' }), container(-25, -2.6, 1.45, { mat: 'rust' }), container(18, -8.4, 1.36, { mat: 'paintOchre' }), container(5.5, -13, 0.2, { mat: 'rust' }),
   barrier(-4, 21, 1.67), barrier(-4.1, 24.2, 1.51), barrier(7.5, 18.5, 1.2), barrier(20.5, 18.6, 1.77), barrier(20.4, 30, 2.87), barrier(-18, 29, 1.87), barrier(35, 9.5, 0.02), barrier(17, 8, 2.77), barrier(-8, 9, 0.12), barrier(29, 22.5, 1.5),
   sandbags(-30, 2.5, 0.2), sandbags(22.5, -9, 0.1), sandbags(10.5, -10.5, 1.5), sandbags(36, -10.5, 1.57), sandbags(-20.5, 21, 1.4),
   bricks(10, -18, 0.2), bricks(-8.5, -27, 0.1), bricks(24, 4.5, 1.4), bricks(0, 9.6, 0), bricks(37, 27.5, 0.3), bricks(-42, 10, 0.2),

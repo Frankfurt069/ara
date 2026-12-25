@@ -57,6 +57,9 @@ export function createAI(ctx, specialists = {}, options = {}) {
       return best;
     },
 
+    /** For weapons: amount is final (distance and body part included). -> { damage, killed } */
+    damage: (enemy, amount, info) => enemy?.damage?.(amount, info) ?? { damage: 0, killed: false },
+
     /** Damage with fall-off and cover; returns how many were hit. info as in Enemy.damage. */
     damageRadius(pos, radius, damage, info = {}) {
       let count = 0;

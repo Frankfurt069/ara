@@ -7,7 +7,7 @@ export function listen(ai) {
   if (!events) return;
   const noise = (pos, radius, kind) => { if (pos && ai.ctx.state === 'playing') hooks.perception.noise(pos, radius, kind); };
   events.on('weapon:fire', (e) => {
-    target.refresh(); noise(target.pos, e?.quiet ? 14 : 60, 'shot');
+    target.refresh(); noise(target.pos, e?.suppressed ? 14 : 60, 'shot');
     const origin = e?.origin ?? target.eye;
     if (!e?.dir || !ai.enemies.length) return;
     dir.copy(e.dir).normalize();

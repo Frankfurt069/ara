@@ -1,0 +1,1 @@
+export{t as wireWeapons}from"./_weapon-jIZRY2Qa.js";

@@ -1,0 +1,90 @@
+{
+ "name": "base_decals",
+ "kind": "decal",
+ "cols": 4,
+ "rows": 4,
+ "frames": 16,
+ "variants": 1,
+ "files": {
+  "2k": {
+   "color": "base_decals.color.2k.webp",
+   "normal": "base_decals.normal.2k.webp",
+   "orm": "base_decals.orm.2k.webp"
+  }
+ },
+ "kinds": {
+  "bullet_concrete": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "bullet_metal": [
+   4,
+   5
+  ],
+  "bullet_wood": [
+   6
+  ],
+  "bullet_glass": [
+   7
+  ],
+  "bullet_salt": [
+   14
+  ],
+  "bullet_dirt": [
+   15
+  ],
+  "bullet_fabric": [
+   6
+  ],
+  "scorch": [
+   8,
+   9
+  ],
+  "blood": [
+   10,
+   11,
+   12,
+   13
+  ]
+ },
+ "sizes": {
+  "bullet_concrete": [
+   0.17,
+   0.26
+  ],
+  "bullet_metal": [
+   0.07,
+   0.095
+  ],
+  "bullet_wood": [
+   0.1,
+   0.14
+  ],
+  "bullet_glass": [
+   0.28,
+   0.4
+  ],
+  "bullet_salt": [
+   0.18,
+   0.28
+  ],
+  "bullet_dirt": [
+   0.18,
+   0.28
+  ],
+  "bullet_fabric": [
+   0.05,
+   0.07
+  ],
+  "scorch": [
+   2.8,
+   3.8
+  ],
+  "blood": [
+   0.3,
+   0.6
+  ]
+ }
+}

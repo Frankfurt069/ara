@@ -3,7 +3,7 @@ export const TUNING = {
   thinkInterval: 0.1,
   walk: 1.5, jog: 3.1, run: 5.1, crouchWalk: 1.7,
   acceleration: 16, turnRate: 7.5,
-  radius: 0.34, standHeight: 1.8, crouchHeight: 1.2, standEye: 1.62, crouchEye: 1.02,
+  radius: 0.32, standHeight: 1.8, crouchHeight: 1.2, standEye: 1.62, crouchEye: 1.02,
   pathsPerFrame: 2,
   corpseTime: 14, maxCorpses: 8,
   forgetAfter: 9, // without contact an enemy starts to search

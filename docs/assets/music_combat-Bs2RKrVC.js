@@ -1,0 +1,1 @@
+var e=(e,t)=>{t.events.on(`state`,t=>{t?.state===`playing`?e.music(`calm`):t?.state===`over`&&e.music(`off`)}),t.events.on(`round:start`,()=>e.music(`calm`))};export{e as default};

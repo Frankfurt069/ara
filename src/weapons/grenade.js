@@ -11,6 +11,7 @@ export function create(w, ctx) {
     dir.set(p.pos.x, p.pos.y + p.height * 0.6, p.pos.z).sub(pos); const r = dir.length(); p.shake?.(Math.max(0, 1 - r / (d.radius * 3))); if (r < d.radius && !ctx.world?.raycast?.(pos, dir.normalize(), Math.max(0.01, r - 0.4))) p.damage?.(d.damage * (1 - r / d.radius) * 0.7, pos, { weapon: 'frag' });
   }
   return {
+    mesh() { const m = new THREE.Mesh(geo, mat); m.castShadow = true; return m; },
     on(name, kind, cooked) {
       if (name === 'reset') { for (const g of pool) g.live = g.mesh.visible = false; return; } if (name !== 'throw') return; const g = pool.find((x) => !x.live) ?? pool[0], d = GRENADES[kind], cam = ctx.camera; cam.getWorldDirection(dir);
       g.kind = kind; g.live = g.mesh.visible = true; g.fuse = kind === 'smoke' ? d.fuse : Math.max(0, d.fuse - cooked); g.mesh.position.copy(cam.position); if (!ctx.world?.raycast?.(cam.position, dir, 0.45)) g.mesh.position.addScaledVector(dir, 0.35); g.vel.copy(dir).multiplyScalar(d.speed).addScaledVector(up, 2.2); if (ctx.player?.vel) g.vel.addScaledVector(ctx.player.vel, 0.5);

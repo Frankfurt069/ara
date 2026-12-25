@@ -1,0 +1,14 @@
+{
+ "name": "base_smoke",
+ "kind": "sixway",
+ "cols": 4,
+ "rows": 4,
+ "frames": 16,
+ "variants": 16,
+ "files": {
+  "2k": {
+   "a": "base_smoke.a.2k.webp",
+   "b": "base_smoke.b.2k.webp"
+  }
+ }
+}

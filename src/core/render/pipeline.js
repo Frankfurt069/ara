@@ -1,0 +1,30 @@
+import * as THREE from 'three';
+import { EffectComposer } from 'postprocessing';
+// Post pipeline with named slots. Passes from other teams (fx) sit between "ao" and "viewmodel" and are left where they are.
+//   pipeline.set(slot, pass | [passes] | null)   replaces what is in the slot and disposes the old passes
+//   pipeline.enable(slot, on)                    switches a slot without rebuilding it
+//   pipeline.get(slot) -> passes
+// Everything up to "bloom" is linear HDR. "grade" does tone mapping; "aa", "sharpen" and "overlay" work on the display picture.
+// With no tone mapping in "grade" the picture is wrong, so whoever replaces it includes one.
+export const SLOTS = ['scene', 'ao', 'viewmodel', 'bloom', 'grade', 'aa', 'sharpen', 'overlay'];
+const BEFORE_FOREIGN = 2;
+export class Pipeline {
+  constructor(renderer) { this.renderer = renderer; this.slots = new Map(SLOTS.map((s) => [s, []])); this.composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType }); this.size = new THREE.Vector2(); }
+  get(slot) { return this.slots.get(slot); }
+  set(slot, passes) {
+    if (!this.slots.has(slot)) throw new Error('unknown slot ' + slot); const next = [passes ?? []].flat(), c = this.composer;
+    for (const p of this.slots.get(slot)) if (!next.includes(p)) { c.removePass(p); p.dispose(); } else c.removePass(p);
+    this.slots.set(slot, []); let at = this.#indexFor(SLOTS.indexOf(slot)); for (const p of next) c.addPass(p, at++); this.slots.set(slot, next); this.sync();
+  }
+  enable(slot, on) { for (const p of this.slots.get(slot)) p.enabled = on; this.sync(); }
+  // Early slots are placed behind their predecessor, later ones in front of their successor; foreign passes stay between them.
+  #indexFor(i) {
+    const list = this.composer.passes;
+    if (i < BEFORE_FOREIGN) { for (let k = i - 1; k >= 0; k--) { const p = this.slots.get(SLOTS[k]).at(-1); if (p) return list.indexOf(p) + 1; } return 0; }
+    for (let k = i + 1; k < SLOTS.length; k++) { const p = this.slots.get(SLOTS[k])[0]; if (p) return list.indexOf(p); } return list.length;
+  }
+  /** The last enabled pass draws to the screen. Checked every frame because passes may be switched from anywhere. */
+  sync() { let last = null; const list = this.composer.passes; for (let i = 0; i < list.length; i++) if (list[i].enabled) last = list[i]; for (let i = 0; i < list.length; i++) { const p = list[i], on = p === last; if (p.renderToScreen !== on) p.renderToScreen = on; } }
+  resize() { this.renderer.getSize(this.size); this.composer.setSize(this.size.x, this.size.y, false); }
+  render(dt) { this.sync(); this.composer.render(dt); }
+}

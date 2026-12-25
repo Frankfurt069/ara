@@ -1,12 +1,53 @@
-// Keeps the frame rate at settings.targetFps by scaling the internal resolution.
+import { tierOf } from './tiers.js';
+// Internal resolution. `scale` multiplies the device pixel ratio in main.js: it holds the pixel limit of the tier and,
+// below that, a factor that keeps the frame at settings.targetFps. The tier "ultra" always renders at native resolution.
+// With GPU timings (render.js calls addGpuSample) only GPU load lowers the resolution. Without them the frame time is
+// used, and drops that do not make frames faster (60 Hz display, slow CPU) are taken back.
+const STEP = 1 / 32, SETTLE = 10;
 export class DynamicResolution {
-  constructor(settings, apply) { this.s = settings; this.apply = apply; this.scale = 1; this.avg = 0; this.cool = 0; }
-  update(ms, dt) {
-    this.avg = this.avg ? this.avg * 0.95 + ms * 0.05 : ms; this.cool -= dt;
-    if (!this.s.dynamicResolution || this.cool > 0) return;
-    const budget = 1000 / this.s.targetFps; let next = this.scale;
-    if (this.avg > budget * 1.12) next = Math.max(0.5, this.scale * 0.92); else if (this.avg < budget * 1.03) next = Math.min(1, this.scale * 1.04);
-    if (Math.abs(next - this.scale) > 0.01) { this.scale = next; this.apply(next); }
-    this.cool = 0.5;
+  constructor(settings, apply) {
+    this.s = settings; this.apply = apply; this.factor = 1; this.avg = 0; this.gpuAvg = 0; this.gpuSeen = 0;
+    this.cool = 1; this.skip = SETTLE; this.upWait = 2; this.sinceUp = 99; this.sinceDown = 99; this.before = 0; this.floorMs = 0; this.origin = 1; this.probes = 0;
   }
+  get tier() { return tierOf(this.s); }
+  /** Factor that maps the pixel ratio used by main.js to the limit of the tier. */
+  get base() {
+    const dpr = globalThis.devicePixelRatio || 1, used = Math.min(dpr, this.s.maxPixelRatio ?? 2), t = this.tier;
+    const pixels = innerWidth * innerHeight * used * used, limit = Math.sqrt(t.maxPixels / Math.max(1, pixels));
+    return Math.min(t.native ? dpr / used : 1, limit);
+  }
+  get scale() { return this.base * this.factor; }
+  addGpuSample(ms) { this.gpuSeen = 60; if (this.skip <= 0) this.gpuAvg = this.gpuAvg ? this.gpuAvg * 0.9 + ms * 0.1 : ms; }
+  /** Applies the limits of a new tier or new settings. */
+  refresh() { this.factor = 1; this.floorMs = 0; this.before = 0; this.upWait = 2; this.#settle(1); this.apply(this.scale); }
+  #settle(seconds) { this.cool = seconds; this.skip = SETTLE; this.avg = 0; this.gpuAvg = 0; }
+  #set(next) {
+    const min = this.tier.minScale; next = Math.max(min, Math.min(1, Math.floor(next / STEP + 1e-6) * STEP));
+    if (next === this.factor) return false; this.factor = next; this.#settle(0.6); this.apply(this.scale); return true;
+  }
+  update(ms, dt) {
+    if (ms > 250) return; // tab was hidden or something loaded
+    this.gpuSeen--; this.sinceUp += dt; this.sinceDown += dt;
+    if (!this.s.dynamicResolution || this.tier.minScale >= 1) { if (this.factor !== 1) this.refresh(); return; }
+    if (this.skip > 0) { this.skip--; return; }
+    this.avg = this.avg ? this.avg * 0.95 + ms * 0.05 : ms; this.cool -= dt; if (this.cool > 0) return;
+    const budget = 1000 / (this.s.targetFps || 120); this.gpuSeen > 0 ? this.#byGpu(budget) : this.#byFrame(budget);
+  }
+  #byGpu(budget) {
+    if (!this.gpuAvg) return; const room = (budget * 0.9) / this.gpuAvg;
+    if (room < 0.97) this.#down(this.factor * Math.max(0.7, Math.sqrt(room)));
+    else if (room > 1.12 && this.factor < 1 && this.sinceDown > this.upWait) this.#up(this.factor * Math.min(1.1, Math.sqrt(room)));
+  }
+  #byFrame(budget) {
+    if (this.before) { // judge the last drop; with vsync it can take a few steps before a frame fits the next interval
+      if (this.avg < this.before * 0.97) this.before = 0;
+      else if (this.probes++ < 4 && this.#set(this.factor * 0.9)) return;
+      else { this.before = 0; this.floorMs = this.avg * 1.1; this.#set(this.origin); return; }
+    }
+    if (this.avg > Math.max(budget * 1.12, this.floorMs)) { const was = this.factor, ms = this.avg; if (this.#down(was * 0.9)) { this.before = ms; this.origin = was; this.probes = 0; } }
+    else if (this.avg < budget * 1.04 && this.factor < 1 && this.sinceDown > this.upWait) this.#up(this.factor * 1.05);
+  }
+  // A rise that had to be taken back soon doubles the wait before the next one, so the picture does not pump.
+  #down(next) { if (this.sinceUp < 6) this.upWait = Math.min(60, this.upWait * 2); const done = this.#set(Math.min(next, this.factor - STEP)); if (done) this.sinceDown = 0; return done; }
+  #up(next) { if (this.#set(Math.max(next, this.factor + STEP))) this.sinceUp = 0; }
 }

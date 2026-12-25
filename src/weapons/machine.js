@@ -89,7 +89,7 @@ export class Machine {
     if (c.ammo === 0) { if (i.firePressed) { this.out.empty(); this.fireBuffer = 0; } if ((i.firePressed || this.sinceShot > 0.25) && c.reserve > 0) this.startReload(); return; }
     while (this.cooldown <= 0 && c.ammo > 0 && this.action === 'idle' && (s.mode === 'auto' ? i.fire || this.fireBuffer > 0 : this.fireBuffer > 0)) {
       this.fireBuffer = 0; c.ammo--; this.cooldown += s.interval; this.sinceShot = 0; this.out.shot(this.shots++); this.bloom = Math.min(s.spread.bloomMax, this.bloom + s.spread.bloom);
-      if (s.cycle && c.ammo > 0) this.begin('cycle', s.cycle, this.marksFor('cycle'));
+      if (s.cycle && c.ammo > 0) this.begin('cycle', s.cycle, this.marksFor(s.action ?? 'bolt'));
     }
   }
 }

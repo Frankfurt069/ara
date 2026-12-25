@@ -20,7 +20,7 @@ export function createNavigation(ai) {
 
   /** Drops waypoints that a straight walk makes useless. */
   function smooth(start, path) {
-    if (path.length < 3 || !nav()?.isFree) return path;
+    if (path.length < 3 || !nav()?.isFree || nav().nearest) return path; // a nav with nearest() straightens by itself
     const out = [];
     let from = start, i = 0;
     while (i < path.length) {
@@ -58,7 +58,8 @@ export function createNavigation(ai) {
         const a = ai.random() * Math.PI * 2, r = min + (max - min) * Math.sqrt(ai.random());
         out.set(centre.x + Math.cos(a) * r, centre.y, centre.z + Math.sin(a) * r);
         if (!ai.ctx.world) return true;
-        const y = n?.heightAt?.(out); out.y = Number.isFinite(y) ? y : n?.isFree ? 0 : centre.y;
+        // Storeys: snap to the floor that is closest in height. The map's nav returns a fresh point or null.
+        if (n?.nearest) { const p = n.nearest(out, 1.2); if (p) { out.copy(p); return true; } continue; }
         if (isFree(out)) return true;
       }
       return false;

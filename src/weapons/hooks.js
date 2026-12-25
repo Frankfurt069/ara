@@ -7,7 +7,7 @@
 //   sway.js     rig.layers.sway     bob, breathing, landing, sprint pose, turn lag, raise/lower
 //   recoil.js   rig.layers.recoil   spring kick, camera kick through ctx.player.addRecoil(pitch, yaw) (angular velocity in rad/s)
 //   reload.js   rig.layers.action, rig.parts.*, rig.hands.*   reload, cycle, inspect, melee.  extra: phases(id, kind) -> [[name, share], ...]
-//   grenade.js  throw animation and projectiles.  on('throw', kind, cookedSeconds)
+//   grenade.js  throw animation and projectiles.  on('throw', kind, cookedSeconds).  extra: mesh(kind) -> Object3D, also used for enemy grenades
 //   arms.js     last: reads rig.hands.r / rig.hands.l world matrices
 // Because layers, parts and hands are reset every frame, a hook only writes its offset and never cleans up.
 // on(name): 'shot'(index) 'empty' 'phase'(name, kind) 'switch'(id) 'melee'(hit) 'throw'(kind, cooked) 'model'(rig, when a GLB replaced a placeholder) 'land'(speed) 'jump' 'reset'
@@ -23,6 +23,8 @@ export async function loadHooks(weapons, ctx) {
   }
   return {
     byName,
+    /** Phase marks from reload.js in ascending order; undefined (data.js defaults) when it has none, throws or returns nonsense. */
+    phases(id, kind) { const h = list.find((x) => x.name === 'reload'); if (!h?.impl.phases || h.off) return undefined; try { const m = h.impl.phases(id, kind); return Array.isArray(m) && m.every((e) => typeof e?.[0] === 'string' && Number.isFinite(e[1])) ? m : undefined; } catch (e) { fail(h, e); return undefined; } },
     update(dt) { for (const h of list) if (!h.off && h.impl.update) try { h.impl.update(dt); } catch (e) { fail(h, e); } },
     on(name, a, b) { for (const h of list) if (!h.off && h.impl.on) try { h.impl.on(name, a, b); } catch (e) { fail(h, e); } },
   };

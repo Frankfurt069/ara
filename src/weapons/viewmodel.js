@@ -14,7 +14,8 @@ export class Viewmodel {
     let parent = this.view; for (const n of LAYERS) { const g = (this.layers[n] = new THREE.Group()); g.name = 'layer_' + n; parent.add(g); parent = g; }
     this.hands = { r: new THREE.Object3D(), l: new THREE.Object3D() }; this.mount = parent; parent.add(this.hands.r, this.hands.l);
     this.sun = new THREE.DirectionalLight(0xffffff, 1); this.sunBase = 0; this.scene.add(this.sun, this.sun.target); this.fill = new THREE.HemisphereLight(0xbfd0dc, 0x4a4238, 0.25); this.scene.add(this.fill);
-    this.flash = new THREE.PointLight(0xffb060, 0, 2.5, 2); this.view.add(this.flash); this.flashT = 0; this.models = new Map(); this.loads = new Map(); this.model = null; this.probeT = 0; this.sunVis = 1; this.sky = 1; this.sunGoal = 1; this.skyGoal = 1; this.upDir = new THREE.Vector3(0, 1, 0); this.v = new THREE.Vector3(); this.q = new THREE.Quaternion();
+    this.flashT = 0; this.flash = null; if (!ctx.fx?.light) { this.flash = new THREE.PointLight(0xffb060, 0, 2.5, 2); this.view.add(this.flash); } // the fx system brings its own viewmodel light
+    this.models = new Map(); this.loads = new Map(); this.model = null; this.probeT = 0; this.sunVis = 1; this.sky = 1; this.sunGoal = 1; this.skyGoal = 1; this.upDir = new THREE.Vector3(0, 1, 0); this.v = new THREE.Vector3(); this.q = new THREE.Quaternion();
     ctx.events.on('resize', ({ w, h }) => { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); });
   }
   get parts() { return this.model.parts; }
@@ -52,8 +53,8 @@ export class Viewmodel {
     const p = this.model.parts; for (const n of NODES) { const o = p[n], r = o.userData.rest; o.position.copy(r.pos); o.quaternion.copy(r.quat); o.scale.copy(r.scale); }
     for (const s of ['r', 'l']) { const h = this.hands[s], l = this.model.local['hand_' + s]; h.position.copy(l.pos); h.quaternion.copy(l.quat); h.userData.pose = 'grip'; }
   }
-  finish(dt) { if (Math.abs(this.camera.fov - this.fov) > 0.01) { this.camera.fov = this.fov; this.camera.updateProjectionMatrix(); } this.flashT = Math.max(0, this.flashT - dt); this.flash.intensity = this.flashT > 0 ? 1.6 * (this.flashT / 0.045) : 0; this.syncLight(dt); }
-  kickFlash(scale) { this.flashT = 0.045 * scale; this.flash.position.copy(this.toView(this.parts.muzzle, this.v)); this.flash.position.z -= 0.06; }
+  finish(dt) { if (Math.abs(this.camera.fov - this.fov) > 0.01) { this.camera.fov = this.fov; this.camera.updateProjectionMatrix(); } if (this.flash) { this.flashT = Math.max(0, this.flashT - dt); this.flash.intensity = 1.6 * (this.flashT / 0.045); } this.syncLight(dt); }
+  kickFlash(scale) { if (!this.flash) return; this.flashT = 0.045 * scale; this.flash.position.copy(this.toView(this.parts.muzzle, this.v)); this.flash.position.z -= 0.06; }
   // Eight times a second: is the eye in the sun, is there a roof? The weapon light follows smoothly.
   syncLight(dt, now = false) {
     const { world, scene, camera } = this.ctx, S = this.scene; if (S.environment !== scene.environment) S.environment = scene.environment; S.environmentRotation.copy(scene.environmentRotation);

@@ -51,12 +51,10 @@ export class FxPass extends Pass {
       if (soft || haze) {
         this.uniforms.uHasSoft.value = soft ? 1 : 0; this.uniforms.uScene.value = haze ? input.texture : null; this.quad.material = haze ? this.bend : this.blend;
         if (haze) { out = output; this.needsSwap = true; } r.setRenderTarget(out); r.render(this.joinScene, this.joinCamera);
-        if (first && haze) { this.uniforms.uScene.value = null; }
       }
       if (sharp) this.draw(r, out, 'sharp', false);
       r.setClearColor(this.clearColor, alpha); r.autoClear = auto; r.shadowMap.autoUpdate = shadow;
     }
-    if (first) c.endWarm();
   }
   dispose() { this.soft.dispose(); this.haze.dispose(); this.blend.dispose(); this.bend.dispose(); }
 }

@@ -1,0 +1,1 @@
+import{t}from"./_weapon-jIZRY2Qa.js";var e=(e,n)=>t(e,n,[`falk7`,`amboss6`],{fallback:`falk7.fire`});export{e as default};

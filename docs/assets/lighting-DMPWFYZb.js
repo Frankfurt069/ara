@@ -1,0 +1,1 @@
+import{Nr as e}from"./three.core-BYoksY3U.js";function t(t,n){return{objects:n.lamps.filter(e=>e.intensity).map(t=>{let n=new e(t.color,t.intensity,26,2);return n.position.set(t.x,t.y-.2,t.z),n}),colliders:[]}}export{t as build};

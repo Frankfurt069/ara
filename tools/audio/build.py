@@ -21,7 +21,7 @@ LIBRARY = RAW / "Robj1925__free-sfx-library/sounds"
 
 # Target loudness in LUFS (K-weighted, loudest 100 ms for one-shots, whole file for beds and music). Peaks stay under PEAK.
 PEAK = -1.0
-TARGET = dict(shot=-9.0, shot_far=-16.0, tail=-20.0, explosion=-8.0, impact=-16.0, whiz=-16.0, casing=-24.0, mechanic=-18.0,
+TARGET = dict(shot=-11.0, shot_far=-16.0, tail=-20.0, explosion=-10.0, impact=-16.0, whiz=-16.0, casing=-24.0, mechanic=-18.0,
               step=-22.0, land=-18.0, cloth=-28.0, voice=-17.0, ui=-20.0, ui_big=-16.0, ambience=-26.0, ambience_event=-22.0, music=-18.0)
 INTEGRATED = {"ambience", "music"}
 
@@ -134,9 +134,11 @@ def loudness(x, window=0.1):
     z = z[L(z) > L(z.mean()) - 10]; return float(L(z.mean()))
 def peak_db(x): return 20 * math.log10(max(1e-9, float(np.abs(signal.resample_poly(x, 4, 1, axis=0)).max())))
 def level(x, kind):
-    """Bring a sound to TARGET[kind]; peaks that go over are limited, twice, because limiting lowers loudness a little."""
+    """Bring a sound to TARGET[kind]; peaks that go over are limited, in rounds, because limiting lowers loudness."""
     w = None if kind in INTEGRATED else 0.1
-    for _ in range(2): x = limit(x * 10 ** ((TARGET[kind] - loudness(x, w)) / 20))
+    for _ in range(3): x = limit(x * 10 ** ((TARGET[kind] - loudness(x, w)) / 20))
+    short = TARGET[kind] - loudness(x, w)
+    if short > 1.5: print(f"note: {short:.1f} dB under the {kind} target; peaks are at the ceiling. Use saturate() or a denser layer first.")
     return x.astype(np.float32)
 def mix(*tracks):
     """mix((signal, gain_db, start_s), ...) -> one signal, stereo if any part is."""

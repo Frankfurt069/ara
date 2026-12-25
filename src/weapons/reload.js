@@ -1,6 +1,6 @@
 // Hook "reload" (specialist: reload). Basic version: tilts the weapon and moves the magazine or bolt. See hooks.js for the interface.
 // Timing and ammo belong to machine.js. Optional extra for exact sound timing: phases(id, kind) -> [[name, share 0..1], ...]
-// kinds: 'tactical' 'empty' 'shellstart' 'shell' 'shellend' 'shellendempty' 'cycle'
+// kinds: 'tactical' 'empty' 'shellstart' 'shell' 'shellend' 'shellendempty' 'pump' 'bolt'. Sounds exist for the names magout magin bolt pump shell; 'eject' throws the case; others are free
 const bell = (p, a, b, c, d) => (p <= a || p >= d ? 0 : p < b ? ease((p - a) / (b - a)) : p < c ? 1 : 1 - ease((p - c) / (d - c))), ease = (x) => x * x * (3 - 2 * x);
 export function create(w) {
   return {

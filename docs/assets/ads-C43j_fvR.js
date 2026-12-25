@@ -1,0 +1,1 @@
+import{ro as e,tr as t}from"./three.core-BYoksY3U.js";function n(n){let r=new e,i=0;return{update(){let e=n.rig,a=n.machine.ads,o=a*a*(3-2*a),s=e.layers.ads,c=n.current.stats.view;i=o,o<=0||(r.copy(e.model.local.aim.pos).negate(),s.position.lerp(r,o),s.rotation.x*=1-o,s.rotation.y*=1-o,s.rotation.z*=1-o,e.fov=t.lerp(c.fov,c.adsFov,o))},get amount(){return i}}}export{n as create};

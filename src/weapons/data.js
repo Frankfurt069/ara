@@ -4,7 +4,7 @@
 //  spread       degrees (cone half angle): hip, ads, move (added at full walk), air, bloom (added per shot), bloomMax, recover (per second)
 //  recoil       pitch/yaw degrees per shot, ads multiplier, pattern = [[yaw,pitch] multipliers] by shot index, last entries repeat
 //  reload       tactical/empty seconds, commit = share of the time at which the ammo counts; or shells:{start,each,end,endEmpty}
-//  cycle        pump or bolt time after a shot, 0 for self-loading
+//  cycle        pump or bolt time after a shot, 0 for self-loading; action 'pump' | 'bolt' names its phases
 //  view         camera space: hip position and rotation (radians), fov (vertical, viewmodel), adsFov, zoom (world fov factor), zoomSens
 //  nodes        fallback node positions in model space when the GLB does not have them
 const nodes = (o) => ({ muzzle: [0, 0.075, -0.6], ejection: [0.03, 0.08, -0.1], hand_r: [0, 0, 0], hand_l: [0, 0.03, -0.3], aim: [0, 0.145, 0.1], magazine: [0, 0.02, -0.12], bolt: [0, 0.08, -0.06], trigger: [0, 0.035, -0.045], ...o });
@@ -22,12 +22,12 @@ export const WEAPONS = {
     reload: { tactical: 1.7, empty: 2.2, commit: 0.68 }, tracerEvery: 3, flash: 'smg', view: view({ hip: [0.1, -0.15, -0.28], zoom: 0.84 }), nodes: nodes({ muzzle: [0, 0.07, -0.36], hand_l: [0, 0.03, -0.21], aim: [0, 0.135, 0.09], magazine: [0, 0.0, -0.14] }), shape: { barrel: 0.14, body: [0.044, 0.07, 0.26], stock: 0.18, mag: [0.022, 0.19, 0.034], guard: 0.14 },
     attachments: ['kompensator', 'schalldaempfer', 'kurzlauf', 'laser', 'grossmagazin'] },
   brecher12: { name: 'Brecher 12', class: 'Schrotflinte', slot: 'primary', mode: 'semi', rpm: 78, damage: 17, head: 1.2, limb: 0.9, pellets: 9, falloff: [[0, 1], [8, 1], [16, 0.55], [30, 0.2]], penetration: 0.05,
-    mag: 7, chamber: 0, reserve: 35, adsTime: 0.24, sprintOut: 0.2, raise: 0.5, lower: 0.28, mobility: 0.98, cycle: 0.52,
+    mag: 7, chamber: 0, reserve: 35, adsTime: 0.24, sprintOut: 0.2, raise: 0.5, lower: 0.28, mobility: 0.98, cycle: 0.52, action: 'pump',
     spread: { hip: 3.4, ads: 2.3, move: 0.5, air: 1, bloom: 0, bloomMax: 0, recover: 5, choke: true }, recoil: { pitch: 2.6, yaw: 0.5, ads: 0.85, pattern: [[0.4, 1]] },
     reload: { shells: { start: 0.42, each: 0.5, end: 0.35, endEmpty: 0.72 }, commit: 0.6 }, tracerEvery: 0, flash: 'shotgun', view: view({ hip: [0.11, -0.165, -0.32] }), nodes: nodes({ muzzle: [0, 0.075, -0.68], hand_l: [0, 0.035, -0.38], aim: [0, 0.125, 0.12] }), shape: { barrel: 0.46, body: [0.046, 0.075, 0.26], stock: 0.28, mag: null, guard: 0.2 },
     attachments: ['choke', 'schalldaempfer', 'kurzlauf', 'laser', 'roehre'] },
   lanze338: { name: 'Lanze 338', class: 'Scharfschützengewehr', slot: 'primary', mode: 'semi', rpm: 50, damage: 110, head: 2, limb: 0.8, pellets: 1, falloff: [[0, 1], [80, 1], [150, 0.9]], penetration: 0.6,
-    mag: 5, chamber: 1, reserve: 30, adsTime: 0.38, sprintOut: 0.28, raise: 0.75, lower: 0.4, mobility: 0.92, cycle: 0.95,
+    mag: 5, chamber: 1, reserve: 30, adsTime: 0.38, sprintOut: 0.28, raise: 0.75, lower: 0.4, mobility: 0.92, cycle: 0.95, action: 'bolt',
     spread: { hip: 5, ads: 0, move: 2, air: 6, bloom: 0, bloomMax: 0, recover: 5 }, recoil: { pitch: 3.2, yaw: 0.4, ads: 1, pattern: [[0.5, 1]] },
     reload: { tactical: 2.6, empty: 3.5, commit: 0.66 }, tracerEvery: 1, flash: 'sniper', view: view({ hip: [0.115, -0.17, -0.34], zoom: 0.24, zoomSens: 0.3, adsFov: 30 }), nodes: nodes({ muzzle: [0, 0.075, -0.88], hand_l: [0, 0.025, -0.34], aim: [0, 0.16, 0.13] }), shape: { barrel: 0.62, body: [0.05, 0.075, 0.36], stock: 0.32, mag: [0.03, 0.08, 0.1], guard: 0.3, scope: true },
     attachments: ['muendungsbremse', 'schalldaempfer', 'langlauf', 'zweibein', 'schnellmagazin'] },
@@ -66,9 +66,9 @@ export const DEFAULT_LOADOUT = ['falk7', 'dorn45'];
 
 // Default phase marks [name, share of the action]; reload.js can replace them through phases(id, kind).
 export const PHASES = {
-  tactical: [['magout', 0.24], ['magin', 0.62]], empty: [['magout', 0.18], ['magin', 0.5], ['boltrelease', 0.78]],
-  shellstart: [], shell: [['shell', 0.55]], shellend: [], shellendempty: [['pumpback', 0.35], ['pumpforward', 0.6]],
-  cycle: [['cycleback', 0.3], ['eject', 0.42], ['cycleforward', 0.62]],
+  tactical: [['magout', 0.24], ['magin', 0.62]], empty: [['magout', 0.18], ['magin', 0.5], ['bolt', 0.78]],
+  shellstart: [], shell: [['shell', 0.55]], shellend: [], shellendempty: [['pump', 0.35], ['forward', 0.6]],
+  pump: [['pump', 0.25], ['eject', 0.4], ['forward', 0.62]], bolt: [['bolt', 0.22], ['eject', 0.42], ['forward', 0.62]],
 };
 
 const copy = (v) => (Array.isArray(v) ? v.map(copy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v);

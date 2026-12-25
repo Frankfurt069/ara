@@ -1,0 +1,556 @@
+{
+ "files": {
+  "textures/Asphalt021/color": [
+   [
+    "textures/Asphalt021/color.webp",
+    2048
+   ]
+  ],
+  "textures/Asphalt021/normal": [
+   [
+    "textures/Asphalt021/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Asphalt021/orm": [
+   [
+    "textures/Asphalt021/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Asphalt023S/color": [
+   [
+    "textures/Asphalt023S/color.webp",
+    2048
+   ]
+  ],
+  "textures/Asphalt023S/normal": [
+   [
+    "textures/Asphalt023S/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Asphalt023S/orm": [
+   [
+    "textures/Asphalt023S/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Asphalt025C/color": [
+   [
+    "textures/Asphalt025C/color.webp",
+    2048
+   ]
+  ],
+  "textures/Asphalt025C/normal": [
+   [
+    "textures/Asphalt025C/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Asphalt025C/orm": [
+   [
+    "textures/Asphalt025C/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Asphalt031/color": [
+   [
+    "textures/Asphalt031/color.webp",
+    2048
+   ]
+  ],
+  "textures/Asphalt031/normal": [
+   [
+    "textures/Asphalt031/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Asphalt031/orm": [
+   [
+    "textures/Asphalt031/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks066/color": [
+   [
+    "textures/Bricks066/color.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks066/normal": [
+   [
+    "textures/Bricks066/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks066/orm": [
+   [
+    "textures/Bricks066/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks097/color": [
+   [
+    "textures/Bricks097/color.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks097/normal": [
+   [
+    "textures/Bricks097/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks097/orm": [
+   [
+    "textures/Bricks097/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks102/color": [
+   [
+    "textures/Bricks102/color.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks102/normal": [
+   [
+    "textures/Bricks102/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks102/orm": [
+   [
+    "textures/Bricks102/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks104/color": [
+   [
+    "textures/Bricks104/color.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks104/normal": [
+   [
+    "textures/Bricks104/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Bricks104/orm": [
+   [
+    "textures/Bricks104/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete012/color": [
+   [
+    "textures/Concrete012/color.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete012/normal": [
+   [
+    "textures/Concrete012/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete012/orm": [
+   [
+    "textures/Concrete012/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete034/color": [
+   [
+    "textures/Concrete034/color.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete034/normal": [
+   [
+    "textures/Concrete034/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete034/orm": [
+   [
+    "textures/Concrete034/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete047A/color": [
+   [
+    "textures/Concrete047A/color.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete047A/normal": [
+   [
+    "textures/Concrete047A/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete047A/orm": [
+   [
+    "textures/Concrete047A/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete048/color": [
+   [
+    "textures/Concrete048/color.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete048/normal": [
+   [
+    "textures/Concrete048/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Concrete048/orm": [
+   [
+    "textures/Concrete048/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Grass004/color": [
+   [
+    "textures/Grass004/color.webp",
+    2048
+   ]
+  ],
+  "textures/Grass004/normal": [
+   [
+    "textures/Grass004/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Grass004/orm": [
+   [
+    "textures/Grass004/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Ground037/color": [
+   [
+    "textures/Ground037/color.webp",
+    2048
+   ]
+  ],
+  "textures/Ground037/normal": [
+   [
+    "textures/Ground037/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Ground037/orm": [
+   [
+    "textures/Ground037/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Ground054/color": [
+   [
+    "textures/Ground054/color.webp",
+    2048
+   ]
+  ],
+  "textures/Ground054/normal": [
+   [
+    "textures/Ground054/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Ground054/orm": [
+   [
+    "textures/Ground054/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Ground103/color": [
+   [
+    "textures/Ground103/color.webp",
+    2048
+   ]
+  ],
+  "textures/Ground103/normal": [
+   [
+    "textures/Ground103/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Ground103/orm": [
+   [
+    "textures/Ground103/orm.webp",
+    2048
+   ]
+  ],
+  "textures/MapRust/color": [
+   [
+    "textures/MapRust/4k/color.webp",
+    4096
+   ],
+   [
+    "textures/MapRust/color.webp",
+    2048
+   ]
+  ],
+  "textures/MapRust/normal": [
+   [
+    "textures/MapRust/4k/normal.webp",
+    4096
+   ],
+   [
+    "textures/MapRust/normal.webp",
+    2048
+   ]
+  ],
+  "textures/MapRust/orm": [
+   [
+    "textures/MapRust/4k/orm.webp",
+    4096
+   ],
+   [
+    "textures/MapRust/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Metal049A/color": [
+   [
+    "textures/Metal049A/color.webp",
+    2048
+   ]
+  ],
+  "textures/Metal049A/normal": [
+   [
+    "textures/Metal049A/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Metal049A/orm": [
+   [
+    "textures/Metal049A/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Metal055A/color": [
+   [
+    "textures/Metal055A/color.webp",
+    2048
+   ]
+  ],
+  "textures/Metal055A/normal": [
+   [
+    "textures/Metal055A/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Metal055A/orm": [
+   [
+    "textures/Metal055A/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Metal063/color": [
+   [
+    "textures/Metal063/color.webp",
+    2048
+   ]
+  ],
+  "textures/Metal063/normal": [
+   [
+    "textures/Metal063/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Metal063/orm": [
+   [
+    "textures/Metal063/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Plaster001/color": [
+   [
+    "textures/Plaster001/color.webp",
+    2048
+   ]
+  ],
+  "textures/Plaster001/normal": [
+   [
+    "textures/Plaster001/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Plaster001/orm": [
+   [
+    "textures/Plaster001/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Plaster002/color": [
+   [
+    "textures/Plaster002/color.webp",
+    2048
+   ]
+  ],
+  "textures/Plaster002/normal": [
+   [
+    "textures/Plaster002/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Plaster002/orm": [
+   [
+    "textures/Plaster002/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Plaster007/color": [
+   [
+    "textures/Plaster007/color.webp",
+    2048
+   ]
+  ],
+  "textures/Plaster007/normal": [
+   [
+    "textures/Plaster007/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Plaster007/orm": [
+   [
+    "textures/Plaster007/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Road001/color": [
+   [
+    "textures/Road001/color.webp",
+    2048
+   ]
+  ],
+  "textures/Road001/normal": [
+   [
+    "textures/Road001/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Road001/orm": [
+   [
+    "textures/Road001/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Rock058/color": [
+   [
+    "textures/Rock058/color.webp",
+    2048
+   ]
+  ],
+  "textures/Rock058/normal": [
+   [
+    "textures/Rock058/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Rock058/orm": [
+   [
+    "textures/Rock058/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Rock063/color": [
+   [
+    "textures/Rock063/color.webp",
+    2048
+   ]
+  ],
+  "textures/Rock063/normal": [
+   [
+    "textures/Rock063/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Rock063/orm": [
+   [
+    "textures/Rock063/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Rock064/color": [
+   [
+    "textures/Rock064/color.webp",
+    2048
+   ]
+  ],
+  "textures/Rock064/normal": [
+   [
+    "textures/Rock064/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Rock064/orm": [
+   [
+    "textures/Rock064/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Wood092/color": [
+   [
+    "textures/Wood092/color.webp",
+    2048
+   ]
+  ],
+  "textures/Wood092/normal": [
+   [
+    "textures/Wood092/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Wood092/orm": [
+   [
+    "textures/Wood092/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Wood094/color": [
+   [
+    "textures/Wood094/color.webp",
+    2048
+   ]
+  ],
+  "textures/Wood094/normal": [
+   [
+    "textures/Wood094/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Wood094/orm": [
+   [
+    "textures/Wood094/orm.webp",
+    2048
+   ]
+  ],
+  "textures/Wood095/color": [
+   [
+    "textures/Wood095/color.webp",
+    2048
+   ]
+  ],
+  "textures/Wood095/normal": [
+   [
+    "textures/Wood095/normal.webp",
+    2048
+   ]
+  ],
+  "textures/Wood095/orm": [
+   [
+    "textures/Wood095/orm.webp",
+    2048
+   ]
+  ]
+ }
+}

@@ -44,7 +44,7 @@ for (let frame = 0; frame < seconds * 60; frame++) {
         shotAt = ai.time + 0.25; dir.subVectors(e.eye, ai.target.eye).normalize(); dir.x += (random() - 0.5) * 0.06; dir.y += (random() - 0.8) * 0.05; dir.z += (random() - 0.5) * 0.06; dir.normalize();
         events.emit('weapon:fire', { weapon: 'falk7', origin: ai.target.eye, dir });
         const h = ai.hitTest(ai.target.eye, dir, world.raycast(ai.target.eye, dir, 100)?.distance ?? 100);
-        if (h) h.enemy.damage(24, { part: h.part, dir: dir.clone(), point: h.point, weapon: 'falk7' });
+        if (h) ai.damage(h.enemy, h.part === 'head' ? 58 : 24, { part: h.part, dir: dir.clone(), point: h.point, weapon: 'falk7' });
       }
     }
   } else if (ai.time > player.back) { player.alive = true; player.health = 100; player.pos.copy(world.spawns.player[0].pos); path = []; }
