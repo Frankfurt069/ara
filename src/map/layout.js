@@ -123,7 +123,7 @@ const props = [
   barrels(-10, -10), barrels(22, 8.5), barrels(-28, 8), barrels(30, 28), barrels(-21, 32), barrels(-37, -11), barrels(41, -26), barrels(9, -6),
   sacks(-6, -5, 0.2, { n: 1 }), pallets(13, -12, -0.2, { n: 3 }), sacks(-23.5, -10.6, 0.3, { n: 2 }), sacks(9, 12.6, -0.1, { n: 2 }), pallets(-15, 31.5, 0.2, { n: 4 }), sacks(23, 25.5, 0.35, { n: 1 }), pallets(-38, 10, -0.3, { n: 3 }),
   crate(-30, -11.5, 0.2), crate(-17, 14, 0.5), crate(-17.1, 14, 0.1, { y: 1.2, size: 0.8 }), crate(10, -8.4, 0.3), crate(29, 8, 0.1), crate(30.5, 8.3, 0.6), crate(33, 18.6, 0.2), crate(6, 23.4, 0.8), crate(-28, 24, 0.3), crate(20, -29, 0.2, { size: 0.9 }),
-  gas(-13.4, -12.4, 1.57), gas(-26, 28.8, 0), gas(15, 12.6, 0.1), drum(-41.6, 22, 1.2), drum(-6.5, 28.5, 0.4), drum(31, -10.5, 0.7),
+  gas(-13.4, -12.4, 1.57), gas(-26, 28.8, 0), gas(15, 12.6, 0.1), drum(-41.6, 22, 1.2), drum(-9.6, 32.9, 0.4), drum(31, -10.5, 0.7),
 ];
 
 // Lamp fixtures: pipes_cables draws them, lighting lights them. kind 'post' stands on the ground, the others hang at y.

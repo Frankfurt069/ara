@@ -1,5 +1,4 @@
-// Protects the player from a lost graphics context: picks a sensible first quality, and offers a stable restart instead of a white page.
-import { saveSettings } from './settings.js';
+// Protects the player from a lost graphics context: picks a sensible first quality and restarts by itself in a simpler form.
 import { trace } from './trace.js';
 const ORDER = ['low', 'medium', 'high', 'ultra'], KEY = 'ara.settings.v1', CRASH = 'ara.gpuLost';
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage can be blocked */ } };
@@ -35,14 +34,19 @@ export function createRenderer(THREE, canvas) {
   noGraphics(reason); throw new Error(`WebGL 2 is not available: ${reason}`);
 }
 export function noGraphics(reason) {
-  const chrome = /Chrome\//.test(navigator.userAgent), address = /Edg\//.test(navigator.userAgent) ? 'edge://restart' : 'chrome://restart';
-  panel('Dein Browser sperrt gerade die 3D-Grafik', chrome ? `Das passiert nach einem Grafikabbruch. Fenster schließen reicht oft nicht, weil der Browser im Hintergrund weiterläuft. Gib ${address} in die Adresszeile ein und drück Enter. Der Browser startet dann richtig neu, deine Tabs kommen zurück.` : 'Beende den Browser vollständig und öffne ihn neu. Hilft das nicht, schalte in den Einstellungen die Hardwarebeschleunigung ein.', `Meldung des Browsers: ${String(reason || 'keine').slice(0, 240)}`, 'Noch einmal versuchen');
-  if (chrome) { const b = document.createElement('button'); b.textContent = `${address} kopieren`; b.style.cssText = 'padding:12px 20px;border:2px solid #a9c0bf;background:none;color:#f2f4f1;font:600 16px system-ui,sans-serif;cursor:pointer'; b.onclick = () => navigator.clipboard?.writeText(address).then(() => { b.textContent = 'Kopiert, jetzt in die Adresszeile einfügen'; }, () => { b.textContent = `Bitte abtippen: ${address}`; }); document.getElementById('ara-safety').append(b); }
+  panel('Dein Browser macht gerade eine Grafikpause', 'Drück die Taste F5. Meist geht es dann sofort weiter. Wenn nicht, warte zwei Minuten und drück noch einmal F5.', `Meldung des Browsers: ${String(reason || 'keine').slice(0, 240)}`);
 }
+// Start levels. Every loss makes the next start one level simpler, without a click:
+//   0 everything   1 no soldier scene in the menu, no GPU timer   2 direct picture without post-processing   3 also without shadows
+// Chrome forgives one loss per site in two minutes. After a second one only F5 (not a reload from the page) opens the site again.
+const START = 'ara.start.v2', TOP = 3, PAUSE = 130000;
+const stored = () => { try { return JSON.parse(read(START)) ?? {}; } catch { return {}; } };
+export function startLevel() { const s = stored(), forced = new URLSearchParams(location.search).get('safe'); if (forced !== null) return Math.max(0, Math.min(TOP, +forced || 0)); return s.level ?? (+(read(CRASH) || 0) > 0 ? 1 : 0); }
 export function guard(ctx, name) {
   ctx.canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault(); ctx.renderer.setAnimationLoop(null); const was = ctx.settings.quality, next = ORDER[Math.max(0, ORDER.indexOf(was) - 1)];
-    ctx.settings.quality = next; saveSettings(ctx.settings); write(CRASH, String(+(read(CRASH) || 0) + 1)); ctx.graphicsLost = true;
-    const c = ctx.canvas; panel('Die Grafik wurde unterbrochen', 'Dein Browser hat die 3D-Grafik beendet. Mach bitte einen Screenshot von dieser Seite: Der kleine Text unten zeigt, welcher Schritt schuld war. Beim Neustart prüft ARA jeden Schritt einzeln und überspringt den schuldigen. Das Laden dauert dann länger.', `Grafikkarte: ${name} | Stufe: ${was} → ${next} | Bild: ${c.width}×${c.height} | Zustand: ${ctx.state}, ${ctx.time.toFixed(1)} s | ${ctx.renderer.recorder?.report() ?? ''}`, 'Stabil neu starten');
+    e.preventDefault(); ctx.renderer.setAnimationLoop(null); ctx.graphicsLost = true; const s = stored(), now = Date.now(), again = now - (s.at ?? 0) < PAUSE, level = Math.min(TOP, ctx.safeLevel + 1); write(START, JSON.stringify({ level, at: now }));
+    const c = ctx.canvas, detail = `${name} | Stufe ${ctx.settings.quality}, Start ${ctx.safeLevel} → ${level} | ${c.width}×${c.height} | ${ctx.state}, ${ctx.time.toFixed(1)} s | ${ctx.renderer.recorder?.report() ?? ''} | ${/(?:Chrome|Firefox|Version)\/[\d.]+/.exec(navigator.userAgent)?.[0] ?? ''}`;
+    if (again) panel('Bitte drück F5', 'Die Grafik ist noch einmal ausgefallen. Mit F5 startet ARA in einer einfacheren Darstellung.', detail);
+    else { panel('ARA startet neu', 'Die Grafik ist kurz ausgefallen. ARA startet gleich von selbst in einer einfacheren Darstellung.', detail); setTimeout(() => location.reload(), 4000); }
   });
 }

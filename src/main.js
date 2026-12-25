@@ -3,7 +3,7 @@ import { Events } from './core/events.js';
 import { Input } from './core/input.js';
 import { loadSettings } from './core/settings.js';
 import { DynamicResolution } from './core/dynamicResolution.js';
-import { createRenderer, firstQuality, gpuName, guard } from './core/safety.js';
+import { createRenderer, firstQuality, gpuName, guard, startLevel } from './core/safety.js';
 
 // Order matters: a system may use everything created before it. A system that is missing or fails is reported and skipped.
 const SYSTEMS = [
@@ -20,7 +20,7 @@ const settings = loadSettings(), gpu = gpuName(renderer.getContext());
 firstQuality(settings, gpu);
 const ctx = { THREE, renderer, canvas, uiRoot: document.getElementById('ui'), settings, events: new Events(), input: new Input(canvas),
   scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(settings.fov, 1, 0.05, 600), time: 0, dt: 0, state: 'loading', errors: [], params: new URLSearchParams(location.search) };
-window.__ARA = ctx; ctx.gpu = gpu; guard(ctx, gpu);
+window.__ARA = ctx; ctx.gpu = gpu; ctx.safeLevel = startLevel(); if (ctx.safeLevel > 2) renderer.shadowMap.enabled = false; guard(ctx, gpu);
 const resize = () => { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, settings.maxPixelRatio) * dyn.scale); renderer.setSize(w, h, false); ctx.camera.aspect = w / h; ctx.camera.updateProjectionMatrix(); ctx.events.emit('resize', { w, h, scale: dyn.scale }); };
 const dyn = (ctx.dynres = new DynamicResolution(settings, () => resize()));
 addEventListener('resize', resize); resize();

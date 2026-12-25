@@ -7,9 +7,9 @@ import { defaultSlots, sceneSlots } from './render/defaultPasses.js';
 // ctx.render: owns the picture. Specialist files are listed in hooks.js, picture passes in render/pipeline.js, numbers in tiers.js.
 const WAIT_FOR_TEXTURES = 60000;
 export async function create(ctx) {
-  const { renderer, scene, camera, settings, events } = ctx, hooks = new Hooks(ctx), pipeline = new Pipeline(renderer), gpu = new GpuTimer(renderer);
+  const { renderer, scene, camera, settings, events } = ctx, hooks = new Hooks(ctx), pipeline = new Pipeline(renderer), gpu = new GpuTimer(renderer, ctx.safeLevel > 0);
   renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoft no longer exists in three
-  ctx.tier = tierOf(settings); let basics = null, broken = 0;
+  ctx.tier = tierOf(settings); let basics = null, broken = ctx.safeLevel > 1 ? 2 : 0;
   const render = { pipeline, composer: pipeline.composer, gpu, hooks, tier: ctx.tier, update };
   const plain = () => { basics = defaultSlots(pipeline, ctx, render.tier); };
 
@@ -34,8 +34,10 @@ export async function create(ctx) {
   }
   // A failing pass costs effects, never the picture: first the default passes, then the bare scene.
   function draw(dt) {
+    if (broken < 2 && renderer.recorder?.bad.some((n) => /EffectMaterial|N8AO|Luminance|sampling/i.test(n))) broken = 2; // a rejected picture pass would leave the screen black
     if (broken < 2) try { pipeline.render(dt); return; } catch (e) { hooks.report('pipeline', `render${broken}`, e); if (++broken === 1) try { plain(); } catch { broken = 2; } }
     renderer.setRenderTarget(null); renderer.toneMapping = THREE.AgXToneMapping; renderer.autoClear = true; renderer.render(scene, camera);
+    const w = ctx.weapons; if (w?.viewmodelScene && w.viewmodelCamera && !w.hidden) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(w.viewmodelScene, w.viewmodelCamera); renderer.autoClear = true; }
   }
   return render;
 }

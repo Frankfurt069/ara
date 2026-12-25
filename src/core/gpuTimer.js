@@ -1,8 +1,8 @@
 // GPU time of a frame through EXT_disjoint_timer_query_webgl2. Results arrive a few frames late; nothing waits for them.
 const RING = 6;
 export class GpuTimer {
-  constructor(renderer) {
-    this.gl = renderer.getContext(); this.ext = this.gl.getExtension('EXT_disjoint_timer_query_webgl2'); this.ms = 0; this.open = false; this.head = 0; this.tail = 0;
+  constructor(renderer, off = false) {
+    this.gl = renderer.getContext(); this.ext = off ? null : this.gl.getExtension('EXT_disjoint_timer_query_webgl2'); this.ms = 0; this.open = false; this.head = 0; this.tail = 0;
     this.queries = this.ext ? Array.from({ length: RING }, () => this.gl.createQuery()) : [];
   }
   get available() { return !!this.ext; }

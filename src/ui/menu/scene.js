@@ -60,7 +60,7 @@ export function createScene(ui) {
     floor ??= createWetFloor({ x0: -23.6, x1: -15.2, z0: -14.4, z1: -8.25, y: FLOOR + 0.004, pool: [-19.9, -10.7] }, [w, h]); floor.getRenderTarget().setSize(w, h); ctx.scene.add(floor);
   }
   function show() {
-    if (shown) return; shown = true; t = 0; pose.at = -3.5; pose.i = 0;
+    if (shown || ctx.safeLevel > 0) return; shown = true; t = 0; pose.at = -3.5; pose.i = 0;
     sun.copy(sunDir()); quiet('people', people); quiet('air', air); quiet('floor', ground); ui.backdrop.use(view);
   }
   /** Takes everything out of the level. Material copies and the floor shader stay, so coming back does not compile them again; their big buffers go. */
@@ -94,7 +94,7 @@ export function createScene(ui) {
     }
     if (studio) studio.uniforms.studioSun.value.copy(sun).transformDirection(cam.matrixWorldInverse);
     if (passes) { passes.air.set('airDensity', tune.air); passes.air.set('airMist', tune.mist); passes.air.set('airShade', tune.shade); if (passes.dof) { const d = eye.distanceTo(head) - 0.08; passes.dof.cocMaterial.focusDistance = d; passes.dof.cocMaterial.focusRange = tune.focusRange; passes.dof.bokehScale = tune.bokeh * (1 + cover * 0.6); } }
-    if (dust) { dust.material.uniforms.uTime.value = t + 60; dust.material.uniforms.uH.value = ctx.renderer.domElement.height; }
+    if (dust) { dust.material.uniforms.uTime.value = t + 60; dust.material.uniforms.uH.value = ctx.renderer.domElement.height; dust.material.uniforms.uAspect.value = cam.aspect; }
     if (floor?.parent) floor.material.uniforms.uTime.value = calm ? 0 : t;
     if (tierName && ctx.tier?.name !== tierName) { const at = t; hide(); show(); t = at; } // other textures
   } };

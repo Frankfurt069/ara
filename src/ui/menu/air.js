@@ -19,12 +19,13 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   float a0 = 0., b0 = far; slab(airEye.x, ray.x, airBox0.x, airBox1.x, a0, b0); slab(airEye.y, ray.y, airBox0.y, airBox1.y, a0, b0); slab(airEye.z, ray.z, airBox0.z, airBox1.z, a0, b0);
   float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), sum = 0., lit = 0.;
   vec3 P = airEye + ray * far; vec4 Q = vec4(P, 1.);
+  // No break, continue or return in here: Microsoft's shader compiler can reject early exits, and that ends the whole 3D context.
   for (int i = 0; i < AIR_MAX; i++) {
-    if (i >= airCount) break; float a = a0, b = b0; vec4 U = airU[i], V = airV[i], W = airW[i]; vec2 in2 = smoothstep(vec2(-.02), vec2(.06), 1. - abs(vec2(dot(U, Q), dot(V, Q)))); lit = max(lit, in2.x * in2.y);
-    slab(dot(U.xyz, airEye) + U.w, dot(U.xyz, ray), -1., 1., a, b); slab(dot(V.xyz, airEye) + V.w, dot(V.xyz, ray), -1., 1., a, b); if (b <= a) continue;
-    float len = b - a, part = 0.;
+    float on = step(float(i) + .5, float(airCount)); float a = a0, b = b0; vec4 U = airU[i], V = airV[i], W = airW[i]; vec2 in2 = smoothstep(vec2(-.02), vec2(.06), 1. - abs(vec2(dot(U, Q), dot(V, Q)))); lit = max(lit, in2.x * in2.y * on);
+    slab(dot(U.xyz, airEye) + U.w, dot(U.xyz, ray), -1., 1., a, b); slab(dot(V.xyz, airEye) + V.w, dot(V.xyz, ray), -1., 1., a, b);
+    float len = max(b - a, 0.) * on, part = 0.; a = clamp(a, 0., far); // a missed opening gives a huge a, and exp() below would overflow
     for (int s = 0; s < 4; s++) { vec3 p = airEye + ray * (a + len * (float(s) + jitter) / 4.); vec4 q = vec4(p, 1.);
-      vec2 e = 1. - abs(vec2(dot(U, q), dot(V, q))); float k = dot(W, q); vec2 w = airSoft[i].xy * (.35 + k * .16); vec2 g = smoothstep(vec2(0.), w, e); part += g.x * g.y * airHaze(p) * exp(-k * .045); }
+      vec2 e = 1. - abs(vec2(dot(U, q), dot(V, q))); float k = dot(W, q); vec2 w = max(airSoft[i].xy * (.35 + k * .16), vec2(1e-4)); vec2 g = smoothstep(vec2(0.), w, e); part += g.x * g.y * airHaze(p) * exp(-k * .045); }
     sum += part * .25 * len;
   }
   // Daylight reaches the room mostly through the gate, so surfaces fall off into the dark with their distance to it.
@@ -65,15 +66,16 @@ export class AirEffect extends Effect {
 export function createDust(o, sun, box, count = 700) {
   const p = planes(o, sun), pos = new Float32Array(count * 3), seed = new Float32Array(count * 2); let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < count; i++) { for (let k = 0; k < 3; k++) pos[i * 3 + k] = rnd(); seed[i * 2] = rnd(); seed[i * 2 + 1] = rnd(); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('seed', new THREE.BufferAttribute(seed, 2));
+  // Quads instead of gl.POINTS, which Direct3D 11 has to imitate with a geometry shader.
+  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('place', new THREE.InstancedBufferAttribute(pos, 3)); g.setAttribute('seed', new THREE.InstancedBufferAttribute(seed, 2)); g.instanceCount = count;
   const size = new THREE.Vector3().subVectors(new THREE.Vector3(...box[1]), new THREE.Vector3(...box[0]));
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false,
-    uniforms: { uTime: { value: 0 }, uMin: { value: new THREE.Vector3(...box[0]) }, uSize: { value: size }, uU: { value: p.u }, uV: { value: p.v }, uH: { value: 1080 }, uColor: { value: new THREE.Color(1, 0.82, 0.6).multiplyScalar(5) } },
-    vertexShader: /* glsl */`attribute vec2 seed; uniform float uTime, uH; uniform vec3 uMin, uSize; uniform vec4 uU, uV; varying float vA;
-void main(){ float s = seed.x * 6.283; vec3 q = position * uSize + vec3(sin(uTime * .13 + s) * .5 + uTime * .035, sin(uTime * .21 + s * 2.) * .22 - uTime * (.012 + seed.y * .02), cos(uTime * .17 + s) * .4);
+    uniforms: { uTime: { value: 0 }, uMin: { value: new THREE.Vector3(...box[0]) }, uSize: { value: size }, uU: { value: p.u }, uV: { value: p.v }, uH: { value: 1080 }, uAspect: { value: 16 / 9 }, uColor: { value: new THREE.Color(1, 0.82, 0.6).multiplyScalar(5) } },
+    vertexShader: /* glsl */`attribute vec2 seed; attribute vec3 place; varying vec2 vP; uniform float uTime, uH, uAspect; uniform vec3 uMin, uSize; uniform vec4 uU, uV; varying float vA;
+void main(){ float s = seed.x * 6.283; vec3 q = place * uSize + vec3(sin(uTime * .13 + s) * .5 + uTime * .035, sin(uTime * .21 + s * 2.) * .22 - uTime * (.012 + seed.y * .02), cos(uTime * .17 + s) * .4);
   q = uMin + mod(q, uSize); vec4 h = vec4(q, 1.); vec2 e = 1. - abs(vec2(dot(uU, h), dot(uV, h))); float lit = smoothstep(0., .1, e.x) * smoothstep(0., .1, e.y);
   vec4 mv = viewMatrix * h; float d = -mv.z, px = (.0022 + seed.y * .0034) * uH * projectionMatrix[1][1] * .5 / max(d, .1); gl_Position = projectionMatrix * mv;
-  float grow = max(px, 1.6 * uH / 1080.); vA = lit * min(1., px * px / (grow * grow)) * (.55 + .45 * sin(uTime * (.8 + seed.y) + s * 3.)) * smoothstep(.5, 1.6, d); gl_PointSize = grow; }`,
-    fragmentShader: 'uniform vec3 uColor; varying float vA; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1., .1, d) * vA; if (a < .004) discard; gl_FragColor = vec4(uColor * a, a); }' });
-  const points = new THREE.Points(g, m); points.frustumCulled = false; points.name = 'menu dust'; return points;
+  float grow = max(px, 1.6 * uH / 1080.); vA = lit * min(1., px * px / (grow * grow)) * (.55 + .45 * sin(uTime * (.8 + seed.y) + s * 3.)) * smoothstep(.5, 1.6, d); vP = position.xy; gl_Position.xy += position.xy * grow / vec2(uH * uAspect, uH) * gl_Position.w; }`,
+    fragmentShader: 'uniform vec3 uColor; varying float vA; varying vec2 vP; void main(){ float d = length(vP); float a = smoothstep(1., .1, d) * vA; if (a < .004) discard; gl_FragColor = vec4(uColor * a, a); }' });
+  const points = new THREE.Mesh(g, m); points.frustumCulled = false; points.name = 'menu dust'; return points;
 }
