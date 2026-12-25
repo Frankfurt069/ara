@@ -1,0 +1,214 @@
+{
+ "part": "ui",
+ "sounds": {
+  "ui.hover": {
+   "bus": "ui",
+   "load": "boot",
+   "gain": 1,
+   "gainVar": 1,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "max": 2,
+   "minGap": 0.035,
+   "files": [
+    "ui/hover_1.ogg",
+    "ui/hover_2.ogg",
+    "ui/hover_3.ogg",
+    "ui/hover_4.ogg"
+   ]
+  },
+  "ui.click": {
+   "bus": "ui",
+   "load": "boot",
+   "gain": 1,
+   "gainVar": 0.5,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "max": 2,
+   "minGap": 0.04,
+   "files": [
+    "ui/click_1.ogg",
+    "ui/click_2.ogg",
+    "ui/click_3.ogg"
+   ]
+  },
+  "ui.back": {
+   "bus": "ui",
+   "load": "boot",
+   "gain": 0,
+   "gainVar": 0.5,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "max": 2,
+   "minGap": 0.04,
+   "files": [
+    "ui/back_1.ogg",
+    "ui/back_2.ogg"
+   ]
+  },
+  "ui.open": {
+   "bus": "ui",
+   "load": "boot",
+   "gain": 1,
+   "max": 1,
+   "minGap": 0.08,
+   "files": [
+    "ui/open_1.ogg"
+   ]
+  },
+  "ui.error": {
+   "bus": "ui",
+   "load": "boot",
+   "gain": 1,
+   "max": 1,
+   "minGap": 0.1,
+   "files": [
+    "ui/error_1.ogg"
+   ]
+  },
+  "ui.hitmarker": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 8,
+   "gainVar": 0.7,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "max": 3,
+   "minGap": 0.03,
+   "priority": 90,
+   "files": [
+    "ui/hitmarker_1.ogg",
+    "ui/hitmarker_2.ogg",
+    "ui/hitmarker_3.ogg",
+    "ui/hitmarker_4.ogg",
+    "ui/hitmarker_5.ogg"
+   ]
+  },
+  "ui.headshot": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 9,
+   "gainVar": 0.5,
+   "rate": [
+    0.995,
+    1.005
+   ],
+   "max": 2,
+   "minGap": 0.03,
+   "priority": 92,
+   "files": [
+    "ui/headshot_1.ogg",
+    "ui/headshot_2.ogg",
+    "ui/headshot_3.ogg",
+    "ui/headshot_4.ogg"
+   ]
+  },
+  "ui.kill": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 9,
+   "gainVar": 0.5,
+   "rate": [
+    0.99,
+    1.01
+   ],
+   "max": 2,
+   "minGap": 0.05,
+   "priority": 94,
+   "files": [
+    "ui/kill_1.ogg",
+    "ui/kill_2.ogg",
+    "ui/kill_3.ogg",
+    "ui/kill_4.ogg"
+   ]
+  },
+  "ui.kill_head": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 9,
+   "rate": [
+    0.995,
+    1.005
+   ],
+   "max": 2,
+   "minGap": 0.05,
+   "priority": 95,
+   "files": [
+    "ui/kill_head_1.ogg",
+    "ui/kill_head_2.ogg"
+   ]
+  },
+  "ui.tick": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 2,
+   "max": 2,
+   "files": [
+    "ui/tick_1.ogg"
+   ]
+  },
+  "ui.round_start": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 4,
+   "max": 1,
+   "minGap": 1,
+   "priority": 96,
+   "files": [
+    "ui/round_start_1.ogg"
+   ]
+  },
+  "ui.round_alarm": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 4,
+   "max": 1,
+   "minGap": 1,
+   "priority": 96,
+   "files": [
+    "ui/round_alarm_1.ogg"
+   ]
+  },
+  "ui.round_end": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 3,
+   "max": 1,
+   "minGap": 1,
+   "priority": 96,
+   "files": [
+    "ui/round_end_1.ogg"
+   ]
+  },
+  "ui.flawless": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 4,
+   "max": 1,
+   "minGap": 1,
+   "priority": 95,
+   "files": [
+    "ui/flawless_1.ogg"
+   ]
+  },
+  "ui.match_end": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 4,
+   "max": 1,
+   "minGap": 1,
+   "priority": 96,
+   "files": [
+    "ui/match_end_1.ogg"
+   ]
+  }
+ }
+}

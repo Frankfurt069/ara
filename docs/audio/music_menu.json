@@ -1,0 +1,16 @@
+{
+ "part": "music_menu",
+ "sounds": {
+  "music.menu": {
+   "bus": "music",
+   "gain": 0,
+   "load": "lazy",
+   "loop": true,
+   "loopStart": 0,
+   "loopEnd": 90,
+   "files": [
+    "music_menu/theme.ogg"
+   ]
+  }
+ }
+}

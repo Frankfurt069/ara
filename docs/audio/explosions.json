@@ -1,0 +1,436 @@
+{
+ "part": "explosions",
+ "sounds": {
+  "explosion": {
+   "bus": "explosions",
+   "near": 9,
+   "far": 420,
+   "rolloff": 0.5,
+   "gain": 1,
+   "gainVar": 0.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "reverb": 0.35,
+   "priority": 96,
+   "max": 4,
+   "minGap": 0.04,
+   "layers": [
+    {
+     "name": "close",
+     "range": [
+      0,
+      0,
+      24,
+      42
+     ],
+     "files": [
+      "explosions/close_1.ogg",
+      "explosions/close_2.ogg",
+      "explosions/close_3.ogg",
+      "explosions/close_4.ogg",
+      "explosions/close_5.ogg",
+      "explosions/close_6.ogg"
+     ]
+    },
+    {
+     "name": "mid",
+     "range": [
+      24,
+      42,
+      58,
+      84
+     ],
+     "files": [
+      "explosions/mid_1.ogg",
+      "explosions/mid_2.ogg",
+      "explosions/mid_3.ogg",
+      "explosions/mid_4.ogg",
+      "explosions/mid_5.ogg"
+     ]
+    },
+    {
+     "name": "far",
+     "gain": 3.5,
+     "range": [
+      58,
+      84,
+      400,
+      420
+     ],
+     "files": [
+      "explosions/far_1.ogg",
+      "explosions/far_2.ogg",
+      "explosions/far_3.ogg",
+      "explosions/far_4.ogg",
+      "explosions/far_5.ogg"
+     ]
+    }
+   ]
+  },
+  "explosion.shock": {
+   "bus": "explosions",
+   "gain": -3,
+   "gainVar": 0.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "reverb": 0,
+   "priority": 95,
+   "max": 2,
+   "files": [
+    "explosions/shock_1.ogg",
+    "explosions/shock_2.ogg",
+    "explosions/shock_3.ogg",
+    "explosions/shock_4.ogg",
+    "explosions/shock_5.ogg"
+   ]
+  },
+  "explosion.tail": {
+   "bus": "explosions",
+   "gain": 0,
+   "gainVar": 0.5,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0,
+   "priority": 88,
+   "max": 3,
+   "layers": [
+    {
+     "name": "yard",
+     "place": "outdoor",
+     "files": [
+      "explosions/tail_out_1.ogg",
+      "explosions/tail_out_2.ogg",
+      "explosions/tail_out_3.ogg",
+      "explosions/tail_out_4.ogg"
+     ]
+    },
+    {
+     "name": "hall",
+     "place": "indoor",
+     "files": [
+      "explosions/tail_in_1.ogg",
+      "explosions/tail_in_2.ogg",
+      "explosions/tail_in_3.ogg"
+     ]
+    }
+   ]
+  },
+  "explosion.debris": {
+   "bus": "explosions",
+   "near": 6,
+   "far": 60,
+   "rolloff": 0.8,
+   "gain": 0,
+   "gainVar": 1,
+   "rate": [
+    0.93,
+    1.07
+   ],
+   "reverb": 0.25,
+   "priority": 60,
+   "max": 3,
+   "files": [
+    "explosions/debris_stone_1.ogg",
+    "explosions/debris_stone_2.ogg",
+    "explosions/debris_stone_3.ogg",
+    "explosions/debris_stone_4.ogg",
+    "explosions/debris_stone_5.ogg"
+   ]
+  },
+  "explosion.debris.metal": {
+   "bus": "explosions",
+   "near": 6,
+   "far": 60,
+   "rolloff": 0.8,
+   "gain": 0,
+   "gainVar": 1,
+   "rate": [
+    0.93,
+    1.07
+   ],
+   "reverb": 0.25,
+   "priority": 60,
+   "max": 3,
+   "files": [
+    "explosions/debris_metal_1.ogg",
+    "explosions/debris_metal_2.ogg",
+    "explosions/debris_metal_3.ogg"
+   ]
+  },
+  "explosion.debris.wood": {
+   "bus": "explosions",
+   "near": 6,
+   "far": 60,
+   "rolloff": 0.8,
+   "gain": 0,
+   "gainVar": 1,
+   "rate": [
+    0.93,
+    1.07
+   ],
+   "reverb": 0.25,
+   "priority": 60,
+   "max": 3,
+   "files": [
+    "explosions/debris_wood_1.ogg",
+    "explosions/debris_wood_2.ogg",
+    "explosions/debris_wood_3.ogg"
+   ]
+  },
+  "explosion.bit.stone": {
+   "bus": "impacts",
+   "near": 2.5,
+   "far": 45,
+   "rolloff": 0.9,
+   "gain": 3,
+   "gainVar": 3,
+   "rate": [
+    0.86,
+    1.14
+   ],
+   "reverb": 0.3,
+   "priority": 45,
+   "max": 6,
+   "travel": true,
+   "minGap": 0,
+   "files": [
+    "explosions/bit_stone_1.ogg",
+    "explosions/bit_stone_2.ogg",
+    "explosions/bit_stone_3.ogg",
+    "explosions/bit_stone_4.ogg",
+    "explosions/bit_stone_5.ogg",
+    "explosions/bit_stone_6.ogg"
+   ]
+  },
+  "explosion.bit.metal": {
+   "bus": "impacts",
+   "near": 2.5,
+   "far": 45,
+   "rolloff": 0.9,
+   "gain": 3,
+   "gainVar": 3,
+   "rate": [
+    0.86,
+    1.14
+   ],
+   "reverb": 0.3,
+   "priority": 45,
+   "max": 6,
+   "travel": true,
+   "minGap": 0,
+   "files": [
+    "explosions/bit_metal_1.ogg",
+    "explosions/bit_metal_2.ogg",
+    "explosions/bit_metal_3.ogg",
+    "explosions/bit_metal_4.ogg",
+    "explosions/bit_metal_5.ogg",
+    "explosions/bit_metal_6.ogg"
+   ]
+  },
+  "explosion.bit.glass": {
+   "bus": "impacts",
+   "near": 2.5,
+   "far": 45,
+   "rolloff": 0.9,
+   "gain": 3,
+   "gainVar": 3,
+   "rate": [
+    0.86,
+    1.14
+   ],
+   "reverb": 0.3,
+   "priority": 45,
+   "max": 6,
+   "travel": true,
+   "minGap": 0,
+   "files": [
+    "explosions/bit_glass_1.ogg",
+    "explosions/bit_glass_2.ogg",
+    "explosions/bit_glass_3.ogg",
+    "explosions/bit_glass_4.ogg"
+   ]
+  },
+  "explosion.bit.wood": {
+   "bus": "impacts",
+   "near": 2.5,
+   "far": 45,
+   "rolloff": 0.9,
+   "gain": 3,
+   "gainVar": 3,
+   "rate": [
+    0.86,
+    1.14
+   ],
+   "reverb": 0.3,
+   "priority": 45,
+   "max": 6,
+   "travel": true,
+   "minGap": 0,
+   "files": [
+    "explosions/bit_wood_1.ogg",
+    "explosions/bit_wood_2.ogg",
+    "explosions/bit_wood_3.ogg",
+    "explosions/bit_wood_4.ogg"
+   ]
+  },
+  "explosion.water": {
+   "bus": "explosions",
+   "near": 9,
+   "far": 300,
+   "rolloff": 0.6,
+   "gain": 0,
+   "gainVar": 0.5,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "reverb": 0.3,
+   "max": 3,
+   "files": [
+    "explosions/water_1.ogg",
+    "explosions/water_2.ogg",
+    "explosions/water_3.ogg"
+   ]
+  },
+  "ear.ring": {
+   "bus": "ui",
+   "gain": 8,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "reverb": 0,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "explosions/ring_1.ogg",
+    "explosions/ring_2.ogg"
+   ]
+  },
+  "smoke.hiss": {
+   "bus": "impacts",
+   "near": 3.5,
+   "far": 55,
+   "rolloff": 0.9,
+   "gain": -1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.25,
+   "priority": 62,
+   "max": 4,
+   "files": [
+    "explosions/smoke_1.ogg",
+    "explosions/smoke_2.ogg"
+   ]
+  },
+  "grenade.bounce": {
+   "bus": "impacts",
+   "near": 2.5,
+   "far": 45,
+   "rolloff": 0.8,
+   "gain": 4,
+   "gainVar": 1,
+   "rate": [
+    0.94,
+    1.06
+   ],
+   "priority": 75,
+   "max": 4,
+   "files": [
+    "explosions/bounce_concrete_1.ogg",
+    "explosions/bounce_concrete_2.ogg",
+    "explosions/bounce_concrete_3.ogg",
+    "explosions/bounce_concrete_4.ogg",
+    "explosions/bounce_concrete_5.ogg"
+   ]
+  },
+  "grenade.bounce.metal": {
+   "bus": "impacts",
+   "near": 2.5,
+   "far": 45,
+   "rolloff": 0.8,
+   "gain": 4,
+   "gainVar": 1,
+   "rate": [
+    0.94,
+    1.06
+   ],
+   "priority": 75,
+   "max": 4,
+   "files": [
+    "explosions/bounce_metal_1.ogg",
+    "explosions/bounce_metal_2.ogg",
+    "explosions/bounce_metal_3.ogg",
+    "explosions/bounce_metal_4.ogg",
+    "explosions/bounce_metal_5.ogg"
+   ]
+  },
+  "grenade.bounce.wood": {
+   "bus": "impacts",
+   "near": 2.5,
+   "far": 45,
+   "rolloff": 0.8,
+   "gain": 4,
+   "gainVar": 1,
+   "rate": [
+    0.94,
+    1.06
+   ],
+   "priority": 75,
+   "max": 4,
+   "files": [
+    "explosions/bounce_wood_1.ogg",
+    "explosions/bounce_wood_2.ogg",
+    "explosions/bounce_wood_3.ogg",
+    "explosions/bounce_wood_4.ogg"
+   ]
+  },
+  "grenade.bounce.dirt": {
+   "bus": "impacts",
+   "near": 2.5,
+   "far": 45,
+   "rolloff": 0.8,
+   "gain": 4,
+   "gainVar": 1,
+   "rate": [
+    0.94,
+    1.06
+   ],
+   "priority": 75,
+   "max": 4,
+   "files": [
+    "explosions/bounce_dirt_1.ogg",
+    "explosions/bounce_dirt_2.ogg",
+    "explosions/bounce_dirt_3.ogg",
+    "explosions/bounce_dirt_4.ogg"
+   ]
+  },
+  "grenade.bounce.water": {
+   "bus": "impacts",
+   "near": 2.5,
+   "far": 45,
+   "rolloff": 0.8,
+   "gain": 4,
+   "gainVar": 1,
+   "rate": [
+    0.94,
+    1.06
+   ],
+   "priority": 75,
+   "max": 4,
+   "files": [
+    "explosions/bounce_water_1.ogg",
+    "explosions/bounce_water_2.ogg",
+    "explosions/bounce_water_3.ogg"
+   ]
+  }
+ }
+}

@@ -1,0 +1,1884 @@
+{
+ "part": "footsteps",
+ "sounds": {
+  "step.concrete.walk": {
+   "bus": "foley",
+   "gainVar": 1.2,
+   "rate": [
+    0.95,
+    1.06
+   ],
+   "near": 2,
+   "far": 26,
+   "reverb": 0.3,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/concrete_walk_1.ogg",
+      "footsteps/concrete_walk_2.ogg",
+      "footsteps/concrete_walk_3.ogg",
+      "footsteps/concrete_walk_4.ogg",
+      "footsteps/concrete_walk_5.ogg",
+      "footsteps/concrete_walk_6.ogg",
+      "footsteps/concrete_walk_7.ogg",
+      "footsteps/concrete_walk_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 6,
+     "files": [
+      "footsteps/concrete_walk_1.ogg",
+      "footsteps/concrete_walk_2.ogg",
+      "footsteps/concrete_walk_3.ogg",
+      "footsteps/concrete_walk_4.ogg",
+      "footsteps/concrete_walk_5.ogg",
+      "footsteps/concrete_walk_6.ogg",
+      "footsteps/concrete_walk_7.ogg",
+      "footsteps/concrete_walk_8.ogg"
+     ]
+    }
+   ],
+   "load": "boot"
+  },
+  "step.concrete.sprint": {
+   "bus": "foley",
+   "gainVar": 1.0,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.35,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/concrete_sprint_1.ogg",
+      "footsteps/concrete_sprint_2.ogg",
+      "footsteps/concrete_sprint_3.ogg",
+      "footsteps/concrete_sprint_4.ogg",
+      "footsteps/concrete_sprint_5.ogg",
+      "footsteps/concrete_sprint_6.ogg",
+      "footsteps/concrete_sprint_7.ogg",
+      "footsteps/concrete_sprint_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 5,
+     "files": [
+      "footsteps/concrete_sprint_1.ogg",
+      "footsteps/concrete_sprint_2.ogg",
+      "footsteps/concrete_sprint_3.ogg",
+      "footsteps/concrete_sprint_4.ogg",
+      "footsteps/concrete_sprint_5.ogg",
+      "footsteps/concrete_sprint_6.ogg",
+      "footsteps/concrete_sprint_7.ogg",
+      "footsteps/concrete_sprint_8.ogg"
+     ]
+    }
+   ],
+   "load": "boot"
+  },
+  "step.concrete.crouch": {
+   "bus": "foley",
+   "gainVar": 1.5,
+   "rate": [
+    0.93,
+    1.06
+   ],
+   "near": 1.2,
+   "far": 11,
+   "reverb": 0.2,
+   "max": 6,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/concrete_crouch_1.ogg",
+      "footsteps/concrete_crouch_2.ogg",
+      "footsteps/concrete_crouch_3.ogg",
+      "footsteps/concrete_crouch_4.ogg",
+      "footsteps/concrete_crouch_5.ogg",
+      "footsteps/concrete_crouch_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 4,
+     "files": [
+      "footsteps/concrete_crouch_1.ogg",
+      "footsteps/concrete_crouch_2.ogg",
+      "footsteps/concrete_crouch_3.ogg",
+      "footsteps/concrete_crouch_4.ogg",
+      "footsteps/concrete_crouch_5.ogg",
+      "footsteps/concrete_crouch_6.ogg"
+     ]
+    }
+   ]
+  },
+  "land.concrete": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.4,
+   "priority": 55,
+   "max": 4,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/concrete_land_1.ogg",
+      "footsteps/concrete_land_2.ogg",
+      "footsteps/concrete_land_3.ogg",
+      "footsteps/concrete_land_4.ogg",
+      "footsteps/concrete_land_5.ogg",
+      "footsteps/concrete_land_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/concrete_land_1.ogg",
+      "footsteps/concrete_land_2.ogg",
+      "footsteps/concrete_land_3.ogg",
+      "footsteps/concrete_land_4.ogg",
+      "footsteps/concrete_land_5.ogg",
+      "footsteps/concrete_land_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": -1,
+     "files": [
+      "footsteps/gear_land_1.ogg",
+      "footsteps/gear_land_2.ogg",
+      "footsteps/gear_land_3.ogg",
+      "footsteps/gear_land_4.ogg",
+      "footsteps/gear_land_5.ogg",
+      "footsteps/gear_land_6.ogg"
+     ]
+    }
+   ],
+   "load": "boot"
+  },
+  "slide.concrete": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.96,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 32,
+   "reverb": 0.3,
+   "priority": 55,
+   "max": 3,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/concrete_slide_1.ogg",
+      "footsteps/concrete_slide_2.ogg",
+      "footsteps/concrete_slide_3.ogg",
+      "footsteps/concrete_slide_4.ogg",
+      "footsteps/concrete_slide_5.ogg",
+      "footsteps/concrete_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/concrete_slide_1.ogg",
+      "footsteps/concrete_slide_2.ogg",
+      "footsteps/concrete_slide_3.ogg",
+      "footsteps/concrete_slide_4.ogg",
+      "footsteps/concrete_slide_5.ogg",
+      "footsteps/concrete_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": 0,
+     "files": [
+      "footsteps/gear_slide_1.ogg",
+      "footsteps/gear_slide_2.ogg",
+      "footsteps/gear_slide_3.ogg",
+      "footsteps/gear_slide_4.ogg",
+      "footsteps/gear_slide_5.ogg",
+      "footsteps/gear_slide_6.ogg"
+     ]
+    }
+   ]
+  },
+  "step.metal.walk": {
+   "bus": "foley",
+   "gainVar": 1.2,
+   "rate": [
+    0.95,
+    1.06
+   ],
+   "near": 2,
+   "far": 26,
+   "reverb": 0.3,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/metal_walk_1.ogg",
+      "footsteps/metal_walk_2.ogg",
+      "footsteps/metal_walk_3.ogg",
+      "footsteps/metal_walk_4.ogg",
+      "footsteps/metal_walk_5.ogg",
+      "footsteps/metal_walk_6.ogg",
+      "footsteps/metal_walk_7.ogg",
+      "footsteps/metal_walk_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 6,
+     "files": [
+      "footsteps/metal_walk_1.ogg",
+      "footsteps/metal_walk_2.ogg",
+      "footsteps/metal_walk_3.ogg",
+      "footsteps/metal_walk_4.ogg",
+      "footsteps/metal_walk_5.ogg",
+      "footsteps/metal_walk_6.ogg",
+      "footsteps/metal_walk_7.ogg",
+      "footsteps/metal_walk_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.metal.sprint": {
+   "bus": "foley",
+   "gainVar": 1.0,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.35,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/metal_sprint_1.ogg",
+      "footsteps/metal_sprint_2.ogg",
+      "footsteps/metal_sprint_3.ogg",
+      "footsteps/metal_sprint_4.ogg",
+      "footsteps/metal_sprint_5.ogg",
+      "footsteps/metal_sprint_6.ogg",
+      "footsteps/metal_sprint_7.ogg",
+      "footsteps/metal_sprint_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 5,
+     "files": [
+      "footsteps/metal_sprint_1.ogg",
+      "footsteps/metal_sprint_2.ogg",
+      "footsteps/metal_sprint_3.ogg",
+      "footsteps/metal_sprint_4.ogg",
+      "footsteps/metal_sprint_5.ogg",
+      "footsteps/metal_sprint_6.ogg",
+      "footsteps/metal_sprint_7.ogg",
+      "footsteps/metal_sprint_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.metal.crouch": {
+   "bus": "foley",
+   "gainVar": 1.5,
+   "rate": [
+    0.93,
+    1.06
+   ],
+   "near": 1.2,
+   "far": 11,
+   "reverb": 0.2,
+   "max": 6,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/metal_crouch_1.ogg",
+      "footsteps/metal_crouch_2.ogg",
+      "footsteps/metal_crouch_3.ogg",
+      "footsteps/metal_crouch_4.ogg",
+      "footsteps/metal_crouch_5.ogg",
+      "footsteps/metal_crouch_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 4,
+     "files": [
+      "footsteps/metal_crouch_1.ogg",
+      "footsteps/metal_crouch_2.ogg",
+      "footsteps/metal_crouch_3.ogg",
+      "footsteps/metal_crouch_4.ogg",
+      "footsteps/metal_crouch_5.ogg",
+      "footsteps/metal_crouch_6.ogg"
+     ]
+    }
+   ]
+  },
+  "land.metal": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.4,
+   "priority": 55,
+   "max": 4,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/metal_land_1.ogg",
+      "footsteps/metal_land_2.ogg",
+      "footsteps/metal_land_3.ogg",
+      "footsteps/metal_land_4.ogg",
+      "footsteps/metal_land_5.ogg",
+      "footsteps/metal_land_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/metal_land_1.ogg",
+      "footsteps/metal_land_2.ogg",
+      "footsteps/metal_land_3.ogg",
+      "footsteps/metal_land_4.ogg",
+      "footsteps/metal_land_5.ogg",
+      "footsteps/metal_land_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": -1,
+     "files": [
+      "footsteps/gear_land_1.ogg",
+      "footsteps/gear_land_2.ogg",
+      "footsteps/gear_land_3.ogg",
+      "footsteps/gear_land_4.ogg",
+      "footsteps/gear_land_5.ogg",
+      "footsteps/gear_land_6.ogg"
+     ]
+    }
+   ]
+  },
+  "slide.metal": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.96,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 32,
+   "reverb": 0.3,
+   "priority": 55,
+   "max": 3,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/metal_slide_1.ogg",
+      "footsteps/metal_slide_2.ogg",
+      "footsteps/metal_slide_3.ogg",
+      "footsteps/metal_slide_4.ogg",
+      "footsteps/metal_slide_5.ogg",
+      "footsteps/metal_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/metal_slide_1.ogg",
+      "footsteps/metal_slide_2.ogg",
+      "footsteps/metal_slide_3.ogg",
+      "footsteps/metal_slide_4.ogg",
+      "footsteps/metal_slide_5.ogg",
+      "footsteps/metal_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": 0,
+     "files": [
+      "footsteps/gear_slide_1.ogg",
+      "footsteps/gear_slide_2.ogg",
+      "footsteps/gear_slide_3.ogg",
+      "footsteps/gear_slide_4.ogg",
+      "footsteps/gear_slide_5.ogg",
+      "footsteps/gear_slide_6.ogg"
+     ]
+    }
+   ]
+  },
+  "step.wood.walk": {
+   "bus": "foley",
+   "gainVar": 1.2,
+   "rate": [
+    0.95,
+    1.06
+   ],
+   "near": 2,
+   "far": 26,
+   "reverb": 0.3,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/wood_walk_1.ogg",
+      "footsteps/wood_walk_2.ogg",
+      "footsteps/wood_walk_3.ogg",
+      "footsteps/wood_walk_4.ogg",
+      "footsteps/wood_walk_5.ogg",
+      "footsteps/wood_walk_6.ogg",
+      "footsteps/wood_walk_7.ogg",
+      "footsteps/wood_walk_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 6,
+     "files": [
+      "footsteps/wood_walk_1.ogg",
+      "footsteps/wood_walk_2.ogg",
+      "footsteps/wood_walk_3.ogg",
+      "footsteps/wood_walk_4.ogg",
+      "footsteps/wood_walk_5.ogg",
+      "footsteps/wood_walk_6.ogg",
+      "footsteps/wood_walk_7.ogg",
+      "footsteps/wood_walk_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.wood.sprint": {
+   "bus": "foley",
+   "gainVar": 1.0,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.35,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/wood_sprint_1.ogg",
+      "footsteps/wood_sprint_2.ogg",
+      "footsteps/wood_sprint_3.ogg",
+      "footsteps/wood_sprint_4.ogg",
+      "footsteps/wood_sprint_5.ogg",
+      "footsteps/wood_sprint_6.ogg",
+      "footsteps/wood_sprint_7.ogg",
+      "footsteps/wood_sprint_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 5,
+     "files": [
+      "footsteps/wood_sprint_1.ogg",
+      "footsteps/wood_sprint_2.ogg",
+      "footsteps/wood_sprint_3.ogg",
+      "footsteps/wood_sprint_4.ogg",
+      "footsteps/wood_sprint_5.ogg",
+      "footsteps/wood_sprint_6.ogg",
+      "footsteps/wood_sprint_7.ogg",
+      "footsteps/wood_sprint_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.wood.crouch": {
+   "bus": "foley",
+   "gainVar": 1.5,
+   "rate": [
+    0.93,
+    1.06
+   ],
+   "near": 1.2,
+   "far": 11,
+   "reverb": 0.2,
+   "max": 6,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/wood_crouch_1.ogg",
+      "footsteps/wood_crouch_2.ogg",
+      "footsteps/wood_crouch_3.ogg",
+      "footsteps/wood_crouch_4.ogg",
+      "footsteps/wood_crouch_5.ogg",
+      "footsteps/wood_crouch_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 4,
+     "files": [
+      "footsteps/wood_crouch_1.ogg",
+      "footsteps/wood_crouch_2.ogg",
+      "footsteps/wood_crouch_3.ogg",
+      "footsteps/wood_crouch_4.ogg",
+      "footsteps/wood_crouch_5.ogg",
+      "footsteps/wood_crouch_6.ogg"
+     ]
+    }
+   ]
+  },
+  "land.wood": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.4,
+   "priority": 55,
+   "max": 4,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/wood_land_1.ogg",
+      "footsteps/wood_land_2.ogg",
+      "footsteps/wood_land_3.ogg",
+      "footsteps/wood_land_4.ogg",
+      "footsteps/wood_land_5.ogg",
+      "footsteps/wood_land_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/wood_land_1.ogg",
+      "footsteps/wood_land_2.ogg",
+      "footsteps/wood_land_3.ogg",
+      "footsteps/wood_land_4.ogg",
+      "footsteps/wood_land_5.ogg",
+      "footsteps/wood_land_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": -1,
+     "files": [
+      "footsteps/gear_land_1.ogg",
+      "footsteps/gear_land_2.ogg",
+      "footsteps/gear_land_3.ogg",
+      "footsteps/gear_land_4.ogg",
+      "footsteps/gear_land_5.ogg",
+      "footsteps/gear_land_6.ogg"
+     ]
+    }
+   ]
+  },
+  "slide.wood": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.96,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 32,
+   "reverb": 0.3,
+   "priority": 55,
+   "max": 3,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/wood_slide_1.ogg",
+      "footsteps/wood_slide_2.ogg",
+      "footsteps/wood_slide_3.ogg",
+      "footsteps/wood_slide_4.ogg",
+      "footsteps/wood_slide_5.ogg",
+      "footsteps/wood_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/wood_slide_1.ogg",
+      "footsteps/wood_slide_2.ogg",
+      "footsteps/wood_slide_3.ogg",
+      "footsteps/wood_slide_4.ogg",
+      "footsteps/wood_slide_5.ogg",
+      "footsteps/wood_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": 0,
+     "files": [
+      "footsteps/gear_slide_1.ogg",
+      "footsteps/gear_slide_2.ogg",
+      "footsteps/gear_slide_3.ogg",
+      "footsteps/gear_slide_4.ogg",
+      "footsteps/gear_slide_5.ogg",
+      "footsteps/gear_slide_6.ogg"
+     ]
+    }
+   ]
+  },
+  "step.dirt.walk": {
+   "bus": "foley",
+   "gainVar": 1.2,
+   "rate": [
+    0.95,
+    1.06
+   ],
+   "near": 2,
+   "far": 26,
+   "reverb": 0.3,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/dirt_walk_1.ogg",
+      "footsteps/dirt_walk_2.ogg",
+      "footsteps/dirt_walk_3.ogg",
+      "footsteps/dirt_walk_4.ogg",
+      "footsteps/dirt_walk_5.ogg",
+      "footsteps/dirt_walk_6.ogg",
+      "footsteps/dirt_walk_7.ogg",
+      "footsteps/dirt_walk_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 6,
+     "files": [
+      "footsteps/dirt_walk_1.ogg",
+      "footsteps/dirt_walk_2.ogg",
+      "footsteps/dirt_walk_3.ogg",
+      "footsteps/dirt_walk_4.ogg",
+      "footsteps/dirt_walk_5.ogg",
+      "footsteps/dirt_walk_6.ogg",
+      "footsteps/dirt_walk_7.ogg",
+      "footsteps/dirt_walk_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.dirt.sprint": {
+   "bus": "foley",
+   "gainVar": 1.0,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.35,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/dirt_sprint_1.ogg",
+      "footsteps/dirt_sprint_2.ogg",
+      "footsteps/dirt_sprint_3.ogg",
+      "footsteps/dirt_sprint_4.ogg",
+      "footsteps/dirt_sprint_5.ogg",
+      "footsteps/dirt_sprint_6.ogg",
+      "footsteps/dirt_sprint_7.ogg",
+      "footsteps/dirt_sprint_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 5,
+     "files": [
+      "footsteps/dirt_sprint_1.ogg",
+      "footsteps/dirt_sprint_2.ogg",
+      "footsteps/dirt_sprint_3.ogg",
+      "footsteps/dirt_sprint_4.ogg",
+      "footsteps/dirt_sprint_5.ogg",
+      "footsteps/dirt_sprint_6.ogg",
+      "footsteps/dirt_sprint_7.ogg",
+      "footsteps/dirt_sprint_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.dirt.crouch": {
+   "bus": "foley",
+   "gainVar": 1.5,
+   "rate": [
+    0.93,
+    1.06
+   ],
+   "near": 1.2,
+   "far": 11,
+   "reverb": 0.2,
+   "max": 6,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/dirt_crouch_1.ogg",
+      "footsteps/dirt_crouch_2.ogg",
+      "footsteps/dirt_crouch_3.ogg",
+      "footsteps/dirt_crouch_4.ogg",
+      "footsteps/dirt_crouch_5.ogg",
+      "footsteps/dirt_crouch_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 4,
+     "files": [
+      "footsteps/dirt_crouch_1.ogg",
+      "footsteps/dirt_crouch_2.ogg",
+      "footsteps/dirt_crouch_3.ogg",
+      "footsteps/dirt_crouch_4.ogg",
+      "footsteps/dirt_crouch_5.ogg",
+      "footsteps/dirt_crouch_6.ogg"
+     ]
+    }
+   ]
+  },
+  "land.dirt": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.4,
+   "priority": 55,
+   "max": 4,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/dirt_land_1.ogg",
+      "footsteps/dirt_land_2.ogg",
+      "footsteps/dirt_land_3.ogg",
+      "footsteps/dirt_land_4.ogg",
+      "footsteps/dirt_land_5.ogg",
+      "footsteps/dirt_land_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/dirt_land_1.ogg",
+      "footsteps/dirt_land_2.ogg",
+      "footsteps/dirt_land_3.ogg",
+      "footsteps/dirt_land_4.ogg",
+      "footsteps/dirt_land_5.ogg",
+      "footsteps/dirt_land_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": -1,
+     "files": [
+      "footsteps/gear_land_1.ogg",
+      "footsteps/gear_land_2.ogg",
+      "footsteps/gear_land_3.ogg",
+      "footsteps/gear_land_4.ogg",
+      "footsteps/gear_land_5.ogg",
+      "footsteps/gear_land_6.ogg"
+     ]
+    }
+   ]
+  },
+  "slide.dirt": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.96,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 32,
+   "reverb": 0.3,
+   "priority": 55,
+   "max": 3,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/dirt_slide_1.ogg",
+      "footsteps/dirt_slide_2.ogg",
+      "footsteps/dirt_slide_3.ogg",
+      "footsteps/dirt_slide_4.ogg",
+      "footsteps/dirt_slide_5.ogg",
+      "footsteps/dirt_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/dirt_slide_1.ogg",
+      "footsteps/dirt_slide_2.ogg",
+      "footsteps/dirt_slide_3.ogg",
+      "footsteps/dirt_slide_4.ogg",
+      "footsteps/dirt_slide_5.ogg",
+      "footsteps/dirt_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": 0,
+     "files": [
+      "footsteps/gear_slide_1.ogg",
+      "footsteps/gear_slide_2.ogg",
+      "footsteps/gear_slide_3.ogg",
+      "footsteps/gear_slide_4.ogg",
+      "footsteps/gear_slide_5.ogg",
+      "footsteps/gear_slide_6.ogg"
+     ]
+    }
+   ]
+  },
+  "step.salt.walk": {
+   "bus": "foley",
+   "gainVar": 1.2,
+   "rate": [
+    0.95,
+    1.06
+   ],
+   "near": 2,
+   "far": 26,
+   "reverb": 0.3,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/salt_walk_1.ogg",
+      "footsteps/salt_walk_2.ogg",
+      "footsteps/salt_walk_3.ogg",
+      "footsteps/salt_walk_4.ogg",
+      "footsteps/salt_walk_5.ogg",
+      "footsteps/salt_walk_6.ogg",
+      "footsteps/salt_walk_7.ogg",
+      "footsteps/salt_walk_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 6,
+     "files": [
+      "footsteps/salt_walk_1.ogg",
+      "footsteps/salt_walk_2.ogg",
+      "footsteps/salt_walk_3.ogg",
+      "footsteps/salt_walk_4.ogg",
+      "footsteps/salt_walk_5.ogg",
+      "footsteps/salt_walk_6.ogg",
+      "footsteps/salt_walk_7.ogg",
+      "footsteps/salt_walk_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.salt.sprint": {
+   "bus": "foley",
+   "gainVar": 1.0,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.35,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/salt_sprint_1.ogg",
+      "footsteps/salt_sprint_2.ogg",
+      "footsteps/salt_sprint_3.ogg",
+      "footsteps/salt_sprint_4.ogg",
+      "footsteps/salt_sprint_5.ogg",
+      "footsteps/salt_sprint_6.ogg",
+      "footsteps/salt_sprint_7.ogg",
+      "footsteps/salt_sprint_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 5,
+     "files": [
+      "footsteps/salt_sprint_1.ogg",
+      "footsteps/salt_sprint_2.ogg",
+      "footsteps/salt_sprint_3.ogg",
+      "footsteps/salt_sprint_4.ogg",
+      "footsteps/salt_sprint_5.ogg",
+      "footsteps/salt_sprint_6.ogg",
+      "footsteps/salt_sprint_7.ogg",
+      "footsteps/salt_sprint_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.salt.crouch": {
+   "bus": "foley",
+   "gainVar": 1.5,
+   "rate": [
+    0.93,
+    1.06
+   ],
+   "near": 1.2,
+   "far": 11,
+   "reverb": 0.2,
+   "max": 6,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/salt_crouch_1.ogg",
+      "footsteps/salt_crouch_2.ogg",
+      "footsteps/salt_crouch_3.ogg",
+      "footsteps/salt_crouch_4.ogg",
+      "footsteps/salt_crouch_5.ogg",
+      "footsteps/salt_crouch_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 4,
+     "files": [
+      "footsteps/salt_crouch_1.ogg",
+      "footsteps/salt_crouch_2.ogg",
+      "footsteps/salt_crouch_3.ogg",
+      "footsteps/salt_crouch_4.ogg",
+      "footsteps/salt_crouch_5.ogg",
+      "footsteps/salt_crouch_6.ogg"
+     ]
+    }
+   ]
+  },
+  "land.salt": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.4,
+   "priority": 55,
+   "max": 4,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/salt_land_1.ogg",
+      "footsteps/salt_land_2.ogg",
+      "footsteps/salt_land_3.ogg",
+      "footsteps/salt_land_4.ogg",
+      "footsteps/salt_land_5.ogg",
+      "footsteps/salt_land_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/salt_land_1.ogg",
+      "footsteps/salt_land_2.ogg",
+      "footsteps/salt_land_3.ogg",
+      "footsteps/salt_land_4.ogg",
+      "footsteps/salt_land_5.ogg",
+      "footsteps/salt_land_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": -1,
+     "files": [
+      "footsteps/gear_land_1.ogg",
+      "footsteps/gear_land_2.ogg",
+      "footsteps/gear_land_3.ogg",
+      "footsteps/gear_land_4.ogg",
+      "footsteps/gear_land_5.ogg",
+      "footsteps/gear_land_6.ogg"
+     ]
+    }
+   ]
+  },
+  "slide.salt": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.96,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 32,
+   "reverb": 0.3,
+   "priority": 55,
+   "max": 3,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/salt_slide_1.ogg",
+      "footsteps/salt_slide_2.ogg",
+      "footsteps/salt_slide_3.ogg",
+      "footsteps/salt_slide_4.ogg",
+      "footsteps/salt_slide_5.ogg",
+      "footsteps/salt_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/salt_slide_1.ogg",
+      "footsteps/salt_slide_2.ogg",
+      "footsteps/salt_slide_3.ogg",
+      "footsteps/salt_slide_4.ogg",
+      "footsteps/salt_slide_5.ogg",
+      "footsteps/salt_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": 0,
+     "files": [
+      "footsteps/gear_slide_1.ogg",
+      "footsteps/gear_slide_2.ogg",
+      "footsteps/gear_slide_3.ogg",
+      "footsteps/gear_slide_4.ogg",
+      "footsteps/gear_slide_5.ogg",
+      "footsteps/gear_slide_6.ogg"
+     ]
+    }
+   ]
+  },
+  "step.glass.walk": {
+   "bus": "foley",
+   "gainVar": 1.2,
+   "rate": [
+    0.95,
+    1.06
+   ],
+   "near": 2,
+   "far": 26,
+   "reverb": 0.3,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/glass_walk_1.ogg",
+      "footsteps/glass_walk_2.ogg",
+      "footsteps/glass_walk_3.ogg",
+      "footsteps/glass_walk_4.ogg",
+      "footsteps/glass_walk_5.ogg",
+      "footsteps/glass_walk_6.ogg",
+      "footsteps/glass_walk_7.ogg",
+      "footsteps/glass_walk_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 6,
+     "files": [
+      "footsteps/glass_walk_1.ogg",
+      "footsteps/glass_walk_2.ogg",
+      "footsteps/glass_walk_3.ogg",
+      "footsteps/glass_walk_4.ogg",
+      "footsteps/glass_walk_5.ogg",
+      "footsteps/glass_walk_6.ogg",
+      "footsteps/glass_walk_7.ogg",
+      "footsteps/glass_walk_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.glass.sprint": {
+   "bus": "foley",
+   "gainVar": 1.0,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.35,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/glass_sprint_1.ogg",
+      "footsteps/glass_sprint_2.ogg",
+      "footsteps/glass_sprint_3.ogg",
+      "footsteps/glass_sprint_4.ogg",
+      "footsteps/glass_sprint_5.ogg",
+      "footsteps/glass_sprint_6.ogg",
+      "footsteps/glass_sprint_7.ogg",
+      "footsteps/glass_sprint_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 5,
+     "files": [
+      "footsteps/glass_sprint_1.ogg",
+      "footsteps/glass_sprint_2.ogg",
+      "footsteps/glass_sprint_3.ogg",
+      "footsteps/glass_sprint_4.ogg",
+      "footsteps/glass_sprint_5.ogg",
+      "footsteps/glass_sprint_6.ogg",
+      "footsteps/glass_sprint_7.ogg",
+      "footsteps/glass_sprint_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.glass.crouch": {
+   "bus": "foley",
+   "gainVar": 1.5,
+   "rate": [
+    0.93,
+    1.06
+   ],
+   "near": 1.2,
+   "far": 11,
+   "reverb": 0.2,
+   "max": 6,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/glass_crouch_1.ogg",
+      "footsteps/glass_crouch_2.ogg",
+      "footsteps/glass_crouch_3.ogg",
+      "footsteps/glass_crouch_4.ogg",
+      "footsteps/glass_crouch_5.ogg",
+      "footsteps/glass_crouch_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 4,
+     "files": [
+      "footsteps/glass_crouch_1.ogg",
+      "footsteps/glass_crouch_2.ogg",
+      "footsteps/glass_crouch_3.ogg",
+      "footsteps/glass_crouch_4.ogg",
+      "footsteps/glass_crouch_5.ogg",
+      "footsteps/glass_crouch_6.ogg"
+     ]
+    }
+   ]
+  },
+  "land.glass": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.4,
+   "priority": 55,
+   "max": 4,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/glass_land_1.ogg",
+      "footsteps/glass_land_2.ogg",
+      "footsteps/glass_land_3.ogg",
+      "footsteps/glass_land_4.ogg",
+      "footsteps/glass_land_5.ogg",
+      "footsteps/glass_land_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/glass_land_1.ogg",
+      "footsteps/glass_land_2.ogg",
+      "footsteps/glass_land_3.ogg",
+      "footsteps/glass_land_4.ogg",
+      "footsteps/glass_land_5.ogg",
+      "footsteps/glass_land_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": -1,
+     "files": [
+      "footsteps/gear_land_1.ogg",
+      "footsteps/gear_land_2.ogg",
+      "footsteps/gear_land_3.ogg",
+      "footsteps/gear_land_4.ogg",
+      "footsteps/gear_land_5.ogg",
+      "footsteps/gear_land_6.ogg"
+     ]
+    }
+   ]
+  },
+  "slide.glass": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.96,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 32,
+   "reverb": 0.3,
+   "priority": 55,
+   "max": 3,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/glass_slide_1.ogg",
+      "footsteps/glass_slide_2.ogg",
+      "footsteps/glass_slide_3.ogg",
+      "footsteps/glass_slide_4.ogg",
+      "footsteps/glass_slide_5.ogg",
+      "footsteps/glass_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/glass_slide_1.ogg",
+      "footsteps/glass_slide_2.ogg",
+      "footsteps/glass_slide_3.ogg",
+      "footsteps/glass_slide_4.ogg",
+      "footsteps/glass_slide_5.ogg",
+      "footsteps/glass_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": 0,
+     "files": [
+      "footsteps/gear_slide_1.ogg",
+      "footsteps/gear_slide_2.ogg",
+      "footsteps/gear_slide_3.ogg",
+      "footsteps/gear_slide_4.ogg",
+      "footsteps/gear_slide_5.ogg",
+      "footsteps/gear_slide_6.ogg"
+     ]
+    }
+   ]
+  },
+  "step.water.walk": {
+   "bus": "foley",
+   "gainVar": 1.2,
+   "rate": [
+    0.95,
+    1.06
+   ],
+   "near": 2,
+   "far": 26,
+   "reverb": 0.3,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/water_walk_1.ogg",
+      "footsteps/water_walk_2.ogg",
+      "footsteps/water_walk_3.ogg",
+      "footsteps/water_walk_4.ogg",
+      "footsteps/water_walk_5.ogg",
+      "footsteps/water_walk_6.ogg",
+      "footsteps/water_walk_7.ogg",
+      "footsteps/water_walk_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 6,
+     "files": [
+      "footsteps/water_walk_1.ogg",
+      "footsteps/water_walk_2.ogg",
+      "footsteps/water_walk_3.ogg",
+      "footsteps/water_walk_4.ogg",
+      "footsteps/water_walk_5.ogg",
+      "footsteps/water_walk_6.ogg",
+      "footsteps/water_walk_7.ogg",
+      "footsteps/water_walk_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.water.sprint": {
+   "bus": "foley",
+   "gainVar": 1.0,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.35,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/water_sprint_1.ogg",
+      "footsteps/water_sprint_2.ogg",
+      "footsteps/water_sprint_3.ogg",
+      "footsteps/water_sprint_4.ogg",
+      "footsteps/water_sprint_5.ogg",
+      "footsteps/water_sprint_6.ogg",
+      "footsteps/water_sprint_7.ogg",
+      "footsteps/water_sprint_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 5,
+     "files": [
+      "footsteps/water_sprint_1.ogg",
+      "footsteps/water_sprint_2.ogg",
+      "footsteps/water_sprint_3.ogg",
+      "footsteps/water_sprint_4.ogg",
+      "footsteps/water_sprint_5.ogg",
+      "footsteps/water_sprint_6.ogg",
+      "footsteps/water_sprint_7.ogg",
+      "footsteps/water_sprint_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.water.crouch": {
+   "bus": "foley",
+   "gainVar": 1.5,
+   "rate": [
+    0.93,
+    1.06
+   ],
+   "near": 1.2,
+   "far": 11,
+   "reverb": 0.2,
+   "max": 6,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/water_crouch_1.ogg",
+      "footsteps/water_crouch_2.ogg",
+      "footsteps/water_crouch_3.ogg",
+      "footsteps/water_crouch_4.ogg",
+      "footsteps/water_crouch_5.ogg",
+      "footsteps/water_crouch_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 4,
+     "files": [
+      "footsteps/water_crouch_1.ogg",
+      "footsteps/water_crouch_2.ogg",
+      "footsteps/water_crouch_3.ogg",
+      "footsteps/water_crouch_4.ogg",
+      "footsteps/water_crouch_5.ogg",
+      "footsteps/water_crouch_6.ogg"
+     ]
+    }
+   ]
+  },
+  "land.water": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.4,
+   "priority": 55,
+   "max": 4,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/water_land_1.ogg",
+      "footsteps/water_land_2.ogg",
+      "footsteps/water_land_3.ogg",
+      "footsteps/water_land_4.ogg",
+      "footsteps/water_land_5.ogg",
+      "footsteps/water_land_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/water_land_1.ogg",
+      "footsteps/water_land_2.ogg",
+      "footsteps/water_land_3.ogg",
+      "footsteps/water_land_4.ogg",
+      "footsteps/water_land_5.ogg",
+      "footsteps/water_land_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": -1,
+     "files": [
+      "footsteps/gear_land_1.ogg",
+      "footsteps/gear_land_2.ogg",
+      "footsteps/gear_land_3.ogg",
+      "footsteps/gear_land_4.ogg",
+      "footsteps/gear_land_5.ogg",
+      "footsteps/gear_land_6.ogg"
+     ]
+    }
+   ]
+  },
+  "slide.water": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.96,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 32,
+   "reverb": 0.3,
+   "priority": 55,
+   "max": 3,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/water_slide_1.ogg",
+      "footsteps/water_slide_2.ogg",
+      "footsteps/water_slide_3.ogg",
+      "footsteps/water_slide_4.ogg",
+      "footsteps/water_slide_5.ogg",
+      "footsteps/water_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/water_slide_1.ogg",
+      "footsteps/water_slide_2.ogg",
+      "footsteps/water_slide_3.ogg",
+      "footsteps/water_slide_4.ogg",
+      "footsteps/water_slide_5.ogg",
+      "footsteps/water_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": 0,
+     "files": [
+      "footsteps/gear_slide_1.ogg",
+      "footsteps/gear_slide_2.ogg",
+      "footsteps/gear_slide_3.ogg",
+      "footsteps/gear_slide_4.ogg",
+      "footsteps/gear_slide_5.ogg",
+      "footsteps/gear_slide_6.ogg"
+     ]
+    }
+   ]
+  },
+  "step.fabric.walk": {
+   "bus": "foley",
+   "gainVar": 1.2,
+   "rate": [
+    0.95,
+    1.06
+   ],
+   "near": 2,
+   "far": 26,
+   "reverb": 0.3,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/fabric_walk_1.ogg",
+      "footsteps/fabric_walk_2.ogg",
+      "footsteps/fabric_walk_3.ogg",
+      "footsteps/fabric_walk_4.ogg",
+      "footsteps/fabric_walk_5.ogg",
+      "footsteps/fabric_walk_6.ogg",
+      "footsteps/fabric_walk_7.ogg",
+      "footsteps/fabric_walk_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 6,
+     "files": [
+      "footsteps/fabric_walk_1.ogg",
+      "footsteps/fabric_walk_2.ogg",
+      "footsteps/fabric_walk_3.ogg",
+      "footsteps/fabric_walk_4.ogg",
+      "footsteps/fabric_walk_5.ogg",
+      "footsteps/fabric_walk_6.ogg",
+      "footsteps/fabric_walk_7.ogg",
+      "footsteps/fabric_walk_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.fabric.sprint": {
+   "bus": "foley",
+   "gainVar": 1.0,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.35,
+   "max": 8,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/fabric_sprint_1.ogg",
+      "footsteps/fabric_sprint_2.ogg",
+      "footsteps/fabric_sprint_3.ogg",
+      "footsteps/fabric_sprint_4.ogg",
+      "footsteps/fabric_sprint_5.ogg",
+      "footsteps/fabric_sprint_6.ogg",
+      "footsteps/fabric_sprint_7.ogg",
+      "footsteps/fabric_sprint_8.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 5,
+     "files": [
+      "footsteps/fabric_sprint_1.ogg",
+      "footsteps/fabric_sprint_2.ogg",
+      "footsteps/fabric_sprint_3.ogg",
+      "footsteps/fabric_sprint_4.ogg",
+      "footsteps/fabric_sprint_5.ogg",
+      "footsteps/fabric_sprint_6.ogg",
+      "footsteps/fabric_sprint_7.ogg",
+      "footsteps/fabric_sprint_8.ogg"
+     ]
+    }
+   ]
+  },
+  "step.fabric.crouch": {
+   "bus": "foley",
+   "gainVar": 1.5,
+   "rate": [
+    0.93,
+    1.06
+   ],
+   "near": 1.2,
+   "far": 11,
+   "reverb": 0.2,
+   "max": 6,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/fabric_crouch_1.ogg",
+      "footsteps/fabric_crouch_2.ogg",
+      "footsteps/fabric_crouch_3.ogg",
+      "footsteps/fabric_crouch_4.ogg",
+      "footsteps/fabric_crouch_5.ogg",
+      "footsteps/fabric_crouch_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 4,
+     "files": [
+      "footsteps/fabric_crouch_1.ogg",
+      "footsteps/fabric_crouch_2.ogg",
+      "footsteps/fabric_crouch_3.ogg",
+      "footsteps/fabric_crouch_4.ogg",
+      "footsteps/fabric_crouch_5.ogg",
+      "footsteps/fabric_crouch_6.ogg"
+     ]
+    }
+   ]
+  },
+  "land.fabric": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 36,
+   "reverb": 0.4,
+   "priority": 55,
+   "max": 4,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/fabric_land_1.ogg",
+      "footsteps/fabric_land_2.ogg",
+      "footsteps/fabric_land_3.ogg",
+      "footsteps/fabric_land_4.ogg",
+      "footsteps/fabric_land_5.ogg",
+      "footsteps/fabric_land_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/fabric_land_1.ogg",
+      "footsteps/fabric_land_2.ogg",
+      "footsteps/fabric_land_3.ogg",
+      "footsteps/fabric_land_4.ogg",
+      "footsteps/fabric_land_5.ogg",
+      "footsteps/fabric_land_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": -1,
+     "files": [
+      "footsteps/gear_land_1.ogg",
+      "footsteps/gear_land_2.ogg",
+      "footsteps/gear_land_3.ogg",
+      "footsteps/gear_land_4.ogg",
+      "footsteps/gear_land_5.ogg",
+      "footsteps/gear_land_6.ogg"
+     ]
+    }
+   ]
+  },
+  "slide.fabric": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.96,
+    1.05
+   ],
+   "near": 2.5,
+   "far": 32,
+   "reverb": 0.3,
+   "priority": 55,
+   "max": 3,
+   "layers": [
+    {
+     "name": "own",
+     "view": "own",
+     "files": [
+      "footsteps/fabric_slide_1.ogg",
+      "footsteps/fabric_slide_2.ogg",
+      "footsteps/fabric_slide_3.ogg",
+      "footsteps/fabric_slide_4.ogg",
+      "footsteps/fabric_slide_5.ogg",
+      "footsteps/fabric_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "world",
+     "view": "world",
+     "gain": 3,
+     "files": [
+      "footsteps/fabric_slide_1.ogg",
+      "footsteps/fabric_slide_2.ogg",
+      "footsteps/fabric_slide_3.ogg",
+      "footsteps/fabric_slide_4.ogg",
+      "footsteps/fabric_slide_5.ogg",
+      "footsteps/fabric_slide_6.ogg"
+     ]
+    },
+    {
+     "name": "gear",
+     "gain": 0,
+     "files": [
+      "footsteps/gear_slide_1.ogg",
+      "footsteps/gear_slide_2.ogg",
+      "footsteps/gear_slide_3.ogg",
+      "footsteps/gear_slide_4.ogg",
+      "footsteps/gear_slide_5.ogg",
+      "footsteps/gear_slide_6.ogg"
+     ]
+    }
+   ]
+  },
+  "step.gear": {
+   "bus": "foley",
+   "gainVar": 2,
+   "rate": [
+    0.92,
+    1.08
+   ],
+   "near": 1,
+   "far": 9,
+   "reverb": 0.1,
+   "max": 4,
+   "files": [
+    "footsteps/gear_step_1.ogg",
+    "footsteps/gear_step_2.ogg",
+    "footsteps/gear_step_3.ogg",
+    "footsteps/gear_step_4.ogg",
+    "footsteps/gear_step_5.ogg",
+    "footsteps/gear_step_6.ogg",
+    "footsteps/gear_step_7.ogg",
+    "footsteps/gear_step_8.ogg"
+   ],
+   "load": "boot"
+  },
+  "step.jump": {
+   "bus": "foley",
+   "gainVar": 1,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 1.5,
+   "far": 14,
+   "reverb": 0.2,
+   "max": 2,
+   "files": [
+    "footsteps/gear_jump_1.ogg",
+    "footsteps/gear_jump_2.ogg",
+    "footsteps/gear_jump_3.ogg",
+    "footsteps/gear_jump_4.ogg",
+    "footsteps/gear_jump_5.ogg",
+    "footsteps/gear_jump_6.ogg"
+   ],
+   "load": "boot"
+  }
+ }
+}
