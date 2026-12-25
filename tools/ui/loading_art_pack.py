@@ -33,6 +33,9 @@ for i, f in enumerate(files):
     if i < n - 1: k[-2 * lap:] = ramp[::-1]
     img[top:top + h] += c * k[:, None, None]; weight[top:top + h] += k[:, None, None]; dep[top:top + h] = z
 img /= np.maximum(weight, 1e-6)
+for f in sorted(f for f in os.listdir(tmp) if f.startswith('patch_') and f.endswith('.exr')):  # parts that were rendered again, with a soft edge
+    x0, y0 = map(int, f[6:-4].split('_')); SIZE = exr_size(f'{tmp}/{f}'); c, z = denoise(f'{tmp}/{f}'); h, w = z.shape; ex = np.minimum(np.arange(w) + 1, w - np.arange(w)); ey = np.arange(h) + 1; ey = ey if y0 + h >= H else np.minimum(ey, h - np.arange(h)); k = np.clip(np.minimum(ex[None], ey[:, None]) / 40, 0, 1).astype(np.float32)
+    s = np.s_[y0:y0 + h, x0:x0 + w]; img[s] = img[s] * (1 - k[..., None]) + c * k[..., None]; dep[s] = np.where(k > 0.5, z, dep[s])
 img = np.maximum(np.nan_to_num(img), 0); print('picture', W, H)
 
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); u, v = (xx / W - sx) * W / H, yy / H - sy; r = np.sqrt(u * u + v * v)
@@ -58,7 +61,7 @@ s += (np.random.default_rng(1).random(s.shape) - 0.5) / 255; pic = Image.fromarr
 if prev: pic.save(prev)
 else:
     os.makedirs(out, exist_ok=True)
-    for width, q in ((3840, 82), (2560, 80), (1600, 78)):
+    for width, q in ((3840, 90), (2560, 88), (1600, 84)):
         if width > W: continue
         p = f'{out}/salzwerk-{width}.webp'; (pic if width == W else pic.resize((width, round(H * width / W)), Image.LANCZOS)).save(p, quality=q, method=6); print(p, os.path.getsize(p) // 1024, 'KB')
     small = pic.resize((48, round(48 * H / W)), Image.LANCZOS); import io, base64; f = io.BytesIO(); small.save(f, 'WEBP', quality=60)

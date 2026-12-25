@@ -1,0 +1,406 @@
+{
+ "part": "ambience",
+ "sounds": {
+  "amb.kai": {
+   "bus": "ambience",
+   "loop": true,
+   "reverb": 0,
+   "max": 2,
+   "layers": [
+    {
+     "name": "sea_far",
+     "gain": -1,
+     "files": [
+      "ambience/sea_far.ogg"
+     ]
+    },
+    {
+     "name": "sea_near",
+     "gain": -6,
+     "files": [
+      "ambience/sea_near.ogg"
+     ]
+    },
+    {
+     "name": "wind_open",
+     "gain": -6,
+     "files": [
+      "ambience/wind_open.ogg"
+     ]
+    },
+    {
+     "name": "harbour",
+     "gain": -10,
+     "files": [
+      "ambience/harbour.ogg"
+     ]
+    }
+   ]
+  },
+  "amb.kristallhof": {
+   "bus": "ambience",
+   "loop": true,
+   "reverb": 0,
+   "max": 2,
+   "layers": [
+    {
+     "name": "wind_open",
+     "gain": -3,
+     "files": [
+      "ambience/wind_open.ogg"
+     ]
+    },
+    {
+     "name": "wind_steel",
+     "gain": -8,
+     "files": [
+      "ambience/wind_steel.ogg"
+     ]
+    },
+    {
+     "name": "sea_far",
+     "gain": -12,
+     "files": [
+      "ambience/sea_far.ogg"
+     ]
+    },
+    {
+     "name": "harbour",
+     "gain": -7,
+     "files": [
+      "ambience/harbour.ogg"
+     ]
+    }
+   ]
+  },
+  "amb.verladestrasse": {
+   "bus": "ambience",
+   "loop": true,
+   "reverb": 0,
+   "max": 2,
+   "layers": [
+    {
+     "name": "wind_open",
+     "gain": -4,
+     "files": [
+      "ambience/wind_open.ogg"
+     ]
+    },
+    {
+     "name": "harbour",
+     "gain": -3,
+     "files": [
+      "ambience/harbour.ogg"
+     ]
+    },
+    {
+     "name": "sea_far",
+     "gain": -11,
+     "files": [
+      "ambience/sea_far.ogg"
+     ]
+    },
+    {
+     "name": "wind_steel",
+     "gain": -13,
+     "files": [
+      "ambience/wind_steel.ogg"
+     ]
+    }
+   ]
+  },
+  "amb.foerderbruecke": {
+   "bus": "ambience",
+   "loop": true,
+   "reverb": 0,
+   "max": 2,
+   "layers": [
+    {
+     "name": "wind_steel",
+     "gain": -1,
+     "files": [
+      "ambience/wind_steel.ogg"
+     ]
+    },
+    {
+     "name": "wind_open",
+     "gain": -5,
+     "files": [
+      "ambience/wind_open.ogg"
+     ]
+    },
+    {
+     "name": "sea_far",
+     "gain": -11,
+     "files": [
+      "ambience/sea_far.ogg"
+     ]
+    },
+    {
+     "name": "harbour",
+     "gain": -10,
+     "files": [
+      "ambience/harbour.ogg"
+     ]
+    }
+   ]
+  },
+  "amb.siedehalle": {
+   "bus": "ambience",
+   "loop": true,
+   "reverb": 0,
+   "max": 2,
+   "layers": [
+    {
+     "name": "air_hall",
+     "gain": -3,
+     "files": [
+      "ambience/air_hall.ogg"
+     ]
+    },
+    {
+     "name": "drips",
+     "gain": -9,
+     "files": [
+      "ambience/drips.ogg"
+     ]
+    },
+    {
+     "name": "wind_steel",
+     "gain": -13,
+     "files": [
+      "ambience/wind_steel.ogg"
+     ]
+    },
+    {
+     "name": "harbour",
+     "gain": -17,
+     "files": [
+      "ambience/harbour.ogg"
+     ]
+    }
+   ]
+  },
+  "amb.kontor": {
+   "bus": "ambience",
+   "loop": true,
+   "reverb": 0,
+   "max": 2,
+   "layers": [
+    {
+     "name": "room",
+     "gain": -3,
+     "files": [
+      "ambience/room.ogg"
+     ]
+    },
+    {
+     "name": "wind_open",
+     "gain": -16,
+     "files": [
+      "ambience/wind_open.ogg"
+     ]
+    },
+    {
+     "name": "hum",
+     "gain": -14,
+     "files": [
+      "ambience/hum.ogg"
+     ]
+    }
+   ]
+  },
+  "amb.pumpenhaus": {
+   "bus": "ambience",
+   "loop": true,
+   "reverb": 0,
+   "max": 2,
+   "layers": [
+    {
+     "name": "hum",
+     "gain": -5,
+     "files": [
+      "ambience/hum.ogg"
+     ]
+    },
+    {
+     "name": "air_hall",
+     "gain": -10,
+     "files": [
+      "ambience/air_hall.ogg"
+     ]
+    },
+    {
+     "name": "drips",
+     "gain": -12,
+     "files": [
+      "ambience/drips.ogg"
+     ]
+    }
+   ]
+  },
+  "amb.src.quay": {
+   "bus": "ambience",
+   "loop": true,
+   "near": 4,
+   "far": 34,
+   "reverb": 0.06,
+   "max": 1,
+   "files": [
+    "ambience/lap.ogg"
+   ]
+  },
+  "amb.src.pump": {
+   "bus": "ambience",
+   "loop": true,
+   "near": 2.2,
+   "far": 26,
+   "reverb": 0.3,
+   "max": 2,
+   "gain": 2,
+   "files": [
+    "ambience/pump.ogg"
+   ]
+  },
+  "amb.src.lamp": {
+   "bus": "ambience",
+   "loop": true,
+   "near": 1.6,
+   "far": 13,
+   "reverb": 0.08,
+   "max": 3,
+   "gain": -9,
+   "rolloff": 1.4,
+   "files": [
+    "ambience/buzz.ogg"
+   ]
+  },
+  "amb.gull": {
+   "bus": "ambience",
+   "files": [
+    "ambience/gull_1.ogg",
+    "ambience/gull_2.ogg",
+    "ambience/gull_3.ogg",
+    "ambience/gull_4.ogg",
+    "ambience/gull_5.ogg",
+    "ambience/gull_6.ogg",
+    "ambience/gull_7.ogg",
+    "ambience/gull_8.ogg",
+    "ambience/gull_9.ogg",
+    "ambience/gull_10.ogg"
+   ],
+   "rate": [
+    0.95,
+    1.06
+   ],
+   "gainVar": 2,
+   "near": 14,
+   "far": 130,
+   "reverb": 0.25,
+   "occlude": false,
+   "max": 3
+  },
+  "amb.drip": {
+   "bus": "ambience",
+   "files": [
+    "ambience/drip_1.ogg",
+    "ambience/drip_2.ogg",
+    "ambience/drip_3.ogg",
+    "ambience/drip_4.ogg",
+    "ambience/drip_5.ogg",
+    "ambience/drip_6.ogg",
+    "ambience/drip_7.ogg",
+    "ambience/drip_8.ogg"
+   ],
+   "rate": [
+    0.88,
+    1.14
+   ],
+   "gain": -3,
+   "gainVar": 3,
+   "near": 2,
+   "far": 26,
+   "reverb": 0.8,
+   "max": 4
+  },
+  "amb.creak": {
+   "bus": "ambience",
+   "files": [
+    "ambience/creak_1.ogg",
+    "ambience/creak_2.ogg",
+    "ambience/creak_3.ogg",
+    "ambience/creak_4.ogg",
+    "ambience/creak_5.ogg",
+    "ambience/creak_6.ogg"
+   ],
+   "rate": [
+    0.9,
+    1.1
+   ],
+   "gain": -2,
+   "gainVar": 2,
+   "near": 6,
+   "far": 60,
+   "reverb": 0.4,
+   "max": 2
+  },
+  "amb.gust": {
+   "bus": "ambience",
+   "files": [
+    "ambience/gust_1.ogg",
+    "ambience/gust_2.ogg",
+    "ambience/gust_3.ogg",
+    "ambience/gust_4.ogg"
+   ],
+   "rate": [
+    0.92,
+    1.1
+   ],
+   "gain": -3,
+   "gainVar": 2,
+   "near": 9,
+   "far": 60,
+   "reverb": 0.05,
+   "occlude": false,
+   "max": 2
+  },
+  "amb.clank": {
+   "bus": "ambience",
+   "files": [
+    "ambience/clank_1.ogg",
+    "ambience/clank_2.ogg",
+    "ambience/clank_3.ogg",
+    "ambience/clank_4.ogg",
+    "ambience/clank_5.ogg",
+    "ambience/clank_6.ogg"
+   ],
+   "rate": [
+    0.92,
+    1.08
+   ],
+   "gain": -6,
+   "gainVar": 3,
+   "near": 8,
+   "far": 70,
+   "reverb": 0.3,
+   "max": 2
+  },
+  "amb.horn": {
+   "bus": "ambience",
+   "files": [
+    "ambience/horn_1.ogg",
+    "ambience/horn_2.ogg"
+   ],
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": -3,
+   "near": 400,
+   "far": 900,
+   "reverb": 0.1,
+   "occlude": false,
+   "max": 1
+  }
+ }
+}

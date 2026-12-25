@@ -1,0 +1,14 @@
+<!doctype html><title>vista air preview</title><style>body{margin:0}</style><canvas width="1280" height="720"></canvas>
+<script type="module">
+// Light check without the game: renderer, sky, sun, grade like src/core/render/defaultPasses.js, the stand-in land and air.js.
+import * as THREE from 'three'; import { EffectComposer, RenderPass, EffectPass, ToneMappingEffect, ToneMappingMode, HueSaturationEffect, BrightnessContrastEffect, SMAAEffect } from 'postprocessing';
+import { create as createAssets } from '/src/core/assets.js'; import { createEnvironment } from '/src/map/environment.js'; import { show } from './preview.js';
+const canvas = document.querySelector('canvas'), renderer = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); renderer.setSize(1280, 720, false); renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false;
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(70, 1280 / 720, 0.1, 9000), ctx = { THREE, renderer, scene, camera, settings: { quality: 'high' }, params: new URLSearchParams(location.search), errors: [], events: { on() {}, emit() {} } };
+ctx.assets = await createAssets(ctx); const env = await createEnvironment(ctx); ctx.world = { sun: env.sun, update() {} };
+const deck = new THREE.Mesh(new THREE.BoxGeometry(90, 1, 70), new THREE.MeshStandardMaterial({ color: 0x55524c, roughness: 0.6 })); deck.position.y = -0.5; scene.add(deck);
+const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType }); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new EffectPass(camera, new ToneMappingEffect({ mode: ToneMappingMode.AGX }), new HueSaturationEffect({ saturation: 0.16 }), new BrightnessContrastEffect({ contrast: 0.14, brightness: 0.01 }))); composer.addPass(new EffectPass(camera, new SMAAEffect())); composer.setSize(1280, 720, false);
+window.THREE = THREE; window.ctx = ctx; window.start = async (o) => { const r = await show(ctx, o); await ctx.assets.settled(20000); return r; };
+let t = 0; window.shoot = (p, l, time, fov) => { camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(...p); camera.lookAt(...l); ctx.world.update(time - t, time); t = time; renderer.info.reset(); composer.render(0.016); const e = renderer.getContext().getError(); return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, gl: e, errors: ctx.errors }; };
+window.ready = true;
+</script>

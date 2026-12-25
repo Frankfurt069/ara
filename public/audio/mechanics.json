@@ -1,0 +1,1035 @@
+{
+ "part": "mechanics",
+ "sounds": {
+  "falk7.mag_out": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/falk7_mag_out_1.ogg",
+    "mechanics/falk7_mag_out_2.ogg",
+    "mechanics/falk7_mag_out_3.ogg",
+    "mechanics/falk7_mag_out_4.ogg"
+   ]
+  },
+  "falk7.mag_slide": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/falk7_mag_slide_1.ogg",
+    "mechanics/falk7_mag_slide_2.ogg",
+    "mechanics/falk7_mag_slide_3.ogg"
+   ]
+  },
+  "falk7.mag_in": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/falk7_mag_in_1.ogg",
+    "mechanics/falk7_mag_in_2.ogg",
+    "mechanics/falk7_mag_in_3.ogg",
+    "mechanics/falk7_mag_in_4.ogg"
+   ]
+  },
+  "falk7.bolt": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/falk7_bolt_1.ogg",
+    "mechanics/falk7_bolt_2.ogg",
+    "mechanics/falk7_bolt_3.ogg"
+   ]
+  },
+  "falk7.bolt_forward": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/falk7_bolt_forward_1.ogg",
+    "mechanics/falk7_bolt_forward_2.ogg",
+    "mechanics/falk7_bolt_forward_3.ogg",
+    "mechanics/falk7_bolt_forward_4.ogg"
+   ]
+  },
+  "falk7.empty": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "minGap": 0.05,
+   "files": [
+    "mechanics/falk7_empty_1.ogg",
+    "mechanics/falk7_empty_2.ogg",
+    "mechanics/falk7_empty_3.ogg",
+    "mechanics/falk7_empty_4.ogg"
+   ]
+  },
+  "wespe9.mag_out": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/wespe9_mag_out_1.ogg",
+    "mechanics/wespe9_mag_out_2.ogg",
+    "mechanics/wespe9_mag_out_3.ogg",
+    "mechanics/wespe9_mag_out_4.ogg"
+   ]
+  },
+  "wespe9.mag_slide": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/wespe9_mag_slide_1.ogg",
+    "mechanics/wespe9_mag_slide_2.ogg",
+    "mechanics/wespe9_mag_slide_3.ogg"
+   ]
+  },
+  "wespe9.mag_in": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/wespe9_mag_in_1.ogg",
+    "mechanics/wespe9_mag_in_2.ogg",
+    "mechanics/wespe9_mag_in_3.ogg",
+    "mechanics/wespe9_mag_in_4.ogg"
+   ]
+  },
+  "wespe9.bolt": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/wespe9_bolt_1.ogg",
+    "mechanics/wespe9_bolt_2.ogg",
+    "mechanics/wespe9_bolt_3.ogg"
+   ]
+  },
+  "wespe9.bolt_forward": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/wespe9_bolt_forward_1.ogg",
+    "mechanics/wespe9_bolt_forward_2.ogg",
+    "mechanics/wespe9_bolt_forward_3.ogg",
+    "mechanics/wespe9_bolt_forward_4.ogg"
+   ]
+  },
+  "wespe9.empty": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "minGap": 0.05,
+   "files": [
+    "mechanics/wespe9_empty_1.ogg",
+    "mechanics/wespe9_empty_2.ogg",
+    "mechanics/wespe9_empty_3.ogg",
+    "mechanics/wespe9_empty_4.ogg"
+   ]
+  },
+  "brecher12.pump": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/brecher12_pump_1.ogg",
+    "mechanics/brecher12_pump_2.ogg",
+    "mechanics/brecher12_pump_3.ogg",
+    "mechanics/brecher12_pump_4.ogg",
+    "mechanics/brecher12_pump_5.ogg"
+   ]
+  },
+  "brecher12.pump_forward": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/brecher12_pump_forward_1.ogg",
+    "mechanics/brecher12_pump_forward_2.ogg",
+    "mechanics/brecher12_pump_forward_3.ogg",
+    "mechanics/brecher12_pump_forward_4.ogg",
+    "mechanics/brecher12_pump_forward_5.ogg"
+   ]
+  },
+  "brecher12.shell_insert": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.99,
+    1.01
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/brecher12_shell_insert_1.ogg",
+    "mechanics/brecher12_shell_insert_2.ogg",
+    "mechanics/brecher12_shell_insert_3.ogg",
+    "mechanics/brecher12_shell_insert_4.ogg",
+    "mechanics/brecher12_shell_insert_5.ogg",
+    "mechanics/brecher12_shell_insert_6.ogg",
+    "mechanics/brecher12_shell_insert_7.ogg"
+   ]
+  },
+  "brecher12.empty": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "minGap": 0.05,
+   "files": [
+    "mechanics/brecher12_empty_1.ogg",
+    "mechanics/brecher12_empty_2.ogg",
+    "mechanics/brecher12_empty_3.ogg",
+    "mechanics/brecher12_empty_4.ogg"
+   ]
+  },
+  "lanze338.mag_out": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/lanze338_mag_out_1.ogg",
+    "mechanics/lanze338_mag_out_2.ogg",
+    "mechanics/lanze338_mag_out_3.ogg",
+    "mechanics/lanze338_mag_out_4.ogg"
+   ]
+  },
+  "lanze338.mag_slide": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/lanze338_mag_slide_1.ogg",
+    "mechanics/lanze338_mag_slide_2.ogg",
+    "mechanics/lanze338_mag_slide_3.ogg"
+   ]
+  },
+  "lanze338.mag_in": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/lanze338_mag_in_1.ogg",
+    "mechanics/lanze338_mag_in_2.ogg",
+    "mechanics/lanze338_mag_in_3.ogg",
+    "mechanics/lanze338_mag_in_4.ogg"
+   ]
+  },
+  "lanze338.bolt": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/lanze338_bolt_1.ogg",
+    "mechanics/lanze338_bolt_2.ogg",
+    "mechanics/lanze338_bolt_3.ogg",
+    "mechanics/lanze338_bolt_4.ogg",
+    "mechanics/lanze338_bolt_5.ogg"
+   ]
+  },
+  "lanze338.bolt_forward": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/lanze338_bolt_forward_1.ogg",
+    "mechanics/lanze338_bolt_forward_2.ogg",
+    "mechanics/lanze338_bolt_forward_3.ogg",
+    "mechanics/lanze338_bolt_forward_4.ogg",
+    "mechanics/lanze338_bolt_forward_5.ogg"
+   ]
+  },
+  "lanze338.switch": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/lanze338_switch_1.ogg",
+    "mechanics/lanze338_switch_2.ogg",
+    "mechanics/lanze338_switch_3.ogg"
+   ]
+  },
+  "lanze338.empty": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "minGap": 0.05,
+   "files": [
+    "mechanics/lanze338_empty_1.ogg",
+    "mechanics/lanze338_empty_2.ogg",
+    "mechanics/lanze338_empty_3.ogg",
+    "mechanics/lanze338_empty_4.ogg"
+   ]
+  },
+  "amboss6.mag_out": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/amboss6_mag_out_1.ogg",
+    "mechanics/amboss6_mag_out_2.ogg",
+    "mechanics/amboss6_mag_out_3.ogg",
+    "mechanics/amboss6_mag_out_4.ogg"
+   ]
+  },
+  "amboss6.mag_slide": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/amboss6_mag_slide_1.ogg",
+    "mechanics/amboss6_mag_slide_2.ogg",
+    "mechanics/amboss6_mag_slide_3.ogg"
+   ]
+  },
+  "amboss6.mag_in": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/amboss6_mag_in_1.ogg",
+    "mechanics/amboss6_mag_in_2.ogg",
+    "mechanics/amboss6_mag_in_3.ogg",
+    "mechanics/amboss6_mag_in_4.ogg"
+   ]
+  },
+  "amboss6.bolt": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/amboss6_bolt_1.ogg",
+    "mechanics/amboss6_bolt_2.ogg",
+    "mechanics/amboss6_bolt_3.ogg"
+   ]
+  },
+  "amboss6.bolt_forward": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/amboss6_bolt_forward_1.ogg",
+    "mechanics/amboss6_bolt_forward_2.ogg",
+    "mechanics/amboss6_bolt_forward_3.ogg",
+    "mechanics/amboss6_bolt_forward_4.ogg"
+   ]
+  },
+  "amboss6.cover_open": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/amboss6_cover_open_1.ogg",
+    "mechanics/amboss6_cover_open_2.ogg"
+   ]
+  },
+  "amboss6.cover_close": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/amboss6_cover_close_1.ogg",
+    "mechanics/amboss6_cover_close_2.ogg"
+   ]
+  },
+  "amboss6.belt": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/amboss6_belt_1.ogg",
+    "mechanics/amboss6_belt_2.ogg",
+    "mechanics/amboss6_belt_3.ogg"
+   ]
+  },
+  "amboss6.switch": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/amboss6_switch_1.ogg",
+    "mechanics/amboss6_switch_2.ogg",
+    "mechanics/amboss6_switch_3.ogg"
+   ]
+  },
+  "amboss6.empty": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "minGap": 0.05,
+   "files": [
+    "mechanics/amboss6_empty_1.ogg",
+    "mechanics/amboss6_empty_2.ogg",
+    "mechanics/amboss6_empty_3.ogg",
+    "mechanics/amboss6_empty_4.ogg"
+   ]
+  },
+  "dorn45.mag_out": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/dorn45_mag_out_1.ogg",
+    "mechanics/dorn45_mag_out_2.ogg",
+    "mechanics/dorn45_mag_out_3.ogg",
+    "mechanics/dorn45_mag_out_4.ogg"
+   ]
+  },
+  "dorn45.mag_slide": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/dorn45_mag_slide_1.ogg",
+    "mechanics/dorn45_mag_slide_2.ogg",
+    "mechanics/dorn45_mag_slide_3.ogg"
+   ]
+  },
+  "dorn45.mag_in": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/dorn45_mag_in_1.ogg",
+    "mechanics/dorn45_mag_in_2.ogg",
+    "mechanics/dorn45_mag_in_3.ogg",
+    "mechanics/dorn45_mag_in_4.ogg"
+   ]
+  },
+  "dorn45.bolt": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/dorn45_bolt_1.ogg",
+    "mechanics/dorn45_bolt_2.ogg",
+    "mechanics/dorn45_bolt_3.ogg"
+   ]
+  },
+  "dorn45.bolt_forward": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/dorn45_bolt_forward_1.ogg",
+    "mechanics/dorn45_bolt_forward_2.ogg",
+    "mechanics/dorn45_bolt_forward_3.ogg",
+    "mechanics/dorn45_bolt_forward_4.ogg"
+   ]
+  },
+  "dorn45.switch": {
+   "bus": "foley",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/dorn45_switch_1.ogg",
+    "mechanics/dorn45_switch_2.ogg",
+    "mechanics/dorn45_switch_3.ogg"
+   ]
+  },
+  "dorn45.empty": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "minGap": 0.05,
+   "files": [
+    "mechanics/dorn45_empty_1.ogg",
+    "mechanics/dorn45_empty_2.ogg",
+    "mechanics/dorn45_empty_3.ogg",
+    "mechanics/dorn45_empty_4.ogg"
+   ]
+  },
+  "weapon.ads_in": {
+   "bus": "foley",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "minGap": 0.08,
+   "files": [
+    "mechanics/weapon_aim_in_1.ogg",
+    "mechanics/weapon_aim_in_2.ogg",
+    "mechanics/weapon_aim_in_3.ogg",
+    "mechanics/weapon_aim_in_4.ogg",
+    "mechanics/weapon_aim_in_5.ogg"
+   ]
+  },
+  "weapon.ads_out": {
+   "bus": "foley",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "minGap": 0.08,
+   "files": [
+    "mechanics/weapon_aim_out_1.ogg",
+    "mechanics/weapon_aim_out_2.ogg",
+    "mechanics/weapon_aim_out_3.ogg",
+    "mechanics/weapon_aim_out_4.ogg",
+    "mechanics/weapon_aim_out_5.ogg"
+   ]
+  },
+  "weapon.reload_start": {
+   "bus": "foley",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "files": [
+    "mechanics/weapon_reload_start_1.ogg",
+    "mechanics/weapon_reload_start_2.ogg",
+    "mechanics/weapon_reload_start_3.ogg",
+    "mechanics/weapon_reload_start_4.ogg"
+   ]
+  },
+  "weapon.reload_end": {
+   "bus": "foley",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "files": [
+    "mechanics/weapon_reload_end_1.ogg",
+    "mechanics/weapon_reload_end_2.ogg",
+    "mechanics/weapon_reload_end_3.ogg",
+    "mechanics/weapon_reload_end_4.ogg"
+   ]
+  },
+  "weapon.pouch": {
+   "bus": "foley",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "files": [
+    "mechanics/weapon_pouch_1.ogg",
+    "mechanics/weapon_pouch_2.ogg",
+    "mechanics/weapon_pouch_3.ogg",
+    "mechanics/weapon_pouch_4.ogg"
+   ]
+  },
+  "weapon.switch": {
+   "bus": "foley",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "files": [
+    "mechanics/weapon_switch_1.ogg",
+    "mechanics/weapon_switch_2.ogg",
+    "mechanics/weapon_switch_3.ogg",
+    "mechanics/weapon_switch_4.ogg"
+   ]
+  },
+  "weapon.lower": {
+   "bus": "foley",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "files": [
+    "mechanics/weapon_lower_1.ogg",
+    "mechanics/weapon_lower_2.ogg",
+    "mechanics/weapon_lower_3.ogg"
+   ]
+  },
+  "weapon.melee": {
+   "bus": "own",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "files": [
+    "mechanics/weapon_swing_1.ogg",
+    "mechanics/weapon_swing_2.ogg",
+    "mechanics/weapon_swing_3.ogg",
+    "mechanics/weapon_swing_4.ogg"
+   ]
+  },
+  "weapon.melee_hit": {
+   "bus": "own",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "files": [
+    "mechanics/weapon_strike_hit_1.ogg",
+    "mechanics/weapon_strike_hit_2.ogg",
+    "mechanics/weapon_strike_hit_3.ogg",
+    "mechanics/weapon_strike_hit_4.ogg"
+   ]
+  },
+  "weapon.melee_hard": {
+   "bus": "own",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "files": [
+    "mechanics/weapon_strike_hard_1.ogg",
+    "mechanics/weapon_strike_hard_2.ogg",
+    "mechanics/weapon_strike_hard_3.ogg"
+   ]
+  },
+  "weapon.pin": {
+   "bus": "foley",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "files": [
+    "mechanics/weapon_pin_1.ogg",
+    "mechanics/weapon_pin_2.ogg",
+    "mechanics/weapon_pin_3.ogg"
+   ]
+  },
+  "weapon.throw": {
+   "bus": "foley",
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "reverb": 0.15,
+   "priority": 45,
+   "files": [
+    "mechanics/weapon_throw_1.ogg",
+    "mechanics/weapon_throw_2.ogg",
+    "mechanics/weapon_throw_3.ogg"
+   ]
+  },
+  "enemy.mag_out": {
+   "bus": "foley",
+   "gainVar": 1.5,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2,
+   "far": 28,
+   "rolloff": 1.2,
+   "reverb": 0.4,
+   "priority": 35,
+   "files": [
+    "mechanics/enemy_mag_out_1.ogg",
+    "mechanics/enemy_mag_out_2.ogg",
+    "mechanics/enemy_mag_out_3.ogg"
+   ]
+  },
+  "enemy.mag_in": {
+   "bus": "foley",
+   "gainVar": 1.5,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2,
+   "far": 28,
+   "rolloff": 1.2,
+   "reverb": 0.4,
+   "priority": 35,
+   "files": [
+    "mechanics/enemy_mag_in_1.ogg",
+    "mechanics/enemy_mag_in_2.ogg",
+    "mechanics/enemy_mag_in_3.ogg"
+   ]
+  },
+  "enemy.bolt": {
+   "bus": "foley",
+   "gainVar": 1.5,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "near": 2,
+   "far": 28,
+   "rolloff": 1.2,
+   "reverb": 0.4,
+   "priority": 35,
+   "files": [
+    "mechanics/enemy_bolt_1.ogg",
+    "mechanics/enemy_bolt_2.ogg",
+    "mechanics/enemy_bolt_3.ogg"
+   ]
+  },
+  "weapon.mag_out": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/falk7_mag_out_1.ogg",
+    "mechanics/falk7_mag_out_2.ogg",
+    "mechanics/falk7_mag_out_3.ogg",
+    "mechanics/falk7_mag_out_4.ogg"
+   ]
+  },
+  "weapon.mag_slide": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/falk7_mag_slide_1.ogg",
+    "mechanics/falk7_mag_slide_2.ogg",
+    "mechanics/falk7_mag_slide_3.ogg"
+   ]
+  },
+  "weapon.mag_in": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/falk7_mag_in_1.ogg",
+    "mechanics/falk7_mag_in_2.ogg",
+    "mechanics/falk7_mag_in_3.ogg",
+    "mechanics/falk7_mag_in_4.ogg"
+   ]
+  },
+  "weapon.bolt": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/falk7_bolt_1.ogg",
+    "mechanics/falk7_bolt_2.ogg",
+    "mechanics/falk7_bolt_3.ogg"
+   ]
+  },
+  "weapon.bolt_forward": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/falk7_bolt_forward_1.ogg",
+    "mechanics/falk7_bolt_forward_2.ogg",
+    "mechanics/falk7_bolt_forward_3.ogg",
+    "mechanics/falk7_bolt_forward_4.ogg"
+   ]
+  },
+  "weapon.empty": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "minGap": 0.05,
+   "files": [
+    "mechanics/falk7_empty_1.ogg",
+    "mechanics/falk7_empty_2.ogg",
+    "mechanics/falk7_empty_3.ogg",
+    "mechanics/falk7_empty_4.ogg"
+   ]
+  },
+  "weapon.pump": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/brecher12_pump_1.ogg",
+    "mechanics/brecher12_pump_2.ogg",
+    "mechanics/brecher12_pump_3.ogg",
+    "mechanics/brecher12_pump_4.ogg",
+    "mechanics/brecher12_pump_5.ogg"
+   ]
+  },
+  "weapon.pump_forward": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/brecher12_pump_forward_1.ogg",
+    "mechanics/brecher12_pump_forward_2.ogg",
+    "mechanics/brecher12_pump_forward_3.ogg",
+    "mechanics/brecher12_pump_forward_4.ogg",
+    "mechanics/brecher12_pump_forward_5.ogg"
+   ]
+  },
+  "weapon.shell_insert": {
+   "bus": "own",
+   "gainVar": 0.8,
+   "rate": [
+    0.99,
+    1.01
+   ],
+   "reverb": 0.25,
+   "priority": 70,
+   "files": [
+    "mechanics/brecher12_shell_insert_1.ogg",
+    "mechanics/brecher12_shell_insert_2.ogg",
+    "mechanics/brecher12_shell_insert_3.ogg",
+    "mechanics/brecher12_shell_insert_4.ogg",
+    "mechanics/brecher12_shell_insert_5.ogg",
+    "mechanics/brecher12_shell_insert_6.ogg",
+    "mechanics/brecher12_shell_insert_7.ogg"
+   ]
+  }
+ }
+}

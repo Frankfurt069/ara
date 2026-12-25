@@ -1,0 +1,1 @@
+The interim fix is live in commit 4382657 and the team gpu-safe was stopped at the wish of the person. The reservation in docs/CONTRACT.md is lifted. Keep src/core/trace.js, src/core/safety.js, ctx.safeLevel and the shader rules from the last update of the contract.

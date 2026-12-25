@@ -5,7 +5,7 @@
 //   lag       the eye follows the target with a delay; changing direction, jumping or sliding beats it, running straight does not
 //   recoil    climbs during a burst and comes back in the pause
 //   scatter   what is left: distance, own movement, suppression, stance
-// On top of that the group holds back when the player already takes a lot of damage (pressure): nobody dies within a blink.
+// On top of that everybody shoots worse while the player already takes a lot of damage (pressure), most of all when he keeps moving.
 //
 // Added to enemy.gun for the other files: raised 0..1 (weapon up), reloadProgress 0..1, reaction (the last one, seconds), skill (about 1, higher = worse).
 import * as THREE from 'three';
@@ -16,7 +16,7 @@ const { clamp, lerp } = THREE.MathUtils, WEAPON_DOWN = new Set(['grenade', 'evad
 
 export function create(ai) {
   const { target } = ai, right = new THREE.Vector3(), up = new THREE.Vector3();
-  let pressure = 0, frame = -1, graceUntil = -Infinity;
+  let pressure = 0, agility = 0, frame = -1, graceUntil = -Infinity;
 
   const tier = () => TIERS[ai.difficultyName] ?? TIERS[DEFAULT_TIER];
   const between = ([a, b]) => a + ai.random() * (b - a);
@@ -34,6 +34,8 @@ export function create(ai) {
     frame = ai.time;
     // Average over about 1.5 s, in damage per second.
     pressure *= Math.exp(-ai.dt / 1.5);
+    // How much the player has moved lately: 0 = stands, 1 = keeps moving at walking pace.
+    agility += (Math.min(1, Math.hypot(target.vel.x, target.vel.z) / 3.5) - agility) * (1 - Math.exp(-ai.dt / 0.8));
   }
 
   /** Is the soldier outside the player's view? */
@@ -163,7 +165,7 @@ export function create(ai) {
       let factor = gun.skill * (1 + Math.min(1.3, speed / 4) * FIRE.moving + mind.suppression * FIRE.suppression);
       if (enemy.crouched && speed < 0.5) factor *= FIRE.crouch;
       if (behind(enemy)) factor *= FIRE.behind;
-      factor *= 1 + Math.max(0, pressure / t.pressure - 1) * FIRE.mercy;
+      factor *= 1 + Math.max(0, pressure / t.pressure - 1) * lerp(FIRE.mercy[0], FIRE.mercy[1], agility);
       const across = Math.abs(target.vel.x * right.x + target.vel.z * right.z);
       const scatter = (t.error * kit.spread + (mind.sees ? across * FIRE.lateral + t.grip : FIRE.blind) / d) * factor;
 

@@ -11,7 +11,7 @@ try {
     const home = c ? new THREE.Matrix4().copy(c.root.matrixWorld).invert() : new THREE.Matrix4(), seen = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
     base.traverse((o) => {
       if (!o.isMesh || !seen(o) || o.geometry.type === 'CircleGeometry') return; const g = new THREE.BufferGeometry(), p = o.geometry.attributes.position, a = new Float32Array(p.count * 3), m = new THREE.Matrix4().multiplyMatrices(home, o.matrixWorld);
-      for (let i = 0; i < p.count; i++) { o.getVertexPosition(i, v); v.applyMatrix4(m).toArray(a, i * 3); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); if (o.geometry.index) g.setIndex(o.geometry.index.clone()); g.computeVertexNormals();
+      for (let i = 0; i < p.count; i++) { o.getVertexPosition(i, v); v.applyMatrix4(m).toArray(a, i * 3); } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); if (o.geometry.attributes.uv) g.setAttribute('uv', o.geometry.attributes.uv.clone()); if (o.geometry.index) g.setIndex(o.geometry.index.clone()); g.computeVertexNormals();
       const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ name: 'fig_' + (o.isSkinnedMesh ? (Array.isArray(o.material) ? o.material[0] : o.material).name : 'weapon') })); mesh.name = mesh.material.name; group.add(mesh);
     });
     const buf = await new GLTFExporter().parseAsync(group, { binary: true }), b = new Uint8Array(buf); let str = ''; for (let i = 0; i < b.length; i += 32768) str += String.fromCharCode(...b.subarray(i, i + 32768)); return { b64: btoa(str), parts: group.children.map((x) => [x.name, x.geometry.attributes.position.count]) };

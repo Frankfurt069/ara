@@ -76,7 +76,7 @@ if (!has('--basic')) {
   check(TIERS.every((t) => res[t].one.minReaction >= { rekrut: 0.55, soldat: 0.4, veteran: 0.32, elite: 0.25 }[t]), 'nobody answers a first sighting faster than a person could');
   check(TIERS.every((t, i) => !i || (res[t].one.ttk < res[TIERS[i - 1]].one.ttk && res[t].three.ttk < res[TIERS[i - 1]].three.ttk && res[t].one.hit > res[TIERS[i - 1]].one.hit)), 'every tier is harder than the one before');
   check(TIERS.every((t) => res[t].one.early < res[t].one.hit * 0.75), 'the first rounds mostly pass the player');
-  check(TIERS.every((t) => res[t].strafe.ttk > res[t].one.ttk * 1.35 || res[t].one.survived > 0.5), 'changing direction helps by a third or more against one');
+  check(TIERS.every((t) => res[t].strafe.dps < res[t].one.dps * 0.75), 'changing direction takes away a quarter of the damage or more');
   check(TIERS.every((t) => res[t].strafe3.ttk > res[t].three.ttk * 1.25), 'and by a quarter or more against three');
   check(TIERS.every((t) => res[t].close.hit > res[t].one.hit && res[t].one.hit > res[t].far.hit), 'farther means worse');
   check(S.one.ttk > 5 && S.one.ttk < 10, `soldat: one rifle at 15 m needs ${r1(S.one.ttk)} s for a player who does not move`);
@@ -105,7 +105,7 @@ if (!has('--basic')) {
 
 // ---- whole fights on the test level
 if (has('--fight')) {
-  const SKILL = { schlecht: { aim: 0.05, rate: 0.3, react: 0.55, hide: 0 }, mittel: { aim: 0.028, rate: 0.17, react: 0.38, hide: 55 }, gut: { aim: 0.016, rate: 0.12, react: 0.26, hide: 70 } }, SECONDS = 90, fights = {};
+  const SKILL = { schlecht: { aim: 0.055, rate: 0.3, react: 0.8, hide: 0 }, mittel: { aim: 0.034, rate: 0.2, react: 0.58, hide: 45 }, gut: { aim: 0.02, rate: 0.14, react: 0.4, hide: 65 } }, SECONDS = 90, fights = {};
   for (const tier of TIERS) for (const [name, s] of Object.entries(SKILL)) {
     const total = { kills: 0, deaths: 0, shots: 0, hits: 0, time: 0 };
     for (let k = 0; k < Math.max(3, runs / 8); k++) {
@@ -116,7 +116,7 @@ if (has('--fight')) {
       for (let f = 0; f < SECONDS * 60; f++) {
         if (!player.alive) { if (!back) { back = ai.time + 3; total.deaths++; } if (ai.time > back) { back = 0; Object.assign(player, { alive: true, health: 100, armor: 50 }); player.pos.copy(world.nav.randomPoint()); path = []; events.emit('player:respawn'); } } else {
           ai.target.refresh();
-          if (f % 6 === 0) { const next = ai.enemies.filter((x) => ai.sight.clear(ai.target.eye, x.eye)).sort((a, b) => a.pos.distanceTo(player.pos) - b.pos.distanceTo(player.pos))[0] ?? null; if (next !== foe) { foe = next; seenAt = ai.time; } }
+          if (f % 6 === 0) { const next = ai.enemies.filter((x) => ai.sight.clear(ai.target.eye, x.eye)).sort((a, b) => a.pos.distanceTo(player.pos) - b.pos.distanceTo(player.pos))[0] ?? null; if (next !== foe) { foe = next; const turn = next ? Math.abs(Math.atan2(player.pos.x - next.pos.x, player.pos.z - next.pos.z) - player.yaw) % (2 * Math.PI) : 0; seenAt = ai.time + Math.min(turn, 2 * Math.PI - turn) * 0.3; } }
           const hiding = player.health < s.hide;
           if (hiding && !player.hiding) { // the nearest place that nobody sees
             const spots = Array.from({ length: 24 }, () => world.nav.randomPoint()).filter((p) => ai.enemies.every((e) => !ai.sight.clearFrom(p, 1.6, e.eye))).sort((a, b) => a.distanceTo(player.pos) - b.distanceTo(player.pos)); path = spots[0] ? world.nav.findPath(player.pos, spots[0]) : [];
@@ -137,7 +137,7 @@ if (has('--fight')) {
       total.kills += ai.stats.kills; total.shots += ai.stats.shots; total.hits += ai.stats.hits; total.time += SECONDS;
       if (ctx.errors.length) { bad++; console.log(ctx.errors[0].message); }
     }
-    (fights[tier] ??= {})[name] = `${r1(total.kills / Math.max(1, total.deaths))} kills/death, ${r1((total.deaths * 60) / total.time)} deaths/min, ${Math.round((100 * total.hits) / Math.max(1, total.shots))}% hit`; total.kd = total.kills / Math.max(1, total.deaths); (res[tier].fight ??= {})[name] = total;
+    (fights[tier] ??= {})[name] = `${total.deaths ? '' : '>'}${r1(total.kills / Math.max(1, total.deaths))} kills/death, ${r1((total.deaths * 60) / total.time)} deaths/min, ${Math.round((100 * total.hits) / Math.max(1, total.shots))}% hit`; total.kd = total.kills / Math.max(1, total.deaths); (res[tier].fight ??= {})[name] = total;
   }
   console.log('Fights against four soldiers at a time'); console.table(fights);
   check(res.rekrut.fight.mittel.kd > res.soldat.fight.mittel.kd && res.soldat.fight.mittel.kd > res.elite.fight.mittel.kd, 'fights get harder with the tier');

@@ -1,0 +1,383 @@
+{
+ "part": "heavy",
+ "sounds": {
+  "lanze338.fire": {
+   "bus": "weapons",
+   "near": 9,
+   "far": 420,
+   "rolloff": 0.55,
+   "gain": 2.5,
+   "gainVar": 0.6,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "layers": [
+    {
+     "name": "shot",
+     "view": "own",
+     "files": [
+      "heavy/lanze338_own_1.ogg",
+      "heavy/lanze338_own_2.ogg",
+      "heavy/lanze338_own_3.ogg",
+      "heavy/lanze338_own_4.ogg",
+      "heavy/lanze338_own_5.ogg",
+      "heavy/lanze338_own_6.ogg"
+     ]
+    },
+    {
+     "name": "action",
+     "view": "own",
+     "gain": -4,
+     "delay": 0.03,
+     "files": [
+      "heavy/lanze338_action_1.ogg",
+      "heavy/lanze338_action_2.ogg",
+      "heavy/lanze338_action_3.ogg",
+      "heavy/lanze338_action_4.ogg",
+      "heavy/lanze338_action_5.ogg"
+     ]
+    },
+    {
+     "name": "tail",
+     "view": "own",
+     "place": "outdoor",
+     "solo": true,
+     "gain": 3.5,
+     "files": [
+      "heavy/lanze338_tail_out_1.ogg",
+      "heavy/lanze338_tail_out_2.ogg",
+      "heavy/lanze338_tail_out_3.ogg",
+      "heavy/lanze338_tail_out_4.ogg",
+      "heavy/lanze338_tail_out_5.ogg"
+     ]
+    },
+    {
+     "name": "room",
+     "view": "own",
+     "place": "indoor",
+     "solo": true,
+     "gain": 2.5,
+     "files": [
+      "heavy/lanze338_tail_in_1.ogg",
+      "heavy/lanze338_tail_in_2.ogg",
+      "heavy/lanze338_tail_in_3.ogg",
+      "heavy/lanze338_tail_in_4.ogg"
+     ]
+    },
+    {
+     "name": "close",
+     "view": "world",
+     "range": [
+      0,
+      0,
+      14,
+      30
+     ],
+     "files": [
+      "heavy/lanze338_close_1.ogg",
+      "heavy/lanze338_close_2.ogg",
+      "heavy/lanze338_close_3.ogg",
+      "heavy/lanze338_close_4.ogg",
+      "heavy/lanze338_close_5.ogg",
+      "heavy/lanze338_close_6.ogg"
+     ]
+    },
+    {
+     "name": "mid",
+     "view": "world",
+     "range": [
+      14,
+      30,
+      46,
+      72
+     ],
+     "files": [
+      "heavy/lanze338_mid_1.ogg",
+      "heavy/lanze338_mid_2.ogg",
+      "heavy/lanze338_mid_3.ogg",
+      "heavy/lanze338_mid_4.ogg"
+     ]
+    },
+    {
+     "name": "far",
+     "view": "world",
+     "range": [
+      46,
+      72,
+      400,
+      420
+     ],
+     "files": [
+      "heavy/lanze338_far_1.ogg",
+      "heavy/lanze338_far_2.ogg",
+      "heavy/lanze338_far_3.ogg",
+      "heavy/lanze338_far_4.ogg"
+     ]
+    },
+    {
+     "name": "echo",
+     "view": "world",
+     "place": "outdoor",
+     "solo": true,
+     "range": [
+      0,
+      0,
+      46,
+      72
+     ],
+     "gain": 1.5,
+     "files": [
+      "heavy/lanze338_echo_1.ogg",
+      "heavy/lanze338_echo_2.ogg",
+      "heavy/lanze338_echo_3.ogg",
+      "heavy/lanze338_echo_4.ogg"
+     ]
+    }
+   ]
+  },
+  "lanze338.fire_suppressed": {
+   "bus": "weapons",
+   "near": 4,
+   "far": 110,
+   "rolloff": 1,
+   "gain": -7,
+   "gainVar": 0.8,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "reverb": 0.2,
+   "layers": [
+    {
+     "name": "shot",
+     "files": [
+      "heavy/lanze338_quiet_1.ogg",
+      "heavy/lanze338_quiet_2.ogg",
+      "heavy/lanze338_quiet_3.ogg",
+      "heavy/lanze338_quiet_4.ogg",
+      "heavy/lanze338_quiet_5.ogg"
+     ]
+    },
+    {
+     "name": "tail",
+     "view": "own",
+     "place": "outdoor",
+     "solo": true,
+     "gain": -8,
+     "files": [
+      "heavy/lanze338_tail_out_1.ogg",
+      "heavy/lanze338_tail_out_2.ogg",
+      "heavy/lanze338_tail_out_3.ogg",
+      "heavy/lanze338_tail_out_4.ogg",
+      "heavy/lanze338_tail_out_5.ogg"
+     ]
+    },
+    {
+     "name": "room",
+     "view": "own",
+     "place": "indoor",
+     "solo": true,
+     "gain": -7,
+     "files": [
+      "heavy/lanze338_tail_in_1.ogg",
+      "heavy/lanze338_tail_in_2.ogg",
+      "heavy/lanze338_tail_in_3.ogg",
+      "heavy/lanze338_tail_in_4.ogg"
+     ]
+    }
+   ]
+  },
+  "brecher12.fire": {
+   "bus": "weapons",
+   "near": 6,
+   "far": 300,
+   "rolloff": 0.65,
+   "gain": 2,
+   "gainVar": 0.6,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "layers": [
+    {
+     "name": "shot",
+     "view": "own",
+     "files": [
+      "heavy/brecher12_own_1.ogg",
+      "heavy/brecher12_own_2.ogg",
+      "heavy/brecher12_own_3.ogg",
+      "heavy/brecher12_own_4.ogg",
+      "heavy/brecher12_own_5.ogg",
+      "heavy/brecher12_own_6.ogg",
+      "heavy/brecher12_own_7.ogg"
+     ]
+    },
+    {
+     "name": "action",
+     "view": "own",
+     "gain": -7,
+     "delay": 0.03,
+     "files": [
+      "heavy/brecher12_action_1.ogg",
+      "heavy/brecher12_action_2.ogg",
+      "heavy/brecher12_action_3.ogg",
+      "heavy/brecher12_action_4.ogg",
+      "heavy/brecher12_action_5.ogg"
+     ]
+    },
+    {
+     "name": "tail",
+     "view": "own",
+     "place": "outdoor",
+     "solo": true,
+     "gain": 1.5,
+     "files": [
+      "heavy/brecher12_tail_out_1.ogg",
+      "heavy/brecher12_tail_out_2.ogg",
+      "heavy/brecher12_tail_out_3.ogg",
+      "heavy/brecher12_tail_out_4.ogg",
+      "heavy/brecher12_tail_out_5.ogg"
+     ]
+    },
+    {
+     "name": "room",
+     "view": "own",
+     "place": "indoor",
+     "solo": true,
+     "gain": 2,
+     "files": [
+      "heavy/brecher12_tail_in_1.ogg",
+      "heavy/brecher12_tail_in_2.ogg",
+      "heavy/brecher12_tail_in_3.ogg",
+      "heavy/brecher12_tail_in_4.ogg"
+     ]
+    },
+    {
+     "name": "close",
+     "view": "world",
+     "range": [
+      0,
+      0,
+      14,
+      30
+     ],
+     "files": [
+      "heavy/brecher12_close_1.ogg",
+      "heavy/brecher12_close_2.ogg",
+      "heavy/brecher12_close_3.ogg",
+      "heavy/brecher12_close_4.ogg",
+      "heavy/brecher12_close_5.ogg",
+      "heavy/brecher12_close_6.ogg",
+      "heavy/brecher12_close_7.ogg"
+     ]
+    },
+    {
+     "name": "mid",
+     "view": "world",
+     "range": [
+      14,
+      30,
+      46,
+      72
+     ],
+     "files": [
+      "heavy/brecher12_mid_1.ogg",
+      "heavy/brecher12_mid_2.ogg",
+      "heavy/brecher12_mid_3.ogg",
+      "heavy/brecher12_mid_4.ogg",
+      "heavy/brecher12_mid_5.ogg"
+     ]
+    },
+    {
+     "name": "far",
+     "view": "world",
+     "range": [
+      46,
+      72,
+      280,
+      300
+     ],
+     "files": [
+      "heavy/brecher12_far_1.ogg",
+      "heavy/brecher12_far_2.ogg",
+      "heavy/brecher12_far_3.ogg",
+      "heavy/brecher12_far_4.ogg",
+      "heavy/brecher12_far_5.ogg"
+     ]
+    },
+    {
+     "name": "echo",
+     "view": "world",
+     "place": "outdoor",
+     "solo": true,
+     "range": [
+      0,
+      0,
+      46,
+      72
+     ],
+     "gain": 1.5,
+     "files": [
+      "heavy/brecher12_echo_1.ogg",
+      "heavy/brecher12_echo_2.ogg",
+      "heavy/brecher12_echo_3.ogg",
+      "heavy/brecher12_echo_4.ogg"
+     ]
+    }
+   ]
+  },
+  "brecher12.fire_suppressed": {
+   "bus": "weapons",
+   "near": 4,
+   "far": 70,
+   "rolloff": 1,
+   "gain": -7,
+   "gainVar": 0.8,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "reverb": 0.2,
+   "layers": [
+    {
+     "name": "shot",
+     "files": [
+      "heavy/brecher12_quiet_1.ogg",
+      "heavy/brecher12_quiet_2.ogg",
+      "heavy/brecher12_quiet_3.ogg",
+      "heavy/brecher12_quiet_4.ogg",
+      "heavy/brecher12_quiet_5.ogg"
+     ]
+    },
+    {
+     "name": "tail",
+     "view": "own",
+     "place": "outdoor",
+     "solo": true,
+     "gain": -8,
+     "files": [
+      "heavy/brecher12_tail_out_1.ogg",
+      "heavy/brecher12_tail_out_2.ogg",
+      "heavy/brecher12_tail_out_3.ogg",
+      "heavy/brecher12_tail_out_4.ogg",
+      "heavy/brecher12_tail_out_5.ogg"
+     ]
+    },
+    {
+     "name": "room",
+     "view": "own",
+     "place": "indoor",
+     "solo": true,
+     "gain": -7,
+     "files": [
+      "heavy/brecher12_tail_in_1.ogg",
+      "heavy/brecher12_tail_in_2.ogg",
+      "heavy/brecher12_tail_in_3.ogg",
+      "heavy/brecher12_tail_in_4.ogg"
+     ]
+    }
+   ]
+  }
+ }
+}

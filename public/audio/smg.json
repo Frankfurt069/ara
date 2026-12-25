@@ -1,0 +1,389 @@
+{
+ "part": "smg",
+ "sounds": {
+  "wespe9.fire": {
+   "bus": "weapons",
+   "near": 6,
+   "far": 280,
+   "rolloff": 0.6,
+   "gain": -0.5,
+   "gainVar": 0.7,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "layers": [
+    {
+     "name": "shot",
+     "view": "own",
+     "files": [
+      "smg/wespe9_own_1.ogg",
+      "smg/wespe9_own_2.ogg",
+      "smg/wespe9_own_3.ogg",
+      "smg/wespe9_own_4.ogg",
+      "smg/wespe9_own_5.ogg",
+      "smg/wespe9_own_6.ogg",
+      "smg/wespe9_own_7.ogg",
+      "smg/wespe9_own_8.ogg"
+     ]
+    },
+    {
+     "name": "action",
+     "view": "own",
+     "gain": -4,
+     "delay": 0.01,
+     "files": [
+      "smg/wespe9_action_1.ogg",
+      "smg/wespe9_action_2.ogg",
+      "smg/wespe9_action_3.ogg",
+      "smg/wespe9_action_4.ogg",
+      "smg/wespe9_action_5.ogg",
+      "smg/wespe9_action_6.ogg"
+     ]
+    },
+    {
+     "name": "tail",
+     "view": "own",
+     "place": "outdoor",
+     "solo": true,
+     "gain": 0,
+     "files": [
+      "smg/wespe9_tail_out_1.ogg",
+      "smg/wespe9_tail_out_2.ogg",
+      "smg/wespe9_tail_out_3.ogg",
+      "smg/wespe9_tail_out_4.ogg",
+      "smg/wespe9_tail_out_5.ogg"
+     ]
+    },
+    {
+     "name": "room",
+     "view": "own",
+     "place": "indoor",
+     "solo": true,
+     "gain": 0,
+     "files": [
+      "smg/wespe9_tail_in_1.ogg",
+      "smg/wespe9_tail_in_2.ogg",
+      "smg/wespe9_tail_in_3.ogg",
+      "smg/wespe9_tail_in_4.ogg"
+     ]
+    },
+    {
+     "name": "close",
+     "view": "world",
+     "range": [
+      0,
+      0,
+      14,
+      30
+     ],
+     "files": [
+      "smg/wespe9_close_1.ogg",
+      "smg/wespe9_close_2.ogg",
+      "smg/wespe9_close_3.ogg",
+      "smg/wespe9_close_4.ogg",
+      "smg/wespe9_close_5.ogg",
+      "smg/wespe9_close_6.ogg",
+      "smg/wespe9_close_7.ogg",
+      "smg/wespe9_close_8.ogg"
+     ]
+    },
+    {
+     "name": "mid",
+     "view": "world",
+     "range": [
+      14,
+      30,
+      46,
+      72
+     ],
+     "files": [
+      "smg/wespe9_mid_1.ogg",
+      "smg/wespe9_mid_2.ogg",
+      "smg/wespe9_mid_3.ogg",
+      "smg/wespe9_mid_4.ogg",
+      "smg/wespe9_mid_5.ogg"
+     ]
+    },
+    {
+     "name": "far",
+     "view": "world",
+     "range": [
+      46,
+      72,
+      260,
+      340
+     ],
+     "files": [
+      "smg/wespe9_far_1.ogg",
+      "smg/wespe9_far_2.ogg",
+      "smg/wespe9_far_3.ogg",
+      "smg/wespe9_far_4.ogg",
+      "smg/wespe9_far_5.ogg"
+     ]
+    },
+    {
+     "name": "echo",
+     "view": "world",
+     "place": "outdoor",
+     "solo": true,
+     "range": [
+      0,
+      0,
+      46,
+      72
+     ],
+     "files": [
+      "smg/wespe9_echo_1.ogg",
+      "smg/wespe9_echo_2.ogg",
+      "smg/wespe9_echo_3.ogg",
+      "smg/wespe9_echo_4.ogg"
+     ]
+    }
+   ]
+  },
+  "dorn45.fire": {
+   "bus": "weapons",
+   "near": 6,
+   "far": 280,
+   "rolloff": 0.6,
+   "gain": 0.5,
+   "gainVar": 0.6,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "layers": [
+    {
+     "name": "shot",
+     "view": "own",
+     "files": [
+      "smg/dorn45_own_1.ogg",
+      "smg/dorn45_own_2.ogg",
+      "smg/dorn45_own_3.ogg",
+      "smg/dorn45_own_4.ogg",
+      "smg/dorn45_own_5.ogg",
+      "smg/dorn45_own_6.ogg",
+      "smg/dorn45_own_7.ogg"
+     ]
+    },
+    {
+     "name": "action",
+     "view": "own",
+     "gain": -2.5,
+     "delay": 0.01,
+     "files": [
+      "smg/dorn45_action_1.ogg",
+      "smg/dorn45_action_2.ogg",
+      "smg/dorn45_action_3.ogg",
+      "smg/dorn45_action_4.ogg",
+      "smg/dorn45_action_5.ogg",
+      "smg/dorn45_action_6.ogg"
+     ]
+    },
+    {
+     "name": "tail",
+     "view": "own",
+     "place": "outdoor",
+     "solo": true,
+     "gain": 1.5,
+     "files": [
+      "smg/dorn45_tail_out_1.ogg",
+      "smg/dorn45_tail_out_2.ogg",
+      "smg/dorn45_tail_out_3.ogg",
+      "smg/dorn45_tail_out_4.ogg",
+      "smg/dorn45_tail_out_5.ogg"
+     ]
+    },
+    {
+     "name": "room",
+     "view": "own",
+     "place": "indoor",
+     "solo": true,
+     "gain": 1.5,
+     "files": [
+      "smg/dorn45_tail_in_1.ogg",
+      "smg/dorn45_tail_in_2.ogg",
+      "smg/dorn45_tail_in_3.ogg",
+      "smg/dorn45_tail_in_4.ogg"
+     ]
+    },
+    {
+     "name": "close",
+     "view": "world",
+     "range": [
+      0,
+      0,
+      14,
+      30
+     ],
+     "files": [
+      "smg/dorn45_close_1.ogg",
+      "smg/dorn45_close_2.ogg",
+      "smg/dorn45_close_3.ogg",
+      "smg/dorn45_close_4.ogg",
+      "smg/dorn45_close_5.ogg",
+      "smg/dorn45_close_6.ogg",
+      "smg/dorn45_close_7.ogg"
+     ]
+    },
+    {
+     "name": "mid",
+     "view": "world",
+     "range": [
+      14,
+      30,
+      46,
+      72
+     ],
+     "files": [
+      "smg/dorn45_mid_1.ogg",
+      "smg/dorn45_mid_2.ogg",
+      "smg/dorn45_mid_3.ogg",
+      "smg/dorn45_mid_4.ogg",
+      "smg/dorn45_mid_5.ogg"
+     ]
+    },
+    {
+     "name": "far",
+     "view": "world",
+     "range": [
+      46,
+      72,
+      260,
+      340
+     ],
+     "files": [
+      "smg/dorn45_far_1.ogg",
+      "smg/dorn45_far_2.ogg",
+      "smg/dorn45_far_3.ogg",
+      "smg/dorn45_far_4.ogg",
+      "smg/dorn45_far_5.ogg"
+     ]
+    },
+    {
+     "name": "echo",
+     "view": "world",
+     "place": "outdoor",
+     "solo": true,
+     "range": [
+      0,
+      0,
+      46,
+      72
+     ],
+     "files": [
+      "smg/dorn45_echo_1.ogg",
+      "smg/dorn45_echo_2.ogg",
+      "smg/dorn45_echo_3.ogg",
+      "smg/dorn45_echo_4.ogg"
+     ]
+    }
+   ]
+  },
+  "wespe9.fire_suppressed": {
+   "gain": -9,
+   "bus": "weapons",
+   "near": 4,
+   "far": 60,
+   "rolloff": 1,
+   "gainVar": 0.8,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "reverb": 0.2,
+   "layers": [
+    {
+     "name": "shot",
+     "files": [
+      "smg/wespe9_quiet_1.ogg",
+      "smg/wespe9_quiet_2.ogg",
+      "smg/wespe9_quiet_3.ogg",
+      "smg/wespe9_quiet_4.ogg",
+      "smg/wespe9_quiet_5.ogg"
+     ]
+    },
+    {
+     "name": "tail",
+     "view": "own",
+     "place": "outdoor",
+     "solo": true,
+     "gain": -10,
+     "files": [
+      "smg/wespe9_tail_out_1.ogg",
+      "smg/wespe9_tail_out_2.ogg",
+      "smg/wespe9_tail_out_3.ogg",
+      "smg/wespe9_tail_out_4.ogg",
+      "smg/wespe9_tail_out_5.ogg"
+     ]
+    },
+    {
+     "name": "room",
+     "view": "own",
+     "place": "indoor",
+     "solo": true,
+     "gain": -8,
+     "files": [
+      "smg/wespe9_tail_in_1.ogg",
+      "smg/wespe9_tail_in_2.ogg",
+      "smg/wespe9_tail_in_3.ogg",
+      "smg/wespe9_tail_in_4.ogg"
+     ]
+    }
+   ]
+  },
+  "dorn45.fire_suppressed": {
+   "gain": -8,
+   "bus": "weapons",
+   "near": 4,
+   "far": 60,
+   "rolloff": 1,
+   "gainVar": 0.8,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "reverb": 0.2,
+   "layers": [
+    {
+     "name": "shot",
+     "files": [
+      "smg/dorn45_quiet_1.ogg",
+      "smg/dorn45_quiet_2.ogg",
+      "smg/dorn45_quiet_3.ogg",
+      "smg/dorn45_quiet_4.ogg",
+      "smg/dorn45_quiet_5.ogg"
+     ]
+    },
+    {
+     "name": "tail",
+     "view": "own",
+     "place": "outdoor",
+     "solo": true,
+     "gain": -10,
+     "files": [
+      "smg/dorn45_tail_out_1.ogg",
+      "smg/dorn45_tail_out_2.ogg",
+      "smg/dorn45_tail_out_3.ogg",
+      "smg/dorn45_tail_out_4.ogg",
+      "smg/dorn45_tail_out_5.ogg"
+     ]
+    },
+    {
+     "name": "room",
+     "view": "own",
+     "place": "indoor",
+     "solo": true,
+     "gain": -8,
+     "files": [
+      "smg/dorn45_tail_in_1.ogg",
+      "smg/dorn45_tail_in_2.ogg",
+      "smg/dorn45_tail_in_3.ogg",
+      "smg/dorn45_tail_in_4.ogg"
+     ]
+    }
+   ]
+  }
+ }
+}

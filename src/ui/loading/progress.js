@@ -2,10 +2,11 @@
 // Inside a system the bar follows the files that have really arrived (Resource Timing), never a clock.
 // How long each part takes differs a lot between machines, so the share of every part is learned from the last start of the same quality tier.
 const KEY = 'ara.load.v1';
-// id: [German text, share on a first start]. Shares were measured, see docs/credits/ui-loading.md.
+// A system with long work of its own can announce it: events.emit('load:progress', { name: 'world', part: 0.4 }).
+// id: [German text, share on a first start]. Shares are rounded from a start in the software renderer; a GPU corrects them after its first start.
 export const STAGES = {
-  ui: ['Oberfläche wird eingerichtet', 6], world: ['Salzwerk wird aufgebaut', 26], fx: ['Funken, Rauch und Staub', 4], characters: ['Figuren werden ausgerüstet', 12], player: ['Bewegung wird vorbereitet', 2],
-  weapons: ['Waffen werden bereitgelegt', 8], ai: ['Gegner beziehen Stellung', 3], mode: ['Einsatz wird geplant', 1], render: ['Bild wird eingerichtet', 4], textures: ['Oberflächen werden geladen', 22], shaders: ['Licht und Schatten', 10], ready: ['Erstes Bild wird gezeichnet', 2],
+  ui: ['Oberfläche wird eingerichtet', 3], world: ['Salzwerk wird aufgebaut', 34], fx: ['Funken, Rauch und Staub', 8], characters: ['Figuren werden ausgerüstet', 10], player: ['Bewegung wird vorbereitet', 5],
+  weapons: ['Waffen werden bereitgelegt', 6], ai: ['Gegner beziehen Stellung', 2], mode: ['Einsatz wird geplant', 1], render: ['Bild wird eingerichtet', 3], textures: ['Oberflächen werden geladen', 16], shaders: ['Licht und Schatten', 8], ready: ['Erstes Bild wird gezeichnet', 4],
 };
 const IDS = Object.keys(STAGES), UNKNOWN = 6; // with nothing learned yet, this many files count as half a part
 
@@ -20,7 +21,7 @@ export function createProgress({ events, tier, change }) {
   function learn() { // the tier is only fixed once the assets system exists, so this runs with the first announcement
     const last = read()[tier()]; const ok = last && IDS.every((id) => Array.isArray(last[id]) && last[id].every(good)); known = {};
     const sum = ok ? IDS.reduce((s, id) => s + last[id][0], 0) : 0; total = 0;
-    for (const id of IDS) { const share = sum > 0 ? Math.max(0.8, (last[id][0] / sum) * 100) : STAGES[id][1]; known[id] = { share, files: ok ? last[id][1] : 0 }; total += share; }
+    for (const id of IDS) { const share = sum > 0 ? Math.min(id === 'ready' ? 8 : 100, Math.max(0.8, (last[id][0] / sum) * 100)) : STAGES[id][1]; known[id] = { share, files: ok ? last[id][1] : 0 }; total += share; }
     state.totalBytes = ok ? last.bytes : 0; if (!good(state.totalBytes)) state.totalBytes = 0;
   }
   function publish(part = 0) { const s = known[now], v = Math.min(1, (before + s.share * Math.min(0.98, part)) / total); if (v > state.value) state.value = v; state.stalled = false; idle = 0; change(state); }
@@ -30,9 +31,9 @@ export function createProgress({ events, tier, change }) {
   }
   const files = () => { const n = log[now][1], want = known[now].files; return want ? n / want : n / (n + UNKNOWN); };
 
-  const offs = [events.on('load:progress', ({ name, value }) => {
+  const offs = [events.on('load:progress', ({ name, value, part }) => {
     if (over) return;
-    if (name === 'textures') { const late = value >= 0.96; enter(late ? 'shaders' : 'textures'); publish(late ? (value - 0.96) / 0.04 : (value - 0.91) / 0.05); } else { enter(name); if (now) publish(name === now ? 0 : files()); }
+    if (name === 'textures') { const late = value >= 0.96; enter(late ? 'shaders' : 'textures'); publish(late ? (value - 0.96) / 0.04 : (value - 0.91) / 0.05); } else { enter(name); if (now) publish(name === now ? part ?? 0 : files()); }
   })];
   let watch = null;
   try { watch = new PerformanceObserver((list) => {
@@ -44,7 +45,7 @@ export function createProgress({ events, tier, change }) {
 
   return {
     state, begin(id) { enter(id); publish(0); },
-    /** The first picture is on the canvas. Stores what was learned; calling it again does nothing. */
+    /** The first picture is on the canvas, the menu takes over. Stores what was learned; calling it again does nothing. */
     finish() {
       if (over) return; over = true; clearInterval(timer); watch?.disconnect(); for (const off of offs) off?.(); if (now) log[now][0] += performance.now() - since; state.value = 1; state.stalled = false; state.totalBytes = state.bytes; change(state);
       if (IDS.slice(1).filter((id) => log[id]).length < IDS.length - 3) return; // a preview or a broken start teaches nothing

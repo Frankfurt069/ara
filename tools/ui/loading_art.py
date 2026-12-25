@@ -5,7 +5,7 @@ python -I tools/ui/loading_art.py <project> <scene.blend> [--soldier posed.glb] 
   --soldier  posed figure as GLB in metres, standing on the origin and facing -Z (tools/ui/loading_soldier.mjs writes it)
 Blender axes: +X right, +Y away from the camera, +Z up. All surfaces use the game's own PBR sets in public/textures.
 """
-import bpy, bmesh, sys, math, random
+import bpy, bmesh, os, sys, math, random
 import numpy as np
 from mathutils import Vector, Matrix, Euler, noise
 
@@ -258,13 +258,19 @@ for s in (-0.9, 0, 0.9):
 b.flush('far')
 
 if 'soldier' in opt:
-    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=opt['soldier']); new = [o for o in bpy.data.objects if o not in before]; e = bpy.data.objects.new('soldier', None); scene.collection.objects.link(e)
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=opt['soldier']); new = [o for o in bpy.data.objects if o not in before]; e = bpy.data.objects.new('soldier', None); scene.collection.objects.link(e); feet = []; bpy.context.view_layer.update()
     for o in new:
         if o.parent is None: o.parent = e
-        if o.type == 'MESH':
-            k = o.name.split(':')[0].split('.')[0]; tset, tile, tint, ro = {'fig_skin': ('Plaster002', 0.3, (0.5, 0.3, 0.22), 0.7), 'fig_boots': ('Wood095', 0.4, (0.16, 0.11, 0.08), 0.8), 'fig_gear': ('Concrete047A', 0.25, (0.17, 0.17, 0.12), 1.2), 'fig_headgear': ('Concrete047A', 0.3, (0.2, 0.2, 0.14), 1.1), 'fig_weapon': ('Metal063', 0.3, (0.035, 0.036, 0.038), 0.7)}.get(k, ('Concrete047A', 0.3, (0.24, 0.24, 0.17), 1.3))
-            o.data.materials.clear(); o.data.materials.append(pbr(k, tset, tile, tint=tint, metal=0.4 if k == 'fig_weapon' else 0, rough=ro)); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons))
-    x, y, turn = map(float, opt.get('at', '1.0,10.6,-62').split(',')); e.location = (x, y, 0.02); e.rotation_euler = (0, 0, math.radians(turn))
+        if o.type != 'MESH': continue
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.to_mesh(o.data); bm.free()
+        k = o.name.split('.')[0]; tset = k.split(':')[-1]; folder = f'{project}/public/models/characters/textures/2k/{tset}'; o.data.materials.clear(); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); feet.append(min((o.matrix_world @ v.co).z for v in o.data.vertices))
+        if not os.path.exists(folder + '/color.webp'): o.data.materials.append(plain(k, (0.02, 0.021, 0.022), 0.42, 0.5)); o.data.set_sharp_from_angle(angle=math.radians(40)); continue
+        m = Nodes(k); img = {}
+        for kind in ('color', 'orm', 'normal'): t = m.n('TexImage', interpolation='Cubic'); t.image = image(f'{folder}/{kind}.webp', kind != 'color'); img[kind] = t.outputs[0]
+        sp = m.n('SeparateColor'); m.link(img['orm'], sp.inputs[0]); nm = m.n('NormalMap'); nm.inputs[0].default_value = 1.3; m.link(img['normal'], nm.inputs[1]); m.link(img['color'], m.b.inputs['Base Color']); m.link(sp.outputs[1], m.b.inputs['Roughness']); m.link(sp.outputs[2], m.b.inputs['Metallic']); m.link(nm.outputs[0], m.b.inputs['Normal'])
+        if 'skin' not in k: m.b.inputs['Sheen Weight'].default_value = 0.25; m.b.inputs['Sheen Roughness'].default_value = 0.4  # cloth catches the low sun at its edges
+        o.data.materials.append(m.m)
+    x, y, turn = map(float, opt.get('at', '1.0,10.6,-62').split(',')); v = ((y + 3) / 95) ** (1 / 1.6); floor = 0.035 * noise.noise(Vector((x / 90 * 22, 26 * v ** 1.6, 3))); e.location = (x, y, floor - min(feet)); e.rotation_euler = (0, 0, math.radians(turn))
 
 # ---------------------------------------------------------------- light
 world = bpy.data.worlds.new('w'); scene.world = world; world.use_nodes = True; nt = world.node_tree; env = nt.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(f'{project}/public/hdri/kloppenheim_06_puresky_2k.hdr'); env.interpolation = 'Cubic'; co = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.vector_type = 'POINT'

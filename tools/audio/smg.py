@@ -1,4 +1,4 @@
-"""Builds the wespe9 and dorn45 shots from CC0 field recordings. Run: $PY tools/audio/smg.py   (about a minute)
+"""Builds the wespe9 and dorn45 shots from CC0 field recordings. Run: $PY tools/audio/smg.py [wespe9 | dorn45 | json]   (about a minute; an argument rebuilds only that part)
 Own view (stereo): shot + action (bolt or slide) + tail, outdoor or indoor, replaced by the next shot.
 World view (mono): close -> mid -> far by distance, plus an echo. Suppressed versions of both. Sources: docs/credits/audio-smg.md.
 wespe9 fires every 65 ms, so its shot is over after about 50 ms and the bolt rattles in the gaps; dorn45 is slower, lower and longer."""
@@ -60,6 +60,13 @@ def room(seconds, rt, seed, ch, bright=6500, first=0.004, spread=0.026):
         out.append(darken(highpass(y.astype(np.float32), 120), bright, 1500, seconds * 0.8))
     return np.stack(out, 1) if ch == 2 else out[0]
 
+def dense(x, lufs, drive, most=14):
+    """Saturate just as much as this shot needs to reach the loudness with its peak at the ceiling, so all variants come out equally loud."""
+    while True:
+        y = saturate(norm(x), drive)
+        if drive >= most or loudness(y) - peak_db(y) + PEAK >= lufs - 0.6: return norm(y)
+        drive += 1
+
 OCT = [(20, 60), (60, 120), (120, 250), (250, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 8000), (8000, 16000)]
 def octaves(x):
     P = (np.abs(np.fft.rfft(stereo(x), n=max(len(x), SR * 2), axis=0)) ** 2).sum(1); k = (len(P) - 1) / (SR / 2); return np.array([10 * math.log10(P[int(a * k): int(b * k)].sum() + 1e-12) for a, b in OCT])
@@ -92,23 +99,24 @@ def layered(spec, v, ch, crisp=0.0, push=0.0):
     a = lift(highpass(cell("crack", spec["tune"] * (1 + 0.013 * ((v * 2) % 5 - 2) / 2)), 75), spec["lift"]); b = lift(highpass(cell("colour", spec["colour_tune"]), 190), spec["lift"] * 0.9)
     c = lift(bandpass(cell("chest", spec["chest_tune"]), 80, 800), 0.3); snap = shape(highpass(a, 3000), (0, 0), (0.005, 0), (0.018, -24), (L, -80))
     x = mix((norm(a), 0), (norm(b), spec["colour_db"]), (norm(c), spec["chest_db"]), (thump(*spec["thump"]), spec["thump_db"] + push, 0.0006), (norm(snap), spec["snap_db"] + crisp))
-    x = balance(shape(x[: int(L * SR)], (0, 4), (0.004, 3), (0.013, 0), *spec["env"]), spec["tone"]); x = saturate(norm(x), spec["drive"]); x = shape(x, (0, 0), (L * 0.8, 0), (L, -30))
+    x = balance(shape(x[: int(L * SR)], (0, 4), (0.004, 3), (0.013, 0), *spec["env"]), spec["tone"]); x = dense(stereo(x) if x.ndim == 1 else x, spec["loud"], spec["drive"]); x = shape(x, (0, 0), (L * 0.8, 0), (L, -30))
     return width(x, 0.7) if ch == 2 else mono(x)
 
 WESPE = dict(seed=100, length=0.24, tune=1.05, lift=0.46, crack=[("nine_a", 0), ("nine_b", 0), ("nine_a", 1), ("nine_c", 0), ("nine_b", 1), ("nine_a", 2), ("nine_c", 1), ("nine_b", 2)],
     colour=[("light", 0), ("hand", 0), ("light", 1), ("light", 2), ("hand", 1), ("light", 3), ("light", 4)], colour_tune=1.04, colour_db=-4,
     chest=[("big", 0), ("hand", 2), ("big", 1)], chest_tune=1.02, chest_db=-6, thump=(230, 88, 0.008, 0.05), thump_db=-8, snap_db=-3,
-    env=[(0.03, 0), (0.05, -5), (0.075, -14), (0.12, -26), (0.24, -56)], drive=6.5, tone=[-24, -10, -7, -7.5, -7, -7, -7.5, -9.5, -14.5],
+    env=[(0.03, 0), (0.05, -5), (0.075, -14), (0.12, -26), (0.24, -56)], drive=6, loud=-13.3, tone=[-24, -10, -7, -7.5, -7, -7, -7.5, -9.5, -14.5],
     action=dict(back=[TWO + "switch_02.ogg", WOOD + "metal_hit_01.ogg", ONE + "metal_11.ogg", TWO + "switch_01.ogg"], home=[TWO + "metal_06.ogg", WOOD + "metal_hit_04.ogg", TWO + "metal_hit_02.ogg", WOOD + "metal_hit_05.ogg"], tune=1.12, ring=0.04, home_at=0.026, home_db=-1.5, length=0.09))
 DORN = dict(seed=200, length=0.42, tune=0.9, lift=0.5, crack=[("big", 0), ("snub", 0), ("big", 1), ("snub", 1)],
     colour=[("hand", 0), ("small", 0), ("hand", 1), ("nine_a", 1), ("small", 1), ("hand", 2), ("nine_a", 2)], colour_tune=0.93, colour_db=-5,
     chest=[("blast", 0), ("big", 1), ("blast", 1), ("big", 0), ("blast", 0)], chest_tune=0.86, chest_db=-3, thump=(175, 56, 0.013, 0.1), thump_db=-6, snap_db=-3,
-    env=[(0.05, 0), (0.085, -5), (0.14, -13), (0.24, -25), (0.42, -58)], drive=7.5, tone=[-16, -6.5, -5, -6.5, -7, -8.5, -9.5, -12, -17.5],
+    env=[(0.05, 0), (0.085, -5), (0.14, -13), (0.24, -25), (0.42, -58)], drive=7, loud=-12.3, tone=[-16, -6.5, -5, -6.5, -7, -8.5, -9.5, -12, -17.5],
     action=dict(back=[WOOD + "metal_hit_05.ogg", TWO + "switch_01.ogg", WOOD + "metal_hit_01.ogg"], home=[TWO + "metal_06.ogg", WOOD + "metal_hit_04.ogg", ONE + "metal_11.ogg", TWO + "switch_02.ogg"], tune=0.92, ring=0.06, home_at=0.052, home_db=0, length=0.16))
 TAIL_TONE = [-27, -14, -8.5, -5.5, -5, -7.5, -13, -21, -31]
 MID_TONE = [-21, -9, -6.5, -6.5, -6, -7.5, -9.5, -14, -22]
 FAR_TONE = [-20, -10, -6, -5, -5.5, -10, -19, -32, -45]
-TARGET["shot_mono"] = -13.5  # a mono file sounds from two speakers in the game, so 2.5 dB less here is the same loudness there
+# Loudest 100 ms: a wespe9 shot fills only half of that, so it is set lower to sound as loud. A mono file sounds from two speakers in the game: 3 dB less here.
+TARGET.update(wespe9=WESPE["loud"], dorn45=DORN["loud"], wespe9_world=WESPE["loud"] - 3, dorn45_world=DORN["loud"] - 3)
 
 def rumble(spec, v, seconds, ch):
     """Low end of the echo, which the range microphones rolled off: the shot's own body scattered over many paths."""
@@ -142,12 +150,15 @@ def tidy(x): return trim(x, -34, 0.0008)
 def build(name, spec, shots, tails, mids, tail_s, room_s, far_s):
     f = lambda layer, items, kind: [save(f"smg/{name}_{layer}_{i + 1}.ogg", x, kind, quality=7 if layer == "own" else 6) for i, x in enumerate(items)]
     out = dict(
-        own=f("own", (tidy(layered(spec, v, 2)) for v in range(shots)), "shot"), action=f("action", (action(spec, v) for v in range(6)), "mechanic"),
+        own=f("own", (tidy(layered(spec, v, 2)) for v in range(shots)), name), action=f("action", (action(spec, v) for v in range(6)), "mechanic"),
         tail_out=f("tail_out", (outdoor(k, n, spec, tail_s, 2) for k, n in tails), "tail"), tail_in=f("tail_in", (indoor(spec, v, room_s * 1.2, room_s, 2) for v in range(4)), "tail"),
-        close=f("close", (tidy(layered(spec, v + 1, 1, crisp=2, push=-5)) for v in range(shots)), "shot_mono"), mid=f("mid", (tidy(middle(k, n, spec)) for k, n in mids), "shot_mono"),
+        close=f("close", (tidy(layered(spec, v + 1, 1, crisp=2, push=-5)) for v in range(shots)), name + "_world"), mid=f("mid", (tidy(middle(k, n, spec)) for k, n in mids), name + "_world"),
         far=f("far", (tidy(distant(k, n, spec, far_s)) for k, n in mids), "shot_far"), echo=f("echo", (outdoor(k, n, spec, tail_s * 0.7, 1) for k, n in tails[:4]), "tail"),
-        quiet=f("quiet", (tidy(quiet(spec, v)) for v in range(5)), "shot"))
+        quiet=f("quiet", (tidy(quiet(spec, v)) for v in range(5)), name))
     print(name, {k: len(v) for k, v in out.items()}); return out
+def have(name):
+    """The files of an earlier run, to rebuild only the other weapon."""
+    number = lambda f: int(f.stem.rsplit("_", 1)[1]); return {k: [f"smg/{f.name}" for f in sorted((OUT / "smg").glob(f"{name}_{k}_[0-9]*.ogg"), key=number)] for k in ("own", "action", "tail_out", "tail_in", "close", "mid", "far", "echo", "quiet")}
 def layers(o, tail_db, action_db):
     return [dict(name="shot", view="own", files=o["own"]), dict(name="action", view="own", gain=action_db, delay=0.01, files=o["action"]),
         dict(name="tail", view="own", place="outdoor", solo=True, gain=tail_db, files=o["tail_out"]), dict(name="room", view="own", place="indoor", solo=True, gain=tail_db, files=o["tail_in"]),
@@ -155,10 +166,11 @@ def layers(o, tail_db, action_db):
         dict(name="far", view="world", range=[46, 72, 260, 340], files=o["far"]), dict(name="echo", view="world", place="outdoor", solo=True, range=[0, 0, 46, 72], files=o["echo"])]
 
 if __name__ == "__main__":
+    if sys.argv[1:]: build = lambda name, *a, b=build, **k: b(name, *a, **k) if name in sys.argv[1:] else have(name)
     wespe = build("wespe9", WESPE, 8, [("nine_mid", 0), ("hand_mid", 0), ("nine_mid", 1), ("hand_mid", 1), ("small_mid", 1)], [("nine_mid", 0), ("light_mid", 0), ("nine_mid", 1), ("light_mid", 1), ("hand_mid", 1)], 1.8, 0.75, 1.2)
     dorn = build("dorn45", DORN, 7, [("big_mid", 0), ("snub_mid", 0), ("big_mid", 1), ("snub_mid", 1), ("small_mid", 0)], [("big_mid", 0), ("snub_mid", 0), ("big_mid", 1), ("snub_mid", 1), ("hand_mid", 0)], 2.1, 0.85, 1.4)
-    world = dict(bus="weapons", near=5, far=280, rolloff=0.65); soft = dict(bus="weapons", near=4, far=60, rolloff=1, gainVar=0.8, rate=[0.98, 1.02], reverb=0.2)
+    world = dict(bus="weapons", near=6, far=280, rolloff=0.6); soft = dict(bus="weapons", near=4, far=60, rolloff=1, gainVar=0.8, rate=[0.98, 1.02], reverb=0.2)
     still = lambda o: [dict(name="shot", files=o["quiet"]), dict(name="tail", view="own", place="outdoor", solo=True, gain=-10, files=o["tail_out"]), dict(name="room", view="own", place="indoor", solo=True, gain=-8, files=o["tail_in"])]
     p = Part("smg")
-    p.sound("wespe9.fire", **world, gain=-0.5, gainVar=0.7, rate=[0.985, 1.015], layers=layers(wespe, -1, 0)).sound("dorn45.fire", **world, gain=0.5, gainVar=0.6, rate=[0.985, 1.015], layers=layers(dorn, 0, 0))
+    p.sound("wespe9.fire", **world, gain=-0.5, gainVar=0.7, rate=[0.985, 1.015], layers=layers(wespe, 0, -4)).sound("dorn45.fire", **world, gain=0.5, gainVar=0.6, rate=[0.985, 1.015], layers=layers(dorn, 1.5, -2.5))
     p.sound("wespe9.fire_suppressed", gain=-9, **soft, layers=still(wespe)).sound("dorn45.fire_suppressed", gain=-8, **soft, layers=still(dorn)).write()

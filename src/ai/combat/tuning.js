@@ -9,9 +9,9 @@
 //   pressure  damage per second from all soldiers together above which everybody shoots worse
 export const TIERS = {
   rekrut: { reaction: [0.8, 1.2], floor: 0.55, damage: 0.6, error: 0.034, grip: 0.12, walkIn: 0.1, settle: 1.15, follow: 0.32, pause: 1.15, reload: 1.25, pressure: 14 },
-  soldat: { reaction: [0.52, 0.82], floor: 0.36, damage: 0.92, error: 0.0195, grip: 0.075, walkIn: 0.075, settle: 0.8, follow: 0.235, pause: 0.72, reload: 1, pressure: 26 },
-  veteran: { reaction: [0.4, 0.62], floor: 0.28, damage: 1, error: 0.0165, grip: 0.06, walkIn: 0.06, settle: 0.58, follow: 0.215, pause: 0.7, reload: 0.92, pressure: 42 },
-  elite: { reaction: [0.3, 0.46], floor: 0.23, damage: 1.1, error: 0.0138, grip: 0.045, walkIn: 0.05, settle: 0.42, follow: 0.15, pause: 0.66, reload: 0.85, pressure: 64 },
+  soldat: { reaction: [0.52, 0.82], floor: 0.36, damage: 0.92, error: 0.0195, grip: 0.075, walkIn: 0.075, settle: 0.8, follow: 0.3, pause: 0.72, reload: 1, pressure: 25 },
+  veteran: { reaction: [0.4, 0.62], floor: 0.28, damage: 1, error: 0.0165, grip: 0.06, walkIn: 0.06, settle: 0.58, follow: 0.235, pause: 0.7, reload: 0.92, pressure: 36 },
+  elite: { reaction: [0.3, 0.46], floor: 0.23, damage: 1.1, error: 0.0138, grip: 0.045, walkIn: 0.05, settle: 0.42, follow: 0.175, pause: 0.66, reload: 0.85, pressure: 48 },
 };
 export const DEFAULT_TIER = 'soldat';
 
@@ -36,6 +36,6 @@ export const FIRE = {
   head: 1.3, // factor on damage
   flinch: 0.024, flinchTime: 0.36, // muzzle jump and break after a hit
   runSpeed: 4.3, // faster than this the weapon is down
-  mercy: 1.1, // extra error per share of pressure above the limit
+  mercy: [1, 2.2], // extra error per share of pressure above the limit: for a player who stands still, for one who keeps moving
   respawnGrace: 2, // seconds in which the aim after a respawn is as bad as at the first sighting
 };

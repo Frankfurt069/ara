@@ -1,0 +1,34 @@
+{
+ "part": "reverb",
+ "sounds": {},
+ "impulses": {
+  "kristallhof": {
+   "file": "reverb/kristallhof.ogg",
+   "gain": -17.86
+  },
+  "kontor": {
+   "file": "reverb/kontor.ogg",
+   "gain": -21.01
+  },
+  "verladestrasse": {
+   "file": "reverb/verladestrasse.ogg",
+   "gain": -16.32
+  },
+  "kai": {
+   "file": "reverb/kai.ogg",
+   "gain": -13.14
+  },
+  "foerderbruecke": {
+   "file": "reverb/foerderbruecke.ogg",
+   "gain": -14.89
+  },
+  "siedehalle": {
+   "file": "reverb/siedehalle.ogg",
+   "gain": -18.19
+  },
+  "pumpenhaus": {
+   "file": "reverb/pumpenhaus.ogg",
+   "gain": -23.81
+  }
+ }
+}

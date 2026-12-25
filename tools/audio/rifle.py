@@ -1,4 +1,4 @@
-"""Builds the falk7 and amboss6 shots from CC0 field recordings. Run: $PY tools/audio/rifle.py   (about a minute)
+"""Builds the falk7 and amboss6 shots from CC0 field recordings. Run: $PY tools/audio/rifle.py   (1 to 3 minutes)
 Own view: shot (stereo, short) + action (metal of the bolt) + tail (outdoor or indoor, replaced by the next shot).
 World view (mono): close -> mid -> far by distance, plus a tail. Sources: docs/credits/audio-rifle.md."""
 from build import *
@@ -7,9 +7,9 @@ from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 METAL = LIBRARY / "lavender-cc0-sounds"
 # Neutral keys for the recordings: near = beside the shooter, mid = down the range (crack, report, echo from the tree line).
 R = {k: FIREARMS / v for k, v in dict(
-    a_near="AR-15/D_32P.wav", a_mid="AR-15/D_24P.wav", b_near="AK-47/C_28P.wav", b_mid="AK-47/C_31P.wav", b_burst="AK-47/C_36P.wav",
+    a_near="AR-15/D_32P.wav", a_mid="AR-15/D_24P.wav", b_near="AK-47/C_28P.wav", b_mid="AK-47/C_31P.wav",
     c_near="Savage 10 .300 Blackout/T_27P.wav", c_mid="Savage 10 .300 Blackout/T_17P.wav", d_near="Mosin Nagant/M_21P.wav", d_mid="Mosin Nagant/M_26P.wav",
-    e_near="Tikka/W_29P.wav", e_mid="Tikka/W_24P.wav", f_near="1917/B_24P.wav", f_mid="1917/B_16P.wav", g_near="SKS/U_14P.wav").items()}
+    e_near="Tikka/W_29P.wav", e_mid="Tikka/W_24P.wav", f_near="1917/B_24P.wav", g_near="SKS/U_14P.wav").items()}
 _raw, _hits = {}, {}
 def db(v): return 10 ** (v / 20)
 
@@ -98,10 +98,10 @@ def layered(spec, v, ch, crisp=0.0):
 
 FALK = dict(length=0.34, tune=0.94, lift=0.62, crack=[("a_near", 0), ("a_near", 1)], colour=[("c_near", 0), ("g_near", 1), ("c_near", 1), ("g_near", 3), ("g_near", 4), ("g_near", 2), ("g_near", 0)], colour_tune=1.03, colour_db=-7,
     chest=[("e_near", 0), ("f_near", 0), ("e_near", 1), ("f_near", 1)], chest_tune=0.92, chest_db=-4.5, thump=(190, 62, 0.012, 0.1, 0.075), thump_db=-8, snap_db=-3,
-    env=[(0.045, 0), (0.08, -5), (0.13, -13), (0.2, -24), (0.34, -56)], drive=10.5, tone=[-20, -8.5, -6, -8, -7.5, -8, -8, -10.5, -16])
+    env=[(0.045, 0), (0.066, -4), (0.08, -13), (0.095, -15), (0.14, -16), (0.2, -24), (0.34, -56)], drive=10.5, tone=[-20, -8.5, -6, -8, -7.5, -8, -8, -10.5, -16])
 AMBOSS = dict(length=0.4, tune=0.84, lift=0.62, crack=[("b_near", 0), ("b_near", 1), ("b_near", 2), ("b_near", 3)], colour=[("d_near", 0), ("d_near", 1), ("d_near", 2)], colour_tune=1.0, colour_db=-4,
     chest=[("f_near", 0), ("e_near", 0), ("f_near", 1), ("e_near", 1)], chest_tune=0.78, chest_db=-2, thump=(160, 50, 0.016, 0.14, 0.1), thump_db=-6, snap_db=-4,
-    env=[(0.055, 0), (0.095, -5), (0.15, -13), (0.25, -25), (0.4, -56)], drive=10.5, tone=[-14, -6, -5.5, -8, -7, -8.5, -9.5, -13, -19])
+    env=[(0.055, 0), (0.08, -5), (0.092, -10), (0.12, -14), (0.17, -16), (0.25, -25), (0.4, -56)], drive=10.5, tone=[-14, -6, -5.5, -8, -7, -8.5, -9.5, -13, -19])
 TAIL_TONE = [-26, -13, -8, -5.5, -5.5, -8, -14, -22, -32]
 MID_TONE = [-19, -8, -6, -6.5, -6.5, -8, -9.5, -14, -22]
 TARGET["shot_mono"] = -13.5  # a mono file sounds from two speakers in the game, so 2.5 dB less here is the same loudness there
@@ -159,11 +159,10 @@ if __name__ == "__main__":
     falk = build("falk7", FALK, 7, [("a_mid", 0), ("c_mid", 0), ("a_mid", 1), ("b_mid", 1), ("c_mid", 1)], [("a_mid", 0), ("c_mid", 0), ("a_mid", 1), ("c_mid", 1)], False)
     amboss = build("amboss6", AMBOSS, 7, [("b_mid", 0), ("e_mid", 0), ("b_mid", 1), ("d_mid", 1), ("e_mid", 1)], [("b_mid", 0), ("d_mid", 0), ("b_mid", 1), ("d_mid", 1)], True)
     soft = [save(f"rifle/falk7_quiet_{v + 1}.ogg", tidy(quiet(FALK, v)), "shot") for v in range(5)]
-    world = dict(bus="weapons", near=6, far=320, rolloff=0.6, priority=None)
-    world.pop("priority")
+    world = dict(bus="weapons", near=6, far=320, rolloff=0.6)
     p = Part("rifle")
     p.sound("falk7.fire", **world, gainVar=0.7, rate=[0.985, 1.015], layers=layers(falk, 0, -1))
-    p.sound("amboss6.fire", **world, gain=1, gainVar=0.7, rate=[0.985, 1.015], layers=layers(amboss, 1, 0))
+    p.sound("amboss6.fire", **world, gain=2, gainVar=0.7, rate=[0.985, 1.015], layers=layers(amboss, 1, 0))
     p.sound("falk7.fire_suppressed", bus="weapons", near=4, far=70, rolloff=1, gain=-8, gainVar=0.8, rate=[0.98, 1.02], reverb=0.2,
         layers=[dict(name="shot", files=soft), dict(name="tail", view="own", place="outdoor", solo=True, gain=-9, files=falk["tail_out"]), dict(name="room", view="own", place="indoor", solo=True, gain=-7, files=falk["tail_in"])])
     p.write()

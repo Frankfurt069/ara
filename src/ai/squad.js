@@ -67,7 +67,8 @@ export function create(ai) {
   }
 
   function roles(g, men) {
-    if (!men.includes(g.support) || !healthy(g.support, 0.4)) {
+    const gunner = g.support?.kitName !== 'gunner' && men.some((m) => m.kitName === 'gunner' && m !== g.plan?.flanker && healthy(m, 0.4));
+    if (gunner || !men.includes(g.support) || !healthy(g.support, 0.4)) {
       let best = -Infinity; g.support = null;
       if (men.length > 1) for (const m of men) { const s = (m.kitName === 'gunner' ? 4 : assault(m) ? -3 : 1) + (m.mind.sees ? 1.5 : 0) + m.health / m.maxHealth; if (s > best && g.plan?.flanker !== m) { best = s; g.support = m; } }
     }

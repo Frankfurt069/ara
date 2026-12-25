@@ -1,0 +1,165 @@
+{
+ "files": {
+  "textures/Asphalt031/color": [
+   [
+    "textures-gpu/Asphalt031/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Asphalt031/normal": [
+   [
+    "textures-gpu/Asphalt031/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Asphalt031/orm": [
+   [
+    "textures-gpu/Asphalt031/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks097/color": [
+   [
+    "textures-gpu/Bricks097/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks097/normal": [
+   [
+    "textures-gpu/Bricks097/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks097/orm": [
+   [
+    "textures-gpu/Bricks097/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks102/color": [
+   [
+    "textures-gpu/Bricks102/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks102/normal": [
+   [
+    "textures-gpu/Bricks102/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks102/orm": [
+   [
+    "textures-gpu/Bricks102/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete034/color": [
+   [
+    "textures-gpu/Concrete034/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete034/normal": [
+   [
+    "textures-gpu/Concrete034/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete034/orm": [
+   [
+    "textures-gpu/Concrete034/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete047A/color": [
+   [
+    "textures-gpu/Concrete047A/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete047A/normal": [
+   [
+    "textures-gpu/Concrete047A/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete047A/orm": [
+   [
+    "textures-gpu/Concrete047A/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete048/color": [
+   [
+    "textures-gpu/Concrete048/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete048/normal": [
+   [
+    "textures-gpu/Concrete048/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete048/orm": [
+   [
+    "textures-gpu/Concrete048/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Ground037/color": [
+   [
+    "textures-gpu/Ground037/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Ground037/normal": [
+   [
+    "textures-gpu/Ground037/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Ground037/orm": [
+   [
+    "textures-gpu/Ground037/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Ground054/color": [
+   [
+    "textures-gpu/Ground054/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Ground054/normal": [
+   [
+    "textures-gpu/Ground054/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ]
+ }
+}

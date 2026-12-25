@@ -1,0 +1,140 @@
+{
+ "textures-gpu/Bricks097/color.2k.ktx2": {
+  "hash": "30a88151e31a3ebe1ae93014cd3cd28ea08a886d",
+  "step": "etc1s:255",
+  "db": 36.3,
+  "bytes": 963619
+ },
+ "textures-gpu/Asphalt031/color.2k.ktx2": {
+  "hash": "08a488beacd6f953d4879334cd52b9985b91217c",
+  "step": "xubc7:90",
+  "db": 40.3,
+  "bytes": 3399611
+ },
+ "textures-gpu/Asphalt031/normal.2k.ktx2": {
+  "hash": "cadc8f165d627b9dcd214ad9a33025c28e82bd7d",
+  "step": "xubc7:90",
+  "db": 36,
+  "bytes": 4503570
+ },
+ "textures-gpu/Asphalt031/orm.2k.ktx2": {
+  "hash": "397aed7697536745dc430dcabd7be0b704b66ec3",
+  "step": "xubc7:50",
+  "db": 32.2,
+  "bytes": 2936169
+ },
+ "textures-gpu/Bricks097/normal.2k.ktx2": {
+  "hash": "0e3420193a9a5ce1b56a87493ebcc2dc12c35b9b",
+  "step": "xubc7:75",
+  "db": 38.2,
+  "bytes": 3150831
+ },
+ "textures-gpu/Bricks097/orm.2k.ktx2": {
+  "hash": "397f98e436bc15f3d09ca87acb192c66d6e05547",
+  "step": "etc1s:255",
+  "db": 31.8,
+  "bytes": 842089
+ },
+ "textures-gpu/Bricks102/color.2k.ktx2": {
+  "hash": "e4ca5961e13d5a5efb7c7658684ea49e64ce3a4c",
+  "step": "etc1s:255",
+  "db": 36.8,
+  "bytes": 949711
+ },
+ "textures-gpu/Bricks102/normal.2k.ktx2": {
+  "hash": "6037d728b2653ce779fbd99888c8ba41a7ff07b2",
+  "step": "xubc7:75",
+  "db": 40.3,
+  "bytes": 2936333
+ },
+ "textures-gpu/Bricks102/orm.2k.ktx2": {
+  "hash": "29350435623b6b9ce9c194cd359c37d128b6bda3",
+  "step": "etc1s:255",
+  "db": 34.3,
+  "bytes": 691429
+ },
+ "textures-gpu/Concrete034/color.2k.ktx2": {
+  "hash": "5bd8eceb82f99392b0daa1f3aebdba5c7c416f9e",
+  "step": "etc1s:255",
+  "db": 44.9,
+  "bytes": 588096
+ },
+ "textures-gpu/Concrete034/normal.2k.ktx2": {
+  "hash": "76a8c0bdc024551168186e523e22a33290f3c8b9",
+  "step": "xubc7:75",
+  "db": 41.3,
+  "bytes": 2870074
+ },
+ "textures-gpu/Concrete034/orm.2k.ktx2": {
+  "hash": "ae73c3596dc11e9eb4e6d6e8cecb62b97c470958",
+  "step": "etc1s:255",
+  "db": 43.6,
+  "bytes": 211741
+ },
+ "textures-gpu/Concrete047A/color.2k.ktx2": {
+  "hash": "897ca8f0839864f4d508e49728ec156b59389b48",
+  "step": "xubc7:90",
+  "db": 39.5,
+  "bytes": 3903868
+ },
+ "textures-gpu/Concrete047A/normal.2k.ktx2": {
+  "hash": "f27681ef90005249bce34f486d06c69f8b54c635",
+  "step": "xubc7:90",
+  "db": 36.6,
+  "bytes": 4227482
+ },
+ "textures-gpu/Concrete047A/orm.2k.ktx2": {
+  "hash": "6e8ab45bdbc97231375c6e4e1b258253b05b82b2",
+  "step": "etc1s:255",
+  "db": 33.8,
+  "bytes": 778748
+ },
+ "textures-gpu/Concrete048/color.2k.ktx2": {
+  "hash": "a2989920e536405bf42708e152b2cdfb1a66312c",
+  "step": "etc1s:255",
+  "db": 35.7,
+  "bytes": 820758
+ },
+ "textures-gpu/Concrete048/normal.2k.ktx2": {
+  "hash": "b79d38710ef6d471226264f7012b863a0282a426",
+  "step": "xubc7:90",
+  "db": 38,
+  "bytes": 3686082
+ },
+ "textures-gpu/Concrete048/orm.2k.ktx2": {
+  "hash": "2a2093c91a45774407ea42c86224a73d8e58600f",
+  "step": "etc1s:255",
+  "db": 33.6,
+  "bytes": 810043
+ },
+ "textures-gpu/Ground037/color.2k.ktx2": {
+  "hash": "2ce125321aeb95ebeb29b2b84922b4b9577ad817",
+  "step": "xubc7:90",
+  "db": 35.8,
+  "bytes": 4663038
+ },
+ "textures-gpu/Ground037/normal.2k.ktx2": {
+  "hash": "ec052ed6d5626d6ffcd40004a14876bc1d6ad895",
+  "step": "xubc7:97",
+  "db": 31.1,
+  "bytes": 5035525
+ },
+ "textures-gpu/Ground037/orm.2k.ktx2": {
+  "hash": "4ecaa019b52fcf16922452d215c2e0ead83effec",
+  "step": "etc1s:255",
+  "db": 33.5,
+  "bytes": 865475
+ },
+ "textures-gpu/Ground054/color.2k.ktx2": {
+  "hash": "98804bb4516b62b29b99464d033fbc35153eacb5",
+  "step": "xubc7:90",
+  "db": 38.6,
+  "bytes": 3614459
+ },
+ "textures-gpu/Ground054/normal.2k.ktx2": {
+  "hash": "23d3fb67949baf4b9b69ac169355157b8ca30f59",
+  "step": "xubc7:97",
+  "db": 35.3,
+  "bytes": 4655414
+ }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "ara-compress",
+  "private": true,
+  "type": "module",
+  "description": "Texture compression for ARA. Kept apart from the game so the encoder is only installed where textures are built.",
+  "dependencies": {
+    "ktx2-encoder": "0.6.0"
+  }
+}

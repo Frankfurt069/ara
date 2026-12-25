@@ -1,0 +1,7 @@
+// node tools/vista/rooftops/preview.mjs <outDir> [size] name:x,y,z:lx,ly,lz[:fov] ...
+import { createRequire } from 'node:module'; import { createServer } from 'vite'; import fs from 'node:fs';
+const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright'), [, , out, ...v] = process.argv, size = /^\d+x/.test(v[0]) ? v.shift().split('x').map(Number) : [1280, 720]; fs.mkdirSync(out, { recursive: true });
+const s = await createServer({ server: { port: 0, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' }); await s.listen(); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+try { const p = await b.newPage({ viewport: { width: size[0], height: size[1] } }); p.on('console', (m) => m.type() === 'error' && console.log('[error]', m.text().slice(0, 900))); p.on('pageerror', (e) => console.log('[pageerror]', e.message)); await p.goto(`http://127.0.0.1:${s.httpServer.address().port}/tools/vista/rooftops/preview.html?${process.env.Q ?? ''}`); await p.waitForFunction(() => window.ready, null, { timeout: 85000 });
+  for (const x of v) { const [n, a, c, f] = x.split(':'), r = await p.evaluate((q) => window.shot(q), [a.split(',').map(Number), c.split(',').map(Number), f && +f]); await p.screenshot({ path: `${out}/${n}.png`, timeout: 60000 }); console.log(n, JSON.stringify(r)); }
+} catch (e) { console.log('FAILED', e.message.slice(0, 300)); } finally { await b.close(); await s.close(); }

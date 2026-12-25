@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf8"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/examples/":"/three/examples/","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+const cache = new Map(), loader = new GLTFLoader();
+// Writes one quantity unlit: 0 albedo (sRGB kept), 1 coverage, 2 view normal, 3 depth along the view (0 near, 1 far), 4 leaf mask
+const material = (src, leaf) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: src.map }, nmap: { value: src.normalMap }, mode: { value: 0 }, cut: { value: 0.35 }, leaf: { value: leaf ? 1 : 0 }, near: { value: 0 }, far: { value: 1 }, tint: { value: src.color ?? new THREE.Color(1, 1, 1) } }, defines: src.normalMap ? { NM: 1 } : {},
+  vertexShader: `varying vec2 vUv; varying vec3 vN, vP; void main(){ vUv = uv; vN = normalMatrix * normal; vec4 p = modelViewMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * p; }`,
+  fragmentShader: `varying vec2 vUv; varying vec3 vN, vP; uniform sampler2D map, nmap; uniform float mode, cut, leaf, near, far; uniform vec3 tint;
+vec3 enc(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
+void main(){ vec4 t = texture2D(map, vUv); if (leaf > .5 && (t.a < cut || max(t.r, max(t.g, t.b)) < .0045)) discard; vec3 n = normalize(vN); 
+#ifdef NM
+ vec3 q0 = dFdx(vP), q1 = dFdy(vP); vec2 s0 = dFdx(vUv), s1 = dFdy(vUv); vec3 q1p = cross(q1, n), q0p = cross(n, q0); vec3 T = q1p * s0.x + q0p * s1.x, B = q1p * s0.y + q0p * s1.y; float d = max(dot(T, T), dot(B, B)); float sc = d == 0. ? 0. : inversesqrt(d); vec3 m = texture2D(nmap, vUv).xyz * 2. - 1.; n = normalize(T * m.x * sc + B * m.y * sc + n * max(m.z, .1));
+#endif
+ if (n.z < 0.) n = -n; if (mode < .5) gl_FragColor = vec4(enc(t.rgb * tint), 1.); else if (mode < 1.5) gl_FragColor = vec4(1.); else if (mode < 2.5) gl_FragColor = vec4(n * .5 + .5, 1.); else if (mode < 3.5) gl_FragColor = vec4(vec3((-vP.z - near) / (far - near)), 1.); else gl_FragColor = vec4(vec3(leaf), 1.); }` });
+const load = (id) => { if (!cache.has(id)) cache.set(id, loader.loadAsync(`/ph/models/${id}/${id}.gltf`)); return cache.get(id); };
+const isLeaf = (m) => /leaves|twig|shrub/.test(m.name) && !/bark/.test(m.name);
+window.stage = {
+  THREE, renderer, load, material,
+  // One variant of a scanned plant, standing at the origin, with bake materials. crop removes triangles outside a box.
+  async plant(id, name, { crop } = {}) {
+    const g = await load(id), out = new THREE.Group();
+    g.scene.updateMatrixWorld(true);
+    g.scene.traverse((o) => { if (!o.isMesh) return; let n = o; while (n && n.name !== name) n = n.parent; if (!n) return; let geo = o.geometry;
+      if (crop) { const p = geo.attributes.position, ix = geo.index.array, keep = []; for (let i = 0; i < ix.length; i += 3) { let ok = true; for (let k = 0; k < 3; k++) { const v = ix[i + k], x = p.getX(v), y = p.getY(v), z = p.getZ(v); if (x < crop[0] || x > crop[1] || y < crop[2] || y > crop[3] || z < crop[4] || z > crop[5]) ok = false; } if (ok) keep.push(ix[i], ix[i + 1], ix[i + 2]); } geo = geo.clone(); geo.setIndex(keep); }
+      if (!o.material.__bake) { for (const t of [o.material.map, o.material.normalMap]) if (t) { t.anisotropy = 4; } o.material.__bake = material(o.material, isLeaf(o.material)); } out.add(new THREE.Mesh(geo, o.material.__bake)); });
+    return out;
+  },
+  names: async (id) => { const g = await load(id), n = new Set(); g.scene.traverse((o) => { if (o.isMesh) { let p = o; while (p.parent && p.parent !== g.scene) p = p.parent; n.add(p.name); } }); return [...n]; },
+  // Orthographic picture sets. view: { center, dir (towards the viewer), up, w, h, px, py, near, far }
+  async shoot(object, view, file, modes = ['color', 'alpha', 'normal', 'depth']) {
+    const scene = new THREE.Scene(); scene.add(object); const { w, h, px, py } = view, reach = view.reach ?? 20;
+    const cam = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0, reach * 2), c = new THREE.Vector3(...view.center), d = new THREE.Vector3(...view.dir).normalize(); cam.up.set(...(view.up ?? [0, 1, 0])); cam.position.copy(c).addScaledVector(d, reach); cam.lookAt(c); cam.updateMatrixWorld(); renderer.setSize(px, py, false);
+    const code = { color: 0, alpha: 1, normal: 2, depth: 3, leaf: 4 }, clear = { color: 0x000000, alpha: 0x000000, normal: 0x8080ff, depth: 0xffffff, leaf: 0 };
+    for (const m of modes) { object.traverse((o) => { if (o.isMesh) { const u = o.material.uniforms; u.mode.value = code[m]; const r = view.depth ?? w / 2; u.near.value = reach - r; u.far.value = reach + r; } }); renderer.setClearColor(new THREE.Color(clear[m]).convertLinearToSRGB().convertSRGBToLinear(), 1); renderer.setClearColor(clear[m] === 0x8080ff ? new THREE.Color(0.5, 0.5, 1) : new THREE.Color(clear[m]), 1); renderer.render(scene, cam); await stage.save(renderer.domElement, `${file}.${m}.png`); }
+  },
+  // Centre and size of the smallest view with the given aspect that holds the whole object, plus where the world origin lies in it (0..1, y down).
+  fit(object, dir, up, aspect) {
+    object.updateMatrixWorld(true); const d = new THREE.Vector3(...dir).normalize(), r = new THREE.Vector3().crossVectors(new THREE.Vector3(...(up ?? [0, 1, 0])), d).normalize(), u = new THREE.Vector3().crossVectors(d, r), v = new THREE.Vector3(), b = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9];
+    object.traverse((o) => { if (!o.isMesh || !o.visible) return; const p = o.geometry.attributes.position, ix = o.geometry.index?.array, n = ix ? ix.length : p.count; for (let i = 0; i < n; i += n > 60000 ? 7 : 1) { v.fromBufferAttribute(p, ix ? ix[i] : i).applyMatrix4(o.matrixWorld); for (const [k, a] of [r, u, d].entries()) { const t = v.dot(a); b[k * 2] = Math.min(b[k * 2], t); b[k * 2 + 1] = Math.max(b[k * 2 + 1], t); } } });
+    const w = Math.max(b[1] - b[0], (b[3] - b[2]) * aspect) * 1.015, h = w / aspect, cx = (b[0] + b[1]) / 2, cy = (b[2] + b[3]) / 2, cz = (b[4] + b[5]) / 2, c = new THREE.Vector3().addScaledVector(r, cx).addScaledVector(u, cy).addScaledVector(d, cz);
+    return { center: c.toArray(), w, h, depth: (b[5] - b[4]) / 2, root: [0.5 - cx / w, 0.5 + cy / h] };
+  },
+  async save(canvas, name) { const b = await new Promise((ok) => canvas.toBlob(ok, 'image/png')); await fetch('/out/' + name, { method: 'POST', body: b }); },
+};
+window.stageReady = true;
+</script>

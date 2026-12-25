@@ -1,1 +1,2 @@
-export const ART = { path: 'ui/loading/salzwerk', widths: [1600], tiny: '' };
+// Written by tools/ui/loading_art_pack.py. tiny is shown until the picture has arrived.
+export const ART = { path: 'ui/loading/salzwerk', widths: [1600, 2560, 3840], tiny: 'data:image/webp;base64,UklGRmIBAABXRUJQVlA4IFYBAACwBwCdASowABUAPrVOn0qnJKKhsBqoAOAWiUAXZnU3yNgGGjaOEEccq6773+jJnxrKp1f8P4bsg8U4tVGhGHJTmcRonuUAAP7Zqr9hMM3aCQ78sRK4Sr+ZTJrRR1Pf2yb/6HA2G3E0Z/+ZjUKrLs6b3TlTsQ76goXbHYib3t84jUYspR+dD7re9E62JiD+bWv/fzYy+hVDcE1guyNTylqpRnm3p/zm5ydOc+Ug0tEbmI45mMYAd8awQaSJXQo9Y+o+S7Z2591kCd/vNxRf3FHJ/NKifDWAZI98widFa63+GD7998/3KxGjzicK5rRjfZM8gpGA/zn6CasS2w+fvlD7WXn/WR7WrmcA131TnEmypRcfma5/a1+JjB7SLySLe0ZWcs6LCwmsm5aKWfr1IbgLYes5AKvU7CpOSTUaBwYbjwaOE3D+X3AWiu1poZnGZQtOYQkcAAA=' };

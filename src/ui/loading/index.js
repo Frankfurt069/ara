@@ -50,8 +50,7 @@ export function create(ui) {
       try { tipAt = +localStorage.getItem(LAST_TIP) || 0; } catch { /* storage can be blocked */ } nextTip(true); paint(progress.state);
     },
     enter() { refresh(); clearInterval(timer); timer = setInterval(() => nextTip(false), HOLD); },
-    update() { progress.finish(); }, // the game loop runs: everything is loaded and the first picture is drawn
-    leave() { clearInterval(timer); progress.finish(); },
+    leave() { clearInterval(timer); progress.finish(); }, // the shell leaves only after the first picture, which compiles the shaders
   });
   ui.keys.watch(refresh); progress.begin('ui');
   return { progress: progress.state };
