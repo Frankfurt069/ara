@@ -33,9 +33,9 @@ export class HeroPose {
     const hip = 0.036 - 0.05 * shift + sway * 0.006;
     rig.move('pelvis', hip, -0.024 - 0.006 * shift, 0.012);
     rig.turn('pelvis', -0.02, -0.12 + 0.05 * shift, -0.055 + 0.075 * shift);
-    rig.turn('spine_01', -0.015, 0.05, 0.035 - 0.05 * shift); rig.turn('spine_02', -0.03 + breath * 0.007, 0.05 + sway * 0.015, 0.025 - 0.03 * shift); rig.turn('spine_03', -0.045 + breath * 0.011, 0.04 + this.yaw * 0.12, 0.01);
+    rig.turn('spine_01', -0.015, 0.05, 0.035 - 0.05 * shift); rig.turn('spine_02', -0.03 + breath * 0.007, -0.04 + sway * 0.015, 0.025 - 0.03 * shift); rig.turn('spine_03', -0.045 + breath * 0.011, -0.04 + this.yaw * 0.12, 0.01);
     rig.turn('neck_01', 0.0 + this.pitch * 0.4 - 0.03, this.yaw * 0.34, 0); rig.turn('head', this.pitch * 0.6 + 0.045 - breath * 0.008, this.yaw * 0.54, -0.035 + 0.03 * sway);
-    rig.add('clavicle_r', 0, 0.06, -0.03 + breath * 0.012); rig.add('clavicle_l', 0, -0.1, 0.03 - breath * 0.012);
+    rig.add('clavicle_r', 0, 0.06, -0.03 + breath * 0.012); rig.add('clavicle_l', 0, -0.24, 0.03 - breath * 0.012);
     rig.refresh(); c.model.getWorldQuaternion(q);
     for (const [k, side, dx, dz, toe] of FEET) {
       const r = rig.rest[`foot_${k}`].mp; target.set(r.x * 0.86 + dx, r.y, r.z + dz).applyMatrix4(c.model.matrixWorld); pole.set(-Math.sin(toe) * 0.9 + side * 0.04, 0.05, -1).applyQuaternion(q);
@@ -45,11 +45,11 @@ export class HeroPose {
 
     // The rifle hangs in front of the chest, muzzle down to the left; for the check it comes up and rolls towards the face.
     rig.pos('spine_03', chest); c.model.worldToLocal(chest);
-    qa.setFromEuler(e.set(lerp(-0.66, -0.12, check) + breath * 0.008 + sway * 0.012, lerp(0.92, 1.12, check) + sway * 0.012, lerp(0.16, 0.62, check), 'YXZ'));
-    v.set(lerp(0.155, 0.15, check), lerp(0.035, 0.05, check) + breath * 0.004, lerp(-0.235, -0.27, check)); t.copy(W.butt).negate().applyQuaternion(qa);
+    qa.setFromEuler(e.set(lerp(-0.56, -0.14, check) + breath * 0.008 + sway * 0.012, lerp(1.2, 1.18, check) + sway * 0.012, lerp(0.16, 0.62, check), 'YXZ'));
+    v.set(lerp(0.19, 0.17, check), lerp(0.05, 0.03, check) + breath * 0.004, lerp(-0.2, -0.25, check)); t.copy(W.butt).negate().applyQuaternion(qa);
     socket.position.copy(chest).add(v).add(t); socket.quaternion.copy(qa); socket.updateWorldMatrix(false, true); wq.copy(q).multiply(qa);
     t.copy(W.hand_r); al.set(-0.12, -0.2, -1); si.set(0, 1, -0.3); reach('r', 0.75, -1, 0.5);
-    t.copy(W.hand_l); al.set(0.72, 0.5, -0.5); si.set(-0.25, 0.1, -1); reach('l', -0.55, -1, 0.25);
+    t.copy(W.hand_l); t.z *= 0.86; al.set(0.72, 0.5, -0.5); si.set(-0.25, 0.1, -1); reach('l', -0.55, -1, 0.25);
     rig.curl('r', 0.78, 0.16, 0.5); rig.curl('l', 0.6, 0.54, 0.3); // trigger finger stays straight, outside the guard
 
     function reach(k, px, py, pz) {

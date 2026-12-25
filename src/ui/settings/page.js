@@ -5,19 +5,20 @@ import { row } from './controls.js';
 import { createKeysPage, createBoard } from './keysPage.js';
 import { perfPanel, autotune } from './perf.js';
 import { createView, createHudSample } from './view.js';
+import { addCrosshairTab, createCrossPreview } from './crosshairTab.js';
 // The screen: options on a dark plate on the left, the running game with help and a live preview on the right.
-export function createPage(ui, { binds, perf }) {
-  const { ctx } = ui, { settings } = ctx, rows = [], pages = new Map(); let root, list, bar, reset, help, previews, tab = null, item = null, action = null, armed = 0, tuning = 0, keysPage, board, view, panel, sample, scaled = null;
+export function createPage(ui, { binds, perf, adopt }) {
+  const { ctx } = ui, { settings } = ctx, rows = [], pages = new Map(); let root, list, bar, reset, help, previews, tab = null, item = null, action = null, armed = 0, tuning = 0, keysPage, board, view, panel, sample, cross;
   const value = (it) => (it.live ? !!document.fullscreenElement : get(settings, it.path)), same = (it) => !it.path || it.live || value(it) === it.def;
 
   function change(it, v, final) {
     if (it.type === 'action') return tune(it); if (it.live) return ui.flow.fullscreen(v);
-    if (it.late && !final) { scaled = v; help.value.textContent = it.format(v); return; } scaled = null; v = clean(it, v); if (get(settings, it.path) === v) return;
+    if (it.late && !final) { help.value.textContent = it.format(v); return; } v = clean(it, v); if (get(settings, it.path) === v) return;
     ui.prefs.commit((s) => set(s, it.path, v)); if (it.sound && final) ui.sound('click'); if (it.path === 'ui.scale') view.remeasure();
   }
   function refresh() {
     if (!root) return; for (const r of rows) { const why = r.item.off?.(settings); if (r.item.path) r.control.set(value(r.item)); r.control.enable(!why && !(tuning && r.item.type !== 'action')); r.el.classList.toggle('is-off', !!why); r.el.classList.toggle('is-changed', !same(r.item)); }
-    keysPage.refresh(); board.mark(action); describe(); sample.update();
+    keysPage.refresh(); board.mark(action); describe(); sample.update(); cross.draw();
   }
 
   // Right side: what the option under the pointer or the focus does.
@@ -28,7 +29,7 @@ export function createPage(ui, { binds, perf }) {
     el.title.textContent = it.label; el.value.textContent = it.path ? name(v) : ''; el.text.textContent = typeof it.text === 'function' ? it.text(settings) ?? '' : it.text ?? ''; el.warn.hidden = !why; el.warn.textContent = why || '';
     el.facts.replaceChildren(...(it.facts?.(settings) ?? []).map(([k, x]) => h('div', {}, h('dt', {}, k), h('dd', { class: 'num' }, x)))); el.undo.hidden = same(it); if (it.path && !it.live) el.undoText.textContent = `Auf Standard: ${name(it.def)}`;
   }
-  function preview() { const kind = tab === 'tasten' ? 'keys' : item?.preview ?? null; for (const [k, p] of Object.entries(previews)) p.hidden = k !== kind; if (kind === 'view') view.show(item); else view.hide(); }
+  function preview() { const kind = tab === 'tasten' ? 'keys' : item?.preview ?? null; for (const [k, p] of Object.entries(previews)) p.hidden = k !== kind; if (kind === 'view') view.show(item); else view.hide(); if (kind === 'cross') cross.draw(); }
   function point(node) {
     if (tuning || ui.capturing) return; const el = node.closest?.('.opt'); if (!el) return;
     if (tab === 'tasten') { const a = keysPage.action(el); if (a && a !== action) { action = a; board.mark(a); describe(); } return; }
@@ -62,9 +63,9 @@ export function createPage(ui, { binds, perf }) {
   return {
     rebuild() { if (!root) return; build(); refresh(); pick(tab); },
     mount(el) {
-      view = createView(ui); panel = perfPanel(ui, perf); sample = createHudSample(ui); board = createBoard(ui, binds); keysPage = createKeysPage(ui, binds, { onPick(a) { action = a; board.mark(a); describe(); }, onChange: refresh });
+      addCrosshairTab(ui, adopt); cross = createCrossPreview(ui); view = createView(ui); panel = perfPanel(ui, perf); sample = createHudSample(ui); board = createBoard(ui, binds); keysPage = createKeysPage(ui, binds, { onPick(a) { action = a; board.mark(a); describe(); }, onChange: refresh });
       const title = h('h2', {}), val = h('b', { class: 'num' }), text = h('p', {}), facts = h('dl', {}), warn = h('p', { class: 'help__warn', role: 'status' }), undoText = h('span', {}), undoB = h('button', { type: 'button', class: 'help__undo', 'data-sfx': 'click', onclick: undo }, undoText); help = { title, value: val, text, facts, warn, undo: undoB, undoText };
-      previews = { view: view.el, perf: panel.el, hud: sample.el, keys: board.el }; list = h('div', { class: 'set__list' }); bar = tabs(TABS, pick, null); reset = button('Bereich zurücksetzen', resetTab);
+      previews = { view: view.el, perf: panel.el, hud: sample.el, cross: cross.el, keys: board.el }; list = h('div', { class: 'set__list' }); bar = tabs(TABS, pick, null); reset = button('Bereich zurücksetzen', resetTab);
       root = h('div', { class: 'set' }, h('div', { class: 'set__panel' }, h('header', { class: 'set__head' }, h('h1', { class: 'title' }, 'Einstellungen'), bar.el), list, h('footer', { class: 'set__foot' }, hint('Esc', 'Zurück', () => ui.back()), h('span', { class: 'hint' }, h('kbd', { class: 'key' }, 'Q'), h('kbd', { class: 'key' }, 'E'), h('span', {}, 'Bereich wechseln')), h('i', {}), reset)),
         h('aside', { class: 'set__side' }, h('div', { class: 'set__preview' }, Object.values(previews)), h('div', { class: 'help plate', 'aria-live': 'polite' }, h('div', { class: 'help__head' }, title, val), text, facts, warn, undoB)));
       build(); el.append(root); el.addEventListener('pointerover', (e) => point(e.target)); el.addEventListener('focusin', (e) => point(e.target));

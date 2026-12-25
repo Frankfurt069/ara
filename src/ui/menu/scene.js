@@ -11,8 +11,8 @@ const V = THREE.Vector3, { damp, smoothstep, degToRad } = THREE.MathUtils;
 const FLOOR = layout.buildings.siedehalle.floorY, HALL = layout.buildings.siedehalle.footprint;
 /** Everything that decides the picture. tune is reachable as ui.modules.menu.scene.tune for work on the composition. */
 const TUNE = {
-  hero: { x: -18.75, z: -9.25, yaw: 1.12 }, camera: { x: -22.35, y: 1.22, z: -13.05, fov: 27, intro: 1.15 }, look: { y: 1.17 },
-  frame: 0.655, parallax: 0.16, focusRange: 2.1, bokeh: 3.4, air: 0.16, mist: 0.006,
+  hero: { x: -18.75, z: -9.25, yaw: 1.05 }, camera: { x: -22.35, y: 1.06, z: -13.05, fov: 29.5, intro: 1.15 }, look: { y: 0.87 },
+  frame: 0.655, parallax: 0.16, focusRange: 3.4, bokeh: 3.6, shade: 0.86, air: 0.028, mist: 0.0015,
 };
 const PATROL = { x0: -14.4, x1: -8.6, z: 0.2, speed: 1.25, wait: 5 };
 
@@ -27,7 +27,7 @@ function openings(sun) {
 export function createScene(ui) {
   const { ctx } = ui, tune = structuredClone(TUNE), pointer = { x: 0, y: 0, sx: 0, sy: 0 }, pose = new HeroPose(), eye = new V(), aim = new V(), head = new V(), tmp = new V(), look = { yaw: 0, pitch: 0 };
   let hero = null, guard = null, studio = null, passes = null, dust = null, floor = null, shown = false, failed = false, t = 0, frame = tune.frame, weapon = null, beat = 0, cover = 0, wantCover = 0, tierName = '';
-  const patrol = { dir: 1, wait: 0, turn: 0 };
+  const sun = new V(0, 1, 0); const patrol = { dir: 1, wait: 0, turn: 0 };
   addEventListener('pointermove', (e) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 
   const sunDir = () => { const s = ctx.world?.sunDir ?? ctx.world?.sun?.position; return s ? new V().copy(s).normalize() : new V(0.62, 0.52, 0.42).normalize(); };
@@ -47,21 +47,21 @@ export function createScene(ui) {
     guard = ctx.characters.spawn({ variant: variantOf('wache'), yaw: -Math.PI / 2 }); guard.root.name = 'menu patrol'; guard.root.position.set(PATROL.x0, layout.groundY(PATROL.x0, PATROL.z), PATROL.z); Object.assign(patrol, { dir: 1, wait: 0, turn: 0 });
   }
   function air() {
-    const pipe = ctx.render?.pipeline, tier = ctx.tier ?? {}; if (!pipe) return; const composer = pipe.composer, sun = sunDir(), list = openings(sun);
+    const pipe = ctx.render?.pipeline, tier = ctx.tier ?? {}; if (!pipe) return; const composer = pipe.composer, list = openings(sun);
     tierName = tier.name; const effect = new AirEffect(ctx.camera); effect.build(list, sun, [[HALL[0], 0, HALL[2]], [HALL[1], 10.6, HALL[3]]]);
-    const dof = tier.name === 'low' ? null : new DepthOfFieldEffect(ctx.camera, { focusDistance: 5, focusRange: tune.focusRange, bokehScale: tune.bokeh, resolutionScale: tier.name === 'medium' ? 0.5 : 0.75 });
+    const dof = tier.name === 'low' ? null : new DepthOfFieldEffect(ctx.camera, { focusDistance: 5, focusRange: tune.focusRange, bokehScale: tune.bokeh, resolutionScale: Math.min(1, 1080 / ctx.renderer.getDrawingBufferSize(new THREE.Vector2()).y) });
     passes = { air: effect, dof, list: [new EffectPass(ctx.camera, effect), ...(dof ? [new EffectPass(ctx.camera, dof)] : [])] };
     const at = () => { const v = pipe.get('viewmodel')?.[0], i = composer.passes.indexOf(v); return i < 0 ? composer.passes.length - 1 : i; };
     for (const p of passes.list) { p.renderToScreen = false; composer.addPass(p, at()); } pipe.sync();
-    const gate = list.find((o) => o.axis === 'x' && tune.hero.x > o.a0 && tune.hero.x < o.a1 && o.b0 === 0); if (gate) { dust = createDust(gate, sun, [[-23.5, 0.05, -13.5], [-15.6, 3.4, -8.1]], tier.name === 'low' ? 250 : 700); ctx.scene.add(dust); }
+    const gate = list.find((o) => o.axis === 'x' && tune.hero.x > o.a0 && tune.hero.x < o.a1 && o.b0 === 0); if (gate) { effect.uniforms.get('airGate').value.set(gate.a0, gate.a1, gate.b1, gate.at); dust = createDust(gate, sun, [[-23.5, 0.05, -13.5], [-15.6, 3.4, -8.1]], tier.name === 'low' ? 250 : 700); ctx.scene.add(dust); }
   }
   function ground() {
     if (ctx.tier?.name === 'low') return; const s = ctx.renderer.getDrawingBufferSize(new THREE.Vector2()), k = Math.min(1, (ctx.tier?.textureSize >= 4096 ? 2560 : 1600) / s.x);
-    floor = createWetFloor({ x0: -23.6, x1: -15.2, z0: -14.4, z1: -8.25, y: FLOOR + 0.004 }, [Math.round(s.x * k), Math.round(s.y * k)]); ctx.scene.add(floor);
+    floor = createWetFloor({ x0: -23.6, x1: -15.2, z0: -14.4, z1: -8.25, y: FLOOR + 0.004, pool: [-19.9, -10.7] }, [Math.round(s.x * k), Math.round(s.y * k)]); ctx.scene.add(floor);
   }
   function show() {
     if (shown || failed) return; shown = true; t = 0; pose.at = -3.5; pose.i = 0;
-    quiet('people', people); quiet('air', air); quiet('floor', ground); ui.backdrop.use(view);
+    sun.copy(sunDir()); quiet('people', people); quiet('air', air); quiet('floor', ground); ui.backdrop.use(view);
   }
   function hide() {
     if (!shown) return; shown = false; ui.backdrop.use(null);
@@ -91,7 +91,8 @@ export function createScene(ui) {
     if (hero) {
       head.set(tune.hero.x, 1.62, tune.hero.z); const a = Math.atan2(-(eye.x - head.x), -(eye.z - head.z)) - tune.hero.yaw; look.yaw = Math.max(-0.95, Math.min(0.95, Math.atan2(Math.sin(a), Math.cos(a)) + 0.16 + pointer.sx * 0.1)); look.pitch = -0.02 - pointer.sy * 0.05;
     }
-    if (passes) { passes.air.set('airDensity', tune.air); passes.air.set('airMist', tune.mist); if (passes.dof) { const d = eye.distanceTo(head) - 0.08; passes.dof.cocMaterial.focusDistance = d; passes.dof.cocMaterial.focusRange = tune.focusRange; passes.dof.bokehScale = tune.bokeh * (1 + cover * 0.6); } }
+    if (studio) studio.uniforms.studioSun.value.copy(sun).transformDirection(cam.matrixWorldInverse);
+    if (passes) { passes.air.set('airDensity', tune.air); passes.air.set('airMist', tune.mist); passes.air.set('airShade', tune.shade); if (passes.dof) { const d = eye.distanceTo(head) - 0.08; passes.dof.cocMaterial.focusDistance = d; passes.dof.cocMaterial.focusRange = tune.focusRange; passes.dof.bokehScale = tune.bokeh * (1 + cover * 0.6); } }
     if (dust) { dust.material.uniforms.uTime.value = t + 60; dust.material.uniforms.uH.value = ctx.renderer.domElement.height; }
     if (floor) floor.material.uniforms.uTime.value = calm ? 0 : t;
     if (tierName && ctx.tier?.name !== tierName) { const at = t; hide(); show(); t = at; }

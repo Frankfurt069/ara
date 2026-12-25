@@ -1,10 +1,10 @@
 import { drawMagazine } from './cartridges.js';
 import { scrub, kick, numberSlot } from './motion.js';
-const MODE = { auto: 'Automatik', semi: 'Einzelfeuer' }, ACTION = { pump: 'Vorderschaft', bolt: 'Repetierer' };
+const MODE = { auto: 'Automatik', semi: 'Einzelfeuer' }, ACTION = { pump: 'Pumpe', bolt: 'Repetierer' };
 const PIN = 'M5 2.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 1.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM8.4 2.6H15l4.4 4.2 1.3 8.2-1.7.3-1.2-7.6L14.4 4.6H8.4z';
 const FRAG = PIN + 'M8.6 5.4h5v2.3h-5zM8 8.5h6.2c1.6 1 2.6 2.3 3 3.9H5c.4-1.6 1.4-2.9 3-3.9zM4.8 13.3h12.6c.1 1.3 0 2.4-.3 3.5h-12c-.3-1.1-.4-2.2-.3-3.5zM5.4 17.7h11.4c-.6 1.6-1.7 2.9-3.2 3.8H8.6c-1.5-.9-2.6-2.2-3.2-3.8z';
-// Canister with a flat lever along its side and two rows of vents.
-const SMOKE = 'M8.5 2.4h7.6l1.9 2.3v9.6l-1.7.5V5.6l-1-1.4H8.5zM8.8 5.4h5v1.8h-5zM5 8.2h10.2v2.2H5zM5 11.3h10.2v10.2H5zm1.8 2.2v2h1.9v-2zm4.6 0v2h1.9v-2zm-4.6 4v2h1.9v-2zm4.6 0v2h1.9v-2z';
+// Canister with a flat lever along its side.
+const SMOKE = 'M8.2 2.4h8.4l2.2 2.4v10.4l-1.8.5V5.6l-1.1-1.3H8.2zM8.6 5.4h5v1.7h-5zM5.8 8h9.4l.8 1.3v1.1H5v-1.1zM5 11.4h11v6.8H5zM5 19.2h11v1.2l-.8 1.1H5.8L5 20.4z';
 
 export const ammoWidget = () => ({
   slot: 'bottom-right',

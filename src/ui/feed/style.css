@@ -1,0 +1,27 @@
+/* Kill feed. Every line has a fixed height and moves by transform only. */
+.feed { position: relative; width: 34rem; height: 14.75rem; contain: size layout style; margin-top: 1rem; }
+.feed__row { position: absolute; right: 0; top: 0; display: flex; justify-content: flex-end; } .feed__row.is-moving { transition: transform 170ms var(--ease), opacity .35s; } .feed__row.is-out { transition: opacity .35s; opacity: 0; } :root[data-calm] .feed__row { transition: none; }
+.feed__line { position: relative; isolation: isolate; display: flex; align-items: center; gap: .75rem; height: 2.125rem; padding: 0 1.125rem 0 .875rem; white-space: nowrap; font-size: 1.0625rem; font-weight: 660; font-stretch: 104%; text-shadow: none; }
+.feed__line::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(8 20 22 / .74); clip-path: polygon(0 0, calc(100% - .375rem) 0, calc(100% - .375rem) .375rem, 100% .375rem, 100% 100%, 0 100%); }
+.feed__name.is-own { color: var(--good); } .feed__name.is-foe { color: var(--foe); } .feed__far { font-weight: 560; color: var(--text-2); }
+.feed__line.is-loss::before { background: var(--rust); } .feed__line.is-loss .feed__name { color: #fff; }
+:root[data-contrast] .feed__line::before { background: #000; }
+.glyph-kill { display: block; flex: none; color: var(--salt); } .glyph-kill--gun { width: calc(var(--w) * .05rem + .5rem); height: auto; max-height: 1.625rem; } .glyph-kill--sign { height: 1.25rem; width: calc(1.25rem * var(--w) / var(--h)); }
+
+/* Points beside the crosshair */
+.gain { position: absolute; left: calc(50% + 7.5rem); top: calc(50% + 1.75rem); opacity: 0; transition: opacity .28s; contain: layout style; } .gain.is-on { opacity: 1; transition: none; }
+.gain__sum { font-size: 2.5rem; line-height: 1; font-weight: 780; transform-origin: 0 60%; } .gain.is-head .gain__sum { color: var(--good); } .gain.is-loss .gain__sum { color: var(--foe); }
+.gain__line { font-size: 1.0625rem; line-height: 1.375rem; font-weight: 640; font-stretch: 104%; white-space: nowrap; visibility: hidden; } .gain__sum + .gain__line { margin-top: .25rem; } .gain__line.is-on { visibility: visible; }
+
+/* Announcements: the round plate of the HUD, large, with the text sliding out from behind it */
+.call__place { position: absolute; inset: 9.5rem 0 auto; display: flex; justify-content: center; }
+.call { display: flex; text-shadow: none; opacity: 0; transition: opacity .15s; contain: layout style; } .call.is-on { opacity: 1; }
+.call__no { position: relative; z-index: 1; min-width: 5.5rem; padding: 0 1rem; height: 5.5rem; display: grid; place-items: center; background: var(--salt); color: var(--ink); font-size: 4rem; font-weight: 780; line-height: 1; } .call[data-kind='warn'] .call__no { background: var(--rust); color: #fff; }
+.call__cut { overflow: hidden; clip-path: polygon(0 0, calc(100% - .875rem) 0, calc(100% - .875rem) .875rem, 100% .875rem, 100% 100%, 0 100%); }
+.call__body { display: flex; align-items: center; gap: 2.25rem; min-height: 5.5rem; padding: .75rem 2.5rem .75rem 1.5rem; background: rgb(8 20 22 / .82); } :root[data-contrast] .call__body { background: #000; }
+.call__title { font-size: 2.125rem; line-height: 1.1; font-weight: 780; font-stretch: 118%; letter-spacing: -.01em; white-space: nowrap; } .call__text { margin-top: .25rem; font-size: 1.1875rem; line-height: 1.3; font-weight: 520; color: var(--salt-2); white-space: nowrap; }
+.call[data-kind='good'] .call__gain { color: var(--good); } .call__gain { font-size: 2.5rem; line-height: 1; font-weight: 780; }
+.count { position: absolute; inset: 9rem 0 auto; display: grid; justify-items: center; visibility: hidden; } .count.is-on { visibility: visible; } .count__no { font-size: 6.5rem; line-height: 1; font-weight: 800; } .count__label { font-size: 1.25rem; font-weight: 680; font-stretch: 110%; }
+
+/* Minimap: one canvas under a notched frame */
+.map { position: relative; width: 13.5rem; height: 13.5rem; contain: strict; } .map__view { display: block; width: 100%; height: 100%; clip-path: polygon(0 0, calc(100% - .75rem) 0, calc(100% - .75rem) .75rem, 100% .75rem, 100% 100%, 0 100%); }

@@ -1,7 +1,7 @@
 import { level, kick, numberSlot } from './motion.js';
 const REST = 3; // grains drawn for replacements in reserve
 export const roundWidget = () => ({
-  slot: 'top-left', order: 0,
+  slot: 'top-left', order: 0, hz: 30,
   mount(el, ui) {
     const { h, textSlot, flagSlot } = ui.dom, { number, clock } = ui.names; this.ctx = ui.ctx; this.clock = clock; el.classList.add('hud-round');
     const round = h('span', { class: 'num' }), plate = h('div', { class: 'hud-round__plate' }, round), title = h('div', { class: 'hud-round__title' }), info = h('div', { class: 'hud-round__info' }), fill = h('i'), bar = h('div', { class: 'hud-round__bar' }, fill);

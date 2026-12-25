@@ -26,11 +26,11 @@ export function createModels(ctx) {
       const rest = a[i].userData.rest; if (rest?.pos?.isVector3) { o.position.copy(rest.pos); o.quaternion.copy(rest.quat); o.scale.copy(rest.scale); }
       if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; for (const m of [o.material].flat()) for (const k of MAPS) if (m[k]) m[k].anisotropy = Math.max(m[k].anisotropy, 8); }
     });
-    const parts = {}, attachments = []; for (const o of b) { if (o.name.startsWith('att_')) attachments.push(o); else if (o.name && !parts[o.name]) parts[o.name] = o; }
-    const node = (name) => { const v = new THREE.Vector3(); if (parts[name]) return parts[name].getWorldPosition(v); return null; };
+    const { WEAPONS } = await import('../../weapons/data.js'), fallback = WEAPONS[id].nodes ?? {}, parts = {}, attachments = []; for (const o of b) { if (o.name.startsWith('att_')) attachments.push(o); else if (o.name && !parts[o.name]) parts[o.name] = o; }
+    const node = (name) => { const v = new THREE.Vector3(); if (parts[name]) return parts[name].getWorldPosition(v); return fallback[name] ? v.fromArray(fallback[name]) : null; };
     root.updateWorldMatrix(true, true); for (const o of attachments) o.visible = false;
     const box = boundsOf(root), size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3()), at = {}, middle = (o) => { const bb = boundsOf(o); return bb.isEmpty() ? null : bb.getCenter(new THREE.Vector3()); };
-    const muzzle = node('muzzle') ?? new THREE.Vector3(0, center.y, box.min.z), left = node('hand_l') ?? center.clone(); at.muzzle = muzzle; at.barrel = muzzle.clone().lerp(new THREE.Vector3(0, muzzle.y, left.z), 0.45); at.under = left;
+    const muzzle = node('muzzle') ?? new THREE.Vector3(0, center.y, box.min.z), left = node('hand_l') ?? center.clone(); at.muzzle = muzzle; at.barrel = muzzle.clone().lerp(new THREE.Vector3(0, muzzle.y, left.z), 0.55); at.under = left;
     at.magazine = (parts.magazine && middle(parts.magazine)) ?? node('magazine') ?? center.clone(); at.trigger = node('trigger') ?? new THREE.Vector3();
     const model = { id, root, placeholder, box, size, center, anchors: at, has: new Set(attachments.map((o) => o.name.slice(4))),
       equip(list) { for (const o of attachments) o.visible = list.includes(o.name.slice(4)); }, anchor(a, kind) { const o = attachments.find((x) => x.name === 'att_' + a); return (o && middle(o)) ?? at[kind] ?? center; } };

@@ -3,8 +3,9 @@ import { TABS, itemsOf, get, set, clean } from './schema.js';
 import { createBinds } from './binds.js';
 import { createPerf, fpsWidget } from './perf.js';
 import { createPage } from './page.js';
+const safety = Object.values(import.meta.glob('../../core/safety.js', { eager: true }))[0];
 // ui.modules.settings. The options are data in schema.js, this file keeps them valid and applies those no other system applies.
-//   open(tab)            graphic tabs: grafik maus tasten ton spiel zugang
+//   open(tab)            tabs: grafik maus tasten ton spiel fadenkreuz zugang
 //   add(tab, item, group) further option of another module, same fields as in schema.js; call it in create(ui). Values land in ctx.settings[item.path].
 //   perf                 { fps, ms, low, gpu } after perf.read()
 //   binds                label(action), of(action), assign, clear, reset
@@ -12,8 +13,9 @@ export function create(ui) {
   const { ctx } = ui, { settings } = ctx, calm = settings.ui.reducedMotion, first = settings.viewBob === undefined;
   if (first && Number.isFinite(settings.cameraShake)) settings.viewBob = settings.cameraShake; // the camera used one value for both before
   const adopt = (item) => { if (!item.path || item.live) return; if (item.system) item.def = matchMedia('(prefers-reduced-motion: reduce)').matches; set(settings, item.path, clean(item, get(settings, item.path) ?? item.def)); };
+  const gl = ctx.renderer?.getContext?.(), rec = safety?.suggestQuality?.(safety.gpuName?.(gl) ?? ''); for (const item of itemsOf(TABS[0])) if (item.path === 'quality' && item.options.some(([v]) => v === rec)) item.def = rec; // the core knows what the graphics card can bear
   for (const tab of TABS) itemsOf(tab).forEach(adopt); settings.ui.reducedMotion = !!calm;
-  const binds = createBinds(ui), perf = createPerf(ctx), page = createPage(ui, { binds, perf });
+  const binds = createBinds(ui), perf = createPerf(ctx), page = createPage(ui, { binds, perf, adopt });
 
   // What only this module applies: resolution limit, brightness, mono sound, key bindings.
   let scale = 0, light = 1, limit = settings.maxPixelRatio;

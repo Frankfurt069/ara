@@ -63,5 +63,5 @@ function hits(s) {
   const out = []; for (let d = 0; d < RANGE; d++) { const n = Math.ceil(HEALTH / (s.damage * s.pellets * multiplier(s.falloff, d)) - 1e-6), last = out.at(-1); if (last?.hits === n) last.to = d + 1; else out.push({ from: d, to: d + 1, hits: n }); }
   return out;
 }
-/** Where ten shots climb to when nobody holds against it: [[x, y]] in degrees, x to the right, y up. */
-function recoil(s) { const c = s.recoil, out = [[0, 0]]; let x = 0, y = 0; for (let i = 0; i < Math.min(s.mag, 10) - 1; i++) { const p = c.pattern[i % c.pattern.length]; x -= c.yaw * p[0]; y += c.pitch * p[1]; out.push([x, y]); } return out; }
+/** Where ten shots (one for repeaters) climb to when nobody holds against it: [[x, y]] in degrees, x to the right, y up. */
+function recoil(s) { const c = s.recoil, out = [[0, 0]]; let x = 0, y = 0; for (let i = 0; i < (s.action ? 1 : Math.min(s.mag, 10) - 1); i++) { const p = c.pattern[i % c.pattern.length]; x -= c.yaw * p[0]; y += c.pitch * p[1]; out.push([x, y]); } return out; }

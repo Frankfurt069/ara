@@ -42,7 +42,7 @@ export function createScene(ui, models) {
     const k = calm() ? 60 : drag.on ? 22 : 7; pose.yaw = damp(pose.yaw, goal.yaw, k, dt); pose.pitch = damp(pose.pitch, goal.pitch, k, dt); pose.zoom = damp(pose.zoom, goal.zoom, calm() ? 60 : 6, dt); appear = Math.min(1, appear + dt / 0.55);
     // Muzzle to the right: -Z of the model points to +X of the picture.
     const e = 1 - (1 - appear) ** 4; table.rotation.set(pose.pitch, 0, 0); model.pivot.rotation.set(0, -Math.PI / 2 + pose.yaw - (1 - e) * 0.9, 0); model.pivot.position.set((1 - e) * -0.12, (1 - e) * -0.03, 0); table.updateMatrixWorld(true);
-    if (focus) { lookGoal.copy(focus).applyMatrix4(model.root.matrixWorld).multiplyScalar(0.62); } else lookGoal.set(0, 0, 0);
+    if (focus) { lookGoal.copy(focus).applyMatrix4(model.root.matrixWorld).multiplyScalar(0.5); } else lookGoal.set(0, 0, 0);
     look.x = damp(look.x, lookGoal.x, 7, dt); look.y = damp(look.y, lookGoal.y, 7, dt); look.z = damp(look.z, lookGoal.z, 7, dt); step(dt);
   }
   function step(dt) {
@@ -57,9 +57,9 @@ export function createScene(ui, models) {
     show(element) { if (!stage) stage = ui.stage.show({ element, scene, camera, update, exposure: 1.05 }); idle = 0; },
     hide() { stage?.stop(); stage = null; drag.on = false; focus = null; goal.zoom = 1; },
     setFrame(f) { frame = f; fit(); }, turn(dx, dy) { idle = 0; focus = null; goal.yaw += dx; goal.pitch = Math.min(1.1, Math.max(-0.9, goal.pitch + dy)); }, hold(on) { drag.on = on; idle = 0; },
-    zoom(f) { idle = 0; goal.zoom = Math.min(2.6, Math.max(0.8, goal.zoom * f)); }, pointer(x, y) { pointerX = x; pointerY = y; },
+    zoom(f) { idle = 0; goal.zoom = !f ? 1 : Math.min(2.6, Math.max(0.8, goal.zoom * f)); }, pointer(x, y) { pointerX = x; pointerY = y; },
     /** Moves the camera to the place of an attachment, null goes back. */
-    focus(kind, id) { idle = 0; const was = focus; focus = model && kind ? model.anchor(id, kind) : null; if (focus) { goal.zoom = 1.42; goal.yaw = goal.yaw - wrap(goal.yaw - (kind === 'muzzle' || kind === 'barrel' ? 0.5 : 0.24)); goal.pitch = kind === 'under' || kind === 'magazine' || kind === 'trigger' ? -0.02 : 0.12; } else if (was) goal.zoom = 1; },
+    focus(kind, id) { idle = 0; const was = focus; focus = model && kind ? model.anchor(id, kind) : null; if (focus) { goal.zoom = 1.3; goal.yaw = goal.yaw - wrap(goal.yaw - (kind === 'muzzle' || kind === 'barrel' ? 0.5 : 0.24)); goal.pitch = kind === 'under' || kind === 'magazine' || kind === 'trigger' ? -0.02 : 0.12; } else if (was) goal.zoom = 1; },
     /** Position of an attachment place on the screen in CSS pixels, or null. */
     project(kind, id, out) { if (!model || appear < 0.9) return null; v.copy(model.anchor(id, kind)).applyMatrix4(model.root.matrixWorld).project(camera); out.x = (v.x * 0.5 + 0.5) * innerWidth; out.y = (0.5 - v.y * 0.5) * innerHeight; return out; },
     get model() { return model; }, get pose() { return pose; },

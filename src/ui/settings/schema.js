@@ -24,13 +24,13 @@ export const TABS = [
   { id: 'grafik', label: 'Grafik', groups: [
     { title: 'Leistung', items: [
       { path: 'quality', label: 'Qualität', type: 'choice', def: 'high', preview: 'perf', options: [['low', 'Niedrig'], ['medium', 'Mittel'], ['high', 'Hoch'], ['ultra', 'Ultra 4K']],
-        text: (s) => ({ low: 'Für ältere Rechner. Kleine Texturen, einfache Schatten.', medium: 'Ausgewogen für Full HD.', high: 'Volle Beleuchtung und 2K-Texturen. Auf 4K-Bildschirmen passt sich die Auflösung dem Ziel an.', ultra: 'Jedes Pixel in voller Auflösung mit 4K-Texturen. Braucht eine sehr schnelle Grafikkarte.' })[s.quality],
+        text: (s) => ({ low: 'Für ältere Rechner. Kleine Texturen, einfache Schatten.', medium: 'Ausgewogen für Full HD.', high: 'Volle Beleuchtung und 2K-Texturen. Auf 4K-Bildschirmen passt sich die Auflösung dem Ziel an.', ultra: 'Jedes Pixel in voller Auflösung mit 4K-Texturen. Braucht eine sehr schnelle Grafikkarte mit viel Speicher.' })[s.quality],
         facts: (s) => { const t = TIERS[s.quality] ?? TIERS.high; return [['Größtes Bild', pictureSize(s)], ['Texturen', `bis ${t.textureSize} px`], ['Schatten', `${t.shadow.size} px`], ['Umgebungsschatten', LIGHT[t.name]]]; } },
       { path: 'targetFps', label: 'Ziel-Bildrate', type: 'choice', def: 120, preview: 'perf', options: [60, 90, 120, 144, 165, 240].map((n) => [n, String(n)]), off: (s) => (isUltra(s) ? 'Ultra 4K hält immer die volle Auflösung, das Ziel wirkt dort nicht.' : !s.dynamicResolution && 'Wirkt nur mit dynamischer Auflösung.'),
         text: 'Bilder pro Sekunde, die ARA anstrebt. Wird es knapp, sinkt kurz die Auflösung statt der Bildrate. Mehr als dein Bildschirm anzeigen kann, bringt nichts.' },
       flag('dynamicResolution', 'Dynamische Auflösung', true, 'Senkt die Auflösung nur in schweren Momenten und hebt sie danach wieder an. Schrift und Anzeigen bleiben scharf.', { preview: 'perf', off: (s) => isUltra(s) && 'Ultra 4K rendert immer in voller Auflösung.' }),
       part('renderScale', 'Auflösung', 1, 'Obergrenze für das Spielbild im Verhältnis zu deinem Bildschirm.', { min: 0.5, preview: 'perf', late: true, off: (s) => isUltra(s) && 'Ultra 4K rendert immer in voller Auflösung.', facts: (s) => [['Größtes Bild', pictureSize(s)]] }),
-      { id: 'autotune', label: 'Passende Qualität finden', type: 'action', action: 'Messen', preview: 'perf', text: 'Misst einige Sekunden, was dein Rechner schafft, und wählt die höchste Stufe, die deine Ziel-Bildrate hält.' },
+      { id: 'autotune', label: 'Passende Qualität finden', type: 'action', action: 'Messen', preview: 'perf', text: 'Misst einige Sekunden, was dein Rechner schafft, und wählt Niedrig, Mittel oder Hoch passend zur Ziel-Bildrate. Ultra 4K schaltest du selbst ein.' },
     ] },
     { title: 'Bild', items: [
       { path: 'fov', label: 'Sichtfeld', type: 'slider', min: 60, max: 120, step: 1, def: 90, preview: 'view', format: (v) => `${v}°`, text: 'Waagerechter Blickwinkel bei 16:9. Ein großer Wert zeigt mehr am Rand, Ziele wirken dafür kleiner.' },

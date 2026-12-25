@@ -1,7 +1,7 @@
 // The magazine as a row of cartridges in profile, drawn as one path. Units: 1/16 rem, so edges sit on whole pixels at 1080p and 2160p.
 const WIDTH = 256, H = 24;
 const SHAPES = { falk7: 'rifle', amboss6: 'rifle', lanze338: 'long', wespe9: 'round', dorn45: 'round', brecher12: 'shell' };
-const LIMIT = { rifle: 14, long: 18, round: 14, shell: 20 };
+const LIMIT = { rifle: 11, long: 12, round: 12, shell: 16 };
 const outline = {
   // case, shoulder, pointed bullet
   rifle: (x, w) => `M${x} ${H}V10l${w * 0.18} -2.5V6Q${x + w * 0.24} 2 ${x + w / 2} 0Q${x + w * 0.76} 2 ${x + w * 0.82} 6V7.5L${x + w} 10V${H}z`,

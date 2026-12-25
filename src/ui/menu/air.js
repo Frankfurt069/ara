@@ -5,7 +5,7 @@ import { Effect, EffectAttribute, BlendFunction } from 'postprocessing';
 const MAX = 10;
 const FRAG = /* glsl */`
 uniform mat4 airInverse; uniform vec3 airEye, airSun, airColor, airBox0, airBox1; uniform vec4 airU[AIR_MAX], airV[AIR_MAX], airW[AIR_MAX]; uniform vec4 airSoft[AIR_MAX];
-uniform int airCount; uniform float airTime, airDensity, airMist, airReversed;
+uniform vec4 airGate; uniform float airShade; uniform int airCount; uniform float airTime, airDensity, airMist, airReversed;
 float airHash(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float airNoise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
   return mix(mix(mix(airHash(i), airHash(i + vec3(1,0,0)), f.x), mix(airHash(i + vec3(0,1,0)), airHash(i + vec3(1,1,0)), f.x), f.y),
@@ -17,17 +17,21 @@ void slab(float o, float d, float lo, float hi, inout float a, inout float b){
 void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth, out vec4 outputColor){
   float z = airReversed > .5 ? depth : depth * 2. - 1.; vec4 h = airInverse * vec4(uv * 2. - 1., z, 1.); vec3 ray = h.xyz / h.w - airEye; float far = min(length(ray), 70.); ray = normalize(ray);
   float a0 = 0., b0 = far; slab(airEye.x, ray.x, airBox0.x, airBox1.x, a0, b0); slab(airEye.y, ray.y, airBox0.y, airBox1.y, a0, b0); slab(airEye.z, ray.z, airBox0.z, airBox1.z, a0, b0);
-  float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), sum = 0.;
-  if (b0 > a0) for (int i = 0; i < AIR_MAX; i++) {
-    if (i >= airCount) break; float a = a0, b = b0; vec4 U = airU[i], V = airV[i], W = airW[i];
+  float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), sum = 0., lit = 0.;
+  vec3 P = airEye + ray * far; vec4 Q = vec4(P, 1.);
+  for (int i = 0; i < AIR_MAX; i++) {
+    if (i >= airCount) break; float a = a0, b = b0; vec4 U = airU[i], V = airV[i], W = airW[i]; vec2 in2 = smoothstep(vec2(-.02), vec2(.06), 1. - abs(vec2(dot(U, Q), dot(V, Q)))); lit = max(lit, in2.x * in2.y);
     slab(dot(U.xyz, airEye) + U.w, dot(U.xyz, ray), -1., 1., a, b); slab(dot(V.xyz, airEye) + V.w, dot(V.xyz, ray), -1., 1., a, b); if (b <= a) continue;
     float len = b - a, part = 0.;
-    for (int s = 0; s < 3; s++) { vec3 p = airEye + ray * (a + len * (float(s) + jitter) / 3.); vec4 q = vec4(p, 1.);
+    for (int s = 0; s < 4; s++) { vec3 p = airEye + ray * (a + len * (float(s) + jitter) / 4.); vec4 q = vec4(p, 1.);
       vec2 e = 1. - abs(vec2(dot(U, q), dot(V, q))); float k = dot(W, q); vec2 w = airSoft[i].xy * (.35 + k * .16); vec2 g = smoothstep(vec2(0.), w, e); part += g.x * g.y * airHaze(p) * exp(-k * .045); }
-    sum += part / 3. * len;
+    sum += part * .25 * len;
   }
+  // Daylight reaches the room mostly through the gate, so surfaces fall off into the dark with their distance to it.
+  vec3 g = P - vec3(clamp(P.x, airGate.x, airGate.y), clamp(P.y, 0., airGate.z), airGate.w); vec3 in3 = step(airBox0, P) * step(P, airBox1 - vec3(.1, 0., .1));
+  float dim = 1. - airShade * in3.x * in3.y * in3.z * (1. - lit) * (1. - 1. / (1. + dot(g, g) * .13));
   float c = dot(ray, airSun), phase = .16 + .84 * pow(max(0., (1. + c) * .5), 6.); float mist = max(0., b0 - a0);
-  vec3 col = inputColor.rgb * exp(-(sum * airDensity * .35 + mist * airMist)) + airColor * (sum * airDensity * phase + mist * airMist * .22);
+  vec3 col = inputColor.rgb * dim * exp(-(sum * airDensity * .35 + mist * airMist)) + airColor * (sum * airDensity * phase + mist * airMist * .22);
   outputColor = vec4(col, inputColor.a);
 }`;
 /** openings: [{ axis: 'x'|'z'|'y', at, a0, a1, b0, b1 }]; wall along x: a = x, b = y; wall along z: a = z, b = y; roof ('y'): a = x, b = z. sun: direction to the sun. */
@@ -41,7 +45,7 @@ export class AirEffect extends Effect {
     const fill = () => Array.from({ length: MAX }, () => new THREE.Vector4()), u = (v) => new THREE.Uniform(v);
     super('AraMenuAir', FRAG, { blendFunction: BlendFunction.NORMAL, attributes: EffectAttribute.DEPTH, defines: new Map([['AIR_MAX', String(MAX)]]), uniforms: new Map([
       ['airInverse', u(new THREE.Matrix4())], ['airEye', u(new THREE.Vector3())], ['airSun', u(new THREE.Vector3(0, 1, 0))], ['airColor', u(new THREE.Color(1, 0.8, 0.56).multiplyScalar(2.6))], ['airBox0', u(new THREE.Vector3())], ['airBox1', u(new THREE.Vector3())],
-      ['airU', u(fill())], ['airV', u(fill())], ['airW', u(fill())], ['airSoft', u(fill())], ['airCount', u(0)], ['airTime', u(0)], ['airDensity', u(0.16)], ['airMist', u(0.006)], ['airReversed', u(0)]]) });
+      ['airU', u(fill())], ['airV', u(fill())], ['airW', u(fill())], ['airSoft', u(fill())], ['airCount', u(0)], ['airTime', u(0)], ['airDensity', u(0.16)], ['airMist', u(0.006)], ['airReversed', u(0)], ['airGate', u(new THREE.Vector4())], ['airShade', u(0)]]) });
     this.cam = camera; this.m = new THREE.Matrix4();
   }
   set(name, value) { this.uniforms.get(name).value = value; }

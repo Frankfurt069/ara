@@ -8,7 +8,7 @@ export function createSilhouettes(ctx, models) {
   async function make(id) {
     const m = await models.get(id), r = ctx.renderer, copy = m.pivot.clone(true); copy.rotation.set(0, 0, 0); copy.scale.setScalar(1); copy.position.set(0, 0, 0); scene.clear(); scene.add(copy);
     // All long guns share one scale, so their real difference in size is visible in the list.
-    const h = Math.max(m.size.y * 1.08, 0.3, (m.size.z * 1.04 * H) / W, m.size.z < 0.35 ? 0.24 : 0.92 * (H / W)) / 2; Object.assign(camera, { top: h, bottom: -h, left: (-h * W) / H, right: (h * W) / H }); camera.position.set(2, 0, 0); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
+    const h = Math.max(m.size.y * 1.08, 0.3, (m.size.z * 1.04 * H) / W, m.size.z < 0.35 ? 0.24 : 0.92 * (H / W)) / 2; Object.assign(camera, { top: h, bottom: -h, left: -m.size.z / 2 - 0.004, right: -m.size.z / 2 - 0.004 + (2 * h * W) / H }); camera.position.set(2, 0, 0); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
     target ??= new THREE.WebGLRenderTarget(W, H, { samples: 4 }); const old = r.getRenderTarget(), clear = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha(), auto = r.autoClear, tone = r.toneMapping, shadows = r.shadowMap.autoUpdate;
     r.shadowMap.autoUpdate = false; r.autoClear = true; r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(target); r.setClearColor(0, 0); r.render(scene, camera); r.setRenderTarget(old); r.setClearColor(clear, alpha); r.autoClear = auto; r.toneMapping = tone; r.shadowMap.autoUpdate = shadows; scene.clear();
     const px = new Uint8Array(W * H * 4); await r.readRenderTargetPixelsAsync(target, 0, 0, W, H, px); const c = document.createElement('canvas'); c.width = W; c.height = H; const img = new ImageData(W, H);

@@ -16,7 +16,7 @@ export function createBackdrop() {
         // Darker towards the panels on both sides and the strip at the bottom; brightest behind the weapon.
         float side = smoothstep(.38, 1., abs(vUv.x + .04)), low = smoothstep(-.15, -.95, vUv.y), high = smoothstep(.55, 1.1, vUv.y);
         c *= mix(1., .16, side) * mix(1., .2, low) * mix(1., .45, high);
-        float l = dot(c, vec3(.3, .6, .1)); c = mix(vec3(l), c, .86);
+        float l = dot(c, vec3(.3, .6, .1)); c = mix(vec3(l), c, 1.12);
         vec2 g = floor((vUv * .5 + .5) * vec2(px * aspect, px)); c *= 1. + (hash(g + fract(time) * 61.) - .5) * .085; // film grain, hides that the picture is soft and avoids banding
         gl_FragColor = vec4(c, 1.);
       }` });

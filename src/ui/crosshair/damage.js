@@ -40,6 +40,6 @@ export class DamageDirection {
     const end = Math.max(0, w.t - HOLD) / OUT; if (end >= 1) { w.on = false; w.enemy = null; this.fade(w, 0); return; }
     const a = Math.round((w.all ? w.x : this.angle(w.x, w.z, view)) * 500) / 500, k = this.calm ? 1 : Math.min(1, w.t / 0.11), push = Math.round((1 - k) ** 3 * 1.6 * this.rem * 2) / 2;
     if (a !== w.turn || push !== w.push) { w.turn = a; w.push = push; w.el.style.transform = `rotate(${a}rad) translateY(${push}px)`; }
-    this.fade(w, (1 - end) ** 1.6 * Math.min(1, 0.72 + w.amount / 90));
+    this.fade(w, (1 - end) ** 1.6 * Math.min(1, 0.84 + w.amount / 150));
   }
 }

@@ -27,7 +27,7 @@ function stairs(x, z, [dx, dz], width, run) {
   for (let i = 0; i <= n; i++) { const k = (run * i) / n, px = x + dx * k, pz = z + dz * k; d += `M${f(px - (dz * width) / 2)} ${f(pz - (dx * width) / 2)}L${f(px + (dz * width) / 2)} ${f(pz + (dx * width) / 2)}`; }
   return d + turned(x + (dx * run) / 2, z + (dz * run) / 2, dx ? run : width, dx ? width : run);
 }
-const LABELS = { Siedehalle: [-26, -9.7], Kontor: [30.6, -15.8], Pumpenhaus: [-32, 28.4], Kai: [42, 14, 90], Verladestraße: [24.5, 32.3], Kristallhof: [8.6, -19.6] };
+const LABELS = { Siedehalle: [-26, -9.7], Kontor: [30.6, -15.8], Pumpenhaus: [-32, 28.4], Kai: [42, 14, 90], Verladestraße: [24.5, 32.3], Kristallhof: [5, -17.5] };
 
 function drawStatic(s, L, labels) {
   const g = L.ground, parts = [], add = (cls, d) => d && parts.push(s('path', { class: `plan__${cls}`, d })), all = Object.values(L.buildings), b = L.buildings, br = L.foerderbruecke, k = L.kinds, edge = L.kai?.edgeX ?? 44;
@@ -56,7 +56,7 @@ export function createPlan(ui, { labels = true } = {}) {
   const { s } = ui.dom, L = ui.ctx.world?.layout; if (!L?.buildings || !L.ground) return null;
   const route = s('g', { class: 'plan__route' }), slice = s('path', { class: 'plan__slice' }), rays = s('path', { class: 'plan__rays' }), marks = s('g', { class: 'plan__marks' });
   const me = s('g', { class: 'plan__me', hidden: true }, s('path', { class: 'plan__cone', d: 'M0 0L-6 -10.4A12 12 0 0 1 6 -10.4z' }), s('path', { class: 'plan__arrow', d: 'M0 -2L1.45 1.5L0 .75L-1.45 1.5z' }));
-  const full = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h + (labels ? 4 : 0)}`, el = s('svg', { class: 'plan', viewBox: full, role: 'img', 'aria-label': 'Lageplan des Salzwerks' }, drawStatic(s, L, labels), route, slice, rays, marks, me);
+  const full = `${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h + (labels ? 4 : 0)}`, el = s('svg', { class: 'plan', viewBox: full, preserveAspectRatio: labels ? 'xMinYMin' : 'xMidYMid', role: 'img', 'aria-label': 'Lageplan des Salzwerks' }, drawStatic(s, L, labels), route, slice, rays, marks, me);
   let log = null, dots = [];
   const line = (life, from = -Infinity, to = Infinity) => { let d = ''; for (let i = 0; i < life.t.length; i++) if (life.t[i] >= from && life.t[i] <= to) d += `${d ? 'L' : 'M'}${f(life.x[i])} ${f(life.z[i])}`; return d; };
   /** The line grows with the clock of the match, so it reaches every mark when the mark appears. */
@@ -68,10 +68,10 @@ export function createPlan(ui, { labels = true } = {}) {
   return {
     el,
     show(next, { replay = 0 } = {}) {
-      log = next; const total = Math.max(1, log.time); this.focus(null);
+      log = next; const total = Math.max(1, log.time), size = SIZE * (log.kills.length > 250 ? 0.68 : log.kills.length > 120 ? 0.82 : 1); this.focus(null);
       route.replaceChildren(...log.lives.filter((l) => l.t.length > 1).map((l) => { const p = s('path', { d: line(l) }); if (replay) grow(p, l, total, replay); return p; }));
       dots = [...log.kills.map((k) => [k, 'kill']), ...log.deaths.map((d) => [d, 'death'])].filter(([e]) => e.x != null).map(([e, kind]) => {
-        const p = s('path', { class: `plan__${kind}${e.headshot ? ' is-head' : ''}`, d: kind === 'kill' ? grain(e.x, e.z, e.headshot ? SIZE * 1.25 : SIZE) : cross(e.x, e.z, SIZE) }), title = s('title', {}, kind === 'kill' ? `Abschuss nach ${ui.names.clock(e.t)}` : `Ausfall nach ${ui.names.clock(e.t)}`); p.append(title);
+        const p = s('path', { class: `plan__${kind}${e.headshot ? ' is-head' : ''}`, d: kind === 'kill' ? grain(e.x, e.z, e.headshot ? size * 1.25 : size) : cross(e.x, e.z, SIZE) }), title = s('title', {}, kind === 'kill' ? `Abschuss nach ${ui.names.clock(e.t)}` : `Ausfall nach ${ui.names.clock(e.t)}`); p.append(title);
         if (replay) p.animate([{ opacity: 0, transform: 'scale(2.6)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: (e.t / total) * replay, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }); return { e, p };
       });
       marks.replaceChildren(...dots.map((d) => d.p));

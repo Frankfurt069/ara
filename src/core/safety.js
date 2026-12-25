@@ -22,7 +22,22 @@ function panel(title, text, detail, button) {
   if (button) { const b = add('button', button, 'padding:14px 22px;border:0;background:#f2f4f1;color:#0f2226;font:600 18px system-ui,sans-serif;cursor:pointer'); b.onclick = () => location.reload(); b.focus(); }
   document.body.append(box); if (document.pointerLockElement) document.exitPointerLock();
 }
-export function noGraphics(error) { panel('3D-Grafik ist nicht verfügbar', 'Schließe den Browser ganz und öffne ihn neu. Hilft das nicht, schalte in den Browser-Einstellungen unter „System“ die Hardwarebeschleunigung ein.', String(error?.message ?? error).slice(0, 200), 'Noch einmal versuchen'); }
+/** Creates the renderer; asks for less when the browser refuses the first request. */
+export function createRenderer(THREE, canvas) {
+  let reason = ''; const note = (e) => { reason = e.statusMessage || reason; }; canvas.addEventListener('webglcontextcreationerror', note);
+  try {
+    for (const powerPreference of ['high-performance', 'default', 'low-power']) {
+      const options = { alpha: true, depth: true, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference, failIfMajorPerformanceCaveat: false };
+      const context = canvas.getContext('webgl2', options); if (context && !context.isContextLost()) return new THREE.WebGLRenderer({ canvas, context, ...options });
+    }
+  } catch (e) { reason ||= e.message; } finally { canvas.removeEventListener('webglcontextcreationerror', note); }
+  noGraphics(reason); throw new Error(`WebGL 2 is not available: ${reason}`);
+}
+export function noGraphics(reason) {
+  const chrome = /Chrome\//.test(navigator.userAgent), address = /Edg\//.test(navigator.userAgent) ? 'edge://restart' : 'chrome://restart';
+  panel('Dein Browser sperrt gerade die 3D-Grafik', chrome ? `Das passiert nach einem Grafikabbruch. Fenster schließen reicht oft nicht, weil der Browser im Hintergrund weiterläuft. Gib ${address} in die Adresszeile ein und drück Enter. Der Browser startet dann richtig neu, deine Tabs kommen zurück.` : 'Beende den Browser vollständig und öffne ihn neu. Hilft das nicht, schalte in den Einstellungen die Hardwarebeschleunigung ein.', `Meldung des Browsers: ${String(reason || 'keine').slice(0, 240)}`, 'Noch einmal versuchen');
+  if (chrome) { const b = document.createElement('button'); b.textContent = `${address} kopieren`; b.style.cssText = 'padding:12px 20px;border:2px solid #a9c0bf;background:none;color:#f2f4f1;font:600 16px system-ui,sans-serif;cursor:pointer'; b.onclick = () => navigator.clipboard?.writeText(address).then(() => { b.textContent = 'Kopiert, jetzt in die Adresszeile einfügen'; }, () => { b.textContent = `Bitte abtippen: ${address}`; }); document.getElementById('ara-safety').append(b); }
+}
 export function guard(ctx, name) {
   ctx.canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault(); ctx.renderer.setAnimationLoop(null); const was = ctx.settings.quality, next = ORDER[Math.max(0, ORDER.indexOf(was) - 1)];

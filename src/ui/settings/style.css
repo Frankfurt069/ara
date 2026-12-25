@@ -63,3 +63,5 @@
 .board__key.is-used { background: var(--teal); color: #fff; } .board__key.is-on { background: var(--salt); color: var(--ink); } .board__mouse { width: 100%; } .board__body, .board__button { fill: rgb(234 240 238 / .09); } .board__button.is-used { fill: var(--teal); } .board__button.is-on { fill: var(--salt); }
 
 @media (max-aspect-ratio: 3/2) { .set { --panel: 100%; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: 100%; } .set__preview, .set__panel::after { display: none; } .set__side { padding: 0; } .help { min-height: 9rem; padding-inline: 4rem; } .set__panel { padding-right: 4rem; } .set__panel::before { clip-path: none; } }
+.cross { position: relative; height: 15rem; } .cross.is-none { visibility: hidden; }
+.is-none .reticle { visibility: hidden !important; }

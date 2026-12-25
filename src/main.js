@@ -3,7 +3,7 @@ import { Events } from './core/events.js';
 import { Input } from './core/input.js';
 import { loadSettings } from './core/settings.js';
 import { DynamicResolution } from './core/dynamicResolution.js';
-import { firstQuality, gpuName, guard, noGraphics } from './core/safety.js';
+import { createRenderer, firstQuality, gpuName, guard } from './core/safety.js';
 
 // Order matters: a system may use everything created before it. A system that is missing or fails is reported and skipped.
 const SYSTEMS = [
@@ -13,8 +13,7 @@ const SYSTEMS = [
   ['mode', () => import('./modes/index.js')], ['render', () => import('./core/render.js')],
 ];
 const canvas = document.getElementById('game');
-let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { noGraphics(e); throw e; }
+const renderer = createRenderer(THREE, canvas);
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
 const settings = loadSettings(), gpu = gpuName(renderer.getContext());
