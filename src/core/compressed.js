@@ -44,15 +44,20 @@ export async function withCompressed(manifest) {
   return new TextureManifest(all);
 }
 
+export const NOT_PACKED = 'no compressed file';
+/** The compressed file of a texture that fits best, cut to `size`. Fails with NOT_PACKED when there is none. key: see keyOf in assets/textureManifest.js. */
+export async function loadPacked(key, renderer, { size = 2048, flipY = false } = {}) {
+  const edge = Math.min(size, renderer.capabilities.maxTextureSize), entries = ((await list())[key] ?? []).filter(([, , flipped]) => !!flipped === flipY); let error;
+  entries.sort((a, b) => (a[1] <= edge ? edge - a[1] : a[1]) - (b[1] <= edge ? edge - b[1] : b[1]));
+  for (const [file] of entries) { try { return trim(await ktx2Loader(renderer).loadAsync(BASE + file), edge); } catch (e) { error = new Error(`${file}: ${e?.message ?? e}`); } } throw error ?? new Error(NOT_PACKED);
+}
 /**
  * url      relative to public/, e.g. 'models/characters/textures/2k/gear_a/normal.webp'
  * srgb     colour map          size  longest edge, larger mip levels are not uploaded
  * flipY    how the plain picture would be loaded (false for textures of a glTF model). A file stored the other way round is not used.
  */
 export async function loadTexture(url, renderer, { srgb = false, flipY = false, size = 2048, anisotropy = 8, wrap = THREE.RepeatWrapping } = {}) {
-  const edge = Math.min(size, renderer.capabilities.maxTextureSize), entries = ((await list())[keyOf(url)] ?? []).filter(([, , flipped]) => !!flipped === flipY);
-  entries.sort((a, b) => (a[1] <= edge ? edge - a[1] : a[1]) - (b[1] <= edge ? edge - b[1] : b[1])); let texture;
-  for (const [file] of entries) { try { texture = trim(await ktx2Loader(renderer).loadAsync(BASE + file), edge); break; } catch (e) { console.warn(`[ktx2] ${file}: ${e?.message ?? e}, using ${url}`); } }
+  let texture; try { texture = await loadPacked(keyOf(url), renderer, { size, flipY }); } catch (e) { if (e.message !== NOT_PACKED) console.warn(`[ktx2] ${e.message}, using ${url}`); }
   if (!texture) { texture = await new THREE.TextureLoader().loadAsync(BASE + url); texture.flipY = flipY; }
   texture.name = url; texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; texture.wrapS = texture.wrapT = wrap; texture.anisotropy = Math.min(anisotropy, renderer.capabilities.getMaxAnisotropy()); texture.needsUpdate = true; return texture;
 }

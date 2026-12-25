@@ -2,15 +2,23 @@
 // It owns the truth. Hook files only draw what it says, so a missing hook never changes gameplay.
 //  action: 'raise' 'idle' 'lower' 'reload' 'cycle' 'melee' 'inspect' 'cook' 'throw';  t / duration = seconds in it;  progress = 0..1
 //  kind:   reload 'tactical' | 'empty' | 'shell';  stage (shell only): 'start' | 'shell' | 'end';  grenade 'frag' | 'smoke'
-import { resolveStats, PHASES, GRENADES, MELEE, INSPECT_TIME, DEFAULT_LOADOUT } from './data.js';
+import { resolveStats, useSight, PHASES, GRENADES, MELEE, INSPECT_TIME, DEFAULT_LOADOUT } from './data.js';
 const NONE = [];
 export class Machine {
-  /** out: { shot(index), empty(), phase(name, kind, duration), switched(), melee(), thrown(kind, cooked), phases(id, kind)->marks|undefined } */
+  /** out: { shot(index), empty(), phase(name, kind, duration), switched(), melee(), thrown(kind, cooked), phases(id, kind)->marks|undefined, sight?(sight) } */
   constructor(out) { this.out = out; this.slots = []; this.index = 0; this.grenades = {}; this.setLoadout(DEFAULT_LOADOUT); }
   setLoadout(list) {
     const made = list.map((e) => (typeof e === 'string' ? { id: e } : e)).filter((e) => { try { return !!resolveStats(e.id); } catch { return false; } }).map((e) => ({ id: e.id, stats: resolveStats(e.id, e.attachments), ammo: 0, reserve: 0 }));
     if (made.length) { this.slots = made; for (const s of made) { s.name = s.stats.name; } } this.index = 0; this.refill();
   }
+  /** Other attachments on a carried weapon, without touching the match: spare rounds go back to the reserve, a running reload stops. */
+  refit(id, attachments) {
+    const s = this.slots.find((x) => x.id === id); if (!s) return false; const next = resolveStats(id, attachments); if (next.equipped.join() === s.stats.equipped.join()) return false;
+    if (s === this.current && this.action === 'reload') { this.cancelReload(); this.idle(); }
+    s.reserve = Math.round(s.reserve * (next.reserve / s.stats.reserve)); const cap = next.mag + (s.ammo > 0 ? next.chamber : 0); if (s.ammo > cap) { s.reserve += s.ammo - cap; s.ammo = cap; } s.stats = next; return true;
+  }
+  /** Next way to aim: magnification step or canted sight. */
+  cycleSight(dir = 1) { const s = this.current.stats; if (s.sights.length < 2) return false; this.out.sight?.(useSight(s, s.sight + dir)); return true; }
   refill() { for (const s of this.slots) { s.ammo = s.stats.mag; s.reserve = s.stats.reserve; } for (const k in GRENADES) this.grenades[k] = GRENADES[k].count; this.reset(); }
   reset() { this.ads = 0; this.sprint = 0; this.cooldown = 0; this.fireBuffer = 0; this.shots = 0; this.sinceShot = 9; this.bloom = 0; this.pending = -1; this.last = this.last ?? 1; this.kind = null; this.stage = null; this.begin('raise', this.current.stats.raise); }
   get current() { return this.slots[this.index]; }
@@ -20,7 +28,7 @@ export class Machine {
   /** true while the player must not sprint */
   get blocksSprint() { return this.wantsAds || this.action === 'melee' || this.action === 'cook' || this.action === 'throw'; }
   begin(action, duration, marks = NONE) { this.action = action; this.t = 0; this.duration = duration; this.marks = marks; this.mark = 0; }
-  marksFor(kind) { return this.out.phases?.(this.current.id, kind) ?? PHASES[kind] ?? NONE; }
+  marksFor(kind) { return this.out.phases?.(this.current.id, kind) ?? this.current.stats.phases?.[kind] ?? PHASES[kind] ?? NONE; }
   idle() { this.begin('idle', 0); this.kind = this.stage = null; }
 
   canReload() { const c = this.current; return c.reserve > 0 && c.ammo < c.stats.mag + (c.ammo > 0 ? c.stats.chamber : 0); }
@@ -46,12 +54,12 @@ export class Machine {
     this.cancelReload(); this.pending = i; this.kind = this.stage = null; this.begin('lower', this.current.stats.lower);
   }
 
-  /** i: { fire, firePressed, ads, reload, melee, inspect, slot (-1 none), cycle (-1|0|1), frag, smoke (held) }   env: { sprinting } */
+  /** i: { fire, firePressed, ads, reload, melee, inspect, slot (-1 none), cycle (-1|0|1), sight, frag, smoke (held) }   env: { sprinting } */
   tick(dt, i, env) {
     const s = this.current.stats, n = this.slots.length; this.sinceShot += dt; this.cooldown -= dt; this.fireBuffer = i.firePressed ? 0.16 : this.fireBuffer - dt;
     this.sprint = env.sprinting && this.action !== 'melee' ? Math.min(1, this.sprint + dt / 0.24) : Math.max(0, this.sprint - dt / s.sprintOut);
     if (this.sinceShot > Math.max(0.09, s.interval * 1.05)) this.bloom = Math.max(0, this.bloom - s.spread.recover * dt); if (this.sinceShot > Math.max(0.3, s.interval * 1.6)) this.shots = 0;
-    if (i.slot >= 0) this.switchTo(i.slot); else if (i.cycle && n > 1) this.switchTo(((this.pending >= 0 ? this.pending : this.index) + i.cycle + n) % n);
+    if (i.slot >= 0) this.switchTo(i.slot); else if (i.sight || (i.cycle && this.ads > 0.6 && s.sights.length > 1)) this.cycleSight(i.sight ? 1 : i.cycle); else if (i.cycle && n > 1) this.switchTo(((this.pending >= 0 ? this.pending : this.index) + i.cycle + n) % n);
     const free = () => this.action === 'idle' || this.action === 'inspect';
     if (i.melee && (free() || this.action === 'reload' || this.action === 'cycle')) { this.cancelReload(); this.kind = this.stage = null; this.meleeDone = false; this.begin('melee', MELEE.time); }
     for (const k of ['frag', 'smoke']) if (i[k] && free() && this.grenades[k] > 0) { this.kind = k; this.begin('cook', 0); }

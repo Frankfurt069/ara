@@ -1,0 +1,17 @@
+// Pictures from the test bench (lab.html), without the level. Fast enough to work on shaders.
+//   tools/test/heavy.sh node tools/weapons/look/lab.mjs <outDir> [--quality high] [--off] [--size 1600x900] [--dump dir] --shot 'name|{"name":"pieces"}' ...
+// --dump writes all shaders of the look for fxc.mjs. $LOOK_MODELS = folder with <id>/<id>.gltf (Poly Haven)
+import { createRequire } from 'node:module'; import { createServer } from 'vite'; import fs from 'node:fs'; import path from 'node:path';
+const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright'), a = process.argv.slice(2), o = { size: '1600x900', quality: 'high', shots: [] };
+for (let i = 1; i < a.length; i++) { const k = a[i].slice(2); if (k === 'off') o.off = true; else if (k === 'shot') o.shots.push(a[++i].split('|')); else o[k] = a[++i]; }
+const [w, h] = o.size.split('x').map(Number), MODELS = process.env.LOOK_MODELS ?? '/tmp/claude-0/s/922367658858/scratchpad/repos/polyhaven/models'; fs.mkdirSync(a[0], { recursive: true });
+const files = { name: 'look-models', configureServer(s) { s.middlewares.use('/__models/', (q, r, next) => { const f = path.join(MODELS, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(MODELS) || !fs.existsSync(f)) return next(); fs.createReadStream(f).pipe(r); }); } };
+const s = await createServer({ server: { port: 0, host: '127.0.0.1', watch: null, hmr: false }, logLevel: 'error', plugins: [files], cacheDir: path.join(path.dirname(path.resolve(a[0])), '.vite-lab'), optimizeDeps: { entries: ['tools/weapons/look/lab.html'] } }); await s.listen();
+const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+try {
+  const pg = await br.newPage({ viewport: { width: w, height: h } }); pg.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver|KHR_parallel/.test(m.text()) && console.log(`[${m.type()}]`, m.text().slice(0, 1600))); pg.on('pageerror', (e) => console.log('[pageerror]', e.message));
+  await pg.addInitScript(() => { const G = WebGL2RenderingContext.prototype, src = (window.__src = []), f = G.shaderSource; G.shaderSource = function (x, t) { src.push([this.getShaderParameter(x, this.SHADER_TYPE) === this.VERTEX_SHADER ? 'vert' : 'frag', t]); return f.call(this, x, t); }; });
+  await pg.goto(`http://127.0.0.1:${s.httpServer.address().port}/tools/weapons/look/lab.html?quality=${o.quality}${o.off ? '&off' : ''}`); await pg.waitForFunction(() => window.LAB?.ready, null, { timeout: 80000 });
+  for (const [name, json] of o.shots.length ? o.shots : [['pieces', '{}']]) { const r = await pg.evaluate((x) => LAB.show(x), JSON.parse(json)); await pg.locator('#c').screenshot({ path: `${a[0]}/${name}.png`, timeout: 60000 }); console.log(name, JSON.stringify(r)); }
+  if (o.dump) { fs.rmSync(o.dump, { recursive: true, force: true }); fs.mkdirSync(o.dump, { recursive: true }); const seen = new Set(); let n = 0; for (const [kind, text] of await pg.evaluate(() => window.__src)) { const name = (text.match(/#define SHADER_NAME (.*)/)?.[1] ?? 'x').trim().replace(/\W+/g, '_'); if (seen.has(kind + text)) continue; seen.add(kind + text); if (/\bv?[Ll]k[A-Z]\w*/.test(text) || /look_probe/.test(name)) fs.writeFileSync(`${o.dump}/${String(n++).padStart(3, '0')}_${name}.${kind}`, text); } console.log(n, 'shaders written'); }
+} catch (e) { console.log('FAILED', e.message); process.exitCode = 1; } finally { await br.close(); await s.close(); }

@@ -1,0 +1,383 @@
+{
+ "files": {
+  "textures/Asphalt031/color": [
+   [
+    "textures-gpu/Asphalt031/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Asphalt031/normal": [
+   [
+    "textures-gpu/Asphalt031/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Asphalt031/orm": [
+   [
+    "textures-gpu/Asphalt031/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks097/color": [
+   [
+    "textures-gpu/Bricks097/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks097/normal": [
+   [
+    "textures-gpu/Bricks097/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks097/orm": [
+   [
+    "textures-gpu/Bricks097/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks102/color": [
+   [
+    "textures-gpu/Bricks102/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks102/normal": [
+   [
+    "textures-gpu/Bricks102/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Bricks102/orm": [
+   [
+    "textures-gpu/Bricks102/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete034/color": [
+   [
+    "textures-gpu/Concrete034/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete034/normal": [
+   [
+    "textures-gpu/Concrete034/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete034/orm": [
+   [
+    "textures-gpu/Concrete034/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete047A/color": [
+   [
+    "textures-gpu/Concrete047A/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete047A/normal": [
+   [
+    "textures-gpu/Concrete047A/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete047A/orm": [
+   [
+    "textures-gpu/Concrete047A/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete048/color": [
+   [
+    "textures-gpu/Concrete048/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete048/normal": [
+   [
+    "textures-gpu/Concrete048/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Concrete048/orm": [
+   [
+    "textures-gpu/Concrete048/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Ground037/color": [
+   [
+    "textures-gpu/Ground037/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Ground037/normal": [
+   [
+    "textures-gpu/Ground037/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Ground037/orm": [
+   [
+    "textures-gpu/Ground037/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Ground054/color": [
+   [
+    "textures-gpu/Ground054/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Ground054/normal": [
+   [
+    "textures-gpu/Ground054/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Ground054/orm": [
+   [
+    "textures-gpu/Ground054/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/MapRust/color": [
+   [
+    "textures-gpu/MapRust/color.2k.ktx2",
+    2048,
+    1
+   ],
+   [
+    "textures-gpu/MapRust/color.4k.ktx2",
+    4096,
+    1
+   ]
+  ],
+  "textures/MapRust/normal": [
+   [
+    "textures-gpu/MapRust/normal.2k.ktx2",
+    2048,
+    1
+   ],
+   [
+    "textures-gpu/MapRust/normal.4k.ktx2",
+    4096,
+    1
+   ]
+  ],
+  "textures/MapRust/orm": [
+   [
+    "textures-gpu/MapRust/orm.2k.ktx2",
+    2048,
+    1
+   ],
+   [
+    "textures-gpu/MapRust/orm.4k.ktx2",
+    4096,
+    1
+   ]
+  ],
+  "textures/Metal049A/color": [
+   [
+    "textures-gpu/Metal049A/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Metal049A/normal": [
+   [
+    "textures-gpu/Metal049A/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Metal049A/orm": [
+   [
+    "textures-gpu/Metal049A/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Metal055A/color": [
+   [
+    "textures-gpu/Metal055A/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Metal055A/normal": [
+   [
+    "textures-gpu/Metal055A/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Metal055A/orm": [
+   [
+    "textures-gpu/Metal055A/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Metal063/color": [
+   [
+    "textures-gpu/Metal063/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Metal063/normal": [
+   [
+    "textures-gpu/Metal063/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Metal063/orm": [
+   [
+    "textures-gpu/Metal063/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Plaster002/color": [
+   [
+    "textures-gpu/Plaster002/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Plaster002/normal": [
+   [
+    "textures-gpu/Plaster002/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Plaster002/orm": [
+   [
+    "textures-gpu/Plaster002/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Plaster007/color": [
+   [
+    "textures-gpu/Plaster007/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Plaster007/normal": [
+   [
+    "textures-gpu/Plaster007/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Plaster007/orm": [
+   [
+    "textures-gpu/Plaster007/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Rock058/normal": [
+   [
+    "textures-gpu/Rock058/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Rock063/color": [
+   [
+    "textures-gpu/Rock063/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Rock063/normal": [
+   [
+    "textures-gpu/Rock063/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Rock063/orm": [
+   [
+    "textures-gpu/Rock063/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Wood094/color": [
+   [
+    "textures-gpu/Wood094/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Wood094/normal": [
+   [
+    "textures-gpu/Wood094/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Wood094/orm": [
+   [
+    "textures-gpu/Wood094/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Wood095/color": [
+   [
+    "textures-gpu/Wood095/color.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Wood095/normal": [
+   [
+    "textures-gpu/Wood095/normal.2k.ktx2",
+    2048,
+    1
+   ]
+  ],
+  "textures/Wood095/orm": [
+   [
+    "textures-gpu/Wood095/orm.2k.ktx2",
+    2048,
+    1
+   ]
+  ]
+ }
+}

@@ -1,9 +1,9 @@
 {
  "textures-gpu/Bricks097/color.2k.ktx2": {
-  "hash": "30a88151e31a3ebe1ae93014cd3cd28ea08a886d",
-  "step": "etc1s:255",
-  "db": 36.3,
-  "bytes": 963619
+  "hash": "a38479883c0b78feac4285a31dc7a39358067904",
+  "step": "xubc7:75",
+  "db": 40.2,
+  "bytes": 2787877
  },
  "textures-gpu/Asphalt031/color.2k.ktx2": {
   "hash": "08a488beacd6f953d4879334cd52b9985b91217c",
@@ -36,7 +36,7 @@
   "bytes": 842089
  },
  "textures-gpu/Bricks102/color.2k.ktx2": {
-  "hash": "e4ca5961e13d5a5efb7c7658684ea49e64ce3a4c",
+  "hash": "e278e58b826de20b53246f81b5e38d50adb2e21e",
   "step": "etc1s:255",
   "db": 36.8,
   "bytes": 949711
@@ -90,10 +90,10 @@
   "bytes": 778748
  },
  "textures-gpu/Concrete048/color.2k.ktx2": {
-  "hash": "a2989920e536405bf42708e152b2cdfb1a66312c",
-  "step": "etc1s:255",
-  "db": 35.7,
-  "bytes": 820758
+  "hash": "09d469fc8aafe1f162f37974f1289d01200a8fdd",
+  "step": "xubc7:75",
+  "db": 36.5,
+  "bytes": 2048969
  },
  "textures-gpu/Concrete048/normal.2k.ktx2": {
   "hash": "b79d38710ef6d471226264f7012b863a0282a426",
@@ -136,5 +136,197 @@
   "step": "xubc7:97",
   "db": 35.3,
   "bytes": 4655414
+ },
+ "textures-gpu/Ground054/orm.2k.ktx2": {
+  "hash": "fed4cedb98ab129fa1be4f0c61907630006a3348",
+  "step": "etc1s:255",
+  "db": 35.2,
+  "bytes": 828054
+ },
+ "textures-gpu/MapRust/color.2k.ktx2": {
+  "hash": "5d9d1a14ee802ae264d5329a714f9686bb8e5ffc",
+  "step": "etc1s:255",
+  "db": 38.1,
+  "bytes": 805965
+ },
+ "textures-gpu/MapRust/normal.2k.ktx2": {
+  "hash": "baa3ee03f9defe7af2944280f209cc9a36fd60b9",
+  "step": "xubc7:97",
+  "db": 30.9,
+  "bytes": 5028315
+ },
+ "textures-gpu/MapRust/orm.2k.ktx2": {
+  "hash": "78a2184148a30e7582a5c3330cbea599ebd93fb4",
+  "step": "xubc7:50",
+  "db": 31.4,
+  "bytes": 3266123
+ },
+ "textures-gpu/Metal049A/color.2k.ktx2": {
+  "hash": "4e7b3d5fb0945da962fd72802d7f66035a9b67eb",
+  "step": "etc1s:255",
+  "db": 39.7,
+  "bytes": 126810
+ },
+ "textures-gpu/Metal049A/normal.2k.ktx2": {
+  "hash": "f70253f8fd42bfbe37d597cd3462f9171fbb17bc",
+  "step": "xubc7:75",
+  "db": 86.2,
+  "bytes": 40753
+ },
+ "textures-gpu/Metal049A/orm.2k.ktx2": {
+  "hash": "d7ca70a6cb1ec665825806145f44a8fd3696c0db",
+  "step": "etc1s:255",
+  "db": 53,
+  "bytes": 80553
+ },
+ "textures-gpu/Metal055A/color.2k.ktx2": {
+  "hash": "a27bf5fbe822aa1bf281b166d17c81c3fcbc230f",
+  "step": "etc1s:255",
+  "db": 42.2,
+  "bytes": 616988
+ },
+ "textures-gpu/Metal055A/normal.2k.ktx2": {
+  "hash": "efe3683ab544120fe0eb5639643f5afe79b33a51",
+  "step": "xubc7:75",
+  "db": 51.1,
+  "bytes": 810359
+ },
+ "textures-gpu/Metal055A/orm.2k.ktx2": {
+  "hash": "d4c9ddfd36663d3cfc5768838b47584c0a5487a2",
+  "step": "etc1s:255",
+  "db": 44,
+  "bytes": 490300
+ },
+ "textures-gpu/Metal063/color.2k.ktx2": {
+  "hash": "378f43f9504f1eb8ad43809dfb35056b9a3cfec0",
+  "step": "xubc7:90",
+  "db": 38.7,
+  "bytes": 3150900
+ },
+ "textures-gpu/Metal063/normal.2k.ktx2": {
+  "hash": "31b04db1e2d5e9d965eb64ac0cf8d78b4371e4ad",
+  "step": "xubc7:75",
+  "db": 88.4,
+  "bytes": 32737
+ },
+ "textures-gpu/Metal063/orm.2k.ktx2": {
+  "hash": "0622fc6f29d7a9a682837857b0547b542cfbc607",
+  "step": "xubc7:50",
+  "db": 32.4,
+  "bytes": 2683551
+ },
+ "textures-gpu/Plaster002/color.2k.ktx2": {
+  "hash": "9924945f1eb2efb2dfa59dd80ddca7777c99390f",
+  "step": "xubc7:75",
+  "db": 36.6,
+  "bytes": 2037110
+ },
+ "textures-gpu/Plaster002/normal.2k.ktx2": {
+  "hash": "57d515475af655043ff9f1fa3ae08c58c8ffc198",
+  "step": "xubc7:97",
+  "db": 35.5,
+  "bytes": 4506105
+ },
+ "textures-gpu/Plaster002/orm.2k.ktx2": {
+  "hash": "bf6262d50ff978d71e6bc327c26d0db12501309d",
+  "step": "etc1s:255",
+  "db": 42.7,
+  "bytes": 444210
+ },
+ "textures-gpu/Plaster007/color.2k.ktx2": {
+  "hash": "f3fc320c0a57f38bc51193875d333267bb065a4b",
+  "step": "etc1s:255",
+  "db": 37.2,
+  "bytes": 813446
+ },
+ "textures-gpu/Plaster007/normal.2k.ktx2": {
+  "hash": "ba64d257d6acb2cd4d3b5b8fcfaae9cf44e1eb8c",
+  "step": "xubc7:90",
+  "db": 38.3,
+  "bytes": 4046487
+ },
+ "textures-gpu/Plaster007/orm.2k.ktx2": {
+  "hash": "f9d9a16efde7ddba6fc83c155728893861835d09",
+  "step": "etc1s:255",
+  "db": 33.4,
+  "bytes": 872988
+ },
+ "textures-gpu/Rock058/normal.2k.ktx2": {
+  "hash": "8f688c3f32b9a56062108ca5fad878d26e9107b0",
+  "step": "xubc7:90",
+  "db": 37.1,
+  "bytes": 4272478
+ },
+ "textures-gpu/Rock063/color.2k.ktx2": {
+  "hash": "ebcd8324b861797f18d602be62e7b9242d0e137d",
+  "step": "xubc7:75",
+  "db": 38.8,
+  "bytes": 3078208
+ },
+ "textures-gpu/Rock063/normal.2k.ktx2": {
+  "hash": "25df8b89a016f63b7e88ed35a7e2c534b7a6735f",
+  "step": "xubc7:75",
+  "db": 39.8,
+  "bytes": 2924624
+ },
+ "textures-gpu/Rock063/orm.2k.ktx2": {
+  "hash": "f738c7e8db784c56abd05891523a756298e2f203",
+  "step": "etc1s:255",
+  "db": 34.3,
+  "bytes": 755292
+ },
+ "textures-gpu/Wood094/color.2k.ktx2": {
+  "hash": "6f1f34a627ea9c706c6574aeb9b828bd009befd8",
+  "step": "etc1s:255",
+  "db": 40.8,
+  "bytes": 563956
+ },
+ "textures-gpu/Wood094/normal.2k.ktx2": {
+  "hash": "26d089bd68c31835d506d83c490e0ab0abfe2958",
+  "step": "xubc7:75",
+  "db": 52.9,
+  "bytes": 646285
+ },
+ "textures-gpu/Wood094/orm.2k.ktx2": {
+  "hash": "9485f92c7b7db8a49994ffc28c29715b82c9a664",
+  "step": "etc1s:255",
+  "db": 45.4,
+  "bytes": 33426
+ },
+ "textures-gpu/Wood095/color.2k.ktx2": {
+  "hash": "a1701a0f04fc533276c49ff5c911cf5bb92bcbab",
+  "step": "etc1s:255",
+  "db": 40.3,
+  "bytes": 666883
+ },
+ "textures-gpu/Wood095/normal.2k.ktx2": {
+  "hash": "28518b91a99d1c13ef0b7bfd4de4386a57c3b746",
+  "step": "xubc7:75",
+  "db": 39.4,
+  "bytes": 2855375
+ },
+ "textures-gpu/Wood095/orm.2k.ktx2": {
+  "hash": "918095d2bc0db40aaabd5e9636a8908445e08886",
+  "step": "etc1s:255",
+  "db": 43.2,
+  "bytes": 352393
+ },
+ "textures-gpu/MapRust/color.4k.ktx2": {
+  "hash": "47d9519f36e870e9a7f7f702dc79e2deb376296c",
+  "step": "etc1s:255",
+  "db": 39.3,
+  "bytes": 3053908
+ },
+ "textures-gpu/MapRust/orm.4k.ktx2": {
+  "hash": "13a16a89e3ac52206e87a1f331fcd405f1597e41",
+  "step": "xubc7:50",
+  "db": 33.6,
+  "bytes": 11876495
+ },
+ "textures-gpu/MapRust/normal.4k.ktx2": {
+  "hash": "7196446b96dbdc1238414f403d56b5707ef581e0",
+  "step": "xubc7:97",
+  "db": 30.5,
+  "bytes": 20571236
  }
 }
