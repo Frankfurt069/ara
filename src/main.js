@@ -1,0 +1,41 @@
+import * as THREE from 'three';
+import { Events } from './core/events.js';
+import { Input } from './core/input.js';
+import { loadSettings } from './core/settings.js';
+import { DynamicResolution } from './core/dynamicResolution.js';
+
+// Order matters: a system may use everything created before it. A system that is missing or fails is reported and skipped.
+const SYSTEMS = [
+  ['assets', () => import('./core/assets.js')], ['audio', () => import('./audio/index.js')], ['ui', () => import('./ui/index.js')],
+  ['world', () => import('./map/index.js')], ['fx', () => import('./fx/index.js')], ['characters', () => import('./characters/index.js')],
+  ['player', () => import('./player/index.js')], ['weapons', () => import('./weapons/index.js')], ['ai', () => import('./ai/index.js')],
+  ['mode', () => import('./modes/index.js')], ['render', () => import('./core/render.js')],
+];
+const canvas = document.getElementById('game');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
+const settings = loadSettings();
+const ctx = { THREE, renderer, canvas, uiRoot: document.getElementById('ui'), settings, events: new Events(), input: new Input(canvas),
+  scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(settings.fov, 1, 0.05, 600), time: 0, dt: 0, state: 'loading', errors: [], params: new URLSearchParams(location.search) };
+window.__ARA = ctx;
+const resize = () => { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, settings.maxPixelRatio) * dyn.scale); renderer.setSize(w, h, false); ctx.camera.aspect = w / h; ctx.camera.updateProjectionMatrix(); ctx.events.emit('resize', { w, h, scale: dyn.scale }); };
+const dyn = (ctx.dynres = new DynamicResolution(settings, () => resize()));
+addEventListener('resize', resize); resize();
+const active = [];
+for (const [i, [name, load]] of SYSTEMS.entries()) {
+  ctx.events.emit('load:progress', { name, value: i / SYSTEMS.length });
+  try { const m = await load(); const sys = await m.create(ctx); ctx[name] = sys; if (sys?.update) active.push([name, sys]); }
+  catch (e) { console.error(`[system ${name}]`, e); ctx.errors.push({ name, message: String(e?.stack || e) }); }
+}
+ctx.events.emit('load:progress', { name: 'ready', value: 1 });
+if (ctx.state === 'loading') { ctx.state = 'menu'; ctx.events.emit('state', { state: 'menu' }); }
+ctx.ready = true;
+let last = performance.now();
+renderer.setAnimationLoop((now) => {
+  const ms = now - last; last = now; const dt = Math.min(ms / 1000, 0.05);
+  ctx.dt = dt; if (ctx.state === 'playing') ctx.time += dt; ctx.frameMs = ms; renderer.info.reset();
+  for (const [name, sys] of active) { try { sys.update(dt, ctx.time); } catch (e) { if (!sys.__err) { sys.__err = 1; console.error(`[update ${name}]`, e); ctx.errors.push({ name, message: String(e?.stack || e) }); } } }
+  if (!ctx.render?.update) renderer.render(ctx.scene, ctx.camera);
+  dyn.update(ms, dt); ctx.input.endFrame();
+});

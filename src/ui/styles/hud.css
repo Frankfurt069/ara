@@ -1,0 +1,12 @@
+/* Slots keep widgets apart; a widget only styles itself. Animate transform and opacity only. */
+.layer--hud { opacity: 0; transition: opacity var(--slow); text-shadow: var(--shade); }
+[data-hud='on'] > .layer--hud { opacity: var(--hud-opacity, 1); } [data-hud='dim'] > .layer--hud { opacity: calc(var(--hud-opacity, 1) * .35); } [data-hud='off'] > .layer--hud { visibility: hidden; }
+.hud__full { position: absolute; inset: 0; } .hud__full > .hud__widget { position: absolute; inset: 0; }
+.hud__frame { position: absolute; inset: var(--safe-y) var(--safe-x); display: grid; grid-template: 'tl t tr' auto 'l c r' minmax(0, 1fr) 'bl b br' auto / minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr); gap: 1rem; }
+@media (min-aspect-ratio: 21/9) { .hud__frame { inset-inline: max(var(--safe-x), calc((100vw - 200vh) / 2)); } } /* ultrawide: keep the HUD in view */
+.hud__slot { display: flex; flex-direction: column; gap: .75rem; min-width: 0; min-height: 0; }
+.hud__slot--top-left { grid-area: tl; align-items: flex-start; } .hud__slot--top { grid-area: t; align-items: center; } .hud__slot--top-right { grid-area: tr; align-items: flex-end; }
+.hud__slot--left { grid-area: l; align-items: flex-start; justify-content: center; } .hud__slot--center { grid-area: c; align-items: center; justify-content: center; } .hud__slot--right { grid-area: r; align-items: flex-end; justify-content: center; }
+.hud__slot--bottom-left { grid-area: bl; align-items: flex-start; justify-content: flex-end; } .hud__slot--bottom { grid-area: b; align-items: center; justify-content: flex-end; } .hud__slot--bottom-right { grid-area: br; align-items: flex-end; justify-content: flex-end; }
+/* ?uigrid=1 shows the slots while building widgets */
+[data-grid] .hud__slot { outline: var(--hair) dashed var(--teal-lit); min-height: 5rem; min-width: 12rem; } [data-grid] .hud__slot::after { content: attr(data-slot); font: 500 var(--t-xs) var(--mono); }

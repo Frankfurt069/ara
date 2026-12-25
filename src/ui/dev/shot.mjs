@@ -1,0 +1,11 @@
+// node src/ui/dev/shot.mjs <outDir> [--size 1280x720] [--dpr 1] [--js "code before the picture"] name:query ...
+// Example: node src/ui/dev/shot.mjs /tmp/x --size 3840x2160 menu:state=menu pause:state=paused set:state=menu\&ui=settings
+import { createRequire } from 'node:module'; import { createServer } from 'vite'; import fs from 'node:fs';
+const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright'), a = process.argv.slice(2), out = a.shift(); let size = [1280, 720], dpr = 1, js = null; const shots = [];
+for (let i = 0; i < a.length; i++) { if (a[i] === '--size') size = a[++i].split('x').map(Number); else if (a[i] === '--dpr') dpr = +a[++i]; else if (a[i] === '--js') js = a[++i]; else { const k = a[i].indexOf(':'); shots.push([a[i].slice(0, k), a[i].slice(k + 1)]); } }
+fs.mkdirSync(out, { recursive: true }); const s = await createServer({ cacheDir: '/tmp/ara-ui-vite-' + process.pid, server: { port: 0, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' }); await s.listen(); const port = s.httpServer.address().port;
+const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+try { for (const [name, q] of shots) { const pg = await br.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: dpr }); pg.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text()) && console.log(`[${name} ${m.type()}]`, m.text().slice(0, 600))); pg.on('pageerror', (e) => console.log(`[${name} pageerror]`, e.message));
+  await pg.goto(`http://127.0.0.1:${port}/src/ui/dev/preview.html?${q}`); await pg.waitForFunction(() => window.__ARA?.ready, null, { timeout: 30000 }); await pg.waitForTimeout(700); if (js) { console.log(name, 'js ->', JSON.stringify(await pg.evaluate(js))); await pg.waitForTimeout(500); }
+  await pg.screenshot({ path: `${out}/${name}.png`, timeout: 60000 }); console.log(name, JSON.stringify(await pg.evaluate(() => ({ screen: __ARA.ui.router.current, hud: __ARA.ui.root.dataset.hud, errors: __ARA.errors })))); await pg.close(); }
+} catch (e) { console.log('FAILED', e.message); process.exitCode = 1; } finally { await br.close(); await s.close(); fs.rmSync('/tmp/ara-ui-vite-' + process.pid, { recursive: true, force: true }); }

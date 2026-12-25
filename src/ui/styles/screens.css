@@ -1,0 +1,27 @@
+.screen { position: absolute; inset: 0; pointer-events: auto; opacity: 0; transition: opacity var(--slow) var(--ease); }
+.screen.is-open { opacity: 1; }
+.screen[inert] { pointer-events: none; }
+.screen--pass { pointer-events: none; } /* for overlays that must not catch the mouse */
+
+/* Sheet: dark full screen for loadout, settings and tables. */
+.sheet { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 2rem; padding: 3.5rem 6rem 2.5rem; background: rgb(10 23 25 / .95); }
+.sheet--wide { padding-inline: var(--safe-x); } .sheet--clear { background: none; }
+.sheet__head { display: grid; gap: .5rem; } .sheet__body { min-height: 0; overflow: auto; } .sheet__foot { display: flex; gap: 2rem; align-items: center; min-height: 2.5rem; }
+
+/* Slab: salt-white panel with one deep notch and a teal plate behind it. For main menu, pause and results. */
+.slab { position: absolute; inset: 0 auto 0 0; width: var(--slab, 36rem); isolation: isolate; display: flex; flex-direction: column; gap: 1.5rem; padding: 3.5rem 6rem 2.5rem 4rem; color: var(--ink); --text-2: #3c5356; }
+.slab::before, .slab::after { content: ''; position: absolute; inset: 0; z-index: -1; }
+.slab::before { background: linear-gradient(100deg, #f1f5f4, var(--salt) 45%, #dbe5e2); clip-path: polygon(0 0, calc(100% - 5rem) 0, calc(100% - 5rem) var(--notch, 34rem), 100% var(--notch, 34rem), 100% 100%, 0 100%); }
+.slab::after { z-index: -2; inset: 9rem 4rem auto auto; width: 3rem; height: calc(var(--notch, 34rem) - 9rem); background: linear-gradient(var(--teal), #0c5551); }
+.slab > .spacer { flex: 1; }
+.screen .slab { transform: translateX(-2rem); transition: transform var(--slow) var(--ease); } .screen.is-open .slab { transform: none; }
+
+.nav { display: grid; gap: .25rem; margin-left: -1.25rem; justify-items: start; }
+.ara .nav__item { position: relative; isolation: isolate; padding: .375rem 2.25rem .375rem 1.25rem; font-size: 2rem; line-height: 1.2; font-weight: 720; font-stretch: 116%; letter-spacing: -.01em; }
+.nav__item::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--teal); transform: scaleX(0); transform-origin: left; transition: transform var(--fast) var(--ease); clip-path: polygon(0 0, calc(100% - .625rem) 0, calc(100% - .625rem) .625rem, 100% .625rem, 100% 100%, 0 100%); }
+.ara .nav__item:is(:hover, :focus-visible) { color: #fff; outline: none; } .nav__item:is(:hover, :focus-visible)::before { transform: none; }
+.ara .nav__item--lead { font-size: 2.75rem; }
+
+/* Fallback loading screen */
+.boot { position: absolute; inset: 0; display: grid; align-content: end; gap: 1.25rem; padding: 4rem; background: var(--ink); } .boot .wordmark { width: 15rem; }
+.boot__track { height: .375rem; background: var(--ink-3); } .boot__fill { height: 100%; background: var(--teal-lit); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .3s var(--ease); }

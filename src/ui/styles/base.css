@@ -1,0 +1,16 @@
+.ara, .ara * { box-sizing: border-box; }
+.ara { position: absolute; inset: 0; overflow: hidden; color: var(--text); font: 450 var(--t-m)/1.4 var(--sans); font-stretch: 100%; -webkit-font-smoothing: antialiased; user-select: none; pointer-events: none; }
+.ara :is(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; }
+.ara [hidden] { display: none !important; }
+.ara button, .ara input, .ara select { font: inherit; color: inherit; }
+.ara button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.ara :focus-visible { outline: .1875rem solid var(--teal-lit); outline-offset: .1875rem; }
+.ara .on-salt :focus-visible, .ara .on-salt:focus-visible { outline-color: var(--rust); }
+.ara .screen:focus { outline: none; }
+.ara ::-webkit-scrollbar { width: .5rem; height: .5rem; } .ara ::-webkit-scrollbar-thumb { background: var(--salt-3); } .ara ::-webkit-scrollbar-track { background: transparent; }
+.layer { position: absolute; inset: 0; } .layer--hud { contain: strict; }
+.title { font-size: var(--t-xl); font-weight: 780; font-stretch: 118%; line-height: 1.05; letter-spacing: -.012em; }
+.lead { max-width: 38rem; color: var(--text-2); text-wrap: pretty; }
+.num { font-family: var(--sans); font-variant-numeric: tabular-nums lining-nums; font-stretch: 82%; font-weight: 700; }
+.data { font-family: var(--mono); font-size: var(--t-xs); font-stretch: 80%; font-weight: 450; }
+.icon { width: 1.25em; height: 1.25em; flex: none; } .mark { width: 3rem; height: 3rem; } .wordmark { width: 9rem; height: auto; display: block; }

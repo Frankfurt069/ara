@@ -1,0 +1,24 @@
+/* The notched corner is the ARA shape: a machined plate, a cleaved salt crystal. It sits on ::before, so focus rings and shadows are not cut off. */
+.plate, .btn, .tab, .notice, .capture { position: relative; isolation: isolate; }
+.plate::before, .btn::before, .tab::before, .notice::before, .capture::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--plate, var(--veil)); transition: background-color var(--fast);
+  clip-path: polygon(0 0, calc(100% - var(--step)) 0, calc(100% - var(--step)) var(--step), 100% var(--step), 100% 100%, 0 100%); }
+.plate { padding: 1rem 1.25rem; } .plate--salt { --plate: var(--salt); color: var(--ink); } .plate--teal { --plate: var(--teal); }
+
+.ara .btn { --plate: rgb(234 240 238 / .1); --step: .375rem; display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; padding: .625rem 1.5rem .625rem 1.25rem; font-weight: 640; font-stretch: 108%; white-space: nowrap; transition: color var(--fast); }
+.ara .btn:hover { --plate: rgb(234 240 238 / .22); } .ara .btn:active { --plate: var(--teal); }
+.ara .btn--main { --plate: var(--teal); color: #fff; } .ara .btn--main:hover { --plate: #178f87; }
+.ara .btn--danger:hover { --plate: var(--rust); color: #fff; }
+.ara .btn:disabled { opacity: .45; cursor: default; }
+.ara .on-salt .btn--plain, .ara .on-salt .btn--danger { --plate: rgb(10 23 25 / .08); } .ara .on-salt .btn--plain:hover { --plate: rgb(10 23 25 / .17); } .ara .on-salt .btn--danger:hover { --plate: var(--rust); }
+
+.ara .key { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 .5rem; background: var(--salt); color: var(--ink); font: 560 var(--t-xs)/1 var(--mono); font-stretch: 78%; text-shadow: none; white-space: nowrap; box-shadow: inset 0 -.1875rem 0 var(--salt-3); }
+.on-salt .key { background: var(--ink); color: var(--salt); box-shadow: inset 0 -.1875rem 0 var(--ink-3); }
+.hint { display: inline-flex; align-items: center; gap: .625rem; font-size: var(--t-s); } .ara button.hint:hover { text-decoration: underline; text-underline-offset: .25em; }
+
+.tabs { display: flex; gap: .25rem; } .ara .tab { --plate: transparent; --step: .3125rem; padding: .625rem 1.375rem .625rem 1rem; font-weight: 600; color: var(--text-2); }
+.ara .tab:hover { --plate: rgb(234 240 238 / .1); color: var(--salt); } .ara .tab[aria-selected='true'] { --plate: var(--salt); color: var(--ink); }
+
+.notices { position: absolute; top: var(--safe-y); left: 50%; translate: -50% 0; display: grid; gap: .5rem; justify-items: center; }
+.notice { --plate: var(--ink-2); padding: .75rem 1.75rem .75rem 1.25rem; font-size: var(--t-s); animation: rise var(--slow) var(--ease); } .notice--warn { --plate: var(--rust); }
+.ara .capture { --plate: var(--salt); position: absolute; left: 50%; top: 62%; translate: -50% 0; padding: 1rem 2.25rem 1rem 1.75rem; color: var(--ink); font-weight: 680; font-stretch: 110%; pointer-events: auto; }
+@keyframes rise { from { opacity: 0; transform: translateY(.75rem); } }

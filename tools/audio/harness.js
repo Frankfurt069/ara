@@ -1,0 +1,16 @@
+// Runs src/audio alone, with small stand-ins for the other systems, and records what reaches the speakers.
+import * as THREE from 'three';
+import { Events } from '/src/core/events.js';
+import { create } from '/src/audio/index.js';
+const camera = new THREE.PerspectiveCamera(); camera.position.set(0, 1.7, 0); camera.updateMatrixWorld();
+const world = { wall: null, zone: 'Kristallhof', rays: 0, zoneAt() { return this.zone; }, raycast(o, d, max) { this.rays++; if (d.y < -0.9) return { point: o.clone(), normal: new THREE.Vector3(0, 1, 0), distance: 0.4, surface: 'concrete' }; if (this.wall == null || d.x < 0.05) return null; const t = (this.wall - o.x) / d.x; return t > 0 && t < max ? { distance: t } : null; } }; // wall = endless wall at x
+const ctx = window.ctx = { THREE, camera, world, events: new Events(), uiRoot: document.getElementById('ui'), settings: { quality: 'high', volume: { master: 1, sfx: 1, music: 1, voice: 1 } }, state: 'menu', errors: [], params: new URLSearchParams(),
+  player: { pos: new THREE.Vector3(), adsAmount: 0, health: 100, alive: true, surface: 'concrete' }, weapons: { current: 'falk7' }, ai: { enemies: [] }, fx: { impact() {}, shell() {} } };
+const a = window.audio = ctx.audio = await create(ctx); await a.ready;
+const tap = `class T extends AudioWorkletProcessor{process(i){const x=i[0];if(x[0])this.port.postMessage([x[0].slice(),(x[1]??x[0]).slice()]);return true}}registerProcessor('tap',T)`;
+await a.ac.audioWorklet.addModule('data:text/javascript,' + encodeURIComponent(tap)); const node = new AudioWorkletNode(a.ac, 'tap', { channelCount: 2, channelCountMode: 'explicit' }); a.graph.master.connect(node); node.connect(a.ac.destination);
+let rec = null; node.port.onmessage = (e) => rec?.push(e.data);
+window.record = async (seconds, fn) => { await a.ac.resume(); rec = []; const t0 = a.ac.currentTime; await fn?.(); while (a.ac.currentTime - t0 < seconds) await new Promise((r) => setTimeout(r, 20)); const n = rec.length * 128, L = new Float32Array(n), R = new Float32Array(n); rec.forEach((b, i) => { L.set(b[0], i * 128); R.set(b[1], i * 128); }); rec = null; return (window.last = { L, R }); };
+window.measure = ({ L, R }) => { let p = 0, l = 0, r = 0, step = 0, bad = 0; for (let i = 0; i < L.length; i++) { if (!Number.isFinite(L[i])) bad++; p = Math.max(p, Math.abs(L[i]), Math.abs(R[i])); l += L[i] ** 2; r += R[i] ** 2; if (i) step = Math.max(step, Math.abs(L[i] - L[i - 1])); } const d = (x) => +(10 * Math.log10(x / L.length + 1e-12)).toFixed(1); return { peak: +p.toFixed(3), rmsL: d(l), rmsR: d(r), step: +step.toFixed(3), bad }; };
+window.wav = () => { const { L, R } = window.last, b = new Int16Array(L.length * 2); for (let i = 0; i < L.length; i++) { b[2 * i] = Math.max(-1, Math.min(1, L[i])) * 32767; b[2 * i + 1] = Math.max(-1, Math.min(1, R[i])) * 32767; } let s = ''; const u = new Uint8Array(b.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+let last = performance.now(); const frame = () => { const n = performance.now(), dt = Math.min(0.05, (n - last) / 1000); last = n; ctx.dt = dt; if (!window.frozen) a.update(dt, n / 1000); }; setInterval(frame, 8); ctx.ready = window.harness = true;

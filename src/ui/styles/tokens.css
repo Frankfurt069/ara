@@ -1,0 +1,20 @@
+/* 1rem = 16 px at 1920 x 1080 and 32 px at 3840 x 2160. Size everything in rem; use --hair for thin lines. */
+:root {
+  font-size: calc(clamp(12px, min(100vw / 120, 100vh / 67.5), 80px) * var(--ui-scale, 1));
+  --hair: max(1px, .0625rem);
+  /* salt, brine, teal enamel, rust */
+  --salt: #eaf0ee; --salt-2: #cfd9d6; --salt-3: #9fb0ad;
+  --ink: #0a1719; --ink-2: #12272a; --ink-3: #1d3a3d;
+  --teal: #12756f; --teal-lit: #55cbbd;
+  --rust: #b3431a; --rust-lit: #f0713a;
+  --good: var(--teal-lit); --foe: var(--rust-lit); --text: var(--salt); --text-2: #b9c8c5; --veil: rgb(6 15 17 / .72);
+  --sans: 'Archivo', 'Arial Narrow', Arial, sans-serif; --mono: 'Martian Mono', ui-monospace, monospace;
+  --t-xs: max(11px, .8125rem); --t-s: max(12px, .9375rem); --t-m: 1.125rem; --t-l: 1.5rem; --t-xl: 2.5rem; --t-xxl: 4.5rem;
+  --step: .5rem; /* size of the corner notch of plates */
+  --safe-x: 3rem; --safe-y: 2.25rem; --fast: 110ms; --slow: 220ms; --ease: cubic-bezier(.2, .8, .2, 1);
+  --shade: 0 0 .15rem rgb(4 12 13 / .85), 0 .06rem .5rem rgb(4 12 13 / .55); /* keeps HUD text readable on bright sky */
+}
+:root[data-contrast] { --text-2: #fff; --salt-3: #dfe8e6; --veil: rgb(0 0 0 / .9); --shade: 0 0 .2rem #000, 0 0 .4rem #000, 0 0 .1rem #000; }
+:root[data-vision='rotgruen'] { --foe: #ffb000; --good: #6cb6ff; }
+:root[data-vision='blaugelb'] { --foe: #ff5a6e; --good: #3fd6c4; }
+:root[data-calm] { --fast: 0ms; --slow: 0ms; }

@@ -1,0 +1,60 @@
+// ctx.weapons. Wiring only: input -> machine.js (rules) -> shooting.js (hits) and hooks (looks) -> viewmodel.js (drawing).
+//   current { id, name, stats, ammo, reserve }  slots [..]  ammo  reserve  state  grenades { frag, smoke }  spread() radians
+//   setLoadout(['falk7', { id:'dorn45', attachments:['laser'] }])   refill()   viewmodelScene  viewmodelCamera  hidden
+//   for the player: busy, mobility, adsFov, zoomSens; this system writes ctx.player.adsAmount
+// Extra events: weapon:melee{weapon,surface}. "weapon" in all events is the id string. weapon:reload also carries { kind, duration }.
+// Test helpers: ?weapon=falk7&ads=1 and ctx.weapons.debug.freeze({ weapon, ads, action, kind, stage, t }) / .free()
+import { Machine } from './machine.js';
+import { Viewmodel } from './viewmodel.js';
+import { createShooting } from './shooting.js';
+import { loadHooks } from './hooks.js';
+import { WEAPONS, ATTACHMENTS, GRENADES, DEFAULT_LOADOUT } from './data.js';
+export async function create(ctx) {
+  const { events, input, settings, params } = ctx; let hooks = null, frozen = false, adsToggle = false, wasPlaying = false, shooting = null, lastYaw = 0, lastPitch = 0;
+  const machine = new Machine({
+    shot(i) { shooting.shot(i); hooks.on('shot', i); }, empty() { events.emit('weapon:empty', { weapon: machine.current.id }); hooks.on('empty'); },
+    phase(phase, kind, duration) { if (phase === 'eject') shooting.shell(); events.emit('weapon:reload', { weapon: machine.current.id, phase, kind, duration }); hooks.on('phase', phase, kind); },
+    switched() { present(); events.emit('weapon:switch', { weapon: machine.current.id }); }, melee() { hooks.on('melee', shooting.melee()); }, thrown(kind, cooked) { hooks.on('throw', kind, cooked); },
+    phases: (id, kind) => hooks?.byName.reload?.phases?.(id, kind),
+  });
+  const rig = new Viewmodel(ctx, (m) => hooks?.on('model', rig, m.id));
+  const present = () => { const c = machine.current; rig.show(c.id, c.stats.equipped); hooks?.on('switch', c.id); };
+  // yawRate/pitchRate in rad/s, side/forward speed in m/s relative to the view: enough for sway without reading the player.
+  const motion = { yawRate: 0, pitchRate: 0, side: 0, forward: 0, up: 0, speed: 0, grounded: true };
+  const intent = { fire: false, firePressed: false, ads: false, reload: false, melee: false, inspect: false, slot: -1, cycle: 0, frag: false, smoke: false }, env = { sprinting: false };
+  const w = {
+    machine, rig, motion, data: { WEAPONS, ATTACHMENTS, GRENADES }, viewmodelScene: rig.scene, viewmodelCamera: rig.camera, forceHidden: false,
+    get current() { return machine.current; }, get slots() { return machine.slots; }, get ammo() { return machine.current.ammo; }, get reserve() { return machine.current.reserve; }, get state() { return machine.state; }, get grenades() { return machine.grenades; },
+    get hidden() { return this.forceHidden || (!frozen && ((ctx.debug?.pinned ?? false) || !(ctx.state === 'playing' || ctx.state === 'paused') || ctx.player?.alive === false)); },
+    get busy() { return machine.blocksSprint; }, get mobility() { return machine.current.stats.mobility; }, get adsFov() { return machine.current.stats.view.zoom; }, get zoomSens() { return machine.current.stats.view.zoomSens; },
+    spread: () => shooting.spread(), get hooks() { return hooks?.byName ?? {}; },
+    setLoadout(ids) { const list = toList(ids); if (!list.length) return Promise.resolve(); machine.setLoadout(list); present(); events.emit('weapon:switch', { weapon: machine.current.id }); return Promise.all(machine.slots.map((s) => rig.load(s.id))); },
+    refill() { machine.refill(); adsToggle = false; present(); hooks?.on('reset'); },
+    debug: {
+      freeze({ weapon, attachments, ads = 0, action = 'idle', kind = null, stage = null, t = 0 } = {}) { frozen = true; if (weapon && weapon !== machine.current.id) { machine.setLoadout([{ id: weapon, attachments }, ...machine.slots.filter((s) => s.id !== weapon)]); present(); } const r = machine.current.stats; machine.kind = kind; machine.stage = stage; machine.begin(action, action === 'reload' ? r.reload[kind] ?? 0.5 : action === 'cycle' ? r.cycle : 1); machine.t = t * machine.duration; machine.ads = ads; machine.sprint = action === 'sprint' ? 1 : 0; if (action === 'sprint') machine.action = 'idle'; return rig.load(machine.current.id); },
+      free() { frozen = false; machine.idle(); },
+    },
+    update(dt) {
+      const playing = ctx.state === 'playing', p = ctx.player; if (!playing && !frozen) { wasPlaying = false; return; }
+      read(playing && p?.alive !== false && !frozen); if (!wasPlaying) { intent.firePressed = intent.fire = false; wasPlaying = true; }
+      env.sprinting = !!p?.sprinting; if (!frozen && p?.alive !== false) machine.tick(dt, intent, env); if (p) { const a = machine.ads; p.adsAmount = a * a * (3 - 2 * a); }
+      move(dt, p); rig.reset(); hooks.update(dt); rig.finish(dt);
+    },
+  };
+  // The menu may send ids, objects, or { primary, secondary, attachments:{ id:[..] } }.
+  function toList(l) { if (!l) return []; const a = Array.isArray(l) ? l : [l.primary, l.secondary], at = l.attachments ?? {}; return a.filter(Boolean).map((e) => (typeof e === 'string' ? { id: e, attachments: Array.isArray(at) ? at : at[e] ?? [] } : e)).filter((e) => WEAPONS[e.id]); }
+  function read(on) {
+    intent.fire = on && input.down('fire'); intent.firePressed = on && input.pressed('fire'); if (settings.toggleAds) { if (on && input.pressed('ads')) adsToggle = !adsToggle; if (machine.action !== 'idle' && machine.action !== 'cycle') adsToggle = false; } intent.ads = on && (settings.toggleAds ? adsToggle : input.down('ads'));
+    intent.reload = on && input.pressed('reload'); intent.melee = on && input.pressed('melee'); intent.inspect = on && input.pressed('inspect'); intent.slot = on ? (input.pressed('weapon1') ? 0 : input.pressed('weapon2') ? 1 : -1) : -1; intent.cycle = on ? Math.sign(input.wheel) : 0; intent.frag = on && input.down('grenade'); intent.smoke = on && input.down('tactical');
+  }
+  function move(dt, p) {
+    if (!p?.vel || dt <= 0) return; let dy = p.yaw - lastYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); motion.yawRate = dy / dt; motion.pitchRate = (p.pitch - lastPitch) / dt; lastYaw = p.yaw; lastPitch = p.pitch; const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
+    motion.side = p.vel.x * c - p.vel.z * s; motion.forward = -p.vel.x * s - p.vel.z * c; motion.up = p.vel.y; motion.speed = Math.hypot(p.vel.x, p.vel.z); motion.grounded = p.grounded !== false;
+  }
+  shooting = createShooting(w, ctx); rig.show(machine.current.id, []); hooks = await loadHooks(w, ctx); hooks.on('switch', machine.current.id);
+  events.on('ui:start', (e) => w.setLoadout(e?.loadout ?? DEFAULT_LOADOUT)); events.on('player:respawn', () => w.refill()); events.on('player:land', (e) => hooks.on('land', e?.speed ?? 0)); events.on('player:jump', () => hooks.on('jump'));
+  const q = params?.get('weapon'), first = WEAPONS[q] ? [q, q === 'dorn45' ? 'falk7' : 'dorn45'] : DEFAULT_LOADOUT;
+  // Do not hang the loading screen on a stalled download; the placeholder is swapped as soon as the model arrives.
+  await Promise.race([w.setLoadout(first), new Promise((r) => setTimeout(r, 20000))]); if (params?.has('ads')) { const f = () => w.debug.freeze({ ads: Number(params.get('ads')) || 1 }); f(); }
+  await Promise.race([rig.warm(), new Promise((r) => setTimeout(r, 8000))]); return w;
+}
