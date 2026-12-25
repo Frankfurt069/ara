@@ -39,5 +39,5 @@ renderer.setAnimationLoop((now) => {
   ctx.dt = dt; if (ctx.state === 'playing') ctx.time += dt; ctx.frameMs = ms; renderer.info.reset();
   for (const [name, sys] of active) { try { sys.update(dt, ctx.time); } catch (e) { if (!sys.__err) { sys.__err = 1; console.error(`[update ${name}]`, e); ctx.errors.push({ name, message: String(e?.stack || e) }); } } }
   if (!ctx.render?.update) renderer.render(ctx.scene, ctx.camera);
-  dyn.update(ms, dt); ctx.input.endFrame();
+  dyn.update(ms, dt); ctx.input.endFrame(); renderer.recorder?.tick(ctx.state === 'playing');
 });

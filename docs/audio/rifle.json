@@ -1,0 +1,332 @@
+{
+ "part": "rifle",
+ "sounds": {
+  "falk7.fire": {
+   "bus": "weapons",
+   "near": 6,
+   "far": 320,
+   "rolloff": 0.6,
+   "gainVar": 0.7,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "layers": [
+    {
+     "name": "shot",
+     "view": "own",
+     "files": [
+      "rifle/falk7_own_1.ogg",
+      "rifle/falk7_own_2.ogg",
+      "rifle/falk7_own_3.ogg",
+      "rifle/falk7_own_4.ogg",
+      "rifle/falk7_own_5.ogg",
+      "rifle/falk7_own_6.ogg",
+      "rifle/falk7_own_7.ogg"
+     ]
+    },
+    {
+     "name": "action",
+     "view": "own",
+     "gain": -1,
+     "delay": 0.012,
+     "files": [
+      "rifle/falk7_action_1.ogg",
+      "rifle/falk7_action_2.ogg",
+      "rifle/falk7_action_3.ogg",
+      "rifle/falk7_action_4.ogg",
+      "rifle/falk7_action_5.ogg",
+      "rifle/falk7_action_6.ogg"
+     ]
+    },
+    {
+     "name": "tail",
+     "view": "own",
+     "place": "outdoor",
+     "solo": true,
+     "gain": 0,
+     "files": [
+      "rifle/falk7_tail_out_1.ogg",
+      "rifle/falk7_tail_out_2.ogg",
+      "rifle/falk7_tail_out_3.ogg",
+      "rifle/falk7_tail_out_4.ogg",
+      "rifle/falk7_tail_out_5.ogg"
+     ]
+    },
+    {
+     "name": "room",
+     "view": "own",
+     "place": "indoor",
+     "solo": true,
+     "gain": 0,
+     "files": [
+      "rifle/falk7_tail_in_1.ogg",
+      "rifle/falk7_tail_in_2.ogg",
+      "rifle/falk7_tail_in_3.ogg",
+      "rifle/falk7_tail_in_4.ogg"
+     ]
+    },
+    {
+     "name": "close",
+     "view": "world",
+     "range": [
+      0,
+      0,
+      14,
+      30
+     ],
+     "files": [
+      "rifle/falk7_close_1.ogg",
+      "rifle/falk7_close_2.ogg",
+      "rifle/falk7_close_3.ogg",
+      "rifle/falk7_close_4.ogg",
+      "rifle/falk7_close_5.ogg",
+      "rifle/falk7_close_6.ogg",
+      "rifle/falk7_close_7.ogg"
+     ]
+    },
+    {
+     "name": "mid",
+     "view": "world",
+     "range": [
+      14,
+      30,
+      46,
+      72
+     ],
+     "files": [
+      "rifle/falk7_mid_1.ogg",
+      "rifle/falk7_mid_2.ogg",
+      "rifle/falk7_mid_3.ogg",
+      "rifle/falk7_mid_4.ogg"
+     ]
+    },
+    {
+     "name": "far",
+     "view": "world",
+     "range": [
+      46,
+      72,
+      320,
+      420
+     ],
+     "files": [
+      "rifle/falk7_far_1.ogg",
+      "rifle/falk7_far_2.ogg",
+      "rifle/falk7_far_3.ogg",
+      "rifle/falk7_far_4.ogg"
+     ]
+    },
+    {
+     "name": "echo",
+     "view": "world",
+     "place": "outdoor",
+     "solo": true,
+     "range": [
+      0,
+      0,
+      46,
+      72
+     ],
+     "gain": 1,
+     "files": [
+      "rifle/falk7_echo_1.ogg",
+      "rifle/falk7_echo_2.ogg",
+      "rifle/falk7_echo_3.ogg",
+      "rifle/falk7_echo_4.ogg"
+     ]
+    }
+   ]
+  },
+  "amboss6.fire": {
+   "bus": "weapons",
+   "near": 6,
+   "far": 320,
+   "rolloff": 0.6,
+   "gain": 1,
+   "gainVar": 0.7,
+   "rate": [
+    0.985,
+    1.015
+   ],
+   "layers": [
+    {
+     "name": "shot",
+     "view": "own",
+     "files": [
+      "rifle/amboss6_own_1.ogg",
+      "rifle/amboss6_own_2.ogg",
+      "rifle/amboss6_own_3.ogg",
+      "rifle/amboss6_own_4.ogg",
+      "rifle/amboss6_own_5.ogg",
+      "rifle/amboss6_own_6.ogg",
+      "rifle/amboss6_own_7.ogg"
+     ]
+    },
+    {
+     "name": "action",
+     "view": "own",
+     "gain": 0,
+     "delay": 0.012,
+     "files": [
+      "rifle/amboss6_action_1.ogg",
+      "rifle/amboss6_action_2.ogg",
+      "rifle/amboss6_action_3.ogg",
+      "rifle/amboss6_action_4.ogg",
+      "rifle/amboss6_action_5.ogg",
+      "rifle/amboss6_action_6.ogg"
+     ]
+    },
+    {
+     "name": "tail",
+     "view": "own",
+     "place": "outdoor",
+     "solo": true,
+     "gain": 1,
+     "files": [
+      "rifle/amboss6_tail_out_1.ogg",
+      "rifle/amboss6_tail_out_2.ogg",
+      "rifle/amboss6_tail_out_3.ogg",
+      "rifle/amboss6_tail_out_4.ogg",
+      "rifle/amboss6_tail_out_5.ogg"
+     ]
+    },
+    {
+     "name": "room",
+     "view": "own",
+     "place": "indoor",
+     "solo": true,
+     "gain": 1,
+     "files": [
+      "rifle/amboss6_tail_in_1.ogg",
+      "rifle/amboss6_tail_in_2.ogg",
+      "rifle/amboss6_tail_in_3.ogg",
+      "rifle/amboss6_tail_in_4.ogg"
+     ]
+    },
+    {
+     "name": "close",
+     "view": "world",
+     "range": [
+      0,
+      0,
+      14,
+      30
+     ],
+     "files": [
+      "rifle/amboss6_close_1.ogg",
+      "rifle/amboss6_close_2.ogg",
+      "rifle/amboss6_close_3.ogg",
+      "rifle/amboss6_close_4.ogg",
+      "rifle/amboss6_close_5.ogg",
+      "rifle/amboss6_close_6.ogg",
+      "rifle/amboss6_close_7.ogg"
+     ]
+    },
+    {
+     "name": "mid",
+     "view": "world",
+     "range": [
+      14,
+      30,
+      46,
+      72
+     ],
+     "files": [
+      "rifle/amboss6_mid_1.ogg",
+      "rifle/amboss6_mid_2.ogg",
+      "rifle/amboss6_mid_3.ogg",
+      "rifle/amboss6_mid_4.ogg"
+     ]
+    },
+    {
+     "name": "far",
+     "view": "world",
+     "range": [
+      46,
+      72,
+      320,
+      420
+     ],
+     "files": [
+      "rifle/amboss6_far_1.ogg",
+      "rifle/amboss6_far_2.ogg",
+      "rifle/amboss6_far_3.ogg",
+      "rifle/amboss6_far_4.ogg"
+     ]
+    },
+    {
+     "name": "echo",
+     "view": "world",
+     "place": "outdoor",
+     "solo": true,
+     "range": [
+      0,
+      0,
+      46,
+      72
+     ],
+     "gain": 1,
+     "files": [
+      "rifle/amboss6_echo_1.ogg",
+      "rifle/amboss6_echo_2.ogg",
+      "rifle/amboss6_echo_3.ogg",
+      "rifle/amboss6_echo_4.ogg"
+     ]
+    }
+   ]
+  },
+  "falk7.fire_suppressed": {
+   "bus": "weapons",
+   "near": 4,
+   "far": 70,
+   "rolloff": 1,
+   "gain": -8,
+   "gainVar": 0.8,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "reverb": 0.2,
+   "layers": [
+    {
+     "name": "shot",
+     "files": [
+      "rifle/falk7_quiet_1.ogg",
+      "rifle/falk7_quiet_2.ogg",
+      "rifle/falk7_quiet_3.ogg",
+      "rifle/falk7_quiet_4.ogg",
+      "rifle/falk7_quiet_5.ogg"
+     ]
+    },
+    {
+     "name": "tail",
+     "view": "own",
+     "place": "outdoor",
+     "solo": true,
+     "gain": -9,
+     "files": [
+      "rifle/falk7_tail_out_1.ogg",
+      "rifle/falk7_tail_out_2.ogg",
+      "rifle/falk7_tail_out_3.ogg",
+      "rifle/falk7_tail_out_4.ogg",
+      "rifle/falk7_tail_out_5.ogg"
+     ]
+    },
+    {
+     "name": "room",
+     "view": "own",
+     "place": "indoor",
+     "solo": true,
+     "gain": -7,
+     "files": [
+      "rifle/falk7_tail_in_1.ogg",
+      "rifle/falk7_tail_in_2.ogg",
+      "rifle/falk7_tail_in_3.ogg",
+      "rifle/falk7_tail_in_4.ogg"
+     ]
+    }
+   ]
+  }
+ }
+}

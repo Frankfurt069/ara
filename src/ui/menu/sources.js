@@ -1,7 +1,8 @@
 // "Quellen und Lizenzen": shows docs/credits/*.md, so the game always names the makers of the free material it uses.
 const FILES = import.meta.glob('../../../docs/credits/*.md', { query: '?raw', import: 'default' });
 const TITLE = { base: 'Grundmaterial', map: 'Karte', ui: 'Oberfläche', characters: 'Figuren', weapons: 'Waffen', audio: 'Ton', fx: 'Effekte', music: 'Musik', player: 'Bewegung', render: 'Bild', ai: 'Gegner', modes: 'Spielmodi', core: 'Technik' };
-const titleOf = (path) => { const id = path.split('/').pop().replace('.md', ''), [team, ...rest] = id.split('-'); return `${TITLE[team] ?? team}${rest.length && rest[0] !== 'lead' ? `: ${rest.join(' ')}` : ''}`; };
+const teamOf = (path) => { const id = path.split('/').pop().replace('.md', ''), team = id.split('-')[0]; return TITLE[team] ?? id; };
+const FOREIGN = /https?:|github\.com|npm|CC[0 -]|OFL|Apache|MIT/; // notes that only say "own work" are left out
 
 export function registerSources(ui) {
   const { h } = ui.dom, { sheet } = ui.components;
@@ -28,8 +29,10 @@ export function registerSources(ui) {
     },
     async enter() {
       if (this.done) return; this.done = true;
-      const parts = await Promise.all(Object.entries(FILES).sort(([a], [b]) => titleOf(a).localeCompare(titleOf(b), 'de')).map(async ([path, load]) => { try { return h('section', { class: 'sources__part' }, h('h2', {}, titleOf(path)), h('div', {}, render(await load()))); } catch { return null; } }));
-      this.body.replaceChildren(...parts.filter(Boolean));
+      const teams = new Map();
+      await Promise.all(Object.entries(FILES).map(async ([path, load]) => { try { const md = await load(); if (FOREIGN.test(md)) teams.set(teamOf(path), [...(teams.get(teamOf(path)) ?? []), ...render(md)]); } catch { /* one missing note does not close the page */ } }));
+      const parts = [...teams].sort(([a], [b]) => a.localeCompare(b, 'de')).map(([name, body]) => h('section', { class: 'sources__part' }, h('h2', {}, name), h('div', {}, body)));
+      this.body.replaceChildren(...parts);
     },
   });
 }

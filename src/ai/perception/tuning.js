@@ -16,7 +16,7 @@ export const HEARING = {
   comradeFire: 45,
 };
 export const MEMORY = {
-  growth: 2.2, maxError: 30, // a belief gets worse by this many metres every second
+  growth: 3, maxError: 30, // a belief gets worse by this many metres every second
   followTime: 0.7, disproveAfter: 1.6, alarmTime: 75, decay: 0.09,
 };
 export const COMMS = {

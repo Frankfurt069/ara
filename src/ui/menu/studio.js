@@ -19,8 +19,8 @@ export function createStudio(ctx) {
   const uniforms = {
     // broad daylight bounce from the front left, teal light from the hall on the right, warm floor bounce from below
     studioDir: { value: [v(-0.62, 0.42, 0.66), v(0.93, 0.18, -0.08), v(0.1, -0.86, 0.4)] },
-    studioColor: { value: [new THREE.Color(1, 0.95, 0.88).multiplyScalar(0.62), new THREE.Color(0.35, 0.85, 0.86).multiplyScalar(0.5), new THREE.Color(1, 0.72, 0.48).multiplyScalar(0.2)] },
-    studioSun: { value: v(0, 0.4, -1) }, studioRim: { value: new THREE.Color(1, 0.74, 0.46).multiplyScalar(9) },
+    studioColor: { value: [new THREE.Color(1, 0.95, 0.88).multiplyScalar(0.5), new THREE.Color(0.35, 0.85, 0.86).multiplyScalar(0.5), new THREE.Color(1, 0.72, 0.48).multiplyScalar(0.2)] },
+    studioSun: { value: v(0, 0.4, -1) }, studioRim: { value: new THREE.Color(1, 0.74, 0.46).multiplyScalar(6.5) },
     studioWrap: { value: [0.28, 0.1, 0.3] },
   };
   const copies = new Map(), dressed = new Map();

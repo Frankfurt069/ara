@@ -50,8 +50,8 @@ export function create(ai) {
     const { mind } = enemy;
     s.hiddenFor += dt;
     // One look past the target, for example a lamp post between the two, does not end the contact.
-    if ((mind.sees || mind.glimpse) && s.hiddenFor < SIGHT.linger) { memory.write(enemy, target.pos); return; }
-    mind.sees = mind.glimpse = false; mind.seenFor = 0; s.lock = Math.max(0, s.lock - dt * 0.8);
+    if ((mind.sees || mind.glimpse) && s.hiddenFor < SIGHT.linger && mind.lastKnown.distanceTo(target.pos) < 2.5) { memory.write(enemy, target.pos); return; }
+    mind.sees = mind.glimpse = false; mind.seenFor = 0; s.lock = Math.max(0, s.lock - dt * 1.4);
     if (mind.alert !== 'combat') { memory.calm(enemy, dt); return; }
     memory.follow(enemy, s, dt);
     if (ai.time - s.newsAt < MEMORY.disproveAfter) { s.emptyFor = 0; return; }
@@ -78,7 +78,9 @@ export function create(ai) {
       const { mind } = enemy;
       if (mind.sees) return;
       const error = 0.6 + enemy.pos.distanceTo(pos) * (amount >= 0.9 ? 0.07 : 0.13);
-      mind.alarm = 1; hear(enemy, pos, error, 'heard'); raise(enemy, amount);
+      const s = senses(enemy), calm = mind.alert !== 'combat';
+      mind.alarm = 1; hear(enemy, pos, error, 'heard'); raise(enemy, amount); s.lock = 0;
+      if (calm && mind.alert === 'combat') comms.contact(enemy); // whoever staggers from the hit still calls out
     },
     share: (enemy) => comms.contact(enemy),
     // Beyond the interface, reachable as ai.hooks.perception.special:

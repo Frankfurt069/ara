@@ -26,7 +26,7 @@ function openings(sun) {
 
 export function createScene(ui) {
   const { ctx } = ui, tune = structuredClone(TUNE), pointer = { x: 0, y: 0, sx: 0, sy: 0 }, pose = new HeroPose(), eye = new V(), aim = new V(), head = new V(), tmp = new V(), look = { yaw: 0, pitch: 0 };
-  let hero = null, guard = null, studio = null, passes = null, dust = null, floor = null, shown = false, failed = false, t = 0, frame = tune.frame, weapon = null, beat = 0, cover = 0, wantCover = 0, tierName = '';
+  let hero = null, guard = null, studio = null, passes = null, dust = null, floor = null, shown = false, t = 0, frame = tune.frame, weapon = null, beat = 0, cover = 0, wantCover = 0, tierName = '', studioTier;
   const sun = new V(0, 1, 0); const patrol = { dir: 1, wait: 0, turn: 0 };
   addEventListener('pointermove', (e) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 
@@ -43,11 +43,11 @@ export function createScene(ui) {
       if (broken) return Object.getPrototypeOf(this).update.call(this, dt, time);
       try { lod?.has('tick') && lod.call('tick', this, dt, time); this.time += dt; pose.update(this, dt, look); } catch (e) { broken = true; console.error('[menu pose]', e); }
     };
-    studio = quiet('light', () => createStudio(ctx));
+    if (studioTier !== ctx.tier?.name) studio?.dispose(); studioTier = ctx.tier?.name; studio ??= quiet('light', () => createStudio(ctx));
     guard = ctx.characters.spawn({ variant: variantOf('wache'), yaw: -Math.PI / 2 }); guard.root.name = 'menu patrol'; guard.root.position.set(PATROL.x0, layout.groundY(PATROL.x0, PATROL.z), PATROL.z); Object.assign(patrol, { dir: 1, wait: 0, turn: 0 });
   }
   function air() {
-    const pipe = ctx.render?.pipeline, tier = ctx.tier ?? {}; if (!pipe) return; const composer = pipe.composer, list = openings(sun);
+    const pipe = ctx.render?.pipeline, tier = ctx.tier ?? {}; if (!pipe || !ctx.world?.layout) return; const composer = pipe.composer, list = openings(sun);
     tierName = tier.name; const effect = new AirEffect(ctx.camera); effect.build(list, sun, [[HALL[0], 0, HALL[2]], [HALL[1], 10.6, HALL[3]]]);
     const dof = tier.name === 'low' ? null : new DepthOfFieldEffect(ctx.camera, { focusDistance: 5, focusRange: tune.focusRange, bokehScale: tune.bokeh, resolutionScale: Math.min(1, 1080 / ctx.renderer.getDrawingBufferSize(new THREE.Vector2()).y) });
     passes = { air: effect, dof, list: [new EffectPass(ctx.camera, effect), ...(dof ? [new EffectPass(ctx.camera, dof)] : [])] };
@@ -56,18 +56,19 @@ export function createScene(ui) {
     const gate = list.find((o) => o.axis === 'x' && tune.hero.x > o.a0 && tune.hero.x < o.a1 && o.b0 === 0); if (gate) { effect.uniforms.get('airGate').value.set(gate.a0, gate.a1, gate.b1, gate.at); dust = createDust(gate, sun, [[-23.5, 0.05, -13.5], [-15.6, 3.4, -8.1]], tier.name === 'low' ? 250 : 700); ctx.scene.add(dust); }
   }
   function ground() {
-    if (ctx.tier?.name === 'low') return; const s = ctx.renderer.getDrawingBufferSize(new THREE.Vector2()), k = Math.min(1, (ctx.tier?.textureSize >= 4096 ? 2560 : 1600) / s.x);
-    floor = createWetFloor({ x0: -23.6, x1: -15.2, z0: -14.4, z1: -8.25, y: FLOOR + 0.004, pool: [-19.9, -10.7] }, [Math.round(s.x * k), Math.round(s.y * k)]); ctx.scene.add(floor);
+    if (ctx.tier?.name === 'low' || !ctx.world?.layout) return; const s = ctx.renderer.getDrawingBufferSize(new THREE.Vector2()), k = Math.min(1, (ctx.tier?.textureSize >= 4096 ? 2560 : 1600) / s.x), w = Math.round(s.x * k), h = Math.round(s.y * k);
+    floor ??= createWetFloor({ x0: -23.6, x1: -15.2, z0: -14.4, z1: -8.25, y: FLOOR + 0.004, pool: [-19.9, -10.7] }, [w, h]); floor.getRenderTarget().setSize(w, h); ctx.scene.add(floor);
   }
   function show() {
-    if (shown || failed) return; shown = true; t = 0; pose.at = -3.5; pose.i = 0;
+    if (shown) return; shown = true; t = 0; pose.at = -3.5; pose.i = 0;
     sun.copy(sunDir()); quiet('people', people); quiet('air', air); quiet('floor', ground); ui.backdrop.use(view);
   }
+  /** Takes everything out of the level. Material copies and the floor shader stay, so coming back does not compile them again; their big buffers go. */
   function hide() {
-    if (!shown) return; shown = false; ui.backdrop.use(null);
-    quiet('light off', () => studio?.dispose()); for (const c of [hero, guard]) if (c) { quiet('soldier off', () => { delete c.update; if (ctx.characters.active?.includes(c)) c.dispose(); }); } hero = guard = studio = weapon = null;
+    if (!shown) return; shown = false; ui.backdrop.use(null); quiet('light off', () => studio?.undress());
+    for (const c of [hero, guard]) if (c) quiet('soldier off', () => { delete c.update; c.root.name = `soldier:${c.variant.id}`; if (ctx.characters.active?.includes(c)) c.dispose(); }); hero = guard = weapon = null;
     if (passes) { quiet('air off', () => { for (const p of passes.list) { ctx.render.pipeline.composer.removePass(p); p.dispose(); } ctx.render.pipeline.sync(); }); passes = null; }
-    if (dust) { dust.removeFromParent(); dust.geometry.dispose(); dust.material.dispose(); dust = null; } if (floor) { floor.removeFromParent(); floor.dispose(); floor.geometry.dispose(); floor = null; }
+    if (dust) { dust.removeFromParent(); dust.geometry.dispose(); dust.material.dispose(); dust = null; } if (floor) { floor.removeFromParent(); floor.getRenderTarget().dispose(); }
   }
 
   function walk(dt) {
@@ -94,8 +95,8 @@ export function createScene(ui) {
     if (studio) studio.uniforms.studioSun.value.copy(sun).transformDirection(cam.matrixWorldInverse);
     if (passes) { passes.air.set('airDensity', tune.air); passes.air.set('airMist', tune.mist); passes.air.set('airShade', tune.shade); if (passes.dof) { const d = eye.distanceTo(head) - 0.08; passes.dof.cocMaterial.focusDistance = d; passes.dof.cocMaterial.focusRange = tune.focusRange; passes.dof.bokehScale = tune.bokeh * (1 + cover * 0.6); } }
     if (dust) { dust.material.uniforms.uTime.value = t + 60; dust.material.uniforms.uH.value = ctx.renderer.domElement.height; }
-    if (floor) floor.material.uniforms.uTime.value = calm ? 0 : t;
-    if (tierName && ctx.tier?.name !== tierName) { const at = t; hide(); show(); t = at; }
+    if (floor?.parent) floor.material.uniforms.uTime.value = calm ? 0 : t;
+    if (tierName && ctx.tier?.name !== tierName) { const at = t; hide(); show(); t = at; } // other textures
   } };
   return { tune, show, hide, get shown() { return shown; }, get hero() { return hero; }, get studio() { return studio; }, get passes() { return passes; }, pose,
     /** Share of the screen width at which the soldier stands, 0..1 */

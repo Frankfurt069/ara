@@ -1,5 +1,6 @@
 // Protects the player from a lost graphics context: picks a sensible first quality, and offers a stable restart instead of a white page.
 import { saveSettings } from './settings.js';
+import { trace } from './trace.js';
 const ORDER = ['low', 'medium', 'high', 'ultra'], KEY = 'ara.settings.v1', CRASH = 'ara.gpuLost';
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } }, write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage can be blocked */ } };
 export function gpuName(gl) { try { const x = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch { return 'unbekannt'; } }
@@ -28,7 +29,7 @@ export function createRenderer(THREE, canvas) {
   try {
     for (const powerPreference of ['high-performance', 'default', 'low-power']) {
       const options = { alpha: true, depth: true, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference, failIfMajorPerformanceCaveat: false };
-      const context = canvas.getContext('webgl2', options); if (context && !context.isContextLost()) return new THREE.WebGLRenderer({ canvas, context, ...options });
+      const context = canvas.getContext('webgl2', options); if (context && !context.isContextLost()) { const recorder = trace(context), renderer = new THREE.WebGLRenderer({ canvas, context, ...options }); renderer.recorder = recorder; return renderer; }
     }
   } catch (e) { reason ||= e.message; } finally { canvas.removeEventListener('webglcontextcreationerror', note); }
   noGraphics(reason); throw new Error(`WebGL 2 is not available: ${reason}`);
@@ -42,6 +43,6 @@ export function guard(ctx, name) {
   ctx.canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault(); ctx.renderer.setAnimationLoop(null); const was = ctx.settings.quality, next = ORDER[Math.max(0, ORDER.indexOf(was) - 1)];
     ctx.settings.quality = next; saveSettings(ctx.settings); write(CRASH, String(+(read(CRASH) || 0) + 1)); ctx.graphicsLost = true;
-    const c = ctx.canvas; panel('Die Grafik wurde unterbrochen', 'Dein Browser hat die 3D-Grafik beendet. Der Neustart lädt das Spiel mit einer sparsameren Stufe. In den Einstellungen kannst du sie wieder erhöhen.', `Grafikkarte: ${name} | Stufe: ${was} → ${next} | Bild: ${c.width}×${c.height} | Zeit im Spiel: ${ctx.time.toFixed(1)} s`, 'Stabil neu starten');
+    const c = ctx.canvas; panel('Die Grafik wurde unterbrochen', 'Dein Browser hat die 3D-Grafik beendet. Mach bitte einen Screenshot von dieser Seite: Der kleine Text unten zeigt, welcher Schritt schuld war. Beim Neustart prüft ARA jeden Schritt einzeln und überspringt den schuldigen. Das Laden dauert dann länger.', `Grafikkarte: ${name} | Stufe: ${was} → ${next} | Bild: ${c.width}×${c.height} | Zustand: ${ctx.state}, ${ctx.time.toFixed(1)} s | ${ctx.renderer.recorder?.report() ?? ''}`, 'Stabil neu starten');
   });
 }

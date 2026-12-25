@@ -13,7 +13,7 @@ export function createMemory(ai) {
     return (mind.senses = {
       lock: 0, hiddenFor: 0, emptyFor: 0, guessed: false, vel: new THREE.Vector3(), newsAt: -Infinity, written: new THREE.Vector3(NaN, 0, 0),
       angle: ai.random() * Math.PI * 2, heardAt: -Infinity, comradeAt: -Infinity, wall: false, wallAt: -Infinity, wallFrom: new THREE.Vector3(),
-      toldAt: -Infinity, corpse: 0, found: new WeakSet(),
+      toldAt: -Infinity, calledAt: -Infinity, corpse: 0, found: new WeakSet(),
     });
   }
 

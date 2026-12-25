@@ -46,3 +46,21 @@ Allowed sources: what is on disk there, plus CC0 files from hosts the network al
 Do not run the ara3d command-line tool. Blender: /tmp/claude-0/s/922367658858/scratchpad/venv/bin/python -I <script> (import bpy). No GPU here: Cycles CPU, keep a bake under about a minute.
 Browser checks: require('playwright') works everywhere; software rendering, so judge the picture and the draw-call count, never the frame rate. Use your own port, stop only processes you started.
 Do not commit, publish or push. Look at a render of what you made before you report. Report what is unfinished plainly.
+
+## Update: real scans are available now (use them)
+polyhaven.com (api.polyhaven.com, dl.polyhaven.org) and ambientcg.com are reachable since 21:25 UTC, all CC0. Earlier statements that they are blocked are outdated. freesound.org refuses automated access, do not use it.
+- Prefer a scanned asset over modelling or generating your own whenever one fits: textures in 4K, props and rocks as glTF.
+- Fetch: `python3 -I tools/assets/polyhaven.py /tmp/claude-0/s/922367658858/scratchpad/repos/polyhaven <model|texture|hdri> <2k|4k> <id> ...`. That folder is shared: look there first, never download twice. Catalogues: models.json, textures.json, hdris.json in the same folder.
+- ambientCG: https://ambientcg.com/api/v2/full_json (search) and its download links, send the User-Agent game-asset-fetch/1.0.
+- Reduce heavy scans before use (gltf-transform simplify, LODs, instancing) and compress textures; the budgets still hold.
+- Do not use scanned real firearms as ARA weapons; the six weapons stay own designs. Scanned metal, polymer, leather and fabric are welcome on them.
+- Record each asset id in your credits file.
+
+## Update: quality bar and stability
+- The person compared ARA with a current AAA shooter and found it clearly behind: weapon detail, gloves, density, wide views and crisp sunlight count most. Hero weapons need layered parts, real optics with lens reflections, knurling, screws, wear on edges, two-tone finishes and gloves with visible fabric.
+- Light: clear late sun, blue sky, strong contrast, readable shadows; no grey haze over the whole picture.
+- The 3D context was lost on the person's PC at about 1.4 GB of textures. No new uncompressed 2K or 4K texture in the default tier, no shader compile after play starts, no pass that is unbounded in samples.
+
+## Update 21:45 UTC: facts about the context loss (these replace every earlier theory)
+The person's card is an NVIDIA GeForce RTX 5080 Laptop GPU, Chrome on Windows, ANGLE Direct3D11 (vs_5_0 ps_5_0). The context was lost again on tier "low", canvas 1586x907, at 0.0 s of match time. So texture memory is NOT the cause. Suspect a single draw or shader: hang or driver timeout, huge or undefined instance or vertex counts, unbounded loops, feedback loops, out-of-range fetches, slow HLSL compiles.
+src/core/trace.js (flight recorder) waits for the GPU after draws, names the draw that killed the context and skips its shader on the next start. Keep it working and give every material and pass a clear `name`. The first start should pick "high" again on strong cards once the cause is fixed.

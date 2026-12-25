@@ -31,7 +31,7 @@ export function createHearing(ai, memory) {
       const close = 1 - d / reach, again = ai.time - s.heardAt < 2 ? 0.7 : 1; // the second time it is easier to place
       s.heardAt = ai.time;
       if (OWN.has(kind)) {
-        hear(enemy, pos, (0.5 + d * (loud ? 0.12 : 0.2)) * (wall ? 1.6 : 1) * again, 'heard');
+        hear(enemy, pos, (0.5 + d * (loud ? 0.1 : 0.2)) * (wall ? 1.5 : 1) * again, 'heard');
         // Shots bring soldiers nearby into the fight; far away, and for steps, they come and look.
         if (kind === 'shot') raise(enemy, again < 1 ? 0.12 + close * 0.12 : 0.4 + close * 0.3, close > 0.4 ? 1 : 0.9);
         else raise(enemy, 0.1 + close * 0.28, 0.9);

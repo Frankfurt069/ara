@@ -23,7 +23,7 @@ export function createComms(ai, memory, vision) {
       if (!radio && !ai.sight.clear(other.eye, speaker.eye) && (d *= COMMS.wall) > range) continue;
       const s = senses(other), { mind } = other;
       s.toldAt = ai.time; mind.alarm = 1;
-      if (mind.alert === 'combat') { memory.note(other, news, error, 'told'); continue; }
+      if (mind.alert === 'combat') { hear(other, news, error, 'told'); continue; }
       hear(other, news, error, 'told');
       // Next to the speaker one call is enough, farther away they come and look first.
       raise(other, radio ? 0.45 : 0.5 + (1 - d / range) * 0.75);
@@ -54,7 +54,8 @@ export function createComms(ai, memory, vision) {
     /** Somebody has just started to fight. Whoever only repeats what it was told keeps quiet. */
     contact(enemy) {
       const s = senses(enemy);
-      if (enemy.mind.source === 'told' && ai.time - s.toldAt < COMMS.echo) return;
+      if (ai.time - s.calledAt < COMMS.echo || (enemy.mind.source === 'told' && ai.time - s.toldAt < COMMS.echo)) return;
+      s.calledAt = ai.time;
       const k = 1 / Math.sqrt(ai.difficulty.notice);
       say(enemy, 'contact'); send(enemy, 'contact', false, between(COMMS.shoutDelay) * k); send(enemy, 'contact', true, between(COMMS.radioDelay) * k);
     },

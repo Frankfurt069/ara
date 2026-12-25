@@ -14,13 +14,20 @@ export function createModels(ctx) {
     const [{ buildPlaceholder }, { WEAPONS }] = await Promise.all([import('../../weapons/placeholder.js'), import('../../weapons/data.js')]);
     return { root: buildPlaceholder(WEAPONS[id], ctx.assets), placeholder: true };
   }
-  async function gltf(url) {
-    if (ctx.assets?.gltf) return (await ctx.assets.gltf(url)).scene;
-    const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('three/examples/jsm/libs/meshopt_decoder.module.js')]);
-    return (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(BASE + url)).scene;
+  /** Only the shape, for the rack: the first-person model if it is there, else the file without its textures (they would fill the memory for all six). */
+  async function outline(id) {
+    const m = ctx.weapons?.rig?.models?.get(id); if (m && !m.placeholder) return { root: m.root, placeholder: false };
+    if (!plain) for (const u of [`${id}.2k.glb`, `${id}.glb`]) try { return { root: await gltf(`models/weapons/${u}`, true), placeholder: false, own: true }; } catch { /* not made yet */ }
+    return source(id);
   }
-  async function build(id) {
-    const { root: from, placeholder } = await source(id), root = from.clone(true), a = [], b = []; from.traverse((o) => a.push(o)); root.traverse((o) => b.push(o));
+  async function gltf(url, bare = false) {
+    if (ctx.assets?.gltf && !bare) return (await ctx.assets.gltf(url)).scene;
+    const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('three/examples/jsm/libs/meshopt_decoder.module.js')]);
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); if (bare) loader.register((parser) => { parser.assignTexture = () => Promise.resolve(null); return { name: 'ARA_shape_only' }; });
+    return (await loader.loadAsync(BASE + url)).scene;
+  }
+  async function build(id, from_ = source(id)) {
+    const { root: from, placeholder, own } = await from_, root = from.clone(true), a = [], b = []; from.traverse((o) => a.push(o)); root.traverse((o) => b.push(o));
     root.visible = true; root.position.set(0, 0, 0); root.quaternion.identity(); root.scale.setScalar(1);
     b.forEach((o, i) => { // the first-person view may be in the middle of a reload: go back to the rest pose
       const rest = a[i].userData.rest; if (rest?.pos?.isVector3) { o.position.copy(rest.pos); o.quaternion.copy(rest.quat); o.scale.copy(rest.scale); }
@@ -34,9 +41,9 @@ export function createModels(ctx) {
     at.magazine = (parts.magazine && middle(parts.magazine)) ?? node('magazine') ?? center.clone(); at.trigger = node('trigger') ?? new THREE.Vector3();
     const model = { id, root, placeholder, box, size, center, anchors: at, has: new Set(attachments.map((o) => o.name.slice(4))),
       equip(list) { for (const o of attachments) o.visible = list.includes(o.name.slice(4)); }, anchor(a, kind) { const o = attachments.find((x) => x.name === 'att_' + a); return (o && middle(o)) ?? at[kind] ?? center; } };
-    root.position.copy(center).negate(); const pivot = new THREE.Group(); pivot.add(root); model.pivot = pivot; return model;
+    root.position.copy(center).negate(); const pivot = new THREE.Group(); pivot.add(root); model.pivot = pivot; model.dispose = () => { if (own) root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [o.material].flat()) m.dispose(); } }); }; return model;
   }
-  return { get: (id) => { if (!cache.has(id)) { const p = build(id); cache.set(id, p); p.catch(() => cache.delete(id)); } return cache.get(id); }, forget: () => cache.clear() };
+  return { get: (id) => { if (!cache.has(id)) { const p = build(id); cache.set(id, p); p.catch(() => cache.delete(id)); } return cache.get(id); }, shape: (id) => cache.get(id) ?? build(id, outline(id)) };
 }
 /** Box of the visible meshes only, in the space of the model root. */
 function boundsOf(root) {

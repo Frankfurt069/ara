@@ -45,6 +45,7 @@
 [data-contrast] .ara :is(.gun, .part) { --plate: #000; } [data-contrast] .ara .gun.is-viewed { --plate: #fff; } [data-contrast] .ara .part[aria-pressed='true'] { --plate: #0c5551; }
 /* Small windows and large UI scale: the cards keep their names, the data sheet still shows what they do. */
 .lo__strip { grid-area: parts; container-type: inline-size; min-width: 0; }
-@container (max-width: 52rem) { .parts { gap: .75rem; } .part__effect { display: none; } .ara .part { min-height: 3.25rem; padding-inline: .625rem; } .part__name { padding-right: 0; } .part__name .icon { display: none; } }
+@container (max-width: 56rem) { .parts { gap: .75rem; } .part__effect { display: none; } .ara .part { min-height: 3.25rem; padding-inline: .625rem; } .part__name { padding-right: 0; } .part__name .icon { display: none; } }
 @container (max-width: 38rem) { .parts { flex-wrap: wrap; } .parts__group { flex-basis: 30%; } }
 @media (max-height: 640px), (max-width: 1100px) { .lo { grid-template-columns: 16rem minmax(0, 1fr) 20rem; column-gap: 1.5rem; padding: 1.75rem 1.5rem 1rem; } .lo__foot .btn { width: 20rem; } .ara .lo__name { font-size: 3rem; } .rack > .title { font-size: 1.75rem; line-height: 1.6; } .gun__shape { height: 2.75rem; } }
+@media (max-height: 800px) { .gun__shape { height: 2.75rem; } .rack__head { margin-block: .75rem .375rem !important; } .ara .gun { padding-block: .375rem; } }

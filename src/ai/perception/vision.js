@@ -62,7 +62,9 @@ export function createVision(ai) {
 
     const head = line(eye, target.eye), chest = line(eye, target.chest);
     let exposure = head && chest ? 1 : head ? 0.3 : chest ? 0.55 : 0;
-    if (!exposure || exposure < 1) {
+    if (exposure === 1) {
+      if (mind.alert !== 'combat' && !line(eye, point.set(target.pos.x, target.pos.y + target.height * 0.35, target.pos.z))) exposure = 0.8;
+    } else {
       // Shoulders and hip count when the middle is hidden.
       const { pos, height } = target, side = 0.23 / Math.max(0.1, Math.hypot(pos.x - eye.x, pos.z - eye.z)), sx = -(pos.z - eye.z) * side, sz = (pos.x - eye.x) * side;
       if (line(eye, point.set(pos.x + sx, pos.y + height * 0.72, pos.z + sz))) exposure += 0.14;

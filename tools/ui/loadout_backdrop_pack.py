@@ -7,11 +7,19 @@ view: the linear picture is stored as (x / RANGE) ^ (1 / 2.4) with fine noise, s
 import bpy, sys, numpy as np
 from PIL import Image
 RANGE = 6.0
+CARDS = [  # direction, half angle in degrees, radiance, colour
+    ((-0.75, 0.62, 0.8), 46, 2.6, (1.0, 0.9, 0.78)), ((0.95, 0.12, 0.85), 34, 0.75, (0.72, 0.88, 1.0)), ((0.0, -0.35, 1.0), 60, 0.28, (1.0, 0.86, 0.7)), ((0.35, 0.75, -0.9), 26, 4.0, (0.85, 0.95, 1.0)),
+]
 def load(path):
     im = bpy.data.images.load(path); im.colorspace_settings.name = 'Non-Color'; w, h = im.size; a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); return a.reshape(h, w, 4)[..., :3]  # row 0 = bottom
 kind, src = sys.argv[1:3]
 if kind == 'pano':
-    a = np.maximum(load(src)[::-1], 0); h, w, _ = a.shape; m = a.max(2); e = np.where(m > 1e-9, np.ceil(np.log2(np.maximum(m, 1e-9)) + 1e-6), -128); s = np.ldexp(256.0, -e.astype(int)); rgbe = np.zeros((h, w, 4), np.uint8); rgbe[..., :3] = np.clip(a * s[..., None], 0, 255); rgbe[..., 3] = np.clip(e + 128, 0, 255); rgbe[m <= 1e-9] = 0
+    a = np.maximum(load(src)[::-1], 0); h, w, _ = a.shape
+    # Photographer's cards: broad soft lights on the camera side and one behind, so flat dark metal has something to reflect. three.js axes, camera at +Z.
+    u, v = np.meshgrid((np.arange(w) + 0.5) / w, (np.arange(h) + 0.5) / h); lon, lat = (u - 0.5) * 2 * np.pi, (0.5 - v) * np.pi; d = np.stack([np.cos(lat) * np.cos(lon), np.sin(lat), np.cos(lat) * np.sin(lon)], 2)
+    for at, size, power, color in CARDS:
+        at = np.array(at) / np.linalg.norm(at); c = np.clip((d @ at - np.cos(np.radians(size))) / (1 - np.cos(np.radians(size))), 0, 1); a += ((c * c * (3 - 2 * c)) * power)[..., None] * np.array(color)
+    a = a.astype(np.float32); m = a.max(2); e = np.where(m > 1e-9, np.ceil(np.log2(np.maximum(m, 1e-9)) + 1e-6), -128); s = np.ldexp(256.0, -e.astype(int)); rgbe = np.zeros((h, w, 4), np.uint8); rgbe[..., :3] = np.clip(a * s[..., None], 0, 255); rgbe[..., 3] = np.clip(e + 128, 0, 255); rgbe[m <= 1e-9] = 0
     def rle(ch):  # literal runs and repeats of the new RGBE scanline format
         out, i, n = bytearray(), 0, len(ch)
         while i < n:

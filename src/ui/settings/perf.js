@@ -46,7 +46,7 @@ export async function autotune(ui, report, alive) {
   try {
     // Without a clock on the graphics card a frame never seems shorter than one refresh of the screen, so the lowest level gives the floor.
     const base = gpu?.available ? null : (await measure('low')).ms, limit = base ? Math.max(target, base) * 1.12 : target * 0.88, fits = async (q, slack = 1) => alive() && (await measure(q)).ms <= limit * slack;
-    if (await fits('high', 1.5)) pick = 'high'; else if (await fits('medium', 1.5)) pick = 'medium'; // up to half more is covered by the dynamic resolution. Ultra stays a choice of the player: its textures can exceed the memory of the card.
+    if (base > 20) pick = 'low'; /* no screen is that slow, so the computer is */ else if (await fits('high', 1.5)) pick = 'high'; else if (await fits('medium', 1.5)) pick = 'medium'; // up to half more is covered by the dynamic resolution. Ultra stays a choice of the player: its textures can exceed the memory of the card.
     if (!alive()) { put(before.quality, before.dyn); return null; }
     put(pick, true); return names[pick];
   } catch (e) { put(before.quality, before.dyn); throw e; }

@@ -1,0 +1,33 @@
+/* Loading screen. The upper edge of the salt plate is the progress bar: its step travels to the right. */
+.load { background: var(--ink); overflow: hidden; --strip: 1rem; --plate-h: 15.5rem; }
+/* The picture fills the space above the plate; the plate covers whatever the slow zoom pushes below it. */
+.load__art { position: absolute; inset: 0 0 var(--plate-h); background: var(--ink) center / cover; transform-origin: 54% 100%; animation: load-drift 48s cubic-bezier(.2, .5, .4, 1) both; }
+.load__art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% 70%; opacity: 0; transition: opacity .5s; } .load__art img.is-in { opacity: 1; }
+@keyframes load-drift { from { transform: scale(1.09); } to { transform: scale(1); } }
+.load__shade { position: absolute; inset: 0 0 var(--plate-h); background: radial-gradient(ellipse 62% 62% at 12% 100%, rgb(6 15 17 / .86), rgb(6 15 17 / .55) 55%, transparent), radial-gradient(ellipse 40% 40% at 0 0, rgb(6 15 17 / .55), transparent); }
+.ara .load__mark { position: absolute; left: 4rem; top: 3.25rem; width: 11rem; color: var(--salt); }
+
+.load__place { position: absolute; left: 4rem; right: 4rem; bottom: calc(var(--plate-h) + var(--strip) + 1.75rem); display: grid; gap: .875rem; }
+.load__place h1 { font-size: 5.5rem; font-weight: 800; font-stretch: 122%; line-height: .95; letter-spacing: -.022em; margin-left: -.05em; }
+.load__tip { max-width: 46rem; min-height: 2.8em; font-size: var(--t-l); font-weight: 480; line-height: 1.4; color: var(--salt); text-wrap: pretty; transition: opacity .24s, transform .24s var(--ease); } .load__tip.is-out { opacity: 0; transform: translateY(.375rem); }
+.load__tip .key { height: 1.9rem; margin: 0 .15em; vertical-align: .08em; }
+
+.load__plate { position: absolute; inset: auto 0 0; height: var(--plate-h); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3rem; padding: 1.25rem 4rem 1.75rem; color: var(--ink); --text-2: #3c5356; background: linear-gradient(100deg, #f1f5f4, var(--salt) 45%, #dbe5e2); }
+.load__edge { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: calc(var(--strip) + 1px); overflow: hidden; background: linear-gradient(90deg, var(--teal), #0c5551); }
+.load__fill { position: absolute; inset: 0; background: linear-gradient(100deg, #f1f5f4, var(--salt) 45%, #dbe5e2); transform: translateX(calc((var(--p, 0) - 1) * 100%)); transition: transform .5s var(--ease); will-change: transform; }
+.load__state { display: flex; align-items: flex-end; gap: 1.25rem; min-width: 0; }
+.load__percent { display: flex; align-items: baseline; min-width: 12.5rem; margin-left: -.03em; font-size: 7.5rem; line-height: .78; font-weight: 760; letter-spacing: -.02em; } .load__unit { font-size: 2.5rem; margin-left: .15em; letter-spacing: 0; }
+.load__what { display: grid; gap: .125rem; min-width: 0; } .load__stage { font-size: 1.375rem; font-weight: 700; font-stretch: 110%; line-height: 1.25; min-height: 1.25em; text-wrap: balance; }
+.load__amount { min-height: 1.4em; font-size: var(--t-s); color: var(--text-2); font-variant-numeric: tabular-nums; } .load__amount.is-slow { color: var(--rust); font-weight: 600; max-width: 22rem; }
+
+.load__controls { display: flex; align-items: center; gap: 3.25rem; }
+.load__controls ul { list-style: none; display: grid; row-gap: .5rem; }
+.load__controls ul { grid-template-columns: max-content max-content; column-gap: .75rem; align-items: center; font-size: 1rem; font-weight: 520; white-space: nowrap; } .load__controls li { display: contents; }
+.load__keys { display: flex; gap: .25rem; justify-content: flex-end; }
+.load__move { display: grid; grid-template-columns: repeat(3, 2.25rem); gap: .25rem; justify-items: stretch; text-align: center; font-weight: 520; } .load__move .key { min-width: 0; height: 2.25rem; padding: 0 .25rem; overflow: hidden; }
+.load__move .is-forward { grid-area: 1 / 2; } .load__move .is-left { grid-area: 2 / 1; } .load__move .is-back { grid-area: 2 / 2; } .load__move .is-right { grid-area: 2 / 3; } .load__move span { grid-area: 3 / 1 / 4 / 4; margin-top: .25rem; }
+
+.screen.is-open .load__place { animation: rise .7s var(--ease) backwards; }
+[data-calm] .load__art { animation: none; } [data-calm] .load__tip { transform: none !important; }
+@media (max-aspect-ratio: 3/2) { .load__tip { max-width: 30rem; } .load__plate { gap: 2rem; } .load__move { display: none; } .load__percent { min-width: 8rem; font-size: 5.5rem; } .load__controls { gap: 1.75rem; } }
+@media (max-aspect-ratio: 1/1) { .load__controls { display: none; } }

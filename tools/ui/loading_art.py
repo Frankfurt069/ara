@@ -1,7 +1,7 @@
 """Key art of the loading screen: the yard of the salt works after rain, low sun behind the salt heap. Rendered with Cycles.
 
-python -I tools/ui/loading_art.py <project> <out.exr> [--size 3840x2160] [--spp 48] [--band i/n] [--soldier posed.glb] [--clay 1]
-  --band     renders one horizontal strip, so a big picture is made in short steps; loading_art_pack.py joins, denoises, grades and writes WebP
+python -I tools/ui/loading_art.py <project> <scene.blend> [--soldier posed.glb] [--at x,y,degrees]
+  loading_art_render.py renders the scene in strips, loading_art_pack.py joins, denoises, grades and writes WebP
   --soldier  posed figure as GLB in metres, standing on the origin and facing -Z (tools/ui/loading_soldier.mjs writes it)
 Blender axes: +X right, +Y away from the camera, +Z up. All surfaces use the game's own PBR sets in public/textures.
 """
@@ -11,7 +11,7 @@ from mathutils import Vector, Matrix, Euler, noise
 
 argv = sys.argv[1:]; project, out = argv[:2]
 opt = {argv[i][2:]: argv[i + 1] for i in range(2, len(argv), 2)}
-W, H = map(int, opt.get('size', '960x540').split('x')); spp = int(opt.get('spp', 24)); random.seed(11)
+W, H = 3840, 1648; random.seed(11)
 bpy.ops.wm.read_factory_settings(use_empty=True); scene = bpy.context.scene
 SUN = math.radians(7.5)  # azimuth to the right of the view axis (+Y)
 SUN_EL = math.radians(8.5)
@@ -82,7 +82,7 @@ M = dict(
     brick=pbr('brick', 'Bricks097', 2.2, metal=0, tint=(0.75, 0.70, 0.66), grime=0.7, streak=0.6, rough=0.85), brick2=pbr('brick2', 'Bricks104', 2.6, metal=0, tint=(0.7, 0.66, 0.62), grime=0.6),
     concrete=pbr('concrete', 'Concrete034', 2.4, metal=0, tint=(0.72, 0.71, 0.68), grime=0.75, streak=0.7, rough=0.8), white=pbr('white', 'Plaster007', 2.0, metal=0, tint=(0.8, 0.8, 0.78), grime=0.6, streak=0.8),
     salt=pbr('salt', 'Ground054', 1.5, metal=0, sss=0.35, bump=0.7), steel=pbr('steel', 'Metal049A', 1.1, metal=0.7, tint=(0.33, 0.33, 0.33), rough=1.0, grime=0.5), rust=pbr('rust', 'Metal055A', 1.2, tint=(0.62, 0.52, 0.46)),
-    teal=pbr('teal', 'Metal063', 1.6, metal=0.05, tint=(0.05, 0.25, 0.235), streak=0.95, grime=0.5, rough=0.8), ochre=pbr('ochre', 'Metal063', 1.6, metal=0.05, tint=(0.46, 0.17, 0.045), streak=0.95, grime=0.5, rough=0.8), roof=pbr('roof', 'Metal055A', 2.4, tint=(0.4, 0.38, 0.37)),
+    teal=pbr('teal', 'Metal063', 1.6, metal=0.05, tint=(0.12, 0.60, 0.56), streak=0.95, grime=0.5, rough=0.8), ochre=pbr('ochre', 'Metal063', 1.6, metal=0.05, tint=(0.62, 0.25, 0.07), streak=0.95, grime=0.5, rough=0.8), roof=pbr('roof', 'Metal055A', 2.4, tint=(0.4, 0.38, 0.37)),
     wood=pbr('wood', 'Wood094', 1.1, metal=0, tint=(0.55, 0.47, 0.4), grime=0.5), dark=plain('dark', (0.025, 0.027, 0.028), 0.55, 0.4), rubber=plain('rubber', (0.012,) * 3, 0.7), rail=plain('rail', (0.55, 0.5, 0.46), 0.2, 1.0),
     glass=plain('glass', (0.015, 0.02, 0.022), 0.06), hole=plain('hole', (0.004,) * 3, 1.0), lit=lit_pane('lit', 5.0), lit2=lit_pane('lit2', 11.0), lamp=plain('lamp', emit=(1.0, 0.62, 0.30), power=260), red=plain('red', emit=(1.0, 0.09, 0.03), power=90),
 )
@@ -133,7 +133,7 @@ def heap(name, cx, cy, r, h, seed, n=420):
     def fn(u, v):
         x, y = (u * 2 - 1) * 1.35, (v * 2 - 1) * 1.35; q = math.hypot(x, y); a = math.atan2(y, x); wob = 1 + 0.10 * noise.noise(Vector((math.cos(a) * 1.4, math.sin(a) * 1.4, seed))) + 0.05 * noise.noise(Vector((math.cos(a) * 4, math.sin(a) * 4, seed + 5)))
         k = q / wob; z = max(0.0, 1 - k) if k > 0.12 else 0.88 + 0.6 * (0.12 ** 2 - k * k) / 0.12 * 0.8; z = z ** 1.06 * h
-        slope = min(1, max(0, (1.02 - k) * 5)); z += slope * (0.16 * h / 5 * noise.fractal(Vector((math.cos(a) * 7, math.sin(a) * 7, k * 1.6 + seed)), 1.0, 2.1, 4) + 0.10 * noise.fractal(Vector((x * 6, y * 6, seed + 9)), 0.9, 2.0, 6))
+        slope = min(1, max(0, (1.02 - k) * 5)); z += slope * (0.24 * h / 5 * noise.fractal(Vector((math.cos(a) * 7, math.sin(a) * 7, k * 1.6 + seed)), 1.0, 2.1, 4) + 0.10 * noise.fractal(Vector((x * 6, y * 6, seed + 9)), 0.9, 2.0, 6))
         if k > 0.9: z += max(0, 0.06 * (1.3 - k) / 0.4) * (1 + noise.noise(Vector((x * 24, y * 24, seed)))) * 1.0 - 0.03
         return (cx + x * r, cy + y * r, z)
     grid(name, 'salt', n, n, fn)
@@ -229,7 +229,7 @@ def barrier(x, y, rot, mat='white'):
     for i in range(7): bm.faces.new((r0[i], r0[i + 1], r1[i + 1], r1[i]))
     bm.faces.new(r0[::-1]); bm.faces.new(r1); bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.018, segments=2, affect='EDGES'); b.add(mat, bm, T)
     for s in (-0.7, 0.7): b.rod('rust', 0.014, T @ Vector((s, 0, 0.93)), T @ Vector((s, 0, 1.03)), 8); b.rod('rust', 0.014, T @ Vector((s, 0, 1.03)), T @ Vector((s + 0.13, 0, 0.94)), 8)
-barrier(-5.3, 9.3, 0.18); barrier(-2.75, 9.9, 0.28); barrier(4.7, 15.2, -0.25); barrier(7.3, 8.0, 1.2)
+barrier(-6.0, 10.6, 0.1); barrier(-3.4, 11.3, 0.28); barrier(5.2, 15.4, -0.25); barrier(7.3, 8.0, 1.2)
 def barrel(x, y, m, h=0.88, r=0.29):
     b.rod(m, r, (x, y, 0.02), (x, y, h), 40); [b.rod(m, r * 1.035, (x, y, zz - 0.012), (x, y, zz + 0.012), 40) for zz in (0.03, 0.3, 0.59, h - 0.01)]; b.rod('dark', 0.03, (x + 0.16, y, h), (x + 0.16, y, h + 0.02), 12)
 for x, y, m in ((-6.4, 12.6, 'teal'), (-5.75, 12.9, 'rust'), (-6.2, 13.3, 'ochre'), (7.0, 13.9, 'rust'), (6.5, 14.4, 'teal')): barrel(x, y, m)
@@ -261,7 +261,10 @@ if 'soldier' in opt:
     before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=opt['soldier']); new = [o for o in bpy.data.objects if o not in before]; e = bpy.data.objects.new('soldier', None); scene.collection.objects.link(e)
     for o in new:
         if o.parent is None: o.parent = e
-    e.location = (1.55, 11.6, 0.02); e.rotation_euler = (0, 0, float(opt.get('turn', 0.0)))
+        if o.type == 'MESH':
+            k = o.name.split(':')[0].split('.')[0]; tset, tile, tint, ro = {'fig_skin': ('Plaster002', 0.3, (0.5, 0.3, 0.22), 0.7), 'fig_boots': ('Wood095', 0.4, (0.16, 0.11, 0.08), 0.8), 'fig_gear': ('Concrete047A', 0.25, (0.17, 0.17, 0.12), 1.2), 'fig_headgear': ('Concrete047A', 0.3, (0.2, 0.2, 0.14), 1.1), 'fig_weapon': ('Metal063', 0.3, (0.035, 0.036, 0.038), 0.7)}.get(k, ('Concrete047A', 0.3, (0.24, 0.24, 0.17), 1.3))
+            o.data.materials.clear(); o.data.materials.append(pbr(k, tset, tile, tint=tint, metal=0.4 if k == 'fig_weapon' else 0, rough=ro)); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons))
+    x, y, turn = map(float, opt.get('at', '1.0,10.6,-62').split(',')); e.location = (x, y, 0.02); e.rotation_euler = (0, 0, math.radians(turn))
 
 # ---------------------------------------------------------------- light
 world = bpy.data.worlds.new('w'); scene.world = world; world.use_nodes = True; nt = world.node_tree; env = nt.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(f'{project}/public/hdri/kloppenheim_06_puresky_2k.hdr'); env.interpolation = 'Cubic'; co = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.vector_type = 'POINT'
@@ -274,12 +277,9 @@ for p in lamps:
     l = bpy.data.lights.new('l', 'POINT'); l.energy = 170; l.color = (1.0, 0.56, 0.25); l.shadow_soft_size = 0.12; o = bpy.data.objects.new('l', l); o.location = p; scene.collection.objects.link(o)
 l = bpy.data.lights.new('in', 'AREA'); l.energy = 1500; l.color = (1.0, 0.58, 0.28); l.size = 5; o = bpy.data.objects.new('in', l); o.location = (X - 3.5, 18.5, 6); o.rotation_euler = (0, 0.5, 0); scene.collection.objects.link(o)
 
-cam = bpy.data.cameras.new('c'); cam.lens = 25; cam.dof.use_dof = True; cam.dof.focus_distance = 14; cam.dof.aperture_fstop = 5.6; co = bpy.data.objects.new('c', cam); co.location = (0.2, 0, 0.92); co.rotation_euler = (Vector((0.9, 20, 3.05)) - co.location).to_track_quat('-Z', 'Y').to_euler(); scene.collection.objects.link(co); scene.camera = co
+cam = bpy.data.cameras.new('c'); cam.lens = 25; cam.shift_y = 0.034;  # the screen shows the picture above the salt plate only
+cam.dof.use_dof = True; cam.dof.focus_distance = 14; cam.dof.aperture_fstop = 5.6; co = bpy.data.objects.new('c', cam); co.location = (0.2, 0, 0.92); co.rotation_euler = (Vector((0.9, 20, 3.05)) - co.location).to_track_quat('-Z', 'Y').to_euler(); scene.collection.objects.link(co); scene.camera = co
 
-r = scene.render; r.engine = 'CYCLES'; c = scene.cycles; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.02; c.use_denoising = False; c.max_bounces = 6; c.diffuse_bounces = 3; c.glossy_bounces = 4; c.transmission_bounces = 2; c.sample_clamp_indirect = 6; c.caustics_reflective = c.caustics_refractive = False; c.use_light_tree = True
-r.resolution_x, r.resolution_y, r.resolution_percentage = W, H, 100; r.threads_mode = 'FIXED'; r.threads = 4; vl = scene.view_layers[0]; vl.use_pass_z = True; vl.cycles.denoising_store_passes = True
-if 'band' in opt: i, n = map(int, opt['band'].split('/')); r.use_border = True; r.use_crop_to_border = True; r.border_min_y, r.border_max_y = 1 - (i + 1) / n, 1 - i / n
-# The sun's place in the picture goes to the packer for glow and shafts.
+bpy.ops.wm.save_as_mainfile(filepath=out)
 from bpy_extras.object_utils import world_to_camera_view
-bpy.context.view_layer.update(); p = world_to_camera_view(scene, co, co.location + d * 500); print('SUN', round(p.x, 4), round(1 - p.y, 4))
-r.image_settings.media_type = 'MULTI_LAYER_IMAGE'; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; r.image_settings.color_depth = '16'; r.filepath = out; bpy.ops.render.render(write_still=True); print('DONE', out)
+scene.render.resolution_x, scene.render.resolution_y = W, H; bpy.context.view_layer.update(); p = world_to_camera_view(scene, co, co.location + d * 500); print('SUN', round(p.x, 4), round(1 - p.y, 4))  # loading_art_pack.py wants the place of the sun for glow and shafts
