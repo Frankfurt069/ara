@@ -251,5 +251,5 @@ M = Gun('dorn45', size=4096, density=9, out=os.environ.get('OUT_DIR'))
 if __name__ == '__main__':
     from kit import glb; import subprocess, json; full = glb.run
     EYES = '-0.085,0.14,0.36>-0.08,0.1,-0.64>50>1;0,0.084,0.3>0,0.08,-0.7>40>1;-0.2,0.2,0.2>0,0.03,0>50>0.8;0.25,0.12,0.12>0,0.03,-0.03>50>0.8;-0.26,0.06,0>0,0.02,-0.03>50>0.8;-0.15,0.12,-0.35>0,0.05,-0.1>50>0.6;-0.15,-0.2,0.1>0,0,0>50>0.5'
-    def go(m, o): full(m, o); subprocess.run(['node', '/home/user/ara/tools/weapons/amboss6/thin.mjs', f'{m.work}/raw/dorn45.glb', f'{m.out}/dorn45.glb', '31900', json.dumps(dict(std_magazine_mesh=.7, std_barrel_mesh=.5)), EYES], check=True)
+    def go(m, o): full(m, o); subprocess.run(['node', '/home/user/ara/tools/weapons/amboss6/thin.mjs', f'{m.work}/raw/dorn45.glb', f'{m.out}/dorn45.glb', '31900', json.dumps({**dict(std_magazine_mesh=.7, std_barrel_mesh=.5), '@-16,-15,10': .25, '@16,-15,10': .25}), EYES], check=True)
     glb.run = go; M.run(build)      # first-person file under 32,000 triangles

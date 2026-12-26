@@ -1,6 +1,6 @@
 """Keiler 762: long-stroke 7.62x39 rifle. Own design on the mechanics of that type: pressed and riveted receiver, hinged cover with rail, tangent rear sight, piston rod fixed to
 the carrier, walnut lower handguard and stock, polymer grip and upper handguard, curved ribbed steel magazine. Run: tools/weapons/kit/run.sh tools/weapons/keiler762/keiler762.py [steps]"""
-import sys; sys.path[:0] = ['/home/user/ara/tools/weapons', '/home/user/ara/tools/weapons/keiler762']
+import os, sys; sys.path[:0] = ['/home/user/ara/tools/weapons', '/home/user/ara/tools/weapons/keiler762']
 from kit import *
 from dims import *
 import receiver, front, furniture
@@ -28,5 +28,15 @@ class Keiler(Model):
             if tp: j = dict(j, pieces=[dict(p, node='body' if p['node'] in ('std_barrel', 'std_stock', 'std_muzzle', 'sight', 'safety', 'release') else p['node']) for p in j['pieces']])
             return old(path, j, name, d, T, tp)
         glb.write = write; super().run(build, argv)
-M = Keiler('keiler762', density=7.0)
-if __name__ == '__main__': M.run(build)
+def looks():
+    """Walnut with growth rings, and fewer long scratches in the coated steel."""
+    from kit import paint; import numpy as np; ss = paint.ss; rub = paint.rub; plain = paint.wood
+    def calm(*a, **k): k['scr'] = k.get('scr', 1.0) * .4; return rub(*a, **k)
+    def walnut(t, D, col, rough):
+        plain(t, D, col, rough); x, y, z = t.p.T; d = np.hypot(x + 52, z - 34 + .16 * y) + 1.7 * np.sin(y * .023 + z * .04) + .9 * np.sin(y * .061 + x * .13 + 1.3) + 2.2 * (t.soft - .5); f = d / 5.2 + .22 * np.sin(d * .31); f -= np.floor(f)
+        ring = ss(.25, .93, f) * (1 - ss(.93, 1.0, f)); t.col *= (1.14 - .52 * ring)[:, None] * (1 - .16 * ring[:, None] * paint.C(0, .5, 1)); t.rough += .05 * ring
+    paint.rub = calm; paint.MAT['wood'] = (walnut, *paint.MAT['wood'][1:])
+M = Keiler('keiler762', density=7.0, out=os.environ.get('OUT_DIR'))      # OUT_DIR: work in another folder, then move model and textures in place together
+if __name__ == '__main__':
+    from kit import glb; from leanparts import lean; looks(); full = glb.run
+    glb.run = lambda m, o: (full(m, o), lean(m, sight_mesh=.5, std_muzzle_mesh=.35, std_barrel_mesh=.6, bolt_mesh=.8, trigger_mesh=.6, small=.8, **{'y5-103': .5})); M.run(build)

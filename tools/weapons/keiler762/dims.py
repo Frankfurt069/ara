@@ -9,7 +9,7 @@ SIGHT = 130.0               # open sights
 P = 10.01
 slot = lambda k: 60 + k * P # a rail slot is centred on y = 60
 RECV = (-64.0, 178.0); HW = 17.0; ZB, ZT = 32.0, 84.0      # receiver: ends, half width, bottom and top edge
-COVER = (-57.0, 175.4)
+COVER = (-57.0, 176.2)      # 0.3 in front of it stands the sight block
 SEAT = 178.0                # sock_barrel
 HG = (179.6, 360.0)         # wooden handguard
 CAP = (359.6, 371.0)        # its steel front cap
@@ -21,7 +21,7 @@ POLY = (.028, .0225, .0205) # plum-black polymer
 WOOD = (.58, .27, .115)     # oiled, reddish walnut
 def bevel(o, w=.6, seg=2, ang=35, only=None, warn=True):
     """The kit's bevel; a warning names the line that asked for it."""
-    s = io.StringIO()
+    s = io.StringIO(); seg = 1 if w <= .95 else min(2, seg)      # weighted normals make one step look round (see leanparts.py)
     with contextlib.redirect_stdout(s): o = geo.bevel(o, w, seg, ang, only, warn)
     if s.getvalue(): f = sys._getframe(1); print(f'{f.f_code.co_filename.split("/")[-1]}:{f.f_lineno} {s.getvalue().strip()[:80]}', flush=True)
     return o
@@ -44,7 +44,9 @@ def rivet(at, axis, r=3.3, h=1.5, n=18): return orient(lathe([(-.6, r + .15), (0
 def pin(at, axis, r=2.5, h=0.5, dish=True):
     p = [(-.6, r), (h * .6, r), (h, r * .88)]; return orient(lathe(p + ([(h, r * .6), (h - .4, r * .5), (h - .4, 0)] if dish else [(h * 1.15, r * .45), (h * 1.18, 0)]), 22, axis='z'), at, axis)
 def rollpin(at, axis, r=1.6, h=.25): return _p.rollpin(at, axis, r, h, 16)
-def screw(at, axis, r=3.0, h=1.8, kind='torx', head='cap'): return _p.screw(at, axis, r, h, kind, head, 24)
+def screw(at, axis, r=3.0, h=1.8, kind='torx', head='cap'):
+    if kind != 'slot': return _p.screw(at, axis, r, h, kind, head, 24)
+    o = lathe([(-1.2, 0), (-1.2, r), (h * .3, r), (h * .75, r * .84), (h, r * .5), (h * 1.05, 0)], 32, axis='z'); return orient(turn(cut(o, box((0, 0, h * .2 + 2), (3 * r, r * .3, 4))), 'Z', 24), at, axis)      # the slot ends inside the head
 def flat(half, r, n=5): p = mirror(half); return rnd(p, r + r[1:-1][::-1], n) if isinstance(r, list) else rnd(p, r, n)
 def weld(path, r):
     """Hand-laid seam: a bead whose thickness ripples."""

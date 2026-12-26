@@ -6,7 +6,6 @@ def handguard(m):
     g = cut(g, prism([(y1 + 5, 30), (y1 + 5, 95), (y1 - 2, 95), (y1 - 2, 78), (y1 - 14, 30)], 'x', -50, 50), prism([(y0 - 5, 95), (y0 + 9, 95), (y0 + 4, 80), (y0 - 5, 80)], 'x', -50, 50))
     for s in (-1, 1):
         ys = [272 + i * 25.4 for i in range(8)]; ys = [y for y in ys if s < 0 or not 330 < y < 428]; g = cut(g, join([prism(slant(y, 70.5, 13.5, 15.5, -7, 3.2, 4), 'x', *sorted((s * 24, s * 40))) for y in ys]))
-        g = cut(g, join([move(turn(prism(slant(0, 0, 17, 6.4, 0, 3.1, 4), 'x', -8, 8), 'Y', s * 28.6), (s * 26.2, y, 44.4)) for y in [360 + i * 25 for i in range(4)]]))
     bevel(g, .6, 2, 36); i = part(g, lambda c, n: abs(n.y) < .5 and n.x * c.x + n.z * (c.z - 72) < -.25 * math.hypot(c.x, c.z - 72) and abs(c.x) < 29.8 and c.z > 36.6); h = m.add('body', g, 'coat', color=GREEN, wear=1.2, dens=.82, label='handguard'); m.add('body', i, 'coat', color=GREEN, wear=.5, dens=.32, keep=True, tp=False, label='handguard_inside')
     # palm pad: rubber with ribs, two screws
     u = prism(rnd([(-24.6, 38), (-31.6, 51), (-34.4, 51), (-24.6, 31.2), (24.6, 31.2), (34.4, 51), (31.6, 51), (24.6, 38)][:4] + [(24.6, 31.2), (34.4, 51), (31.6, 51), (24.6, 38)], [0, 1, 1.4, 6, 6, 1.4, 1, 0], 5), 'y', 260, 341); bevel(u, 1.0, 3, 40); m.add('body', u, 'rubber', color=BLK, wear=.9, dens=.6, label='palm_pad').pattern('ribs', None, 'z', pitch=5, depth=.45)
@@ -43,7 +42,7 @@ def barrel(m):
     ys = [fa + e for e in (0, .5, 1.6, 3.4, 5.6, 8)] + [fb - e for e in (8, 5.6, 3.4, 1.6, .5, 0)]
     prof = [(SEAT - 6, 0), (SEAT - 6, 15.0), (286, 15.0), (292, 12.8), (476, 11.4), (477, 10.4), (518, 10.4), (519, 10.8)] + [(y, 10.8 - .6 * (y - fa) / (fb - fa)) for y in ys] + [(637, 10.2), (638, 11.0), (SHOULDER - .8, 11.0), (SHOULDER, 10.2), (SHOULDER, 0)]
     o = lathe(prof, 64, (0, 0, B), wob=flute); k = part(o, lambda c, n: c.y < 520); m.add('std_barrel', o, 'nitride', brush='ry', wear=.8, dens=.95, smooth=42, label='barrel'); m.add('std_barrel', k, 'nitride', brush='ry', wear=.8, dens=.42, smooth=42, keep=True, label='barrel_inside')
-    m.add('std_barrel', thread(SHOULDER - 1.5, SHOULDER + 14, 6.35, 1.7, n=20, at=(0, 0, B)), 'steel', dens=1.0, tp=False, label='muzzle_thread')
+    m.add('std_barrel', lathe([(SHOULDER - 1.5, 0), (SHOULDER - 1.5, 6.3), (SHOULDER + 13.4, 6.3), (SHOULDER + 14, 5.8), (SHOULDER + 14, 0)], 20, (0, 0, B)), 'steel', dens=1.0, tp=False, label='muzzle_thread')
     m.add('std_barrel', lathe([(SHOULDER + 12.5, 0), (SHOULDER + 12.5, 5.6), (SHOULDER + 15, 5.6), (SHOULDER + 15.6, 4.6), (SHOULDER + 14.8, 3.2), (SHOULDER + 14.6, 2.85), (SHOULDER - 6, 2.85), (SHOULDER - 6, 0)], 24, (0, 0, B), r=[0, 0, .5, .3, .1, 0, 0, 0], rn=1), 'steel', brush='ry', tp=False, label='crown')
 def shield(m):
     """Sheet over the barrel, keeps the heat out of the sight picture."""
