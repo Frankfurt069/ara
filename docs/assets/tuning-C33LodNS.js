@@ -1,0 +1,1 @@
+var e={walk:4.7,sprint:7,crouch:2.5,prone:1,back:.86,ads:.6,accel:50,friction:13,moveFriction:.43,stopSpeed:2.6,overspeedDrag:5.5,jump:3.68/.66,gravity:7.36/.66**2,airAccel:8,coyote:.1,jumpBuffer:.14,strideWalk:1.75,strideSprint:2.35};export{e as TUNING};

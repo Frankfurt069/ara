@@ -26,10 +26,11 @@ const V = THREE.Vector3, Q = THREE.Quaternion, M = THREE.Matrix4, vec = (a) => n
 // ---------------------------------------------------------------- tables. Angles in degrees, lengths in metres. Directions for the hand that is used.
 /** Right hand. yaw: how far the palm goes around the back of the grip (0 = flat on its side), rake: lean of the grip (null: measured), up: height of the index knuckle above the trigger, low: how many millimetres below that it at least sits */
 const RIGHT = { low: -4, yaw: 16, rake: null, up: 0.004, squash: 0.0022, thumb: 'over' };
-const RIGHTS = { falk7: {}, wespe9: { rake: 20 }, brecher12: {}, lanze338: { low: 13 }, amboss6: {}, dorn45: {}, keiler762: {}, natter57: {}, marder308: {}, hammer44: {} };
+const RIGHTS = { falk7: {}, wespe9: { rake: 20 }, brecher12: {}, lanze338: { low: 13 }, amboss6: {}, dorn45: { thumb: 'high' }, keiler762: {}, natter57: {}, marder308: {}, hammer44: {} };
 /** Left hand. cup: handguard lies in the palm; stick: a vertical bar; wrap: around the right hand on a pistol. */
 const LEFT = { kind: 'cup' };
-const LEFTS = { dorn45: { kind: 'wrap' }, hammer44: { kind: 'wrap', drop: 0.022 }, natter57: { kind: 'stick' } };
+// The thumb of the right hand lies high along the frame, so that the left palm can fill the grip below it; between them the gloves give way.
+const LEFTS = { dorn45: { kind: 'wrap', low: 0.022 }, hammer44: { kind: 'wrap', low: 0.022, drop: 0.022 }, natter57: { kind: 'stick' } };
 const UNDER = { griff_senkrecht: { kind: 'stick' }, griff_schraeg: { kind: 'cup' } };
 /** Free finger shapes: [spread, base, middle, tip], thumb [out, across, twist, middle, tip]. */
 const FREE = {
@@ -120,7 +121,7 @@ function solveRight(hand, model) {
   const pulled = placeIndex(hand, surface, wrist, others, { to: pressed, face, dir: side, start: pose.index, warm: true, slack: 0.008 }); let rail = 0; surface.each((x, y, z) => { if (Math.abs(y - t.y - 0.03) < 0.006 && Math.abs(z - t.z + 0.025) < 0.012) rail = Math.max(rail, x); });
   const ready = placeIndex(hand, surface, wrist, others, { to: new V(rail || 0.02, t.y + 0.03, t.z - 0.03), face: new V(-1, 0, 0), dir: new V(0, 0.05, -1).normalize(), start: [0.05, 0.15, 0.2, 0.1], touch: 1 });
   let left = 0; surface.each((x, y, z) => { if (Math.abs(y - t.y) < 0.012 && Math.abs(z + 0.01) < 0.015) left = Math.min(left, x); });
-  pose.thumb = placeThumb(hand, surface, wrist, others, cfg.thumb === 'over' ? { to: new V((left || -0.016) - 0.001, t.y - 0.012, a ? a.mid - 0.022 : -0.025), dir: new V(0.05, -0.12, -1).normalize(), start: [-0.3, 0.55, 0, 0.35, 0.35] } : cfg.thumb);
+  pose.thumb = placeThumb(hand, surface, wrist, others, cfg.thumb === 'high' ? { to: new V((left || -0.016) - 0.001, t.y + 0.013, t.z + 0.028), dir: new V(0.03, 0.02, -1).normalize(), start: [-0.1, 0.35, 0, 0.15, 0.15] } : cfg.thumb === 'over' ? { to: new V((left || -0.016) - 0.001, t.y - 0.012, a ? a.mid - 0.022 : -0.025), dir: new V(0.05, -0.12, -1).normalize(), start: [-0.3, 0.55, 0, 0.35, 0.35] } : cfg.thumb);
   return { wrist, pose, trigger: t, pulled: { ...pose, index: pulled }, ready: { ...pose, index: ready }, report, clip: clipping(hand, surface, wrist, pose), rake: r };
 }
 const clipOf = (hand, surface, f, pose, wrist) => { let g = 1; for (const L of hand.lines(f, pose, wrist)) g = Math.min(g, surface.gap(L.a, L.b, L.ra, L.rb, 0.004)); return g; };
@@ -185,7 +186,7 @@ export function createGrips(w, ctx, { root, bones: given = null }) {
     try {
       const near = model.equipped.filter((a) => UNDER[a] || NEAR.has(ATTACHMENTS[a]?.kind)).sort(), sig = signature(model); set.r = bake('r', book.right ??= known(`${model.id}`, sig, () => solveRight(hands.r, model))); const under = model.equipped.find((a) => UNDER[a]), cfg = { ...LEFT, ...LEFTS[model.id], ...UNDER[under] }, at = model.local.hand_l.pos.clone();
       set.l = bake('l', known([model.id, 'l', ...near].join(), signature(model, near), () => { const surface = skin(meshes(model.root), inv, box(at, 0.125));
-      if (cfg.kind === 'wrap') { for (const f of FINGERS) for (const L of keepLines(hands.r, f, set.r.pose[f], set.r.wrist)) surface.capsule(L.a, L.b, L.ra, L.rb); const t = set.r.trigger; at.set(-0.03, -0.004, -0.012); cfg.thumb = [t.x - 0.017 - at.x, t.y + 0.008 - (cfg.drop ?? 0) - at.y, t.z + 0.012 - at.z]; cfg.point = [0.06, 0.05, -1]; }
+      if (cfg.kind === 'wrap') { for (const f of FINGERS) if (f !== 'thumb') for (const L of keepLines(hands.r, f, set.r.pose[f], set.r.wrist)) surface.capsule(L.a, L.b, L.ra, L.rb); const t = set.r.trigger; at.set(-0.03, -0.004 - (cfg.low ?? 0), -0.012); cfg.thumb = [t.x - 0.017 - at.x, t.y + 0.008 - (cfg.drop ?? 0) - at.y, t.z + 0.012 - at.z]; cfg.point = [0.06, 0.05, -1]; }
       surface.build(); const contact = (g) => FINGERS.reduce((n, f) => n + (Math.abs(g.clip[f]) < 3.5 ? 1 : 0), Math.abs(g.clip.palm) < 3.5 ? 2 : 0); let left = solveLeft(hands.l, surface, at, cfg);
       if (cfg.kind === 'cup' && contact(left) < 5) for (const z of [-0.018, -0.036, 0.018]) { const g = solveLeft(hands.l, surface, at.clone().setZ(at.z + z), cfg); if (contact(g) > contact(left) + 0.5) left = g; } // a magazine or a bracket in the way: a little further on
       set.points = surface.count; return left; }));
