@@ -10,6 +10,7 @@ import { createShooting } from './shooting.js';
 import { loadHooks } from './hooks.js';
 import { WEAPONS, ATTACHMENTS, GRENADES } from './data.js';
 import { loadRegistry, repair, carried, fit, finishOf, trim } from './attachments/index.js';
+import { createEmitters } from './attachments/emitters.js';
 export async function create(ctx) {
   const { events, input, settings, params } = ctx; let hooks = null, frozen = false, adsToggle = false, wasPlaying = false, shooting = null, lastYaw = 0, lastPitch = 0, known = ''; await loadRegistry(ctx.errors); repair(settings);
   const machine = new Machine({
@@ -36,10 +37,10 @@ export async function create(ctx) {
       free() { frozen = false; machine.idle(); },
     },
     update(dt) {
-      const playing = ctx.state === 'playing', p = ctx.player; if (!playing && !frozen) { wasPlaying = false; return; }
+      const playing = ctx.state === 'playing', p = ctx.player; if (!playing && !frozen) { if (wasPlaying && ctx.state !== 'paused') emitters.update(dt, false); wasPlaying = false; return; }
       read(playing && p?.alive !== false && !frozen); if (!wasPlaying) { intent.firePressed = intent.fire = false; wasPlaying = true; }
       env.sprinting = !!p?.sprinting; if (!frozen && p?.alive !== false) machine.tick(dt, intent, env); if (p) { const a = machine.ads; p.adsAmount = a * a * (3 - 2 * a); }
-      move(dt, p); rig.reset(); rig.aim(dt, machine.ads, w.sight); hooks.update(dt); shown.ads = machine.ads; shown.sight = w.sight; rig.model.update(dt, shown); rig.finish(dt);
+      move(dt, p); rig.reset(); rig.aim(dt, machine.ads, w.sight); hooks.update(dt); shown.ads = machine.ads; shown.sight = w.sight; rig.model.update(dt, shown); rig.finish(dt); emitters.update(dt, playing);
     },
   };
   // The menu may send ids, objects, or { primary, secondary, attachments:{ id:[..] } }.
@@ -61,7 +62,7 @@ export async function create(ctx) {
     if (!p?.vel || dt <= 0) return; let dy = p.yaw - lastYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); motion.yawRate = dy / dt; motion.pitchRate = (p.pitch - lastPitch) / dt; lastYaw = p.yaw; lastPitch = p.pitch; const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
     motion.side = p.vel.x * c - p.vel.z * s; motion.forward = -p.vel.x * s - p.vel.z * c; motion.up = p.vel.y; motion.speed = Math.hypot(p.vel.x, p.vel.z); motion.grounded = p.grounded !== false;
   }
-  shooting = createShooting(w, ctx); const toss = shooting.shell; shooting.shell = () => { if (machine.current.stats.ejects !== false) toss(); }; present(); hooks = await loadHooks(w, ctx); hooks.on('switch', machine.current.id);
+  const emitters = (w.emitters = createEmitters(ctx, w)); shooting = createShooting(w, ctx); const toss = shooting.shell; shooting.shell = () => { if (machine.current.stats.ejects !== false) toss(); }; present(); hooks = await loadHooks(w, ctx); hooks.on('switch', machine.current.id);
   events.on('ui:start', (e) => w.setLoadout(Array.isArray(e?.loadout) && e.attachments ? { primary: e.loadout[0], secondary: e.loadout[1], attachments: e.attachments } : e?.loadout ?? carried(settings))); events.on('settings:changed', () => { if (settings.loadout) refit().catch((e) => console.warn('[weapons] refit', e)); }); events.on('player:respawn', () => w.refill()); events.on('player:land', (e) => hooks.on('land', e?.speed ?? 0)); events.on('player:jump', () => hooks.on('jump'));
   const q = params?.get('weapon'), first = WEAPONS[q] ? [q, WEAPONS[q].slot === 'secondary' ? 'falk7' : 'dorn45'] : carried(settings);
   // Do not hang the loading screen on a stalled download; the placeholder is swapped as soon as the model arrives.

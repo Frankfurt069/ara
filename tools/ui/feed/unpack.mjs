@@ -1,0 +1,4 @@
+// node tools/ui/feed/unpack.mjs <outDir>   Weapon models without mesh compression, for trace_weapons.py (Blender here cannot read meshopt).
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { dequantize } from '@gltf-transform/functions'; import { MeshoptDecoder } from 'meshoptimizer'; import fs from 'node:fs';
+const out = process.argv[2], dir = 'public/models/weapons'; fs.mkdirSync(out, { recursive: true }); await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+for (const id of fs.readdirSync(dir)) { const file = `${dir}/${id}/${id}.glb`; if (!fs.existsSync(file)) continue; const d = await io.read(file); await d.transform(dequantize()); for (const t of d.getRoot().listTextures()) t.dispose(); for (const e of d.getRoot().listExtensionsUsed()) e.dispose(); await io.write(`${out}/${id}.glb`, d); }

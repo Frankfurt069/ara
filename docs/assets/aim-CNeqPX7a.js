@@ -1,0 +1,1 @@
+import{t}from"./graph-BLq65I09.js";var e={flanking:`aside`,covering:`forward`,pushing:`forward`,inposition:`halt`,shaken:`halt`};async function n(n){let r=await t(n);return r?(n.ctx.events?.on(`enemy:callout`,({enemy:t,kind:n})=>{e[n]&&t?.character?.play?.(`signal`,e[n])}),{update:(t,e)=>r.upper(t,e),play:r.play}):{}}export{n as create};

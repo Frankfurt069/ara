@@ -3,6 +3,7 @@
 //   a file with a small copy is fetched from there      a picture without one is scaled down before it goes to the graphics card
 import * as THREE from 'three';
 import { isApple } from './detect.js';
+import { storedSettings } from '../core/settings.js';
 const BASE = import.meta.env.BASE_URL, DIR = `${BASE}mobile/`, START = 1024; let LARGEST = START, list = {}, aac = null; // aac: names of sounds with an AAC twin, only filled where the browser cannot read Ogg
 export const limitPictures = (edge) => { LARGEST = Math.min(LARGEST, edge); };
 const root = new URL(BASE, location.href).href;
@@ -23,8 +24,11 @@ export async function openFiles() {
   const bitmap = THREE.ImageBitmapLoader.prototype.load;
   THREE.ImageBitmapLoader.prototype.load = function (url, done, progress, fail) { return bitmap.call(this, url, (image) => { const c = shrink(image, url); if (c !== image) image.close?.(); done?.(c); }, progress, fail); };
 }
+/** Relief of a weapon that only the enemies carry. Its colour stays large, so it also looks right when the player picks it later without a new start. */
+const other = (url) => { const id = /models\/weapons\/(\w+)\/.*\/normal/.exec(url)?.[1]; if (!id) return false; if (!carried) { const l = storedSettings().loadout ?? {}; carried = [l.primary ?? 'falk7', l.secondary ?? 'dorn45']; } return !carried.includes(id); };
+let carried = null;
 function shrink(image, url) {
-  const limit = /^blob:/.test(url) ? Math.min(LARGEST, 512) : LARGEST, edge = Math.max(image.width, image.height); if (!(edge > limit)) return image; const c = document.createElement('canvas'), k = limit / edge; // blob: pictures inside a model file, small things of the maps
+  const limit = Math.min(LARGEST, /^blob:/.test(url) ? 384 : other(url) ? 512 : LARGEST), edge = Math.max(image.width, image.height); if (!(edge > limit)) return image; const c = document.createElement('canvas'), k = limit / edge; // blob: pictures inside a model file, small things of the maps
   c.width = Math.max(1, Math.round(image.width * k)); c.height = Math.max(1, Math.round(image.height * k));
   c.getContext('2d').drawImage(image, 0, 0, c.width, c.height); return c;
 }

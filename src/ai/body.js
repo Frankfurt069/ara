@@ -6,7 +6,7 @@ import { dress } from './dress.js';
 const low = new THREE.Vector3(), high = new THREE.Vector3(), c1 = new THREE.Vector3(), shared = {};
 
 export function createBody(ai, enemy, options) {
-  const { ctx } = ai, motion = { speed: 0, strafe: 0, crouch: false, aimPitch: 0, firing: false, aiming: false, reloading: false };
+  const { ctx } = ai, motion = { speed: 0, strafe: 0, crouch: false, aimPitch: 0, firing: false, aiming: false, reloading: false, ready: 1, lean: 0 };
   const body = {
     character: null, root: null,
     attach(character) {
@@ -27,9 +27,12 @@ export function createBody(ai, enemy, options) {
       motion.speed = -vel.x * s - vel.z * c; motion.strafe = vel.x * c - vel.z * s;
       motion.crouch = enemy.crouched; motion.aimPitch = enemy.aimPitch; motion.firing = enemy.gun.firing;
       motion.aiming = enemy.mind.alert === 'combat'; motion.reloading = enemy.gun.reloading;
+      // Weapon up as soon as something is wrong, carried low on a quiet round. Leans out while firing round the side of a cover.
+      motion.ready = motion.aiming || motion.firing || enemy.mind.alert !== 'calm' ? 1 : 0;
+      motion.lean = enemy.state === 'cover' && enemy.memo.phase === 'peek' ? (enemy.cover?.side === 'left' ? -1 : enemy.cover?.side === 'right' ? 1 : 0) : 0;
       try { body.character.setMotion?.(motion); if (!ctx.characters?.update) body.character.update?.(dt); } catch (error) { warn(error); }
     },
-    play(name) { attempt(() => body.character?.play?.(name)); },
+    play(name, info) { attempt(() => body.character?.play?.(name, info)); },
     /** Muzzle position: from the character if it knows, else estimated from the pose. */
     muzzle(out) {
       const m = body.character?.muzzle ?? body.character?.nodes?.muzzle;

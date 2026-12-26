@@ -10,6 +10,11 @@
    "color": "base_decals.color.2k.webp",
    "normal": "base_decals.normal.2k.webp",
    "orm": "base_decals.orm.2k.webp"
+  },
+  "1k": {
+   "color": "base_decals.color.1k.webp",
+   "normal": "base_decals.normal.1k.webp",
+   "orm": "base_decals.orm.1k.webp"
   }
  },
  "kinds": {
@@ -24,67 +29,68 @@
    5
   ],
   "bullet_wood": [
-   6
-  ],
-  "bullet_glass": [
+   6,
    7
   ],
-  "bullet_salt": [
-   14
-  ],
-  "bullet_dirt": [
-   15
-  ],
-  "bullet_fabric": [
-   6
-  ],
-  "scorch": [
+  "bullet_glass": [
    8,
    9
   ],
+  "bullet_dirt": [
+   10
+  ],
+  "bullet_salt": [
+   11
+  ],
+  "bullet_fabric": [
+   10
+  ],
+  "scorch": [
+   10
+  ],
   "blood": [
-   10,
-   11,
    12,
-   13
+   13,
+   14,
+   15
   ]
  },
  "sizes": {
   "bullet_concrete": [
    0.17,
-   0.26
+   0.28
   ],
   "bullet_metal": [
-   0.07,
-   0.095
+   0.06,
+   0.085
   ],
   "bullet_wood": [
-   0.1,
-   0.14
+   0.14,
+   0.2
   ],
   "bullet_glass": [
-   0.28,
-   0.4
-  ],
-  "bullet_salt": [
-   0.18,
-   0.28
+   0.3,
+   0.46
   ],
   "bullet_dirt": [
-   0.18,
-   0.28
+   0.16,
+   0.26
+  ],
+  "bullet_salt": [
+   0.2,
+   0.3
   ],
   "bullet_fabric": [
    0.05,
    0.07
   ],
   "scorch": [
-   2.8,
-   3.8
+   2.4,
+   3.2
   ],
   "blood": [
-   0.3,
-   0.6
+   0.45,
+   0.9
   ]
  }
 }

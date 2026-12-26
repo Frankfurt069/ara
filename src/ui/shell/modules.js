@@ -1,6 +1,6 @@
 // Specialist modules: src/ui/<name>/index.js exporting create(ui). The glob only contains files that exist, so a missing one is simply skipped.
-const FILES = import.meta.glob(['../loading/index.js', '../hud/index.js', '../crosshair/index.js', '../menu/index.js', '../loadout/index.js', '../settings/index.js', '../pause/index.js', '../feed/index.js']);
-export const MODULES = ['settings', 'hud', 'crosshair', 'feed', 'pause', 'loadout', 'menu'];
+const FILES = import.meta.glob(['../loading/index.js', '../hud/index.js', '../crosshair/index.js', '../menu/index.js', '../loadout/index.js', '../settings/index.js', '../pause/index.js', '../feed/index.js', '../career/index.js']);
+export const MODULES = ['settings', 'hud', 'crosshair', 'feed', 'pause', 'loadout', 'career', 'menu'];
 const LIMIT = 6000;
 export async function loadModule(ui, name) {
   const load = FILES[`../${name}/index.js`]; if (!load) return null;

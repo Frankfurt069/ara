@@ -1,11 +1,11 @@
-// node tools/animations/preview.mjs <out.png> <strip> [strip ...]   Pictures of the real graph on the real soldier, without a browser (small software rasteriser, light and shape only).
-// strip = name:key=value,...  keys: speed strafe crouch aimPitch aimYaw ready firing play die(x/z) turn(rad/s) from to n(pictures) view(degrees, 0 = from the front) follow
+// node tools/animations/preview.mjs <out.png> <strip> [strip ...]   Pictures of the real graph on the real soldier, without a browser (small software rasteriser, light and shape only). KIT=stoss LOD=0 SIZE=300 change the figure.
+// strip = name:key=value,...  keys: speed strafe crouch aimPitch aimYaw ready firing play die(x/z) turn(rad/s) from to n(pictures) go halt(seconds: starts and stops moving) view(degrees, 0 = from the front) follow
 import * as THREE from 'three';
 import sharp from 'sharp';
 import { loadGlb } from './source.mjs';
 import { soldier, advance, graph } from './stage.mjs';
-const [out, ...strips] = process.argv.slice(2), S = +(process.env.SIZE ?? 260), H = Math.round(S * 1.25), V = THREE.Vector3, COLOR = { body: [196, 150, 125], uniform: [120, 122, 100], boots: [70, 60, 50], gear: [86, 92, 70], headgear: [100, 100, 80] };
-const parts = []; for (const s of Object.keys(COLOR)) { const g = await loadGlb(`public/models/characters/${s}_a.glb`); g.scene.traverse((o) => { if (o.isSkinnedMesh) parts.push({ g: o.geometry, inv: o.skeleton.boneInverses, names: o.skeleton.bones.map((b) => b.name), color: COLOR[s] }); }); }
+const [out, ...strips] = process.argv.slice(2), S = +(process.env.SIZE ?? 260), H = Math.round(S * 1.25), V = THREE.Vector3;
+const parts = [], LOD = process.env.LOD ?? 1; for (const [f, color] of [['man', [150, 142, 112]], [`kit_${process.env.KIT ?? 'posten'}`, [86, 96, 74]]]) { const g = await loadGlb(`public/models/characters/${f}.glb`); g.scene.traverse((o) => { if (o.isSkinnedMesh && o.name.endsWith(`_lod${LOD}`)) parts.push({ g: o.geometry, inv: o.skeleton.boneInverses, names: o.skeleton.bones.map((b) => b.name), color }); }); }
 const gun = [[0.044, 0.07, 0.22, 0, 0.045, -0.06], [0.05, 0.052, 0.25, 0, 0.05, -0.29], [0.034, 0.1, 0.042, 0, -0.045, 0.02], [0.034, 0.04, 0.13, 0, 0.045, 0.11], [0.04, 0.115, 0.05, 0, 0.02, 0.215], [0.036, 0.05, 0.075, 0, 0.102, -0.07], [0.022, 0.022, 0.3, 0, 0.055, -0.54]].map(([x, y, z, a, b, c]) => new THREE.BoxGeometry(x, y, z).translate(a, b, c)), magBox = new THREE.BoxGeometry(0.026, 0.17, 0.058).translate(0, -0.07, 0.01);
 const images = [], L = new V(-0.45, 0.75, 0.5).normalize();
 
@@ -25,8 +25,8 @@ function draw(c, view, follow) {
 let row = 0, wide = 0;
 for (const strip of strips) {
   const [name, list = ''] = strip.split(':'), o = { from: 1.5, to: 2.3, n: 8, view: 35, follow: 1 }; for (const x of list.split(',').filter(Boolean)) { const [k, v] = x.split('='); o[k] = k === 'play' || k === 'die' ? v : +v; }
-  const c = soldier(), dt = 1 / 60; let t = 0; const run = (to) => { while (t < to - 1e-6) { if (o.turn && t > 1) c.root.rotation.y += o.turn * dt; if (c.dead) { graph.death(c, dt); } else advance(c, o, dt); t += dt; } c.root.updateMatrixWorld(true); };
-  run(1.0); if (o.play) graph.play(c, o.play); if (o.die) { [c.death.x, c.death.z] = o.die.split('/').map(Number); if (o.pick !== undefined) Math.random = () => o.pick; graph.die(c); c.dead = true; }
+  const c = soldier(), dt = 1 / 60; let t = 0; const run = (to) => { while (t < to - 1e-6) { if (o.turn && t > 1) c.root.rotation.y += o.turn * dt; if (c.dead) { graph.death(c, dt); } else advance(c, t < (o.go ?? 0) || t > (o.halt ?? 1e9) ? { ...o, speed: 0, strafe: 0 } : o, dt); t += dt; } c.root.updateMatrixWorld(true); };
+  run(1.0); if (o.play) { const [what, arg] = o.play.split('/'); graph.play(c, what, /hit|stagger/.test(what) ? { zone: arg, dir: new V(0, 0, 1) } : arg); } if (o.die) { [c.death.x, c.death.z] = o.die.split('/').map(Number); if (o.pick !== undefined) Math.random = () => o.pick; graph.die(c); c.dead = true; }
   for (let i = 0; i < o.n; i++) { run(o.from + ((o.to - o.from) * i) / Math.max(1, o.n - 1)); images.push({ input: draw(c, o.view, o.follow && !c.dead), raw: { width: S, height: H, channels: 3 }, left: i * (S + 2), top: row * (H + 2) }); } wide = Math.max(wide, o.n); row++;
 }
 await sharp({ create: { width: wide * (S + 2), height: row * (H + 2), channels: 3, background: '#fff' } }).composite(images).png().toFile(out); console.log(out, wide * (S + 2), row * (H + 2));

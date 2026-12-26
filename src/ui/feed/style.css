@@ -38,3 +38,8 @@
 .mate { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; } .mate b { position: absolute; bottom: .75rem; translate: -50% 0; white-space: nowrap; font-size: .9375rem; line-height: 1.2; font-weight: 700; color: var(--good); text-shadow: 0 0 .1875rem #000, 0 1px 2px #000; }
 .mate i { position: absolute; left: -.4375rem; bottom: 0; width: .875rem; height: .5625rem; background: var(--good); clip-path: polygon(0 0, 50% 45%, 100% 0, 50% 100%); filter: drop-shadow(0 0 1px #000); } .mate.is-hidden b { opacity: .5; } .mate.is-hidden i { opacity: .7; } .mate.is-far b { display: none; }
 .foe-name { position: absolute; left: 50%; top: calc(50% + 3.25rem); translate: -50% 0; font-size: 1.125rem; font-weight: 700; color: var(--foe); text-shadow: 0 0 .1875rem #000, 0 1px 2px #000; opacity: 0; transition: opacity .15s; } .foe-name.is-on { opacity: 1; transition: none; }
+
+/* Marks at places of the level (marks.js) */
+.goal { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: .5rem; margin: -.875rem 0 0 -.875rem; white-space: nowrap; text-shadow: var(--shade); will-change: transform; } .goal[hidden] { display: none; } .goal svg { width: 1.75rem; height: 1.75rem; filter: drop-shadow(0 .0625rem .25rem rgb(4 12 13 / .6)); } .goal__plate { fill: var(--good); } .goal__sign { fill: var(--ink); }
+.goal__text { display: grid; font-size: var(--t-s); line-height: 1.15; } .goal__text b { font-weight: 680; } .goal__text .num { font-size: 1rem; } .goal.is-edge .goal__text { display: none; }
+:root[data-phone] .goal svg { width: 22px; height: 22px; } :root[data-phone] .goal__text { font-size: 12px; }

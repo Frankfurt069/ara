@@ -59,7 +59,7 @@ void main(){
   vShadow = aMat.z > 0. ? sunShadow(p + iv[0] * o.x + iv[1] * o.y) : 1.;
   vFlash = vec3(0.); vFlashDir = vec3(0., 0., 1.);
 #ifndef VIEW_LAYER
-  if (aMat.z > 0.) { vec3 fd = vec3(0.); for (int i = 0; i < ${MAX_FLASH}; i++) { vec3 d = uFlashPos[i].xyz - mv.xyz; float a = dot(d, d) + size * size * .1 + .05, w = uFlashColor[i].w * max(0., 1. - a / (uFlashPos[i].w * uFlashPos[i].w + 1e-4)) / a; vFlash += uFlashColor[i].rgb * w; fd += normalize(d) * w; } fd += vec3(0., 0., 1e-4); fd = normalize(fd); vFlashDir = vec3(dot(fd, X), dot(fd, Y), fd.z); }
+  if (aMat.z > 0.) { vec3 fd = vec3(0.); for (int i = 0; i < ${MAX_FLASH}; i++) { vec3 d = uFlashPos[i].xyz - mv.xyz; float a = dot(d, d) + size * size * .1 + .05, w = uFlashColor[i].w * max(0., 1. - a / (uFlashPos[i].w * uFlashPos[i].w + 1e-4)) / a; vFlash += uFlashColor[i].rgb * w; fd += d / max(length(d), 1e-4) * w; } fd += vec3(0., 0., 1e-4); fd = normalize(fd); vFlashDir = vec3(dot(fd, X), dot(fd, Y), fd.z); }
 #endif
   vColor = vec4(aCol.rgb, alpha); vInfo = vec4(aMat.x, size, aMat.z, sd); vHeat = aMat.y * (1. - n);
   float fr = aAnim.z > 0. ? t * aAnim.z : n * max(aAnim.y - 1., 0.), f0 = floor(fr);
@@ -99,7 +99,7 @@ void main(){
     vec2 ma = (texture2D(uMotion, ua).rg * 2. - 1.) * uMotionScale, mb = (texture2D(uMotion, ub).rg * 2. - 1.) * uMotionScale;
     ua = cell(vAnim.x, q - ma * vAnim.z); ub = cell(vAnim.y, q + mb * (1. - vAnim.z));
   #endif
-  vec4 A = frames(uMapA, ua, ub); float cover = A.a * vColor.a; if (cover < .002) discard;
+  vec4 A = frames(uMapA, ua, ub); float cover = min(1., A.a * vColor.a); if (cover < .002) discard;
   float front = vZ - vInfo.y * .22 * max(0., 1. - r2) * A.a; // the puff has thickness towards the viewer
   cover *= softFade(front, clamp(vInfo.y * .3, .04, 1.2));
   vec3 lit = vec3(1.), glow = vec3(0.), sun = uSunColor * vShadow;

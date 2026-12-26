@@ -1,0 +1,4 @@
+// node tools/maps/hallenbad/bag.mjs <picture>   Puts the picture of bag.py into public/maps/hallenbad/models/cement_bag.glb.
+import sharp from 'sharp'; import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]); const f = 'public/maps/hallenbad/models/cement_bag.glb', io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder }), d = await io.read(f);
+const t = d.getRoot().listMaterials()[0].getBaseColorTexture(); t.setImage(new Uint8Array(await sharp(process.argv[2]).webp({ quality: 84 }).toBuffer())).setMimeType('image/webp'); await io.write(f, d); console.log('ok');

@@ -1,14 +1,16 @@
 /* Main menu. The slab carries the navigation, the soldier has the rest of the picture. */
-.menu .menu__slab { --slab: 33rem; --notch: 27rem; padding: 3.25rem 5.5rem 2.25rem 4rem; }
+.menu .menu__slab { --slab: 33rem; --notch: 27rem; padding: 2.75rem 5.5rem 2.25rem 4rem; }
 .menu .menu__slab::after { inset: 7rem 4rem auto auto; height: calc(var(--notch) - 7rem); }
 .menu__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(6 15 17 / .42), transparent 46%), linear-gradient(0deg, rgb(6 15 17 / .5), transparent 24%); }
 .menu .nav__item { font-size: 1.75rem; } .menu .nav__item--lead { font-size: 2.75rem; white-space: nowrap; }
-.menu__mode { margin: .25rem 0 1.25rem 1.25rem; max-width: 22rem; font-size: var(--t-s); line-height: 1.45; color: var(--text-2); text-wrap: pretty; } .menu__mode b { color: var(--ink); font-weight: 680; }
-.menu__mode b::after { content: '.'; }
-.menu .menu__best { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin-top: .75rem; align-items: baseline; } .menu__best b { font-size: var(--t-l); line-height: 1; } .menu__best b::after { content: none; }
+.ara .task { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; width: 22rem; margin: 1.125rem 0 .125rem 1.25rem; text-align: left; } .task b { font-size: 1.375rem; font-weight: 700; font-stretch: 112%; line-height: 1.2; white-space: nowrap; } .task:hover .here__do { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: var(--hair); } .ara .task:focus-visible { outline: .1875rem solid var(--teal); outline-offset: .375rem; }
+.menu__mode { margin: .125rem 0 .875rem 1.25rem; max-width: 22rem; font-size: var(--t-s); line-height: 1.45; color: var(--text-2); text-wrap: pretty; }
+.menu .menu__best { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin-top: .75rem; align-items: baseline; } .menu__best b { font-size: var(--t-l); line-height: 1; }
 .menu__foot { display: flex; gap: 1.75rem; align-items: center; margin-top: 1rem; padding-top: 1.25rem; }
 .ara .menu__small { display: inline-flex; gap: .5rem; align-items: center; font-size: var(--t-s); color: var(--text-2); white-space: nowrap; } .ara .menu__small:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: var(--hair); }
 
+.grade { display: flex; margin: .25rem 0 1.125rem 1.25rem; width: 22rem; background: rgb(10 23 25 / .1); clip-path: polygon(0 0, calc(100% - .5rem) 0, calc(100% - .5rem) .5rem, 100% .5rem, 100% 100%, 0 100%); }
+.ara .grade__step { flex: 1; padding: .5rem 0 .5625rem; font-size: 1rem; line-height: 1.2; font-weight: 620; text-align: center; color: var(--text-2); transition: background-color var(--fast), color var(--fast); } .ara .grade__step:hover { color: var(--ink); background: rgb(10 23 25 / .1); } .ara .grade__step[aria-pressed='true'] { background: var(--ink); color: var(--salt); } .ara .grade__step:focus-visible { outline: none; background: var(--teal); color: #fff; }
 .menu__heading { font-size: 2rem; font-weight: 760; font-stretch: 116%; line-height: 1.1; } .menu__picker { display: grid; gap: 1.25rem; }
 .modes { display: grid; gap: .25rem; margin-left: -1.4375rem; max-height: 34rem; overflow: auto; padding: .1875rem; }
 .ara .mode { position: relative; isolation: isolate; display: grid; gap: .125rem; padding: .75rem 2rem .8125rem 1.25rem; }
@@ -39,3 +41,6 @@
 .sources__list { display: grid; gap: .375rem; padding-left: 1.125rem !important; } .sources a { color: var(--teal-lit); text-underline-offset: .2em; } .sources__file { color: var(--salt-2); }
 
 @media (max-aspect-ratio: 13/10) { .menu .menu__slab { --slab: min(33rem, 78vw); } .kit__gun:not(.kit__gun--main) { display: none; } }
+
+:root[data-phone] .ara .task { width: 230px; margin: 4px 0 2px 10px; min-height: 30px; align-items: center; } :root[data-phone] .task b { font-size: 14.5px; } :root[data-phone] .menu__mode > span { display: none; } :root[data-phone] .here__do { font-size: 12px; }
+:root[data-phone] .ara .grade { width: 230px; margin: 2px 0 4px 10px; } :root[data-phone] .ara .grade__step { min-height: 30px; padding: 0; font-size: 12.5px; }

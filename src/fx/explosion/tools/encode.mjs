@@ -6,6 +6,6 @@ const put = (f, b) => { fs.writeFileSync(out + f + '.tmp', b); fs.renameSync(out
 for (const [name, how] of Object.entries(KINDS)) {
   if (only.length && !only.some((o) => o.split(':')[0] === name)) continue; const file = `${src}/${name}.png`, { width } = await sharp(file).metadata(), at = (w) => sharp(file).resize(w, null, { kernel: 'cubic' });
   if (!how) { put(`${name}.2k.webp`, await sharp(file).webp({ lossless: true, effort: 6 }).toBuffer()); continue; }
-  if (wants(name, 'webp')) put(`${name}.2k.webp`, await at(2048).webp({ quality: 86, alphaQuality: 92, smartSubsample: true }).toBuffer());
-  for (const [label, w] of [['2k', 2048], ['4k', 4096]]) { if (w > width || !wants(name, label)) continue; const { data, info } = await at(w).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); put(`${name}.${label}.ktx2`, Buffer.from(await encode({ data, width: info.width, height: info.height }, { mode: 'xubc7', effort: 3, wrap: false, ...how }))); }
+  if (wants(name, 'webp')) put(`${name}.1k.webp`, await at(1024).webp({ quality: 86, alphaQuality: 92, smartSubsample: true }).toBuffer());
+  for (const [label, w] of [['2k', 2048], ['4k', 4096]]) { if (w > width || (w === 4096 && !['blast.a', 'marks.color'].includes(name)) || !wants(name, label)) continue; const { data, info } = await at(w).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); put(`${name}.${label}.ktx2`, Buffer.from(await encode({ data, width: info.width, height: info.height }, { mode: 'xubc7', effort: 3, wrap: false, ...how }))); }
 }

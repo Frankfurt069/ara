@@ -1,0 +1,62 @@
+// Builders' foil around the scaffold: milky, reinforced with a woven grid, creased, stained from below and shiny on the creases.
+export function sheeting(m) {
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSP, vSN;').replace('#include <project_vertex>', '#include <project_vertex>\nvSP = (modelMatrix * vec4(transformed, 1.)).xyz; vSN = mat3(modelMatrix) * objectNormal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', /* glsl */`#include <common>
+varying vec3 vSP, vSN;
+float sc(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float sn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(sc(i), sc(i + vec3(1.,0.,0.)), f.x), mix(sc(i + vec3(0.,1.,0.)), sc(i + vec3(1.,1.,0.)), f.x), f.y), mix(mix(sc(i + vec3(0.,0.,1.)), sc(i + vec3(1.,0.,1.)), f.x), mix(sc(i + vec3(0.,1.,1.)), sc(i + vec3(1.,1.,1.)), f.x), f.y), f.z); }
+float crease(vec3 p){ vec3 w = vec3(sn(p * 1.7), sn(p * 1.7 + 9.), sn(p * 1.7 + 21.)) * .7; vec3 q = p * vec3(5.5, 1.5, 5.5) + w * 2.4; float a = 1. - abs(sn(q) * 2. - 1.), b = 1. - abs(sn(p * vec3(9., 6., 9.) + w * 3. + 40.) * 2. - 1.); return a * a * .05 + b * b * .02; }`)
+      .replace('#include <map_fragment>', /* glsl */`#include <map_fragment>
+vec3 sw = abs(vSN) / max(max(abs(vSN.x), abs(vSN.z)), 1e-4); vec2 sg = vec2(mix(vSP.z, vSP.x, step(.5, sw.z)), vSP.y) / .012, sf = fwidth(sg); vec2 sl = abs(fract(sg) - .5);
+float net = max(1. - smoothstep(.06, .12 + sf.x, sl.x), 1. - smoothstep(.06, .12 + sf.y, sl.y)) * (1. - smoothstep(.3, .8, max(sf.x, sf.y))), foot = 1. - smoothstep(-1.4, .5, vSP.y), stain = smoothstep(.42, .8, sn(vec3(vSP.x * 5., vSP.y * .6, vSP.z * 5.)) * .6 + sn(vSP * 2.1) * .4 + foot * .22);
+float lum = dot(diffuseColor.rgb, vec3(.333)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(.93, 1.04, 1.), .5) * (.86 + net * .3); diffuseColor.rgb *= mix(vec3(1.), vec3(.5, .42, .3), stain * .75); float seam = 1. - smoothstep(.012, .02, abs(vSP.y - .35)); diffuseColor.rgb *= 1. - seam * .4;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(.3 + stain * .4 + net * .08, .05, 1.);')
+      .replace('#include <normal_fragment_maps>', /* glsl */`{ float s0 = crease(vSP), e = .012; vec3 sgrad = vec3(crease(vSP + vec3(e, 0., 0.)) - s0, crease(vSP + vec3(0., e, 0.)) - s0, crease(vSP + vec3(0., 0., e)) - s0) / e, wn = normal * mat3(viewMatrix); sgrad -= wn * dot(sgrad, wn); normal -= (viewMatrix * vec4(sgrad, 0.)).xyz * .8; normal /= max(length(normal), 1e-6); }`);
+  };
+  m.customProgramCacheKey = () => 'hallenbad-sheet'; return m;
+}
+/** Corrugated board: fine ribs, fibres, damp from below, scuffed. */
+export function cardboard(m) {
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSP, vSN;').replace('#include <project_vertex>', '#include <project_vertex>\nvSP = (modelMatrix * vec4(transformed, 1.)).xyz; vSN = mat3(modelMatrix) * objectNormal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', /* glsl */`#include <common>
+varying vec3 vSP, vSN; float cc(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float cn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(cc(i), cc(i + vec3(1.,0.,0.)), f.x), mix(cc(i + vec3(0.,1.,0.)), cc(i + vec3(1.,1.,0.)), f.x), f.y), mix(mix(cc(i + vec3(0.,0.,1.)), cc(i + vec3(1.,0.,1.)), f.x), mix(cc(i + vec3(0.,1.,1.)), cc(i + vec3(1.,1.,1.)), f.x), f.y), f.z); }`)
+      .replace('#include <map_fragment>', /* glsl */`{ vec3 q = vSP; float lum = dot(texture2D(map, vMapUv).rgb, vec3(.333)), top = step(.7, abs(vSN.y)), s = mix(q.x + q.z, q.x, top) / .0066, w = fwidth(s), rib = sin(s * 6.2831853) * (1. - smoothstep(.2, .6, w)), fibre = cn(vec3(q.x * 90., q.y * 700., q.z * 90.)), broad = cn(q * 2.6) * .6 + cn(q * 7.) * .4;
+float damp = smoothstep(.5, .72, broad), scuff = smoothstep(.68, .8, cn(q * vec3(16., 5., 16.)) * .6 + cn(q * 31.) * .4), lot = cn(floor(q * vec3(3.4, 5.6, 3.4)) + .5);
+diffuseColor.rgb *= vec3(.86, .82, .78) * (.8 + lum * .35) * (.92 + lot * .16) * (1. + rib * .035) * (.93 + fibre * .14); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.55, .5, .46), damp * .8); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.55, .43, .3), scuff * .3); }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = .86;');
+  };
+  m.customProgramCacheKey = () => 'hallenbad-cardboard'; return m;
+}
+const NOISE = (f) => /* glsl */`float ${f}c(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float ${f}(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(${f}c(i), ${f}c(i + vec3(1.,0.,0.)), f.x), mix(${f}c(i + vec3(0.,1.,0.)), ${f}c(i + vec3(1.,1.,0.)), f.x), f.y), mix(mix(${f}c(i + vec3(0.,0.,1.)), ${f}c(i + vec3(1.,0.,1.)), f.x), mix(${f}c(i + vec3(0.,1.,1.)), ${f}c(i + vec3(1.,1.,1.)), f.x), f.y), f.z); }`;
+const PLACE = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSP, vSN;').replace('#include <project_vertex>', '#include <project_vertex>\nvSP = (modelMatrix * vec4(transformed, 1.)).xyz; vSN = mat3(modelMatrix) * objectNormal;'); };
+/** Bubble foil on its reel: rows of air cushions, turns that show at the ends, faded and dusty on top, creased. axle: [y, z] of the reel */
+export function bubbles(m, [y, z]) {
+  m.onBeforeCompile = (s) => {
+    PLACE(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSP, vSN; float foilH = 0.; ${NOISE('bn')}`)
+      .replace('#include <map_fragment>', /* glsl */`vec3 fn = vSN / max(length(vSN), 1e-4); vec2 ax = vSP.yz - vec2(${y.toFixed(3)}, ${z.toFixed(3)}); float fr = length(ax), fend = smoothstep(.7, .9, abs(fn.x)), fold = bn(vec3(vSP.x * 2.2, fr * 40., vSP.z * 3. + vSP.y * 3.)), spots = bn(vSP * 9.) * .5 + bn(vSP * 27.) * .5;
+vec2 fp = vec2(vSP.x, mix(vSP.y, vSP.z, step(.7, abs(fn.y)))) / .013, fw = fwidth(fp); fp.x += .5 * step(.5, fract(floor(fp.y) * .5)); vec2 fc = fract(fp) - .5; float near = (1. - smoothstep(.25, .7, max(fw.x, fw.y))) * (1. - fend), cushion = (1. - smoothstep(.3, .44, length(fc))) * near;
+float turns = fr / .0052, tw = fwidth(turns), ring = mix(1., .55 + .6 * smoothstep(.1, .5, abs(fract(turns) - .5)), fend * (1. - smoothstep(.35, .9, tw))), dusty = clamp(smoothstep(.2, .95, fn.y) * (.35 + spots * .8) + smoothstep(.6, .8, spots) * .25, 0., 1.);
+float band = step(fract(vSP.x / .62), .012); diffuseColor.rgb *= (.72 + fold * .5) * ring * (.88 + cushion * .22) * (1. - band * .5) * mix(1., .55, fend); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .43, .39), dusty * .62);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(.26 + dusty * .5 + fend * .3 - cushion * .06, .05, 1.);')
+      .replace('#include <normal_fragment_maps>', '{ vec3 bend = vec3(fc.x * cushion * 1.6 + (fold - .5) * .25, (bn(vSP * vec3(3., 14., 14.)) - .5) * .5 * (1. - fend) + fc.y * cushion * 1.2, 0.); normal += (viewMatrix * vec4(bend, 0.)).xyz; normal /= max(length(normal), 1e-6); }');
+  };
+  m.customProgramCacheKey = () => 'hallenbad-bubbles'; return m;
+}
+/** Dry leaves: every blade its own brown, darker towards the stem */
+export function dry(m) {
+  m.onBeforeCompile = (s) => { PLACE(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSP, vSN; ${NOISE('dn')}`).replace('#include <map_fragment>', 'float da = dn(vSP * 23.), db = dn(vSP * 71.); diffuseColor.rgb = mix(vec3(.10, .062, .03), vec3(.36, .27, .14), smoothstep(.2, .8, da * .7 + db * .3)) * (.7 + db * .5);'); };
+  m.customProgramCacheKey = () => 'hallenbad-dry'; return m;
+}
+/** Rain water in the deep end: hardly moving, brown green, thin at the edge where the floor rises out of it. slope: height lost per metre to the east, top: level, deep: [x of the wall, height there] */
+export function water(m, { top, deep: [x, y], slope }) {
+  m.onBeforeCompile = (s) => { PLACE(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSP, vSN; ${NOISE('wn')}`)
+    .replace('#include <map_fragment>', `float depth = max(${top.toFixed(3)} - (${y.toFixed(3)} + (${x.toFixed(3)} - vSP.x) * ${slope.toFixed(5)}), 0.), scum = smoothstep(.56, .74, wn(vSP * 1.9) * .6 + wn(vSP * 6.7) * .4); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.12, .12, .07), scum * .6); diffuseColor.a = clamp(smoothstep(0., .02, depth) * (.35 + depth * 3.) + scum * .3, 0., .93);`)
+    .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = .04 + scum * .3;')
+    .replace('#include <normal_fragment_maps>', 'normal += (viewMatrix * vec4(wn(vSP * 3.1) - .5, 0., wn(vSP * 3.1 + 19.) - .5, 0.)).xyz * .018; normal /= max(length(normal), 1e-6);')
+    .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor = vec3(.12); material.specularColorBlended = vec3(.12);'); };
+  m.customProgramCacheKey = () => 'hallenbad-water'; return m;
+}

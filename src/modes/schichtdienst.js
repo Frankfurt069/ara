@@ -1,10 +1,11 @@
 // "Schichtdienst": hold the map shift after shift. prep -> wave -> break -> wave ... until no replacement is left.
 import { wavePlan, pickKit, levelFor, activeLimit } from './waves.js';
 import { fill } from './words.js';
+import { createCrate } from './crate.js';
 
 export const info = { id: 'wellen', order: 10, name: 'Schichtdienst', text: 'Halte {the} Schicht für Schicht. Jede bringt mehr und bessere Gegner.', needsEnemies: true, spawnsEnemies: true };
 
-const PREP = 6, BREAK = 12, RESPAWN = 4, LAST_LOOK = 2.5;
+const PREP = 6, BREAK = 20, RESPAWN = 4, LAST_LOOK = 2.5;
 const LIVES = 2, MAX_LIVES = 3, LIFE_EVERY = 5;
 const URGE = 6, HUNT_AFTER = 18, RELOCATE_AFTER = 60, KILLS_PER_SUPPLY = 4;
 const KIND_TEXT = { normal: '', akkord: 'Viele leichte Gegner im Laufschritt.', schwerlast: 'Wenige, aber schwer gepanzerte Gegner.' };
@@ -13,18 +14,17 @@ const resultTitle = (n) => (n ? `${n} ${n === 1 ? 'Schicht' : 'Schichten'} über
 export function create(match) {
   const { ctx, hud, squad, stats } = match, limit = Math.min(activeLimit(ctx.settings?.quality), ctx.world?.layout?.play?.most ?? Infinity); // a small map holds fewer soldiers at once
   const baseLevel = () => ctx.settings?.difficulty ?? 'soldat';
-  let plan = null, sent = 0, spawnIn = 0, urgeIn = 0, quiet = 0, failures = 0, damageBefore = 0, supplyAt = KILLS_PER_SUPPLY, cleared = 0, lost = false;
+  let plan = null, sent = 0, spawnIn = 0, urgeIn = 0, quiet = 0, failures = 0, damageBefore = 0, supplyAt = KILLS_PER_SUPPLY, crate = null, cleared = 0, lost = false;
   const setLevel = () => ctx.ai?.setDifficulty?.(levelFor(baseLevel(), Math.max(1, hud.round)));
 
   function prepare(round, seconds) {
     plan = wavePlan(round, limit); sent = 0;
     hud.round = round; hud.roundName = plan.name; hud.roundKind = plan.kind; hud.enemiesLeft = hud.enemiesTotal = plan.total;
     setLevel(); match.setPhase(cleared ? 'break' : 'prep', seconds);
-    hud.objective = cleared ? 'Nachladen und Stellung wählen' : 'Such dir eine gute Stellung';
-    hud.hint = cleared ? 'Nächste Schicht sofort beginnen' : '';
+    hud.objective = cleared ? 'Nachschub holen und Stellung wählen' : 'Such dir eine gute Stellung';
   }
   function beginWave() {
-    hud.objective = fill('Halte {the}', ctx.world?.info); hud.hint = ''; spawnIn = 0; urgeIn = URGE; quiet = failures = 0; damageBefore = stats.damageTaken;
+    hud.objective = fill('Halte {the}', ctx.world?.info); spawnIn = 0; urgeIn = URGE; quiet = failures = 0; damageBefore = stats.damageTaken;
     match.setPhase('wave');
     ctx.events.emit('round:start', { round: plan.round, name: plan.name, kind: plan.kind, enemies: plan.total });
     match.announce(`Schicht ${plan.round}: ${plan.name}`, KIND_TEXT[plan.kind], plan.kind === 'normal' ? 'info' : 'warn');
@@ -36,8 +36,8 @@ export function create(match) {
     ctx.events.emit('round:end', { round, bonus, flawless });
     const relief = round % LIFE_EVERY === 0 && hud.lives < MAX_LIVES;
     if (relief) hud.lives++;
-    match.resupply(1, { grenades: 1, armor: 50 });
-    match.announce(`Schicht ${round} überstanden`, relief ? 'Nachschub und eine zusätzliche Ablösung sind da.' : 'Nachschub ist da.', 'good');
+    match.resupply(0.4, { grenades: 0, armor: 15 }); const fresh = crate.bring(), kept = !fresh && crate.state === 'full';
+    match.announce(`Schicht ${round} überstanden`, relief ? 'Nachschub und eine zusätzliche Ablösung sind da.' : fresh ? 'In der Nähe steht eine Kiste mit Nachschub.' : kept ? 'Die Kiste mit Nachschub steht noch bereit.' : 'Nachschub ist da.', 'good'); if (!fresh && !kept) match.resupply(1, { grenades: 1, armor: 50 });
     prepare(round + 1, BREAK);
   }
 
@@ -61,17 +61,22 @@ export function create(match) {
     if (few && quiet > RELOCATE_AFTER) { for (const e of squad.alive) if (!e.mind?.sees && !match.spawns.sees(e.pos, ctx.player.pos)) squad.relocate(e); quiet = HUNT_AFTER; }
   }
 
+  /** One key for both: at the crate it opens the crate, elsewhere it ends the break. */
+  function act() {
+    const alive = ctx.player?.alive !== false, near = alive && crate.near, early = alive && !near && hud.phase === 'break'; hud.hint = near ? 'Nachschubkiste öffnen' : early ? 'Nächste Schicht sofort beginnen' : '';
+    if (!(near || early) || !ctx.input?.pressed?.('interact')) return false; if (near) { crate.open(); return false; } return true;
+  }
+
   return {
     start({ round = 1 } = {}) {
-      hud.lives = LIVES; prepare(Math.max(1, Math.floor(round) || 1), PREP);
+      hud.lives = LIVES; crate = createCrate(match); prepare(Math.max(1, Math.floor(round) || 1), PREP);
       match.on('hit', () => { quiet = 0; });
       match.on('settings:changed', setLevel); // the AI system goes back to the chosen level then
       match.announce('Dienstbeginn', 'Die erste Schicht kommt gleich.');
     },
     update(dt) {
-      if (lost) return;
+      if (lost) return; crate.update(dt); const early = act();
       if (hud.phase !== 'wave') {
-        const early = hud.phase === 'break' && ctx.player?.alive !== false && ctx.input?.pressed?.('interact');
         if (hud.timer <= 0 || early) beginWave();
         return;
       }
@@ -93,6 +98,6 @@ export function create(match) {
       lost = true;
       match.after(LAST_LOOK, () => match.finish({ title: resultTitle(cleared), roundsCleared: cleared }));
     },
-    stop() { ctx.ai?.setDifficulty?.(baseLevel()); },
+    stop() { crate?.remove(); ctx.ai?.setDifficulty?.(baseLevel()); },
   };
 }

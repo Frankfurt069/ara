@@ -59,3 +59,5 @@
 .hud-hint { width: 30rem; height: 2.5rem; display: flex; align-items: center; justify-content: center; gap: .625rem; font-weight: 640; opacity: 0; transition: opacity var(--slow); } .hud-hint.is-on { opacity: 1; }
 /* Notices share the top centre with the compass. */
 [data-hud='on'] > .layer--top .notices { top: calc(var(--safe-y) + 6.5rem); }
+
+:root[data-phone] .ara .hud-hint.is-touch { display: flex; width: 250px; height: 38px; margin: 0 auto; font-size: 13.5px; } :root[data-phone] .ara .hud-hint.is-touch::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--veil); box-shadow: inset 0 -2px 0 var(--good); clip-path: polygon(0 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px, 100% 100%, 0 100%); }

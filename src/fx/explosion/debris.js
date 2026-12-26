@@ -31,7 +31,7 @@ export function createDebris(fx, ctx) {
   const fly = (kind, pos, up, lo, hi, lift, life, size, turn) => { const a = rnd() * 6.2832, s = lo + (hi - lo) * rnd() * rnd(), e = lift + (1 - lift) * rnd(); V.set(Math.cos(a) * (1 - e * 0.55), e, Math.sin(a) * (1 - e * 0.55)); if (!up) V.y = (rnd() - 0.4) * 1.2; V.normalize(); D.copy(pos).addScaledVector(V, 0.12 + rnd() * 0.2); D.y += 0.05; V.multiplyScalar(s); fx.bodies.spawn(kind, D, V, { life, size, turn }); };
   // Until the first picture of the world is drawn, one speck of each kind stays in it, so that its shader is built then and not at the first explosion.
   const waiting = new Set(['frag-stone', 'frag-steel', 'frag-wood']), arm = () => { for (const name of waiting) { const k = kinds.get(name), b = k.items[0]; if (b.on) continue; k.live++; k.head = 0; Object.assign(b, { on: true, rest: true, age: 0, life: 1e9, size: 1e-4 }); b.pos.set(0, 0.5, 0); } };
-  for (const name of waiting) kinds.get(name).mesh.onAfterRender = function () { if (waiting.has(name)) { waiting.delete(name); done.push(name); } }; const done = []; arm();
+  for (const name of waiting) kinds.get(name).mesh.onAfterRender = function () { kinds.get(name).cold = false; if (waiting.has(name)) { waiting.delete(name); done.push(name); } }; const done = []; arm();
   return {
     arm,
     /** Takes away the specks that have been drawn; one that a real piece has replaced stays. */

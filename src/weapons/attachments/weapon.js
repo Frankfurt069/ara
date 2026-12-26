@@ -12,6 +12,7 @@ import { loadRegistry, weaponFile, partFile, arm, kit } from './registry.js';
 import { dress } from './materials.js';
 import { fit } from './loadout.js';
 import { standIn, standInAct, tint } from './standins.js';
+import { derive, derives } from './derive.js';
 import { buildPlaceholder } from '../placeholder.js';
 export const PARTS = ['body', 'magazine', 'bolt', 'trigger', 'sight', 'muzzle', 'ejection', 'hand_r', 'hand_l', 'aim', 'butt', 'charge', 'pump', 'cylinder', 'crane', 'hammer', 'cover', 'belt', 'safety', 'catch', 'release', 'dustcover'];
 export const SOCKETS = ['optic', 'rear', 'front', 'canted', 'muzzle', 'barrel', 'under', 'side', 'mag', 'stock', 'grip'];
@@ -28,6 +29,8 @@ export class Weapon {
   }
   #mesh(o) { if (!o.isMesh) return; if (this.view === 'first') { o.frustumCulled = false; o.castShadow = o.receiveShadow = false; } else o.castShadow = o.receiveShadow = true; }
   rest() { for (const n of PARTS) home(this.parts[n]); }
+  /** Place of a node in model space on the bare weapon, whatever is mounted. */
+  baseOf(n) { const o = this.by[n], p = this.base[n].pos.clone(); o.parent.updateWorldMatrix(true, false); return this.root.worldToLocal(o.parent.localToWorld(p)); }
   /** Position and rotation of any node below root in model space. */
   place(o) { this.root.updateWorldMatrix(true, true); const p = { pos: new THREE.Vector3(), quat: new THREE.Quaternion() }; m4.copy(this.root.matrixWorld).invert().multiply(o.matrixWorld).decompose(p.pos, p.quat, s1); return p; }
   // The head stays at the stock, so window sights are seen from the eye point of the weapon; a scope brings its own distance.
@@ -43,10 +46,10 @@ export class Weapon {
   prepare() { for (const a of this.data.attachments) if (!this.mounted.has(a)) this.#stand(a); this.layout(); return this; }
   // Red dots leave the open sights folded down on the rail behind them.
   #folded() { return this.data.irons === 'rail' && this.equipped.some((a) => ATTACHMENTS[a].sight?.folds); }
-  #stand(a) { if (!partFile(this.id, a, this.view === 'third')) this.#put(a, this.#noModel(a) ? new THREE.Group() : standIn(this.ctx.assets, a, this.data, this.finish)); }
+  #stand(a) { if (!derives(this, a) && !partFile(this.id, a, this.view === 'third')) this.#put(a, this.#noModel(a) ? new THREE.Group() : standIn(this.ctx.assets, a, this.data, this.finish)); }
   #noModel(a) { return a === 'kimme' && this.data.irons === 'own'; }
   async #load(a) {
-    const third = this.view === 'third', file = partFile(this.id, a, third); if (!file || this.#noModel(a)) return false; if (this.loading.has(a)) return this.loading.get(a);
+    const third = this.view === 'third', file = partFile(this.id, a, third); if (!file?.own && derives(this, a)) { this.#put(a, derive(this, a), { dir: this.file.dir, sets: this.file.sets, own: true }); return true; } if (!file || this.#noModel(a)) return false; if (this.loading.has(a)) return this.loading.get(a);
     const job = (async () => {
       try {
         const gltf = await this.ctx.assets.gltf(file.url), o = gltf.scene.clone(true); await dress(this.ctx, o, file, { id: this.id, finish: this.finish, third }); this.#put(a, o, file); return true;
@@ -58,7 +61,7 @@ export class Weapon {
     const sizes = []; content.traverse((o) => { if (/^fit_(?!.*_mesh)/.test(o.name)) sizes.push(o); this.#mesh(o); }); const right = sizes.find((o) => o.name === `fit_${size}`) ?? (sizes.length ? sizes[0] : null); for (const o of sizes) if (o !== right) o.removeFromParent();
     // Names are unique in a glTF file, so nodes of a size end in it: aim_mini, muzzle_s.
     g.add(content); const by = {}, end = right ? right.name.slice(3) : null; g.traverse((o) => { if (o === g || !o.name) return; const n = end && o !== right && o.name.endsWith(end) ? o.name.slice(0, -end.length) : o.name; by[n] ??= o; });
-    const part = { id: a, kind: d.kind, view: this.view, weapon: this, node: g, by, file, extra: [], find: (n) => by[n] ?? null }, socket = this.sockets[a === 'kimme' ? 'rear' : cat.socket]; socket.add(g);
+    const part = { id: a, kind: d.kind, view: this.view, weapon: this, node: g, by, file, extra: [], find: (n) => by[n] ?? null }, socket = this.sockets[a === 'kimme' ? 'rear' : cat.socket]; socket.add(g); const seat = file && kit(a).seat?.[this.id]; if (seat) { if (seat.pos) g.position.set(...seat.pos); if (seat.rot) g.rotation.set(...seat.rot); if (seat.scale) g.scale.set(...seat.scale); }
     if (by.front && a === 'kimme') { const f = new THREE.Group(); f.name = g.name; f.visible = false; f.add(by.front); by.front.position.set(0, 0, 0); this.sockets.front.add(f); part.extra.push(f); }
     // Names inside an attachment must not hide the nodes of the weapon.
     for (const n in by) { by[n].userData.node = n; by[n].name = `${a}:${n}`; } const make = kit(a).create; if (make && this.view !== 'third' && file) try { part.act = make(part, this.ctx); } catch (e) { console.error(`[attachment ${a}]`, e); }
@@ -72,13 +75,15 @@ export class Weapon {
     this.iron = this.place(this.parts.aim); this.sights = {}; const folded = this.#folded(), on = new Set(this.equipped);
     for (const [a, p] of this.mounted) { const show = on.has(a) || (a === 'kimme' && folded); p.node.visible = show; for (const e of p.extra) e.visible = show; if (a === 'kimme') { for (const n of ['flip_rear', 'flip_front']) if (p.by[n]) p.by[n].rotation.x = on.has(a) ? 0 : (n === 'flip_rear' ? 1 : -1) * Math.PI / 2; } }
     for (const kind of ORDER) {
-      const a = this.equipped.find((x) => ATTACHMENTS[x].kind === kind), p = this.mounted.get(a), std = this.by[`std_${kind}`]; if (std && kind !== 'optic') std.visible = !p; if (!p) continue;
+      const a = this.equipped.find((x) => ATTACHMENTS[x].kind === kind), p = this.mounted.get(a), std = this.by[`std_${kind}`]; if (std && kind !== 'optic') std.visible = !p || (!!p.file && !!kit(a).keeps); if (!p) continue;
       for (const n of CARRIED) { const o = p.by[n]; if (!o || (n === 'aim' && kind === 'canted')) continue; this.#move(n, o, a); }
       if (kind === 'optic') { const f = this.place(this.parts.aim); f.quat.copy(UP); this.sights[a] = f; } else if (kind === 'canted' && p.by.aim) { this.sights[a] = this.#eye(this.place(p.by.aim), a); }
     }
-    if (this.by.std_optic) this.by.std_optic.visible = !this.equipped.some((a) => ATTACHMENTS[a].kind === 'optic' && a !== 'kimme');
+    this.#carryMuzzle(); if (this.by.std_optic) this.by.std_optic.visible = !this.equipped.some((a) => ATTACHMENTS[a].kind === 'optic' && a !== 'kimme');
     for (const n of PARTS) this.local[n] = this.place(this.parts[n]); this.main = this.sights[this.equipped.find((a) => ATTACHMENTS[a].kind === 'optic')] ?? { pos: this.local.aim.pos.clone(), quat: new THREE.Quaternion() }; this.local.aim = { pos: this.main.pos.clone(), quat: this.main.quat.clone() };
   }
+  // The factory muzzle device sits at the end of whatever barrel is mounted.
+  #carryMuzzle() { const o = this.by.std_muzzle; if (!o || !this.by.std_barrel) return; o.userData.home ??= o.position.clone(); o.position.copy(o.userData.home).add(this.place(this.by.sock_muzzle).pos.sub(this.baseOf('sock_muzzle'))); }
   async setFinish(finish) {
     if (finish === this.finish) return this; this.finish = finish; const third = this.view === 'third', jobs = []; if (this.file) jobs.push(dress(this.ctx, this.root, this.file, { id: this.id, finish, third })); else tint(this.ctx.assets, this.root, finish);
     for (const p of this.mounted.values()) if (p.file?.own) jobs.push(dress(this.ctx, p.node, p.file, { id: this.id, finish, third })); else if (!p.file && ['barrel', 'magazine', 'stock'].includes(p.kind)) tint(this.ctx.assets, p.node, finish); await Promise.all(jobs); return this;

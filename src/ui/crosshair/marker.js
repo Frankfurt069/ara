@@ -11,7 +11,7 @@ const SIDE = [[1, -1], [1, 1], [-1, 1], [-1, -1]], out3 = (x) => 1 - (1 - x) ** 
 export class HitMarker {
   constructor(host) {
     host.classList.add('hitmarker'); this.host = host; this.shards = [0, 1, 2, 3].map(() => glyph('hitmarker__shard', 3)); host.append(...this.shards.map((g) => g.el));
-    this.kind = 0; this.t = 9; this.next = 0; this.queued = false; this.calm = false; this.px = 16; this.punch = 0; this.alpha = -1; this.at = -1; this.flush = () => { this.queued = false; this.start(this.next); this.next = 0; };
+    this.kind = 0; this.t = 9; this.next = 0; this.queued = false; this.calm = false; this.px = 16; this.punch = 0; this.alpha = -1; this.at = -1; this.flush = () => { this.queued = false; if (this.next) this.start(this.next); this.next = 0; };
   }
   layout(m, strong) {
     const px = m.rem * m.dpr, x = (Math.round(m.w * m.dpr) / 2 / m.dpr), y = (Math.round(m.h * m.dpr) / 2 / m.dpr), line = Math.max(1, px * 0.05) * (strong ? 2 : 1); this.px = px; this.dpr = m.dpr; this.at = -1;

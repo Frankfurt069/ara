@@ -12,11 +12,12 @@ async function load(ctx) {
   const kit = ctx.map, forms = new Map(), light = new Map(), read = (scene, into) => { scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isMesh) { const name = o.name || o.parent.name; into.set(name.replace(/^([a-z]+\d?)(\d)$/, (s, a, n) => (/^(fern|flowers|grass|nettles|weeds)$/.test(a) ? `${a}.${n}` : s)), split(o)); } }); };
   const [scene, far] = await Promise.all([kit.model(`${DIR}props.glb`), kit.model(`${DIR}props.lo.glb`)]); if (!scene) return { put: () => false, has: () => false, flush() {} }; read(scene, forms); if (far) read(far, light);
   for (const name of NAMES) kit.materials.set(name, surface(ctx, name), name === 'green' ? 'dirt' : 'wood'); for (const name of ['props', 'props2']) kit.materials.set(`${name}.far`, kit.materials.get(name), 'wood');
-  let fine = kit.builder();
+  let fine = kit.builder(); const cells = new WeakMap(), foot = new THREE.BufferGeometry(); // both versions of an object share the cell of its foot, else one could be hidden while the other is not there
+  foot.setAttribute('position', new THREE.Float32BufferAttribute(9, 3));
   return {
     /** Adds the batches of all models placed so far to `out`. */
     flush(out) {
-      const all = new Map(); for (const [key, list] of fine.batches) for (const g of list) { const mat = key.split('|')[0], k = `${mat}|${cellOf(g, ctx.mobile)}|${mat === 'green' ? 0 : 1}`; if (!all.has(k)) all.set(k, []); all.get(k).push(g); }
+      const all = new Map(); for (const [key, list] of fine.batches) for (const g of list) { const mat = key.split('|')[0], k = `${mat}|${cells.get(g) ?? cellOf(g, ctx.mobile)}|${mat === 'green' ? 0 : 1}`; if (!all.has(k)) all.set(k, []); all.get(k).push(g); }
       for (const [k, list] of all) out.set(k, list); fine = kit.builder();
     },
     has: (name) => forms.has(name), names: () => [...forms.keys()],
@@ -26,7 +27,8 @@ async function load(ctx) {
     },
   };
   function place(list, matrix, tint, o) {
-      for (const [mat, geo] of list) { const g = fine.add(mat, geo, { collide: false, uv: false, matrix, ...o }), n = g.attributes.position.count, c = new Uint8Array(n * 4), v = [...tint.map((x) => Math.max(0, Math.min(255, Math.round(x * 127)))), 255]; for (let i = 0; i < n; i++) c.set(v, i * 4); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); }
+      const e = matrix.elements, f = foot.attributes.position; for (let i = 0; i < 3; i++) f.setXYZ(i, e[12], e[13], e[14]); foot.boundingBox = foot.boundingSphere = null; const cell = cellOf(foot, ctx.mobile);
+      for (const [mat, geo] of list) { const g = fine.add(mat, geo, { collide: false, uv: false, matrix, ...o }); cells.set(g, cell); const n = g.attributes.position.count, c = new Uint8Array(n * 4), v = [...tint.map((x) => Math.max(0, Math.min(255, Math.round(x * 127)))), 255]; for (let i = 0; i < n; i++) c.set(v, i * 4); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); }
       return true;
   }
 }

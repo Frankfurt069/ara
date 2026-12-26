@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { bench, mid } from '../shapes.js';
 import { heightOf } from '../../shared/data.js';
+import { water } from '../surface/sheet.js';
 export function build(ctx, L) {
   const b = bench(ctx), { x0, x1, z0, z1 } = L.basin, dark = { concreteDark: 'hbFloor' };
   for (const a of L.ground.areas) {
@@ -13,5 +14,9 @@ export function build(ctx, L) {
   b.span('concreteDark', x0 - 5, x1 + 5, L.bottom - 0.5, L.bottom - 0.3, z0 - 4, z1 + 4);
   for (const s of [-1, 1]) { b.span('concreteDark', x0 - 4, x1 + 4, L.bottom - 0.3, -0.1, s * (z1 + 0.1), s * (z1 + 0.4)); b.span('concreteDark', s * (x1 + 0.1), s * (x1 + 0.4), L.bottom - 0.3, -0.1, z0, z1); }
   const f = L.buildings.halle.footprint; for (const s of [0, 1]) { const x = f[s], z = f[2 + s], o = s ? 1 : -1; b.span('concreteDark', x + o * 0.12, x + o * 0.6, -0.6, 0.25, f[2] - 0.6, f[3] + 0.6); b.span('concreteDark', f[0] - 0.6, f[1] + 0.6, -0.6, 0.25, z + o * 0.12, z + o * 0.6); } // plinth outside: no sun under the walls
-  return b.done();
+  // Rain water in the deep end. Shots splash and steps sound wet, but one walks on the floor below it.
+  const top = L.bottom + 0.17, slope = (L.basin.shallow - L.basin.deep) / (x1 - x0), from = x1 - (top - L.bottom) / slope - 0.05, plane = new THREE.PlaneGeometry(x1 - from, z1 - z0).rotateX(-Math.PI / 2).translate(mid(from, x1), top, 0);
+  const m = new THREE.MeshStandardMaterial({ color: 0x16201a, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.8, depthWrite: false, emissiveIntensity: 0 }); m.name = 'hallenbad water'; if (!ctx.mobile) water(m, { top, slope, deep: [x1, L.bottom] });
+  const pool = new THREE.Mesh(plane, m); pool.name = 'hallenbad water'; pool.receiveShadow = true; pool.renderOrder = 1; pool.matrixAutoUpdate = false;
+  return b.done({ objects: [pool] });
 }

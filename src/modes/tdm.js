@@ -16,7 +16,7 @@ export function create(match) {
   const { ctx, hud } = match, limit = number(match.options.limit, LIMIT, 1, 200), size = number(match.options.size, SIZE, 1, 8), time = number(match.options.time, TIME, 20, 3600);
   const team = (id) => ({ id, name: TEAMS[id], score: 0 }), teams = { own: team('own'), foe: team('foe') }, me = { name: 'Du', team: 'own', kills: 0, deaths: 0, assists: 0, me: true, alive: true };
   const bots = [], board = { rows: [me], version: 1 }, spawns = createTeamSpawns(match);
-  let sides = null, quiet = 0, watchAt = 0, supplyAt = SUPPLY_EVERY, leader = null, spoken = null, told = 0, over = false;
+  let sides = null, quiet = 0, watchAt = 0, supplyAt = SUPPLY_EVERY, leader = null, spoken = null, told = 0, over = false, final = false;
   const touch = () => { board.version++; }, ai = (id) => (id === 'own' ? sides.friends : ctx.ai);
 
   // ---- soldiers
@@ -76,7 +76,7 @@ export function create(match) {
       if (leader === null) spoken = now; leader = now;
       if (now !== spoken && match.time > told) { told = match.time + 14; spoken = now; match.announce(now === 'own' ? 'Führung übernommen' : 'Führung verloren', `${teams.own.score} zu ${teams.foe.score}`, now === 'own' ? 'good' : 'warn', 2.6); ctx.events.emit('radio:say', { id: now === 'own' ? 'ahead' : 'behind', delay: 0.4 }); }
     }
-    if (limit >= 20 && teams[id].score === limit - 5) match.announce(id === 'own' ? 'Noch 5 bis zum Sieg' : `Der ${TEAMS.foe} fehlen noch 5`, `${teams.own.score} zu ${teams.foe.score}`, id === 'own' ? 'good' : 'warn', 3);
+    if (limit >= 20 && teams[id].score === limit - 5) { ctx.audio?.music?.('tension'); match.announce(id === 'own' ? 'Noch 5 bis zum Sieg' : `Der ${TEAMS.foe} fehlen noch 5`, `${teams.own.score} zu ${teams.foe.score}`, id === 'own' ? 'good' : 'warn', 3); }
   }
   function fell(soldier) {
     const { bot } = soldier ?? {}; if (!bot || bot.soldier !== soldier) return;
@@ -121,7 +121,7 @@ export function create(match) {
     update(dt) {
       if (hud.phase === 'prep') { if (hud.timer <= 0) begin(); return; }
       if (over) return;
-      quiet += dt; comeBack(); watch();
+      quiet += dt; comeBack(); watch(); if (!final && hud.timer < 60) { final = true; ctx.audio?.music?.('tension'); }
       if (hud.timer <= 0) end();
     },
     killed({ enemy, weapon } = {}) {

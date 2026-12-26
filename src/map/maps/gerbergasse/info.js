@@ -1,6 +1,6 @@
 // What menus and texts need to know before the map is loaded. Plain data. ready: true shows the map to the players.
 export const info = {
-  id: 'gerbergasse', order: 20, ready: false, name: 'Gerbergasse',
+  id: 'gerbergasse', order: 20, ready: true, name: 'Gerbergasse',
   line: 'Altes Gerberviertel um einen trockenen Brunnen. Gasse, Platz und Höfe liegen dicht beieinander, dahinter der leere Mühlgraben.', size: 'Mittel',
   the: 'die Gerbergasse', of: 'der Gerbergasse', picture: 'maps/gerbergasse/card.webp',
   tips: [

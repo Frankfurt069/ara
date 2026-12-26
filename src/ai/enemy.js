@@ -63,8 +63,9 @@ export class Enemy {
     if (ai.sides && (by || byPlayer)) ai.sides.struck(this, by);
     const from = by ? by.pos : !byPlayer ? null : ai.sides ? ai.ctx.player?.pos : ai.target.alive ? ai.target.pos : null;
     if (from) { ai.hooks.perception.alert(this, from, 1); this.lookYaw(yawTo(this.pos, from)); }
+    this.lastHit = info;
     if ((damage > 28 || part === 'head') && ai.time > this.staggerReadyAt && this.state !== 'grenade') { this.staggerReadyAt = ai.time + 2.2; ai.go(this, 'stagger', part); }
-    else this.body.play('hit');
+    else this.body.play('hit', info);
     return { damage, killed };
   }
 }

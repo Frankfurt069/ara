@@ -25,13 +25,14 @@ export class Recipe {
     this.color = Array.isArray(r.color) ? new THREE.Color(...r.color) : new THREE.Color(r.color);
     const s = this.system.sheet, all = s ? s.frames ?? s.cols * s.rows : 1, variants = s?.variants ?? 1, len = Math.max(1, Math.floor(all / variants));
     if (Array.isArray(r.frames)) [this.first, this.length, this.variants] = [r.frames[0], r.frames[1], 1];
+    else if (r.still) [this.first, this.length, this.variants] = [r.still[0], 1, r.still[1]]; // one random picture out of a part of the sheet
     else if (r.frames === 'play' || (variants < all && r.frames === 'variants')) [this.first, this.length, this.variants] = [0, len, variants]; // an animated sheet always plays
     else [this.first, this.length, this.variants] = [0, 1, all];
   }
   /** Spawns particles at pos along dir. scale multiplies sizes and speeds, amount multiplies the count. */
   burst(pos, dir = UP, scale = 1, amount = 1, velocity = null) {
     const c = this.core, want = range(this.count) * amount * c.countScale, n = Math.floor(want) + (rnd() < want % 1 ? 1 : 0); if (n < 1) return;
-    const sys = this.system, d = sys.data, now = c.uniforms.uTime.value, floor = this.floor ? c.floorBelow(pos) : -1e4, lit = this.lit > 0 ? Math.max(0.01, this.lit * c.openness(pos)) : 0;
+    const sys = this.system, d = sys.data, now = c.uniforms.uTime.value, floor = this.floor ? c.floorBelow(pos) : -1e4, lit = this.lit > 0 ? Math.max(0.01, this.lit * c.openness(sys.layer === 'view' ? c.ctx.camera.position : pos)) : 0;
     basis(dir, T, B);
     for (let i = 0; i < n; i++) {
       const life = range(this.life), v = range(this.speed) * scale, along = range(this.along) * scale, o = sys.next(now + life); inCone(dir, T, B, this.cone, D);

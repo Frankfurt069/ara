@@ -14,7 +14,7 @@ const MARK = { concrete: 'blast_concrete', glass: 'blast_concrete', flesh: 'blas
 const UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0), O = new THREE.Vector3(), V = new THREE.Vector3(), HOT = new THREE.Vector3(), RAYS = 12, FRONT = 60; // m/s the splinter marks travel outwards: slow enough to be seen
 
 export async function create(fx, ctx) {
-  const engine = fx.engine, { maps, marks } = await loadSheets(ctx.renderer, fx.tier.sheets.includes('4k')), more = engine.countScale, count = (n) => Math.max(1, Math.round(n * more));
+  const engine = fx.engine, { maps, marks } = await loadSheets(ctx.renderer, fx.tier.sheets.includes('4k')), more = engine.countScale, thick = ctx.mobile ? more : Math.max(more, 0.8), count = (n) => Math.max(1, Math.round(n * thick)); // dust and smoke keep most of their pictures on weak cards, only phones save here
   const cloud = new Cloud({ uniforms: fx.uniforms, maps, grid: ATLAS.grid, capacity: Math.round(640 * fx.tier.capacity), shadows: !(ctx.safeLevel > 1) }), shock = fx.tier.distort ? new Shock(fx.uniforms) : null;
   engine.systems.set('frag@soft', cloud); engine.layers.soft.add(cloud.mesh); if (shock) { engine.systems.set('frag@distort', shock); engine.layers.distort.add(shock.mesh); } if (engine.pass) engine.pass.warm = false;
   fx.decals.use({ ...MARKS, textures: marks });

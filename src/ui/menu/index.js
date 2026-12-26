@@ -15,9 +15,12 @@ export function create(ui) {
   registerSources(ui); nameLoading();
 
   const item = (label, onclick, props = {}) => h('button', { type: 'button', class: 'nav__item', 'data-sfx': 'click', onclick, ...props }, label);
-  let el, home, picker, start, mapRow, back = takeReturn(), leaving = false, modeName, modeText, best, change, full, kit, slab, view = 'home';
-  const line = () => { const m = chosen(), b = store().best?.[record(m?.id)]; modeName.textContent = m?.name ?? ''; modeText.textContent = m?.text ?? ''; change.hidden = modes().length < 2;
+  let el, home, picker, start, mapRow, back = takeReturn(), leaving = false, modeName, modeText, best, change, full, kit, rank, levels, slab, view = 'home';
+  const line = () => { const m = chosen(), b = store().best?.[record(m?.id)]; modeName.textContent = m?.name ?? ''; modeText.textContent = m?.text ?? ''; change.disabled = modes().length < 2;
     best.hidden = !b; if (b) best.replaceChildren(h('span', {}, 'Bestleistung'), h('b', { class: 'num' }, `${number(b.score)} Punkte`), b.round ? h('span', {}, `Schicht ${b.round}`) : h('span', {}, clock(b.time))); };
+  /** The difficulty stands where a match is started; the same setting is in the options. */
+  const LEVELS = [['rekrut', 'Rekrut'], ['soldat', 'Soldat'], ['veteran', 'Veteran'], ['elite', 'Elite']];
+  const markLevel = () => { for (const b of levels.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.level === (ctx.settings.difficulty ?? 'soldat'))); };
   const weapons = () => { const l = ui.prefs.loadout; kit.replaceChildren(...[l.primary, l.secondary].map((id, i) => h('span', { class: `kit__gun${i ? '' : ' kit__gun--main'}` }, h('span', { class: 'kit__name' }, weaponName(id)), h('span', { class: 'kit__kind' }, weaponKind(id))))); scene.setWeapon(l.primary); };
   const swap = (to, focus = true) => { view = to; home.hidden = to !== 'home'; picker.hidden = to === 'home'; if (to === 'modes') fillPicker(); if (to === 'maps') fillMaps(); slab.scrollTop = 0; if (focus) (to === 'home' ? start : picker.querySelector('[aria-pressed="true"]') ?? picker.querySelector('button'))?.focus(); };
   const pick = (m) => { ui.prefs.commit((s) => { s.menu = { ...store(), mode: m.id }; }); line(); swap('home'); };
@@ -37,20 +40,22 @@ export function create(ui) {
     mount(root) {
       el = root; el.classList.add('menu');
       start = item(['Einsatz starten'], () => ui.flow.start({ mode: chosen()?.id }), { class: 'nav__item nav__item--lead', 'data-first': true });
-      modeName = h('b'); modeText = h('span'); best = h('p', { class: 'menu__best', hidden: true }); change = item('Modus wechseln', () => swap('modes'), { hidden: true });
+      modeName = h('b'); modeText = h('span'); best = h('p', { class: 'menu__best', hidden: true }); change = h('button', { type: 'button', class: 'task', 'data-sfx': 'click', onclick: () => swap('modes') }, modeName, h('span', { class: 'here__do' }, 'Modus wechseln'));
+      levels = h('div', { class: 'grade', role: 'group', 'aria-label': 'Schwierigkeit' }, LEVELS.map(([id, name]) => h('button', { type: 'button', class: 'grade__step', 'data-level': id, 'data-sfx': 'click', onclick: () => { ui.prefs.commit((s) => { s.difficulty = id; }); markLevel(); } }, name)));
+      rank = ui.modules.career?.plate?.();
       // The chosen map as a strip of its picture; pressing it opens the choice. With one map only there is nothing to choose.
       mapRow = h('button', { type: 'button', class: 'here', 'data-sfx': 'click', hidden: playableMaps().length < 2, onclick: () => swap('maps') }, h('span', { class: 'here__frame' }, photo(place)), h('span', { class: 'here__name' }, place.name), h('span', { class: 'here__do' }, 'Karte wechseln'));
-      home = h('div', { class: 'menu__home' }, h('nav', { class: 'nav', 'aria-label': 'Hauptmenü' }, start, mapRow, h('div', { class: 'menu__mode' }, h('p', {}, modeName, ' ', modeText), best), change, item('Ausrüstung', () => ui.open('loadout')), item('Einstellungen', () => ui.open('settings'))));
+      home = h('div', { class: 'menu__home' }, h('nav', { class: 'nav', 'aria-label': 'Hauptmenü' }, start, mapRow, change, h('div', { class: 'menu__mode' }, modeText, best), levels, item('Ausrüstung', () => ui.open('loadout')), item('Dienstakte', () => ui.open('career')), item('Einstellungen', () => ui.open('settings'))));
       picker = h('div', { class: 'menu__picker', hidden: true });
       full = h('button', { type: 'button', class: 'menu__small', 'data-sfx': 'click', onclick: () => ui.flow.fullscreen() }, icon('expand'), h('span', {}, 'Vollbild'));
       slab = h('div', { class: 'slab on-salt menu__slab' }, wordmark(), h('div', { class: 'spacer' }), home, picker,
         h('footer', { class: 'menu__foot' }, full, h('button', { type: 'button', class: 'menu__small', 'data-sfx': 'click', onclick: () => ui.open('sources') }, 'Quellen und Lizenzen')));
       kit = h('button', { type: 'button', class: 'kit plate', 'data-sfx': 'click', 'aria-label': 'Ausrüstung ändern', onclick: () => ui.open('loadout') });
-      el.append(h('div', { class: 'menu__shade' }), slab, kit); document.addEventListener('fullscreenchange', isFull); new ResizeObserver(frame).observe(slab); addEventListener('resize', frame);
+      el.append(h('div', { class: 'menu__shade' }), slab, kit, ...(rank ? [rank.el] : [])); document.addEventListener('fullscreenchange', isFull); new ResizeObserver(frame).observe(slab); addEventListener('resize', frame);
     },
-    enter(params, from) { scene.show(); scene.setCover(false); line(); weapons(); isFull(); frame(); if (from !== 'loadout' && from !== 'settings' && from !== 'sources') swap(back?.view ?? 'home', false);
+    enter(params, from) { scene.show(); scene.setCover(false); line(); weapons(); markLevel(); rank?.fill(); isFull(); frame(); if (!['loadout', 'settings', 'sources', 'career'].includes(from)) swap(back?.view ?? 'home', false);
       if (back) { const to = back.focus === 'map' && !mapRow.hidden ? mapRow : start; back = null; requestAnimationFrame(() => to.focus()); } },
-    back() { if (view === 'home') return false; const from = view; swap('home'); if (from === 'maps') mapRow.focus(); ui.sound('back'); return true; },
+    back() { if (view === 'home') return false; const from = view; swap('home'); if (from === 'maps') mapRow.focus(); else change.focus(); ui.sound('back'); return true; },
   });
 
   // The scene is built before the loading screen goes, so its shaders are ready when the menu appears.

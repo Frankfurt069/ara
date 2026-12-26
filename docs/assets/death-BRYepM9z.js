@@ -1,0 +1,1 @@
+import{t}from"./graph-BLq65I09.js";async function e(e){let n=await t(e);return n?{die:n.die,update:(t,e)=>n.death(t,e)}:{}}export{e as create};

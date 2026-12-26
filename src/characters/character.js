@@ -16,12 +16,12 @@ export class Character {
     Object.assign(this, system.library.instantiate(kit, this.model)); this.rig = new Rig(this.model, this.bones);
     this.socket = new THREE.Group(); this.model.add(this.socket);                                  // weapon, in model space
     /** Smoothed input for the pose code. speed: forward m/s, strafe: right m/s, crouch and ready 0..1, angles in radians. */
-    this.motion = { speed: 0, strafe: 0, planar: 0, crouch: 0, aimPitch: 0, aimYaw: 0, ready: 1, firing: false };
-    this.want = { speed: 0, strafe: 0, crouch: 0, aimPitch: 0, aimYaw: 0, ready: 1 };
+    this.motion = { speed: 0, strafe: 0, planar: 0, crouch: 0, aimPitch: 0, aimYaw: 0, ready: 1, lean: 0, firing: false };
+    this.want = { speed: 0, strafe: 0, crouch: 0, aimPitch: 0, aimYaw: 0, ready: 1, lean: 0 };
     this.motionState = { phase: 0, kick: 0, shot: 0, flinch: 0, flinchSide: 1, reload: 0 }; this.death = { t: 0, x: 0, z: 1 }; this.reset();
   }
   reset() {
-    this.alive = true; this.time = this.seed; this.debt = 0; Object.assign(this.want, { speed: 0, strafe: 0, crouch: 0, aimPitch: 0, aimYaw: 0, ready: 1 }); Object.assign(this.motion, this.want, { planar: 0, firing: false });
+    this.alive = true; this.time = this.seed; this.debt = 0; Object.assign(this.want, { speed: 0, strafe: 0, crouch: 0, aimPitch: 0, aimYaw: 0, ready: 1, lean: 0 }); Object.assign(this.motion, this.want, { planar: 0, firing: false });
     Object.assign(this.motionState, { phase: this.seed / 6.28, kick: 0, shot: 0, flinch: 0, reload: 0 }); this.model.position.set(0, 0, 0); this.model.rotation.set(0, 0, 0); this.root.visible = true;
   }
   /** 'a' = enemy (dark green, black gear), 'f' = friend (sand, blue bands). */
@@ -40,7 +40,7 @@ export class Character {
     const lod = this.system.hooks.lod; if (lod?.has('tick')) { const x = lod.call('tick', this, dt, t); if (x === 0) return; if (x > 0) dt = x; }
     this.time += dt; const m = this.motion, w = this.want;
     if (!this.alive) { if (this.system.hooks.death?.has('update') && this.system.hooks.death.call('update', this, dt, t) !== false) return; if (this.death.t < 1) { poseDeath(this, dt); this.dropWeapon(); } return; }
-    m.speed = damp(m.speed, w.speed, 11, dt); m.strafe = damp(m.strafe, w.strafe, 11, dt); m.crouch = damp(m.crouch, clamp(w.crouch, 0, 1), 9, dt); m.aimPitch = damp(m.aimPitch, clamp(w.aimPitch, -1.2, 1.2), 16, dt); m.aimYaw = damp(m.aimYaw, clamp(w.aimYaw, -0.9, 0.9), 16, dt); m.ready = damp(m.ready, w.ready, 8, dt); m.planar = Math.hypot(m.speed, m.strafe);
+    m.speed = damp(m.speed, w.speed, 11, dt); m.strafe = damp(m.strafe, w.strafe, 11, dt); m.crouch = damp(m.crouch, clamp(w.crouch, 0, 1), 9, dt); m.aimPitch = damp(m.aimPitch, clamp(w.aimPitch, -1.2, 1.2), 16, dt); m.aimYaw = damp(m.aimYaw, clamp(w.aimYaw, -0.9, 0.9), 16, dt); m.ready = damp(m.ready, w.ready, 8, dt); m.lean = damp(m.lean, clamp(w.lean, -1, 1), 7, dt); m.planar = Math.hypot(m.speed, m.strafe);
     if (!this.updated('locomotion', dt, t)) poseLegs(this, dt);
     if (!this.updated('aim', dt, t)) poseArms(this, dt);
   }

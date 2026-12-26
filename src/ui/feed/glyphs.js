@@ -20,7 +20,7 @@ const DRAWN = {
 const ALIAS = { frag: 'granate', grenade: 'granate', explosion: 'blast', sturz: 'fall', debug: 'blast' };
 /** glyph('falk7') -> svg, sized in centimetres of the weapon through --cm. Unknown ids show the plain impact. */
 export function glyph(id) {
-  const key = ALIAS[id] ?? id, [w, h, d] = TRACED[key] ?? DRAWN[key] ?? DRAWN.blast, gun = w > 40 || key === 'dorn45';
+  const key = ALIAS[id] ?? id, [w, h, d] = TRACED[key] ?? DRAWN[key] ?? DRAWN.blast, gun = w > 40 || key === 'dorn45' || key === 'hammer44';
   return s('svg', { class: `glyph-kill glyph-kill--${gun ? 'gun' : 'sign'}`, viewBox: `0 0 ${w} ${h}`, style: { '--w': w, '--h': h }, 'aria-hidden': 'true' }, s('path', { d, 'fill-rule': 'evenodd', fill: 'currentColor' }));
 }
 export const GLYPHS = Object.keys(DRAWN);

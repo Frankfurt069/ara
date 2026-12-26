@@ -1,0 +1,1 @@
+import{jr as e}from"./three.core-BYoksY3U.js";import{n}from"./blockout-BFuyEKUc.js";function t(t,r){let i=n(t,r),{x1:a,z0:o,z1:s,shallow:c,deep:l,x0:u}=r.basin,d=.17*(a-u)/(c-l),f=new e(d,s-o).rotateX(-Math.PI/2).translate(a-d/2,l+.17,0);return{...i,colliders:[...i.colliders??[],{geometry:f,surface:`water`,only:`shot`}]}}export{t as build};

@@ -7,8 +7,9 @@ export class Bodies {
   /** radius is the resting height of the centre. onBounce(point, speed, surface) is optional, for sounds. */
   register(name, geometry, material, { count = this.tier.bodies, radius = 0.006, bounce = 0.38, friction = 0.6, gravity = 9.81, castShadow = false, onBounce = null } = {}) {
     const mesh = new THREE.InstancedMesh(geometry, material, count); mesh.name = `fx-body:${name}`; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.castShadow = castShadow; mesh.receiveShadow = true; mesh.count = 0; mesh.visible = false; this.ctx.scene.add(mesh);
+    mesh.setMatrixAt(0, M.makeScale(0, 0, 0)); mesh.count = 1; mesh.visible = true;
     const items = Array.from({ length: count }, () => ({ on: false, rest: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(), rot: new THREE.Quaternion(), axis: new THREE.Vector3(1, 0, 0), turn: 0, age: 0, life: 1, size: 1, hits: 0 }));
-    this.kinds.set(name, { mesh, items, head: 0, live: 0, radius, bounce, friction, gravity, onBounce }); return name;
+    this.kinds.set(name, { mesh, items, head: 0, live: 0, radius, bounce, friction, gravity, onBounce, cold: true }); const k = this.kinds.get(name), was = mesh.onAfterRender; mesh.onAfterRender = function (...a) { k.cold = false; was.apply(this, a); }; return name; // cold: stays in the picture as an empty piece until it has been drawn once, so that its shader is built before play
   }
   has(name) { return this.kinds.has(name); }
   spawn(name, pos, vel, { life = 6, size = 1, turn = 25 } = {}) {
@@ -18,7 +19,7 @@ export class Bodies {
   }
   update(dt) {
     for (const k of this.kinds.values()) {
-      if (!k.live) { k.mesh.visible = false; continue; } let top = 0;
+      if (!k.live) { if (k.cold) { k.mesh.count = 1; k.mesh.visible = true; k.mesh.setMatrixAt(0, M.makeScale(0, 0, 0)); k.mesh.instanceMatrix.needsUpdate = true; } else k.mesh.visible = false; continue; } let top = 0;
       for (let i = 0; i < k.items.length; i++) {
         const b = k.items[i]; if (b.on && (b.age += dt) >= b.life) { b.on = false; k.live--; }
         if (!b.on) { k.mesh.setMatrixAt(i, M.makeScale(0, 0, 0)); continue; } top = i + 1; if (!b.rest) this.step(k, b, dt);

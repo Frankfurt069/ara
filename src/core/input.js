@@ -2,7 +2,7 @@
 // On a phone (src/mobile/touch.js) buttons arrive as '@fire' and the stick as numbers in input.axis: down('forward') is then 0..1 instead of true.
 const DEFAULT_BINDS = {
   forward: ['KeyW'], back: ['KeyS'], left: ['KeyA'], right: ['KeyD'], jump: ['Space'], sprint: ['ShiftLeft'], crouch: ['KeyC', 'ControlLeft'], prone: ['KeyZ'],
-  fire: ['Mouse0'], ads: ['Mouse2'], reload: ['KeyR'], melee: ['KeyV'], grenade: ['KeyG'], tactical: ['KeyQ'], interact: ['KeyE'], inspect: ['KeyT'],
+  fire: ['Mouse0'], ads: ['Mouse2'], reload: ['KeyR'], melee: ['KeyV'], grenade: ['KeyG'], tactical: ['KeyQ'], interact: ['KeyE'], inspect: ['KeyT'], light: ['KeyL'],
   weapon1: ['Digit1'], weapon2: ['Digit2'], scoreboard: ['Tab'], pause: ['Escape'], leanL: [], leanR: [],
 };
 export class Input {

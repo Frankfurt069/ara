@@ -23,7 +23,7 @@ for (const id of ids) try {
   check(ctx.ai.enemies.length === 5 && ctx.ai.friends.enemies.length === 4, 'five against five'); check(gap > 18, `teams start ${gap.toFixed(0)} m apart`); check(all().every((a) => all().every((b) => a === b || a.pos.distanceTo(b.pos) > 0.6)), 'nobody stands inside another');
   const { respawn } = player; if (!plays) { player.alive = false; player.respawn = () => {}; }
   ctx.events.on('enemy:spawn', ({ enemy: e }) => { if (match.time < 1) return; const by = ctx.ai.friends.enemies.filter((o) => match.spawns.sees(o.pos, e.pos)).length + (player.alive && match.spawns.sees(player.pos, e.pos) ? 1 : 0); if (by) seenOnArrival++; close.push(Math.min(...[...ctx.ai.friends.enemies, ...(player.alive ? [player] : [])].map((o) => o.pos.distanceTo(e.pos)))); });
-  const DT = 1 / 30;
+  const DT = 1 / 30; let stuck = 0, lived = 0, longest = 0, where = '';
   for (let t = 0; t < seconds && ctx.state === 'playing'; t += DT) {
     if (plays && player.alive && mode.hud.phase === 'fight') { // the stand-in: to the nearest opponent, half a second to react, five shots a second, one of them hits
       let foe = null, d = 1e9; for (const e of ctx.ai.enemies) { const x = e.pos.distanceTo(player.pos); if (x < d) { d = x; foe = e; } }
@@ -37,12 +37,14 @@ for (const id of ids) try {
     }
     const t0 = performance.now(); ctx.ai.update(DT); mode.update(DT); const ms = performance.now() - t0; if (frames++ > 60) { sum += ms; worst = Math.max(worst, ms); }
     if (frames % 15 === 0) for (const e of all()) states[e.state] = (states[e.state] ?? 0) + 1;
+    for (const e of all()) { e.testAt ??= e.pos.clone(); e.testStill ??= 0; if (e.pos.distanceTo(e.testAt) > 1.2 || e.mind.sees) { if (e.testStill > longest) { longest = e.testStill; where = e.state; } if (e.testStill > 8) stuck += e.testStill; e.testAt.copy(e.pos); e.testStill = 0; } else e.testStill += DT; lived += DT; }
     if (all().some((e) => !Number.isFinite(e.pos.x + e.pos.y + e.pos.z) || e.pos.y < (world.layout.bottom ?? 0) - 1.5)) { check(false, 'somebody fell out of the world'); break; }
     if (mode.id !== 'tdm') { check(false, 'the mode ended with an error'); break; }
   }
   const h = mode.hud, { own, foe } = h.teams, total = own.score + foe.score; close.sort((a, b) => a - b);
   console.log(`${own.score}:${foe.score} after ${Math.round(match.time)} s, first kill ${first?.toFixed(0)} s, ${(total / match.time * 60).toFixed(1)} a minute, update ${(sum / frames).toFixed(2)} ms, worst ${worst.toFixed(0)}`); console.log(JSON.stringify({ states, count })); console.log(back.join(' | '));
   console.log(h.board.rows.map((r) => `${r.name} ${r.kills}/${r.deaths}/${r.assists}`).join(', '));
+  check(stuck / lived < 0.12, `nobody stands around: ${(stuck / lived * 100).toFixed(1)} % of the time on one spot for more than 8 s without seeing anybody, longest ${longest.toFixed(0)} s (${where})`);
   check(!ctx.errors.length, `no errors ${ctx.errors.map((e) => e.message.slice(0, 300)).join()}`); check(total > match.time / 15, 'there is a fight'); check(h.board.rows.reduce((n, r) => n + r.kills, 0) === total && h.board.rows.reduce((n, r) => n + r.deaths, 0) === total, 'kills, losses and points agree');
   check(seenOnArrival === 0, `${close.length} opponents came back, ${seenOnArrival} in view, nearest ${close[0]?.toFixed(0)} m, usually ${close[close.length >> 1]?.toFixed(0)} m`); check(Math.min(own.score, foe.score) / Math.max(own.score, foe.score) > (plays ? 0.4 : 0.55), 'the match is open');
   if (ctx.state === 'over') { const r = mode.result; check(Math.max(own.score, foe.score) === 50 || match.time > 590, `ended: ${r.title}, won ${r.won}`); mode.restart(); check(ctx.state === 'playing' && mode.hud.teams.own.score === 0 && all().length === 9, 'starts again'); }

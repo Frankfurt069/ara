@@ -4,7 +4,7 @@
 // Rules (docs/GPU-SAFETY.md): fixed loops without exits, no component picked by a variable, texture() and textureGrad() only on plain 2D pictures.
 import * as THREE from 'three';
 const COMMON = /* glsl */`
-varying vec3 vWP; varying vec3 vWN; uniform vec4 uLeaks[6]; uniform vec3 uDirt;
+varying vec3 vWP; varying vec3 vWN; uniform vec4 uLeaks[12]; uniform vec3 uDirt;
 float gRough = 1., gAo = 1., gWet = 0.; vec3 gN = vec3(0., 0., 1.);
 float h1(vec2 p){ vec3 q = fract(vec3(p.x, p.y, p.x) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec3 h3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
@@ -15,7 +15,8 @@ float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
 /* Height above the floor one stands on: basin, ground, gallery. */
 float above(float y){ return mix(mix(y + 1.8, y, step(-.03, y)), y - 3.4, step(3.39, y)); }
 /* Wet floor around the leaks of the plan. */
-float wetness(vec3 p, float up, float n){ float w = 0.; for (int i = 0; i < 6; i++) { vec4 k = uLeaks[i]; float d = length(p.xz - k.xy) / k.z; w = max(w, (1. - smoothstep(.5, 1., d + (n - .5) * .9)) * step(abs(p.y - k.w), .4)); } return w * up; }`;
+float inWet(vec3 p){ return max(step(abs(p.x), 13.) * step(abs(p.z), 8.), step(13., p.x) * step(p.x, 16.1) * step(p.z, .4) * step(-8., p.z)) * step(p.y, 1.); }
+float wetness(vec3 p, float up, float n){ float w = 0.; for (int i = 0; i < 12; i++) { vec4 k = uLeaks[i]; float d = length(p.xz - k.xy) / k.z; w = max(w, (1. - smoothstep(.5, 1., d + (n - .5) * .9)) * step(abs(p.y - k.w), .4)); } return w * up; }`;
 const TILED = /* glsl */`
 uniform vec3 uTint; uniform vec4 uGrid, uWear; uniform sampler2D tBed;
 float gone(vec2 c, float s){ return step(1. - uWear.x, n2(c * uGrid.y + s * 9.1) * .74 + h1(c + s) * .26); }`;
@@ -40,13 +41,22 @@ float fine = n3(vWP * 7.3), runs = n3(vec3(vWP.x * 8., vWP.y * .5, vWP.z * 8.)),
 c = mix(c, c * uDirt, clamp(grime * mix(1., .62, glaze), 0., 1.)); ro = mix(ro, .72, grime * .55);
 float dust = up * smoothstep(.36, .8, n3(vWP * .8 + 31.) * .55 + fine * .22 + broad * .32) * uWear.w; c = mix(c, vec3(.42, .4, .36) * mix(.75, 1.1, fine), dust * .5); ro = mix(ro, .82, dust * .8); tn.xy *= 1. - dust * .35;
 c *= mix(.86, 1.06, n3(vWP * .3 + 9.));
+/* Where boots and barrows went and where dirty water dried up. */
+float trod = up * smoothstep(.4, .72, n3(vWP * .31 + 77.) * .55 + n3(vWP * 1.4 + 12.) * .3 + fine * .15); c *= mix(vec3(1.), vec3(.6, .56, .48), trod * .8); ro = mix(ro, .6, trod * .4);
 #ifdef BASIN
 /* Water stood here for forty years: scum line, chalk below it, sludge where the last of it dried up. */
 float line = vWP.y + .3 + (fine - .5) * .035, scum = exp(-line * line * 900.) * side + (1. - smoothstep(-.02, .0, line)) * smoothstep(-.42, 0., line) * runs * runs * .8 * side; float mud = up * (1. - smoothstep(-1.72, -1.38, vWP.y + (broad - .5) * .5 + (fine - .5) * .12));
 c = mix(c, c * vec3(.5, .4, .24), clamp(scum, 0., 1.) * .85); ro = mix(ro, .8, clamp(scum, 0., 1.) * .8); c = mix(c, vec3(.75, .76, .7), (1. - smoothstep(-.4, -.05, line)) * smoothstep(.5, .8, fine * .5 + broad * .5) * .3 * side);
 c = mix(c, vec3(.085, .07, .045) * (.7 + fine * .7), mud * .82); ro = mix(ro, .9, mud * .9); tn.xy *= 1. - mud * .8;
 #endif
-gWet = wetness(vWP, up, broad * .6 + fine * .4); float soak = smoothstep(.0, .5, gWet), pool = smoothstep(.45, .8, gWet); c *= mix(1., mix(.5, .8, glaze), soak); ro = mix(mix(ro, ro * .5, soak), .035, pool); tn = normalize(mix(tn, vec3(0., 0., 1.), pool * .95));
+/* A damp film over the floor of hall and showers: no colour of its own, but the windows stand in it. */
+float film = up * inWet(vWP) * smoothstep(.34, .62, n3(vWP * .42 + 60.) * .7 + broad * .3); c *= mix(1., .84, film); ro = mix(ro, max(ro * .42, .1), film * (1. - hole)); tn.xy *= 1. - film * .4;
+gWet = wetness(vWP, up, broad * .6 + fine * .4);
+#ifdef BASIN
+/* Rain water stands in the deep end. */
+gWet = max(gWet, up * (1. - smoothstep(-1.71, -1.55, vWP.y + (broad - .5) * .16 + (fine - .5) * .04)));
+#endif
+float soak = smoothstep(.0, .5, gWet), pool = smoothstep(.45, .7, gWet); c *= mix(1., mix(.5, .72, glaze), soak); c = mix(c, c * vec3(.5, .52, .46), pool); ro = mix(mix(ro, ro * .5, soak), .035, pool); tn = normalize(mix(tn, vec3(0., 0., 1.), pool * .95));
 diffuseColor.rgb *= c; gRough = ro; gAo = ao; gN = tn;`;
 const LAYERED = /* glsl */`
 uniform sampler2D tColor2, tNormal2, tOrm2; uniform vec4 uLayer; uniform vec4 uDado; uniform vec3 uCoat;`;
@@ -84,6 +94,8 @@ export function weathered(material, family, uniforms, defines = {}) {
     s.vertexShader = after(after(s.vertexShader, 'common', 'varying vec3 vWP; varying vec3 vWN;'), 'project_vertex', WORLD);
     let f = after(s.fragmentShader, 'common', COMMON + (tiled ? TILED : 'vec2 gLip = vec2(0.);' + LAYERED)); f = instead(f, 'map_fragment', tiled ? TILED_MAP : LAYERED_MAP); f = instead(f, 'roughnessmap_fragment', 'float roughnessFactor = clamp(gRough, .03, 1.);');
     f = instead(f, 'normal_fragment_maps', `gN.xy *= normalScale; normal = tbn * gN; normal /= max(length(normal), 1e-6);${tiled ? '' : '\nnormal += vec3(-gLip * 9., 0.) * faceDirection; normal /= max(length(normal), 1e-6);'}`);
+    // Standing water counts a little more than its physical 4 percent: the hall is brighter than a screen can show.
+    f = after(f, 'lights_physical_fragment', 'material.specularColor = mix(material.specularColor, vec3(.1), smoothstep(.45, .7, gWet)); material.specularColorBlended = mix(material.specularColorBlended, vec3(.1), smoothstep(.45, .7, gWet));');
     s.fragmentShader = instead(f, 'aomap_fragment', 'reflectedLight.indirectDiffuse *= gAo; reflectedLight.indirectSpecular *= mix(gAo, 1., .3);');
   };
   material.customProgramCacheKey = () => `hallenbad-${family}-${Object.keys(defines).join('-')}`; return material;

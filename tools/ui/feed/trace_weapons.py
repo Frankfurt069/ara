@@ -1,18 +1,18 @@
 """Side views of the finished weapon models as vector paths for the kill feed.
-python -I tools/ui/feed/trace_weapons.py <project>     (the Python with bpy, numpy and Pillow; run it again when a model changes)
-Reads public/models/weapons/<id>.2k.glb or <id>.glb and writes src/ui/feed/traced.js. Weapons without a model keep their drawn view.
+python -I tools/ui/feed/trace_weapons.py <project> <folder of unpack.mjs>     (the Python with bpy, numpy and Pillow; run it again when a model changes)
+First: node tools/ui/feed/unpack.mjs <folder>. Reads <folder>/<id>.glb and writes src/ui/feed/traced.js. Weapons without a model keep their drawn view.
 """
 import sys, os, json
 import bpy, numpy as np
 from PIL import Image, ImageDraw
-root = sys.argv[1]; IDS = ['falk7', 'wespe9', 'brecher12', 'lanze338', 'amboss6', 'dorn45']
+root = sys.argv[1]; IDS = ['falk7', 'wespe9', 'brecher12', 'lanze338', 'amboss6', 'dorn45', 'keiler762', 'natter57', 'marder308', 'hammer44']
 PX = 1500  # pixels per metre while tracing
 
 def triangles(path):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=path); deps = bpy.context.evaluated_depsgraph_get(); out = []
     for o in bpy.context.scene.objects:
         p, hidden = o, False
-        while p: hidden |= p.name.startswith('att_'); p = p.parent
+        while p: hidden |= p.name.startswith(('att_', 'cartridge', 'hand_')); p = p.parent
         if o.type != 'MESH' or hidden: continue
         e = o.evaluated_get(deps); m = e.to_mesh(); m.calc_loop_triangles(); co = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', co); co = co.reshape(-1, 3) @ np.array(o.matrix_world)[:3, :3].T + np.array(o.matrix_world)[:3, 3]
         t = np.empty(len(m.loop_triangles) * 3, int); m.loop_triangles.foreach_get('vertices', t); out.append(co[t.reshape(-1, 3)]); e.to_mesh_clear()
@@ -45,7 +45,7 @@ def simplify(p, tol):
 
 result = {}
 for name in IDS:
-    path = next((f for f in (f'{root}/public/models/weapons/{name}{e}.glb' for e in ('.2k', '')) if os.path.exists(f)), None)
+    path = next((f for f in (f'{sys.argv[2]}/{name}.glb',) if os.path.exists(f)), None)
     if not path: print(name, 'no model yet'); continue
     try: tri = triangles(path)
     except Exception as e: print(name, 'cannot be read:', str(e).strip()[-200:]); continue
@@ -55,7 +55,7 @@ for name in IDS:
     for loop in loops(np.array(im)):
         area = abs(np.sum(loop[:-1, 0] * loop[1:, 1] - loop[1:, 0] * loop[:-1, 1])) / 2
         if area < (0.008 * PX) ** 2: continue  # gaps and specks under 8 mm only make noise at this size
-        pts = np.round(simplify(loop, 0.0012 * PX)[:-1] / PX * 100, 1)
+        pts = np.round(simplify(loop, 0.0018 * PX)[:-1] / PX * 100, 1)
         if len(pts) > 2: d += 'M' + 'L'.join(f'{x:g} {y:g}' for x, y in pts) + 'z'
     w, h = np.round((high - low) * 100, 1).tolist(); result[name] = [w, h, d]; print(name, w, 'x', h, 'cm,', len(d), 'characters')
 with open(f'{root}/src/ui/feed/traced.js', 'w') as f:

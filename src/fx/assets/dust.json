@@ -1,0 +1,14 @@
+{
+ "name": "dust",
+ "kind": "sixway",
+ "cols": 4,
+ "rows": 2,
+ "frames": 8,
+ "variants": 8,
+ "files": {
+  "1k": {
+   "a": "dust.a.1k.webp",
+   "b": "dust.b.1k.webp"
+  }
+ }
+}

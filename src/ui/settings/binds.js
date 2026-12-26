@@ -3,7 +3,7 @@
 export const GROUPS = [
   ['Bewegung', ['forward', 'back', 'left', 'right', 'sprint', 'jump', 'crouch', 'prone', 'leanL', 'leanR']],
   ['Kampf', ['fire', 'ads', 'reload', 'melee', 'weapon1', 'weapon2', 'inspect']],
-  ['Ausrüstung', ['grenade', 'tactical', 'plate', 'interact']],
+  ['Ausrüstung', ['grenade', 'tactical', 'plate', 'light', 'interact']],
   ['Übersicht', ['scoreboard']],
 ];
 const LATER = { plate: ['KeyX'] }, LABELS = { plate: 'Panzerplatte einsetzen' };

@@ -31,6 +31,8 @@ export const fixtures = [
 export const leaks = [
   { x: 2.6, z: -6.2, r: 1.3, from: 8, why: 'roof drain, the reason for the scaffold' }, { x: -0.6, z: -1.9, r: 1.1, from: 8, why: 'same crack, drips into the basin' }, { x: 6.9, z: 0.6, r: 1.8, from: 0, why: 'rain water collects at the deepest point of the basin' },
   { x: 14.6, z: -5, r: 1.2, from: 2.2, why: 'shower pipe' }, { x: 2.7, z: 10, r: 1.4, from: 1.1, why: 'pump seal' }, { x: -15, z: -5.8, r: 0.9, from: 6.6, why: 'window of the stair tower' },
+  { x: -7.4, z: 4.9, r: 1.7, from: 8, why: 'gutter of the south windows runs over' }, { x: 8.9, z: 5, r: 1.6, from: 8, why: 'same gutter' }, { x: -9.9, z: -5, r: 1.6, from: 8, why: 'rain through the glass roof, runs to the floor drain' }, { x: 11.4, z: -4.2, r: 1.5, from: 8, why: 'the same on the other side' },
+  { x: -4.6, z: 2.6, r: 1.5, from: 8, why: 'missing pane above the shallow end' }, { x: 3, z: -1.2, r: 1.7, from: 8, why: 'missing panes above the middle' },
 ];
 // Every pipe has two ends: circulation of the basin water. For the plant corridor.
 export const pipes = ['overflow gutter of the basin > collector pipe under the south deck > pumps', 'pumps > three filters, side by side > heat exchanger', 'heat exchanger > chlorine dosing > inlets in the deep end', 'heat exchanger > hot water > showers'];
