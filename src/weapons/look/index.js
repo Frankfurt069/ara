@@ -50,7 +50,7 @@ export function createLook(ctx, rig) {
     /** Draws the scene once into a small picture of the kind the game uses, so that exactly the shaders needed later are built. Shadow map included. */
     async warm() {
       const { renderer } = ctx; await Promise.race([mapsReady(), new Promise((r) => setTimeout(r, 6000))]); const target = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType }), before = renderer.getRenderTarget(), auto = renderer.shadowMap.autoUpdate, clear = renderer.autoClear; if (renderer.shadowMap.type === THREE.PCFSoftShadowMap) renderer.shadowMap.type = THREE.PCFShadowMap; /* as core/render.js does later */ shadows.refresh(); this.light(0);
-      try { renderer.setRenderTarget(target); const p = renderer.compileAsync(scene, camera); renderer.setRenderTarget(before); await Promise.race([p, new Promise((r) => setTimeout(r, 15000))]); renderer.setRenderTarget(target); renderer.autoClear = true; renderer.shadowMap.autoUpdate = false; renderer.render(scene, camera); }
+      try { renderer.setRenderTarget(target); const p = rig.withAll(() => renderer.compileAsync(scene, camera)); renderer.setRenderTarget(before); await Promise.race([p, new Promise((r) => setTimeout(r, 15000))]); renderer.setRenderTarget(target); renderer.autoClear = true; renderer.shadowMap.autoUpdate = false; rig.withAll(() => renderer.render(scene, camera)); }
       finally { renderer.setRenderTarget(before); renderer.shadowMap.autoUpdate = auto; renderer.autoClear = clear; target.dispose(); }
     },
     dispose() { shadows.dispose(); probes.dispose(); },

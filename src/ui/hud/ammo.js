@@ -1,4 +1,5 @@
 import { drawMagazine } from './cartridges.js';
+import { ATTACHMENTS } from '../../weapons/attachments/catalog.js';
 import { scrub, kick, numberSlot } from './motion.js';
 const MODE = { auto: 'Automatik', semi: 'Einzelfeuer' }, ACTION = { pump: 'Pumpe', bolt: 'Repetierer' };
 const PIN = 'M5 2.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 1.3a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM8.4 2.6H15l4.4 4.2 1.3 8.2-1.7.3-1.2-7.6L14.4 4.6H8.4z';
@@ -21,9 +22,15 @@ export const ammoWidget = () => ({
     };
     this.kits = [item('frag', FRAG, 'grenade'), item('smoke', SMOKE, 'tactical')];
     const other = h('span', { class: 'hud-kit hud-kit--weapon' }, h('span', {}), h('span', { class: 'data hud-kit__key' })); this.other = other; this.setOther = textSlot(other.firstChild);
-    el.append(status, h('div', { class: 'hud-ammo__head' }, mode, name), h('div', { class: 'hud-ammo__count' }, now, rest),
+    // What can be switched on this weapon: the sight in use and the lamp or laser. A phone has no keys: there the finger on the word does it.
+    const chip = (action) => { const text = h('span', {}), key = h('span', { class: 'data hud-kit__key' }), box = h('span', { class: 'hud-kit hud-switch', hidden: true }, text, key); return { box, key, action, set: textSlot(text), off: flagSlot(box, 'is-off'), bump: kick(box, [{ transform: 'translateY(-.3rem)' }, { transform: 'none' }], 220, ui), said: null }; };
+    this.sight = chip('sight'); this.lamp = chip('light'); this.note = h('span', { class: 'hud-switch__note', hidden: true }); this.noteT = 0; const tell = (t) => { this.note.textContent = t; this.note.hidden = false; this.noteT = 2.2; };
+    ui.on('weapon:sight', (e) => (e.sight ? this.sight.bump() : tell('Kein zweites Visier montiert'))); ui.on('weapon:light', (e) => (e.device ? this.lamp.bump() : tell('Keine Lampe montiert')));
+    const switches = h('div', { class: 'hud-ammo__switch' }, this.note, this.sight.box, this.lamp.box);
+    if (ctx.mobile) addEventListener('pointerdown', (e) => { if (ctx.state === 'playing') for (const c of [this.sight, this.lamp]) { if (c.box.hidden) continue; const r = c.box.getBoundingClientRect(); if (e.clientX > r.left - 6 && e.clientX < r.right + 6 && e.clientY > r.top - 10 && e.clientY < r.bottom + 10) ctx.input.tap(c.action); } }, { passive: true });
+    el.append(switches, status, h('div', { class: 'hud-ammo__head' }, mode, name), h('div', { class: 'hud-ammo__count' }, now, rest),
       (this.mag = h('div', { class: 'hud-mag' }, this.empty.svg, cut, load)), h('div', { class: 'hud-ammo__kit' }, other, this.kits.map((k) => k.box)));
-    const label = () => { for (const k of this.kits) k.key.textContent = ui.keys.forAction(k.action); this.relabel = true; }; label(); ui.keys.watch(label);
+    const label = () => { for (const k of [...this.kits, this.sight, this.lamp]) k.key.textContent = ui.keys.forAction(k.action); this.relabel = true; }; label(); ui.keys.watch(label);
     this.setNow = numberSlot(now); this.setRest = numberSlot(rest); this.setName = textSlot(name); this.setMode = textSlot(mode); this.setStatus = textSlot(statusText);
     // The frame moves right while its content moves left by the same amount: the row stays still and is cut from the left.
     const a = scrub(cut, { transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(100%,0,0)' }), b = scrub(inner, { transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-100%,0,0)' });
@@ -53,6 +60,9 @@ export const ammoWidget = () => ({
     const loading = m ? m.action === 'reload' : r.length > 0, low = ammo <= (size <= 8 ? 1 : size * 0.25);
     this.isLoading(loading); this.setLoad(loading ? (m ? m.progress : r.t / r.length) : 0); this.isLow(low); this.isDry(ammo === 0);
     const say = loading ? 'Lädt nach' : ammo + rest === 0 ? 'Keine Munition' : low && rest > 0 ? 'Nachladen' : ''; if (say !== this.said) { this.said = say; this.status.hidden = !say; this.key.hidden = say !== 'Nachladen'; this.setStatus(say); }
+    const g = w.sight, many = (cur.stats?.sights?.length ?? 0) > 1, seen = many ? `${ATTACHMENTS[g.id].name}${ATTACHMENTS[g.id].sight.steps.length > 1 ? `, ${g.mag}×` : ''}` : ''; if (seen !== this.sight.said) { this.sight.said = seen; this.sight.box.hidden = !many; this.sight.set(seen); }
+    const em = w.emitters, dev = em?.device, lit = dev ? `${dev === 'laser' ? 'Laser' : 'Lampe'} ${em.on ? 'an' : 'aus'}` : ''; if (lit !== this.lamp.said) { this.lamp.said = lit; this.lamp.box.hidden = !dev; this.lamp.set(lit); this.lamp.off(!!dev && !em.on); }
+    if (this.noteT > 0 && (this.noteT -= dt) <= 0) this.note.hidden = true;
     const slots = w.slots; let other = null, at = 0; if (slots) for (let i = 0; i < slots.length; i++) if (slots[i] !== cur && slots[i] !== id) { other = slots[i]; at = i; break; }
     if (other !== this.slot || this.relabel) this.showOther(other, at);
     for (let i = 0; i < 2; i++) { const k = this.kits[i], n = w.grenades?.[k.kind]; if (n === k.last) continue; if (k.last != null) k.bump(); k.last = n; k.set(n ?? 0); k.none(!n); k.box.hidden = n === undefined; }

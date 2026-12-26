@@ -2,7 +2,7 @@
 // Actions that a system adds later (input.binds.x ??= [...]) are picked up the next time apply() runs.
 export const GROUPS = [
   ['Bewegung', ['forward', 'back', 'left', 'right', 'sprint', 'jump', 'crouch', 'prone', 'leanL', 'leanR']],
-  ['Kampf', ['fire', 'ads', 'reload', 'melee', 'weapon1', 'weapon2', 'inspect']],
+  ['Kampf', ['fire', 'ads', 'reload', 'melee', 'sight', 'weapon1', 'weapon2', 'inspect']],
   ['Ausrüstung', ['grenade', 'tactical', 'plate', 'light', 'interact']],
   ['Übersicht', ['scoreboard']],
 ];

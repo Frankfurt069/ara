@@ -10,7 +10,7 @@ export const finishOf = (settings, id) => { const f = settings?.loadout?.finish?
 /** Fills gaps and translates old ids in place. Returns settings.loadout. */
 export function repair(settings) {
   const l = (settings.loadout ??= {}), slot = (k) => { if (WEAPONS[l[k]]?.slot !== k) l[k] = DEFAULT_LOADOUT[k === 'primary' ? 0 : 1]; }; slot('primary'); slot('secondary'); const at = {}, fin = {};
-  for (const id in WEAPONS) { at[id] = fit(id, l.attachments?.[id]); fin[id] = finishOf(settings, id); } l.attachments = at; l.finish = fin; return l;
+  for (const id in WEAPONS) { at[id] = fit(id, l.attachments?.[id] ?? WEAPONS[id].start); fin[id] = finishOf(settings, id); } l.attachments = at; l.finish = fin; return l;
 }
 /** [{ id, attachments, finish }] for the two carried weapons. */
 export const carried = (settings) => ['primary', 'secondary'].map((k) => settings.loadout[k]).map((id) => ({ id, attachments: settings.loadout.attachments[id], finish: finishOf(settings, id) }));

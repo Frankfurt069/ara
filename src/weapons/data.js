@@ -11,6 +11,7 @@
 //  fit          which size of a shared attachment fits: optic 'rail' | 'mini', muzzle 's' | 'm' | 'l', side and under 'rail' | 'mini'
 //  irons        'rail' = open sights are the attachment "kimme" on the rail, 'own' = they belong to the weapon model
 //  fitted       attachments on it until the player changes something; soldiers carry the same
+//  start        the same for the player alone, where it differs: shows that sights and lamps can be switched
 import { ATTACHMENTS, KINDS, ALIASES } from './attachments/catalog.js';
 export { ATTACHMENTS, CATEGORIES, KINDS, FINISHES } from './attachments/catalog.js';
 const AXIS = 0.038; // height of every line of sight above the top of the rail
@@ -26,7 +27,7 @@ export const WEAPONS = {
     mag: 30, chamber: 1, reserve: 150, adsTime: 0.24, sprintOut: 0.2, raise: 0.5, lower: 0.28, mobility: 1, cycle: 0,
     spread: { hip: 2.2, ads: 0.05, move: 1.3, air: 3, bloom: 0.22, bloomMax: 1.8, recover: 7 }, recoil: { pitch: 0.42, yaw: 0.14, ads: 0.85, pattern: [[0, 1.2], [0.2, 1], [0.5, 1], [0.2, 0.9], [-0.5, 0.8], [-0.8, 0.7], [0.6, 0.7]] },
     reload: { tactical: 1.95, empty: 2.55, commit: 0.7 }, tracerEvery: 2, flash: 'rifle', view: view(), nodes: nodes(), shape: { barrel: 0.36, body: [0.05, 0.075, 0.34], stock: 0.24, mag: [0.026, 0.17, 0.062], guard: 0.28 },
-    big: 40, fit: RIFLE, irons: 'rail', fitted: ['punkt'],
+    big: 40, fit: RIFLE, irons: 'rail', fitted: ['punkt'], start: ['punkt', 'lampe'],
     attachments: ['kimme', 'punkt', 'ring', 'prisma3', 'stufe6', 'schraeg', 'daempfer', 'bremse', 'kompensator', 'kurz', 'lang', 'griff_senkrecht', 'griff_schraeg', 'zweibein', 'laser', 'lampe', 'gross', 'schnell', 'leicht', 'schwer'] },
   wespe9: { name: 'Wespe 9', class: 'Maschinenpistole', slot: 'primary', mode: 'auto', rpm: 930, damage: 23, head: 1.4, limb: 0.9, pellets: 1, falloff: [[0, 1], [12, 1], [24, 0.74], [45, 0.55]], penetration: 0.1,
     mag: 32, chamber: 1, reserve: 192, adsTime: 0.19, sprintOut: 0.14, raise: 0.4, lower: 0.22, mobility: 1.06, cycle: 0,
@@ -63,7 +64,7 @@ export const WEAPONS = {
     mag: 30, chamber: 1, reserve: 120, adsTime: 0.27, sprintOut: 0.23, raise: 0.55, lower: 0.3, mobility: 0.97, cycle: 0,
     spread: { hip: 2.7, ads: 0.09, move: 1.5, air: 3.4, bloom: 0.3, bloomMax: 2.2, recover: 6 }, recoil: { pitch: 0.64, yaw: 0.24, ads: 0.88, pattern: [[0.1, 1.3], [0.4, 1.1], [0.7, 1], [0.3, 0.9], [-0.4, 0.9], [-0.9, 0.8], [0.5, 0.8]] },
     reload: { tactical: 2.25, empty: 2.95, commit: 0.7 }, tracerEvery: 2, flash: 'rifle', view: view(), nodes: nodes({ rail: 0.12, muzzle: [0, 0.075, -0.58], hand_l: [0, 0.035, -0.3], sock_under: [0, 0.04, -0.36] }), shape: { barrel: 0.4, body: [0.046, 0.08, 0.32], stock: 0.24, mag: [0.027, 0.2, 0.07], guard: 0.24 },
-    big: 40, fit: RIFLE, irons: 'own', fitted: ['kimme'],
+    big: 40, fit: RIFLE, irons: 'own', fitted: ['kimme'], start: ['prisma3', 'schraeg', 'laser'],
     attachments: ['kimme', 'punkt', 'ring', 'prisma3', 'schraeg', 'daempfer', 'bremse', 'kompensator', 'kurz', 'lang', 'griff_senkrecht', 'griff_schraeg', 'zweibein', 'laser', 'lampe', 'gross', 'schnell', 'leicht', 'schwer'] },
   // Fast fire and 40 flat-shooting rounds; needs one hit more than the rifles and takes long to reload.
   natter57: { name: 'Natter 57', class: 'Kompaktwaffe', slot: 'primary', mode: 'auto', rpm: 880, damage: 21, head: 1.5, limb: 0.92, pellets: 1, falloff: [[0, 1], [20, 1], [38, 0.8], [65, 0.62]], penetration: 0.24,
@@ -77,7 +78,7 @@ export const WEAPONS = {
     mag: 20, chamber: 1, reserve: 100, adsTime: 0.29, sprintOut: 0.25, raise: 0.62, lower: 0.34, mobility: 0.94, cycle: 0,
     spread: { hip: 3.8, ads: 0.03, move: 1.9, air: 5, bloom: 0.7, bloomMax: 2.4, recover: 5 }, recoil: { pitch: 1.5, yaw: 0.3, ads: 0.92, pattern: [[0.3, 1], [-0.3, 1], [0.5, 0.95], [-0.2, 0.95]] },
     reload: { tactical: 2.3, empty: 3, commit: 0.7 }, tracerEvery: 2, flash: 'rifle', view: view({ hip: [0.11, -0.16, -0.33] }), nodes: nodes({ muzzle: [0, 0.075, -0.72], hand_l: [0, 0.03, -0.34], butt: [0, 0.04, 0.34], sock_front: [0, 0.1165, -0.5], sock_under: [0, 0.045, -0.4], sock_side: [0.028, 0.075, -0.42] }), shape: { barrel: 0.5, body: [0.05, 0.078, 0.36], stock: 0.28, mag: [0.028, 0.13, 0.08], guard: 0.36 },
-    big: 30, fit: RIFLE, irons: 'rail', fitted: ['prisma3'],
+    big: 30, fit: RIFLE, irons: 'rail', fitted: ['prisma3'], start: ['prisma3', 'schraeg', 'lampe'],
     attachments: ['kimme', 'punkt', 'ring', 'prisma3', 'stufe6', 'fern8', 'schraeg', 'daempfer', 'bremse', 'kompensator', 'kurz', 'lang', 'griff_senkrecht', 'griff_schraeg', 'zweibein', 'laser', 'lampe', 'gross', 'schnell', 'leicht', 'schwer'] },
   // Two hits, slow and loud; six rounds, then the cylinder has to be emptied and filled. No silencer: gas leaves at the cylinder.
   hammer44: { name: 'Hammer 44', class: 'Revolver', slot: 'secondary', mode: 'semi', rpm: 165, damage: 56, head: 1.8, limb: 0.9, pellets: 1, falloff: [[0, 1], [20, 1], [36, 0.74], [60, 0.55]], penetration: 0.2,

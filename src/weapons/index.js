@@ -2,7 +2,7 @@
 //   current { id, name, stats, ammo, reserve }  slots [..]  ammo  reserve  state  grenades { frag, smoke }  spread() radians
 //   setLoadout(['falk7', { id:'dorn45', attachments:['laser'] }])   refit()  attachments and finish from settings.loadout, live   sight  refill()   viewmodelScene  viewmodelCamera  hidden
 //   for the player: busy, mobility, adsFov, zoomSens; this system writes ctx.player.adsAmount
-// Extra events: weapon:melee{weapon,surface}  weapon:sight{weapon,sight,mag}. "weapon" in all events is the id string. weapon:reload also carries { kind, duration }.
+// Extra events: weapon:melee{weapon,surface}  weapon:sight{weapon,sight,mag}, sight null = there is no second one.  weapon:light{weapon,device,on}. "weapon" in all events is the id string. weapon:reload also carries { kind, duration }.
 // Test helpers: ?weapon=falk7&ads=1 and ctx.weapons.debug.freeze({ weapon, ads, action, kind, stage, t }) / .free()
 import { Machine } from './machine.js';
 import { Viewmodel } from './viewmodel.js';
@@ -17,7 +17,7 @@ export async function create(ctx) {
     shot(i) { shooting.shot(i); hooks.on('shot', i); }, empty() { events.emit('weapon:empty', { weapon: machine.current.id }); hooks.on('empty'); },
     phase(phase, kind, duration) { if (phase === 'eject') dump(); events.emit('weapon:reload', { weapon: machine.current.id, phase, kind, duration }); hooks.on('phase', phase, kind); },
     switched() { present(); events.emit('weapon:switch', { weapon: machine.current.id }); }, melee() { hooks.on('melee', shooting.melee()); }, thrown(kind, cooked) { hooks.on('throw', kind, cooked); },
-    phases: (id, kind) => hooks?.phases(id, kind), first: (id, stats) => hooks?.byName.reload?.first?.(id, stats), sight(g) { const e = { weapon: machine.current.id, sight: g.id, mag: g.mag }; events.emit('weapon:sight', e); hooks.on('sight', g); },
+    phases: (id, kind) => hooks?.phases(id, kind), first: (id, stats) => hooks?.byName.reload?.first?.(id, stats), sight(g) { events.emit('weapon:sight', { weapon: machine.current.id, sight: g?.id ?? null, mag: g?.mag ?? 1 }); if (g) hooks.on('sight', g); },
   });
   const rig = new Viewmodel(ctx, (m) => hooks?.on('model', rig, m.id));
   const present = () => { const c = machine.current; rig.pose = c.stats.view; rig.wanted.set(c.id, { equipped: c.stats.equipped, finish: finishOf(settings, c.id) }); rig.show(c.id); hooks?.on('switch', c.id); };
@@ -40,7 +40,7 @@ export async function create(ctx) {
       const playing = ctx.state === 'playing', p = ctx.player; if (!playing && !frozen) { if (wasPlaying && ctx.state !== 'paused') emitters.update(dt, false); wasPlaying = false; return; }
       read(playing && p?.alive !== false && !frozen); if (!wasPlaying) { intent.firePressed = intent.fire = false; wasPlaying = true; }
       env.sprinting = !!p?.sprinting; if (!frozen && p?.alive !== false) machine.tick(dt, intent, env); if (p) { const a = machine.ads; p.adsAmount = a * a * (3 - 2 * a); }
-      move(dt, p); rig.reset(); rig.aim(dt, machine.ads, w.sight); hooks.update(dt); shown.ads = machine.ads; shown.sight = w.sight; rig.model.update(dt, shown); rig.finish(dt); emitters.update(dt, playing);
+      move(dt, p); rig.reset(); rig.aim(dt, machine.ads, w.sight); hooks.update(dt); shown.ads = machine.ads; shown.sight = w.sight; shown.on = emitters.on; rig.model.update(dt, shown); rig.finish(dt); emitters.update(dt, playing);
     },
   };
   // The menu may send ids, objects, or { primary, secondary, attachments:{ id:[..] } }.

@@ -41,16 +41,21 @@ export class Viewmodel {
   async dress(id, equipped, finish = 'werk') { this.wanted.set(id, { equipped, finish }); const m = this.models.get(id); if (m) await Promise.all([m.equip(equipped), m.setFinish(finish)]); await this.load(id); }
   show(id) {
     if (!this.models.has(id)) { const w = this.wanted.get(id), m = this.#take(quickWeapon(this.ctx, id)); m.equip(w?.equipped); if (w?.finish) m.setFinish(w.finish); this.load(id); }
-    if (this.model) this.model.root.visible = false; this.model = this.models.get(id); this.model.root.visible = true; this.def = WEAPONS[id]; this.side = 0;
+    this.model = this.models.get(id); this.only(); this.def = WEAPONS[id]; this.side = 0;
   }
+  /** Exactly one weapon is drawn: the one in the hands. */
+  only() { for (const m of this.models.values()) m.root.visible = m === this.model; }
+  /** Runs fn, which must not wait, with every loaded weapon switched on. Before the next frame only the one in the hands is left, however many calls overlap. */
+  withAll(fn) { for (const m of this.models.values()) m.root.visible = true; try { return fn(); } finally { this.only(); } }
   /** Compiles shaders of all loaded weapons so the first switch does not stutter. */
   async warm() {
-    this.syncLight(1, true); const vis = [...this.models.values()].map((m) => [m, m.root.visible]); for (const [m] of vis) m.root.visible = true; const flash = this.ctx.fx?.engine?.layers.view; if (flash && flash.parent !== this.scene) this.scene.add(flash);
+    this.syncLight(1, true); const flash = this.ctx.fx?.engine?.layers.view; if (flash && flash.parent !== this.scene) this.scene.add(flash);
     const r = this.ctx.renderer, tone = r.toneMapping, plain = this.ctx.safeLevel > 1; // plain start levels draw straight to the canvas, the others into a linear target
-    try { if (plain) { r.toneMapping = THREE.AgXToneMapping; const p = r.compileAsync(this.scene, this.camera); r.toneMapping = tone; for (const [m, v] of vis) m.root.visible = v; await p; } else await this.look.warm(); } catch (e) { console.warn('[weapons] warm', e); } finally { for (const [m, v] of vis) m.root.visible = m === this.model ? true : v; }
+    try { if (plain) await this.withAll(() => { r.toneMapping = THREE.AgXToneMapping; try { return r.compileAsync(this.scene, this.camera); } finally { r.toneMapping = tone; } }); else await this.look.warm(); } catch (e) { console.warn('[weapons] warm', e); }
   }
   /** Start of frame: camera orientation, and layers, parts and hands back to rest. */
   reset() {
+    this.only();
     this.camera.quaternion.copy(this.ctx.camera.quaternion); this.view.quaternion.copy(this.camera.quaternion);
     for (const n of LAYERS) { this.layers[n].position.set(0, 0, 0); this.layers[n].rotation.set(0, 0, 0); this.layers[n].scale.setScalar(1); }
     const v = this.pose ?? this.def.view; this.cant.quaternion.identity(); this.layers.ads.position.set(...v.hip); this.layers.ads.rotation.set(...v.rot); this.fov = v.fov;

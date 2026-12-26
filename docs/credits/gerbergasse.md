@@ -12,10 +12,12 @@ Floor plan, houses, objects and texts are our own work. Textures: Poly Haven (po
 | boards | wood_floor_worn | Dimitrios Savva |
 | planks | weathered_planks | Dario Barresi, Dimitrios Savva |
 | silt | brown_mud_dry | Rob Tuytel |
+| linen, ticking | rough_linen (weave; folds, wrinkles and stripes are our own calculation, `tools/maps/gerbergasse/cloth.py`) | colormass, Rico Cilliers |
+| quarry, walltile | own work, calculated by `tools/maps/gerbergasse/tiles.py` | |
 
 ## Models
 
-Poly Haven (polyhaven.com), all CC0, 1K files, decimated and packed into one atlas in `public/maps/gerbergasse/props/` by `tools/maps/gerbergasse/models.py` and `models.mjs`. The texture sets `linen`, `leather` and `jute` come from rough_linen, brown_leather and hessian_230. Van, carts, vats, wagon, stalls, benches, sacks, hides, posters: own work.
+Poly Haven (polyhaven.com), all CC0, 1K files, decimated and packed into one atlas in `public/maps/gerbergasse/props/` by `tools/maps/gerbergasse/models.py` and `models.mjs`. The texture sets `leather` and `jute` come from brown_leather and hessian_230. Van, carts, vats, wagon, stalls, benches, sacks, hides, posters: own work.
 
 | Asset | Author |
 | --- | --- |
@@ -95,3 +97,4 @@ Poly Haven (polyhaven.com), all CC0, 1K files, decimated and packed into one atl
 | hessian_230 | colormass, Rico Cilliers |
 
 - `public/maps/gerbergasse/foliage.webp` (twig of the linden, ivy): own work, painted by `tools/maps/gerbergasse/foliage.py`, no source picture.
+- `public/maps/gerbergasse/signs.webp`, `signs.2k.ktx2` (names of shops, street plates, lettering of the vans): own words and layout, `tools/maps/gerbergasse/signs.py`, `signs.mjs`; font Young Serif, SIL OFL 1.1.

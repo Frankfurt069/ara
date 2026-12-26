@@ -18,7 +18,7 @@ export class Machine {
     s.reserve = Math.round(s.reserve * (next.reserve / s.stats.reserve)); const cap = next.mag + (s.ammo > 0 ? next.chamber : 0); if (s.ammo > cap) { s.reserve += s.ammo - cap; s.ammo = cap; } s.stats = next; return true;
   }
   /** Next way to aim: magnification step or canted sight. */
-  cycleSight(dir = 1) { const s = this.current.stats; if (s.sights.length < 2) return false; this.out.sight?.(useSight(s, s.sight + dir)); return true; }
+  cycleSight(dir = 1) { const s = this.current.stats; if (s.sights.length < 2) { this.out.sight?.(null); return false; } this.out.sight?.(useSight(s, s.sight + dir)); return true; }
   refill() { for (const s of this.slots) { s.ammo = s.stats.mag; s.reserve = s.stats.reserve; s.fresh = true; } for (const k in GRENADES) this.grenades[k] = GRENADES[k].count; this.reset(); }
   reset() { this.ads = 0; this.sprint = 0; this.cooldown = 0; this.fireBuffer = 0; this.shots = 0; this.sinceShot = 9; this.bloom = 0; this.pending = -1; this.last = this.last ?? 1; this.stage = null; this.draw(); }
   /** Takes the current weapon up. The first time in a life it is made ready as well (kind 'first'); every order of the player ends that part at once. */

@@ -36,6 +36,8 @@ export default (audio, ctx) => {
     if (s === 'mag_out' && e.duration) { LATER.delay = Math.max(0.22, e.duration * 0.14); pouch = step(w, 'pouch', LATER); }
   });
   events.on('weapon:empty', (e) => step(e?.weapon, 'empty'));
+  // Other sight: cloth and stock against the shoulder. Lamp or laser: a small, high switch.
+  const SWITCH = { rate: 1.6, volume: 0.5 }; events.on('weapon:sight', (e) => { if (e?.sight) step(e.weapon, 'ads_in'); }); events.on('weapon:light', (e) => { if (e?.device) step(e.weapon, 'empty', SWITCH); });
   // A new loadout also sends weapon:switch, for the weapon that is already there: only a real change in the match is heard.
   events.on('weapon:switch', (e) => { const w = nameOf(e?.weapon); if (ctx.state === 'playing' && w !== loaded) step(w, 'switch'); loaded = w; });
   events.on('weapon:melee', (e) => { if (!machine()) step(e?.weapon, 'melee'); if (e?.surface) step(e.weapon, e.surface === 'flesh' || e.surface === 'fabric' ? 'melee_hit' : 'melee_hard'); });

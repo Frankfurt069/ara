@@ -7,7 +7,7 @@ const server = await createServer({ plugins: [page], cacheDir: `${fs.realpathSyn
 const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   const pg = await br.newPage({ viewport: { width: 320, height: 180 } }); pg.setDefaultTimeout(240000); pg.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 600)));
-  await pg.goto(`http://127.0.0.1:${server.httpServer.address().port}/sw.html?map=salzwerk&quality=high`); await pg.waitForFunction(() => window.done || window.failed, null, { polling: 300 }); console.log(await pg.evaluate(() => window.failed ?? 'map ready'));
+  await pg.goto(`http://127.0.0.1:${server.httpServer.address().port}/sw.html?map=salzwerk&quality=high&tex=1024&skip=optimise`); await pg.waitForFunction(() => window.done || window.failed, null, { polling: 300 }); console.log(await pg.evaluate(() => window.failed ?? 'map ready'));
   await pg.evaluate(async () => {
     const { RANGE, HIGH, ROW, WIDE } = await import('/src/map/parts/ground/mirror.js'), { renderer, scene, world } = ctx, L = world.layout ?? (await import('/src/map/layout.js')).layout, list = L.ground.puddles, n = list.length; world.update(0.016, 1); renderer.toneMapping = THREE.NoToneMapping; renderer.autoClear = true;
     const cube = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType }), cam = new THREE.CubeCamera(0.03, 600, cube); scene.add(cam); const flat = new THREE.WebGLRenderTarget(WIDE, ROW);

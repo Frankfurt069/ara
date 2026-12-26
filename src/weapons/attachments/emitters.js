@@ -1,6 +1,7 @@
 // Light of the side rail devices on the weapon in hand: `laser` (dot on the surface that is hit, thin beam) and `lampe` (real light cone in the level).
 // Everything exists from the start and is only switched, so no shader changes while playing. The spot light is left out on phones and in the plain
-// start levels; there a soft bright disc on the lit surface stands in for it. Key: action "light" (L) switches the device on and off.
+// start levels; there a soft bright disc on the lit surface stands in for it. Action "light" (N) switches the device of this weapon on and off; every weapon remembers it.
+// Event: weapon:light{ weapon, device: 'laser' | 'lampe' | null, on }; device null = nothing is mounted.
 import * as THREE from 'three';
 const RED = new THREE.Color(1, 0.012, 0.012), WARM = new THREE.Color(1, 0.93, 0.8), REACH = 60, LAMP = { power: 850, angle: 0.31, penumbra: 0.55, reach: 42 };
 /** Round spot that fades to its edge; brightness sits in the vertices, no picture needed. */
@@ -19,12 +20,14 @@ export function createEmitters(ctx, w) {
   s.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); s.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); const beam = add(s, glow(), 'fx-laser-beam'); beam.material.name = 'laser beam';
   const real = !ctx.mobile && (ctx.safeLevel ?? 0) < 2, light = real ? new THREE.SpotLight(0xfff0d8, 0, LAMP.reach, LAMP.angle, LAMP.penumbra, 2) : null; if (light) { light.name = 'fx-lamp'; light.castShadow = false; scene.add(light, light.target); }
   const pool = real ? null : add(spot([[0, 0.32], [0.45, 0.26], [0.75, 0.1], [1, 0]], WARM), glow({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'fx-lamp-pool'); if (pool) pool.material.name = 'lamp pool';
-  const from = new THREE.Vector3(), dir = new THREE.Vector3(), eye = new THREE.Vector3(), end = new THREE.Vector3(), n = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), q = new THREE.Quaternion(), l = {}; let on = true, level = 0;
+  const from = new THREE.Vector3(), dir = new THREE.Vector3(), eye = new THREE.Vector3(), end = new THREE.Vector3(), n = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), q = new THREE.Quaternion(), l = {}, dark = new Set(); let level = 0;
+  const deviceOf = (m) => (m?.equipped.includes('laser') ? 'laser' : m?.equipped.includes('lampe') ? 'lampe' : null);
   const off = () => { dot.visible = beam.visible = false; if (pool) pool.visible = false; if (light) light.intensity = 0; };
   return {
-    get on() { return on; }, set on(v) { on = !!v; }, dot, beam, light,
+    get device() { return deviceOf(w.rig.model); }, get on() { return !dark.has(w.current.id); }, set on(v) { if (v) dark.delete(w.current.id); else dark.add(w.current.id); }, dot,
+    toggle() { const device = this.device; if (device) this.on = !this.on; ctx.events.emit('weapon:light', { weapon: w.current.id, device, on: this.on }); }, beam, light,
     update(dt, playing) {
-      const rig = w.rig, m = rig.model; if (playing && ctx.input?.pressed?.('light')) on = !on; const a = m?.equipped.includes('laser') ? 'laser' : m?.equipped.includes('lampe') ? 'lampe' : null, node = a && m.mounted.get(a)?.by.beam;
+      const rig = w.rig, m = rig.model; if (playing && ctx.input?.pressed?.('light')) this.toggle(); const a = deviceOf(m), on = this.on, node = a && m.mounted.get(a)?.by.beam;
       if (!node || w.hidden || !on) { level = 0; off(); return; } level += (1 - level) * (1 - Math.exp(-22 * dt));
       // Shots go along the view, so the device is zeroed on it. Sway, recoil and the movements of reloading carry it away with the weapon.
       camera.getWorldPosition(eye); q.identity(); for (const k of ['sway', 'recoil', 'action']) q.multiply(rig.layers[k].quaternion); dir.set(0, 0, -1).applyQuaternion(q).applyQuaternion(camera.quaternion); node.updateWorldMatrix(true, false); rig.toWorld(node, from);

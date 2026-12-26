@@ -7,7 +7,7 @@
 // Settings: sensitivity, adsSensitivity, invertY, fov, cameraShake (0 also switches the bob off), optional viewBob 0..1 to set the bob on its own.
 // Also written here: p.bob, so that p.bob * 1.6 is a multiple of PI at every footfall (the weapon bobs in step with the sound), and
 // p.view, read only: { phase, foot -1 left / +1 right, drop (metres), shake 0..1, lean -1..1, sprint 0..1 }.
-// Actions leanL / leanR (no key by default) peek sideways by up to CAMERA.lean.reach.
+// Actions leanL / leanR (Q and E) peek sideways by up to CAMERA.lean.reach.
 import { Vector3, MathUtils } from 'three';
 const { damp, clamp, lerp, degToRad, radToDeg } = MathUtils, ASPECT = 16 / 9, BOB_UNIT = 1.6;
 
@@ -26,7 +26,7 @@ export const CAMERA = Object.freeze({
   // tilt per m/s sideways, per m/s of speed change, and when turning in a sprint (per m/s2 of cornering)
   tilt: { side: 0.0025, start: 0.0014, nod: 0.0016, corner: 0.001, cornerMax: 0.02, ads: 0.35 },
   land: { dip: 0.25, dipMin: 0.012, nod: 0.052, roll: 0.012, hard: 13, curve: 1.4, shakeFrom: 8.5, air: 0.0034 },
-  lean: { reach: 0.34, drop: 0.045, roll: 0.17, speed: 17, margin: 0.2 },
+  lean: { reach: 0.46, drop: 0.05, roll: 0.24, speed: 15, margin: 0.2 },
   // gain: radians of view per rad/s given to addRecoil (0.045 = what the first version did). hold: decay per second while shots keep coming,
   // back: decay afterwards, wait: seconds after a shot before the view starts to come back.
   recoil: { gain: 0.045, hold: 1.7, back: 9.5, wait: 0.1, ease: 0.12, max: 0.35, roll: 0.0075, shove: 0.009, punch: 0.02 },
