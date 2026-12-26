@@ -9,12 +9,12 @@ import { EffectComposer } from 'postprocessing';
 export const SLOTS = ['scene', 'ao', 'viewmodel', 'bloom', 'grade', 'aa', 'sharpen', 'overlay'];
 const BEFORE_FOREIGN = 2;
 export class Pipeline {
-  constructor(renderer) { this.renderer = renderer; this.slots = new Map(SLOTS.map((s) => [s, []])); this.composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType }); this.size = new THREE.Vector2(); }
+  constructor(renderer) { this.renderer = renderer; this.slots = new Map(SLOTS.map((s) => [s, []])); this.composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType }); this.size = new THREE.Vector2(); this.drawn = 0; this.calm = false; }
   get(slot) { return this.slots.get(slot); }
   set(slot, passes) {
     if (!this.slots.has(slot)) throw new Error('unknown slot ' + slot); const next = [passes ?? []].flat(), c = this.composer;
     for (const p of this.slots.get(slot)) if (!next.includes(p)) { c.removePass(p); p.dispose(); } else c.removePass(p);
-    this.slots.set(slot, []); let at = this.#indexFor(SLOTS.indexOf(slot)); for (const p of next) c.addPass(p, at++); this.slots.set(slot, next); this.sync();
+    this.slots.set(slot, []); let at = this.#indexFor(SLOTS.indexOf(slot)); for (const p of next) c.addPass(p, at++); this.slots.set(slot, next); if (slot === 'aa') this.calm = false; this.sync();
   }
   enable(slot, on) { for (const p of this.slots.get(slot)) p.enabled = on; this.sync(); }
   // Early slots are placed behind their predecessor, later ones in front of their successor; foreign passes stay between them.
@@ -30,5 +30,6 @@ export class Pipeline {
     this.renderer.getSize(this.size); const c = this.composer; c.setSize(this.size.x, this.size.y, false); this.multisample?.fit();
     for (const t of [c.inputBuffer, c.outputBuffer, c.depthRenderTarget]) if (t?.depthTexture) { t.depthTexture.image.width = t.width; t.depthTexture.image.height = t.height; }
   }
-  render(dt) { this.sync(); this.composer.render(dt); }
+  /** With four real samples the smoothing by eye (SMAA) is left out: it changes its mind about thin lines from frame to frame, which is a flicker of its own. The first pictures still use it, so that it is compiled if it is needed later. */
+  render(dt) { const calm = this.multisample?.samples > 2 && ++this.drawn > 3; if (calm !== this.calm) { this.calm = calm; this.enable('aa', !calm); } this.sync(); this.composer.render(dt); }
 }

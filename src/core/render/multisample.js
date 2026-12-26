@@ -21,7 +21,12 @@ export class Multisample {
     const want = this.forced ?? Math.min(this.most, this.ctx.tier?.samples ?? 0), fits = want > 2 && this.forced === null && pixels * BYTES * want > LIMIT ? 2 : want; return fits && this.#works(fits) ? fits : 0;
   }
   /** After every change of size or tier. */
-  fit() { const b = this.composer.inputBuffer, n = this.#wanted(); if (b.samples === n) return; b.samples = n; b.dispose(); }
+  fit() { const b = this.composer.inputBuffer, n = this.#wanted(); if (n > 2) this.#leaves(); if (b.samples === n) return; b.samples = n; b.dispose(); }
+  // Pictures with holes (leaves, grass, fences) use the samples as well: their edge covers a part of a pixel instead of all or nothing. The part must not end
+  // up in the alpha of the picture, therefore the blending that leaves it alone. Without samples such a material looks as before.
+  #leaves() {
+    this.ctx.world?.root?.traverse((o) => { for (const m of o.isMesh ? [o.material].flat() : []) if (m?.alphaTest > 0 && !m.transparent && m.blending === THREE.NormalBlending && !m.isShaderMaterial) Object.assign(m, { alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, needsUpdate: true }); });
+  }
   // One small trial per number of samples, with the same formats as the real buffer: allocated completely, and colour and depth can be resolved.
   #works(n) {
     if (this.tried.has(n)) return this.tried.get(n); const r = this.renderer, gl = r.getContext(), like = this.composer.inputBuffer; let ok = false, t = null;

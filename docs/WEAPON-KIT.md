@@ -84,6 +84,10 @@ Materials: `anodised anodised_grey anodised_bronze phosphate nitride blued steel
 - Several files with one texture set: `m.file('parts/lang')`, then nodes and pieces for that file. Barrels, magazines and stocks made by another agent: `Model('falk7', set='parts', size=2048, work=...)` and announce the set in `sets`. Files without pieces are not written, so the main gun stays untouched.
 - `.tp.glb`: thinned to the budget by itself, same UVs. Check it; `glb --tp 4000` changes the limit.
 
+## Few triangles
+
+First-person guns should stay below 32,000 triangles. `from leanparts import *` after `from kit import *` (economical bevel, pin, screw, qd, rail) and `lean(m)` after the step `glb`, as in `tools/weapons/falk7/falk7.py`. `lean.mjs` simplifies every loose part with the same error; factors keep round parts near the eye finer: `lean(m, std_muzzle_mesh=.2)`.
+
 ## See it in three.js
 
 `tools/test/heavy.sh node tools/weapons/kit/view.mjs <folder with the glb and tex/> <file.glb> <outDir> --views hero,fp --res 4k --finish sand` draws the packed files with the plain material of the game, before anything is announced. `swatches.py` shows every material and relief pattern side by side, `partsheet.py` every ready part. `turn:12` renders a turntable (sheet and animated WebP).

@@ -1,5 +1,5 @@
 import './core/safeNormals.js';
-import './core/steadyShadows.js';
+import './core/steady.js';
 import * as THREE from 'three';
 import { Events } from './core/events.js';
 import { Input } from './core/input.js';

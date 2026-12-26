@@ -11,7 +11,7 @@ const OWN = {
   rifle: { heat: 0.05, parts: [[STAR, 0.50, 0.015, 1], [BALL, 0.15, 0.10, 0.6]] },
   keiler762: { heat: 0.06, parts: [[STAR, 0.52, 0.015, 1], [BALL, 0.19, 0.10, 0.7]] },
   marder308: { heat: 0.07, parts: [[JETS, 0.44, 0.0, 0.8], [STAR, 0.36, 0.02, 0.9], [BALL, 0.16, 0.12, 0.6]] },
-  smg: { heat: 0.035, parts: [[BALL, 0.21, 0.01, 0.85], [STAR, 0.24, 0.02, 0.8]] },
+  smg: { heat: 0.035, parts: [[BALL, 0.25, 0.01, 0.9], [STAR, 0.33, 0.02, 0.85]] },
   natter57: { heat: 0.03, parts: [[STAR, 0.36, 0.01, 0.9], [BALL, 0.22, 0.02, 0.8]] },
   pistol: { heat: 0.03, parts: [[BALL, 0.21, 0.01, 0.9], [STAR, 0.17, 0.03, 0.6]] },
   hammer44: { heat: 0.05, parts: [[BALL, 0.27, 0.01, 0.9], [STAR, 0.30, 0.05, 0.8], [JETS, 0.15, -0.15, 0.6]] },

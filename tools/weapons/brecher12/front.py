@@ -3,9 +3,12 @@ from kit import *
 from shapes import *
 from dims import *
 PH = dict(mat='phosphate'); A = (0, 0, B)
+def cut_ring(o, y):
+    """A ring of edges at y, so that split() can part the tube there."""
+    import bmesh; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, y, 0), plane_no=(0, 1, 0)); bm.to_mesh(o.data); bm.free(); return o
 def barrel(m):
     N = 'std_barrel'; o = lathe([(197, 9.6), (197, 13.2), (212.3, 13.2), (212.3, 14.9), (213, 15.4), (219.6, 15.4), (220.4, 14.6), (220.4, 13.4), (252, 13.2), (300, 12.0), (350, 11.2), (430, 11.0), (570, 11.0), (654, 11.0), (655.5, 12.5), (667.2, 12.5), (668, 11.8), (668, 9.6)], 72, A, closed=True, r=[0, 0, 0, .2, .3, .3, .3, .4, 0, 0, 0, 0, 0, .5, .5, .4, .2, 0], rn=1)
-    o, mid = split(o, lambda c, n: 252 < c.y < 570); m.add(N, o, wear=1.4, brush='ry', dens=1.05, label='barrel', **BLUE); m.add(N, mid, wear=1.2, brush='ry', dens=.5, label='barrel_covered', **BLUE)
+    o = cut_ring(o, 480); o, mid = split(o, lambda c, n: 252 < c.y < 480); m.add(N, o, wear=1.4, brush='ry', dens=1.05, label='barrel', **BLUE); m.add(N, mid, wear=1.0, brush='ry', dens=.5, label='barrel_covered', mat='blued', color=(.022, .024, .029), rough=.10)          # stays under the shield, also when `lang` stretches it; the node is baked alone, so its shade is painted
     th, end = split(thread(666.6, 683.4, 11.4, 1.6, n=30, at=A), lambda c, n: abs(n.y) > .95 and math.hypot(c.x, c.z - B) < 8); bpy_del(end); m.add(N, th, 'steel', wear=0.9, dens=1.1, tp=False, label='thread'); m.add(N, join([lathe([(329, 9.18), (329, 9.4), (640.5, 9.4), (640.5, 9.23), (674, 9.23), (674, 9.18)], 64, A, closed=True), cyl(328, 330, 9.4, 'y', A, 48)]), 'rubber', color=(.003, .003, .0032), rough=.1, wear=0, dirt=0, dens=.3, tp=False, keep=True, label='bore')
     m.add(N, lathe([(640, 9.25), (685.0, 9.25), (686.2, 10.2), (686.2, 10.3), (685.4, 10.9), (682.6, 10.9), (682.6, 9.8), (640, 9.8)], 64, A, closed=True, r=[0, .4, 0, 0, .3, 0, 0, 0], rn=2), 'steel', brush='ry', wear=1, dens=.8, label='crown')
 def muzzle(m):

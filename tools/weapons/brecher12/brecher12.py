@@ -8,7 +8,7 @@ import receiver, front, furniture
 def build(m):
     n = m.node; n('body'); n('bolt', (0, 150, B), 'body'); n('trigger', (0, 62, 25), 'body'); n('pump', (0, 402, T), 'body'); n('safety', (0, 4, 90), 'body', moves=True); n('catch', (-10.5, 112, 27), 'body', moves=True); n('lifter', (0, 106, 40), 'body', moves=True)
     n('magazine', (0, JOINT, T), 'body'); n('std_magazine', (0, JOINT, T), 'magazine'); n('sight', (0, 38, TOP), 'body', moves=False); n('std_optic', (0, 38, TOP), 'sight', moves=False)
-    n('std_barrel', (0, SEAT, B), 'body', moves=False); n('std_muzzle', (0, SHOULDER, B), 'body', moves=False); n('std_stock', (0, STOCK, 62), 'body', moves=False)
+    n('std_barrel', (0, SEAT, B), 'body', moves=True); n('std_muzzle', (0, SHOULDER, B), 'body', moves=False); n('std_stock', (0, STOCK, 62), 'body', moves=False)
     receiver.body(m); receiver.lower(m); receiver.action(m); receiver.carrier(m); receiver.rear_sight(m)
     front.barrel(m); front.shield(m); front.tube_(m); front.yoke(m); front.pump(m); front.muzzle(m); furniture.grip_(m); furniture.stock(m); front.big_tube(m)
     s = m.sock; s('sock_optic', (0, SLOT + 7 * 10.01, TOP), 'body'); s('sock_rear', (0, SLOT + 10.01, TOP), 'body'); s('sock_front', (0, SLOT + 16 * 10.01, TOP), 'body'); s('sock_canted', (0, SLOT + 15 * 10.01, TOP), 'body')

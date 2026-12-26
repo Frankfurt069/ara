@@ -11,3 +11,6 @@ Build: `tools/weapons/kit/run.sh tools/weapons/falk7/falk7.py [mesh uv bake pain
 - **Travel** (mm): bolt 88 back, charging handle 80 back, trigger 8 to 10 degrees, selector turns about X (rest: automatic, lever pointing to the muzzle; 90 degrees up is single, 180 back is safe), bolt catch pivot on its pin along Y, release 2 to the left, dust cover rests open and closes by turning 170 degrees about its rod (Y axis in the script, Z in the game).
 - The soldiers' file joins barrel and stock with the body (`light` in `falk7.py`).
 - `split()` in `dims.py` gives inside walls their own low texel density. Always look at the px per mm that `uv` prints.
+- **Few triangles** (at most 32,000 for the first-person file): `tools/weapons/leanparts.py` replaces the kit's bevel, pin, screw, socket and rail; the step `glb` then runs `tools/weapons/lean.mjs`, which spreads the same small error over the whole gun. Textures are baked from the fine shape and stay the same.
+- Build in a folder of your own with `OUT_DIR=<folder>` set for all steps, look at it, then move model and textures into `public/` together. A model with the textures of another build looks torn.
+- Under the flash hider the barrel is a plain cylinder with thread ribs in the normal map. Magazine numbers count what is left: 10 at the top, 30 at the bottom.

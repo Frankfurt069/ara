@@ -41,7 +41,7 @@ def receiver(m):
     # spot welds: shallow craters in rows
     pts = [(-90, 57.6), (-78, 57.6), (-66, 57.6)] + [(131, z) for z in (64, 74, 84)]
     o = cut(o, join([orient(lathe([(-0.35, 0), (-0.3, 1.3), (0.1, 2.1), (4, 2.6), (4, 0)], 12, axis='z'), (s * (17.75 if z < 60 else 18.4), y, z), (s, 0, 0)) for s in (-1, 1) for y, z in pts]))
-    o, i = part(o, facing_in(0, Z + 1, 14.8)); m.add('body', i, 'phosphate', dens=0.45, wear=0.4, tp=False, label='receiver_inside'); o, i = part(o, lambda c, n: (n.z < -.9 and c.z < 54) or c.y < -95.4 or c.y > 133.8 or (n.z > .97 and abs(c.x) < 7.6 and c.y > -60)); m.add('body', i, 'phosphate', dens=0.25, tp=False, label='receiver_covered'); r = m.add('body', o, wear=1.0, dens=1.2, dirt=0.7, label='receiver', **STEEL); m.rec = r
+    o, i = part(o, facing_in(0, Z + 1, 14.8)); m.add('body', i, 'phosphate', dens=0.45, wear=0.4, tp=False, label='receiver_inside'); o, i = part(o, lambda c, n: (n.z < -.9 and c.z < 54) or c.y < -95.4 or c.y > 133.8 or (n.z > .97 and abs(c.x) < 7.6 and c.y > -60)); m.add('body', i, 'phosphate', dens=0.25, tp=False, label='receiver_covered'); o, i = part(o, lambda c, n: 14 < abs(c.x) < 17.9 and 61.9 < c.z < 75.6 and c.y < 66.1); m.add('body', i, wear=0.5, dens=0.8, dirt=0.1, label='receiver_track', **STEEL); r = m.add('body', o, wear=1.0, dens=1.2, dirt=0.7, label='receiver', **STEEL); m.rec = r
     m.add('body', rail(-19, 131.4, TOP, -10.06, 6), 'phosphate', wear=1.35, dens=1.25, label='rail')
     for y in (-10.06, 60.01, 120.07): m.add('body', screw((0, y, 107.0), (0, 0, 1), 2.5, 1.2, 'torx', 'flat'), 'steel_dark', dens=1.3, wear=1.2, tp=False, twin='railscrew')
     # weld seams of the rail and of the magazine well
@@ -96,7 +96,7 @@ def lower(m):
         lv = orient(lathe([(-0.5, 0), (-0.5, 6.4), (2.4, 6.4), (3.4, 5.6), (3.4, 3.2), (2.9, 2.6), (2.9, 0)], 30, axis='z'), (0, 0, 0), (0, 0, 1)); arm = prism(rnd([(2, -4.2), (15.6, -3.0), (17.6, -1), (17.6, 1.4), (15.8, 3.2), (2, 4.2)], [1, 2, 1.6, 1.6, 2, 1]), 'z', 0.7, 3.0); th = bevel(prism(rnd([(8.6, -3.3), (16.8, -2.7), (16.8, 2.7), (8.6, 3.5)], 1.3), 'z', 1.6, 5.4), 0.6, 2); th = cut(th, join([box((10.4 + i * 1.75, 0, 5.6), (0.75, 12, 1.2)) for i in range(4)])); lv = join([lv, bevel(arm, 0.4, 2), th])
         M4 = Matrix(((0, 0, s, s * 15.6), (1, 0, 0, 2), (0, 1, 0, 42), (0, 0, 0, 1))); lv = move(lv, Matrix.Translation((0, 2, 42)) @ rot('X', -32) @ Matrix.Translation((0, -2, -42)) @ M4)
         if s < 0: lv.data.flip_normals()
-        m.add('safety', lv, 'phosphate', wear=1.0, dens=1.35, label='selector')
+        m.add('safety', lv, 'phosphate', wear=.55, dens=1.35, label='selector')
         for sym, a, c in (('safe', 31, (.72, .70, .64)), ('one', 0, (.60, .035, .015)), ('auto', -32, (.60, .035, .015))): q = math.radians(a); m.mark(marks.symbol(sym, 4.2), (s * 15.7, 2 + 22.6 * math.cos(q), 42 + 19.5 * math.sin(q) - (2.4 if a > 0 else 0)), (s, 0, 0), depth=0.18, color=c, on=p)
     m.mark(marks.text('ARA', 3.4, 0.12), (-15.7, -44, 41), (-1, 0, 0), kind='emboss', depth=0.25, on=p)
 def lathe_x(s, x, y, z, ring): return orient(lathe([(-0.6, ring[-1][1])] + [(-0.6, ring[0][1])] + ring, 24, axis='z', closed=True), (s * x, y, z), (s, 0, 0))
@@ -109,7 +109,7 @@ def endcap(m):
     Q = [(s * 21.6, -110.6, 91.6) for s in (-1, 1)]; o = cut(bevel(o, 0.8, 3), join([orient(cyl(-10, 5, 5.6, 'z', n=48), q, (q[0], 0, 10.4)) for q in Q]), join([prism(rect(-110.5 + i * 4, 104.2, 1.8, 2.6, 0.5), 'x', -6, 6) for i in range(-2, 3)])); o, i = part(o, lambda c, n: n.y > .9 and c.y > -101); m.add('body', i, 'coat', color=(.016, .0175, .018), dens=0.2, tp=False, label='cap_front'); c = m.add('body', o, 'coat', color=(.016, .0175, .018), wear=1.25, dens=1.25, label='endcap')
     m.add('body', lathe([(-124.4, 0), (-124.4, 4.2), (-124.9, 4.8), (-124.9, 7.6), (-124.2, 8.6), (-119, 8.6)], 36, (0, 0, 76)), 'phosphate', brush='ry', wear=1.2, dens=1.2, label='buffer'); m.add('body', nut((0, -124.2, 76), (0, -1, 0), 3.7, 1.6), 'steel_dark', dens=1.3, wear=1.2, tp=False)
     for z in (91.6, 61): m.add('body', screw((0, -120.6, z), (0, -1, 0), 2.9, 1.5, 'torx', 'button'), 'steel_dark', dens=1.4, wear=1.0, twin='capscrew')
-    m.mark(marks.crystal(5), (-8.8, -120.6, 91.5), (0, -1, 0), depth=0.15, on=c); m.mark(marks.text('W9', 3), (8.6, -120.6, 91.5), (0, -1, 0), depth=0.15, on=c)
+    m.mark(marks.crystal(5), (-8.8, -120.6, 91.5), (0, -1, 0), depth=0.15, on=c); m.mark(marks.text('W9', 2.6), (7.6, -120.6, 91.5), (0, -1, 0), depth=0.15, on=c)
     for q in Q: m.add('body', qd(q, (q[0], 0, 10.4), 6.4, 4.7, 9.5), 'coat', color=(.012, .0125, .013), dirt=0, wear=1.0, dens=1.0, label='qd')
     # latch that frees the stock
     l = prism(rnd([(-121, 52), (-97, 52), (-97, 47.5), (-103, 45.4), (-116, 42.8), (-121, 44.4)], [1, 1, 1.5, 4, 3, 1.6]), 'x', -9.5, 9.5); l = cut(l, join([prism(circle(-119 + i * 3.1, 42.2 + i * .52, 0.85, 14), 'x', -12, 12) for i in range(5)])); m.add('body', bevel(l, 0.6, 2, 45), 'phosphate', wear=1.4, label='latch')
@@ -133,7 +133,7 @@ def tube_(m):
     st = orient(lathe([(4, 0), (4, 2.9), (13.4, 2.9), (14.2, 4.9), (15.4, 5.7), (16.6, 5.7), (17.4, 5.0)] + [(18.4 + i * 2.3 + k, q) for i in range(6) for k, q in ((0, 5.0), (0.45, 5.75), (1.45, 5.75), (1.9, 5.0))] + [(32.6, 5.2), (34.2, 6.2), (36, 6.1), (37.4, 4.8), (37.9, 0)], 24, axis='z'), at, d); m.add(N, st, 'phosphate', wear=1.5, dens=1.35, label='handle', brush=None)
 def handguard(m):
     half = [(0, 84), (11.6, 84), (18.6, 77), (19.5, 73.6), (19.5, 61), (17.6, 56.2), (12, 50.6), (0, 50.6)]; out = outline(half, [0, 3, 2.5, 3, 3, 3, 4, 0], 4); g = shell(out, 2.7, 134.8, 257, 0)
-    side = join([move(turn(slot_cutters(3, 36.5, 6.6, 29), 'Y', s * 90), (s * 19, 194.5, 67.6)) for s in (-1, 1)]); under = move(turn(slot_cutters(3, 36.5, 6.6, 29), 'Y', 180), (0, 194.5, 51)); vents = join([move(turn(vent_cutters([146 + i * 14.2 for i in range(8)], 8.4, 3.8, 'x', 1.88, 3, 0, 8), 'Y', -s * 45), (s * 15.1, 0, 80.5)) for s in (-1, 1)])
+    side = join([move(turn(slot_cutters(3, 36.5, 6.6, 29), 'Y', s * 90), (s * 19, 194.5, 67.6)) for s in (-1, 1)]); under = move(turn(slot_cutters(3, 36.5, 6.6, 29), 'Y', 180), (0, 194.5, 51)); vents = join([move(turn(vent_cutters([146 + i * 14.2 for i in range(8)], 8.6, 3.8, 'x', 1.88, 0, 0, 8), 'Y', -s * 45), (s * 15.1, 0, 80.5)) for s in (-1, 1)])
     g = cut(g, side, under, vents); bevel(g, 0.5, 2, 40); g = cut(g, join([prism(rect(0, y, 20, 1.6, 0), 'z', 40, 51.3) for y in (142, 146, 150, 242, 246, 250)])); g, i = part(g, lambda c, n: facing_in(0, 68, 24)(c, n) and 136 < c.y < 256); m.add('body', i, 'anodised', dens=0.35, wear=0.3, tp=False, label='handguard_inside'); h = m.add('body', g, 'anodised', wear=1.15, dens=1.1, label='handguard')
     # lip that keeps the hand off the muzzle
     m.add('body', bevel(prism(rnd([(253, 54), (258.5, 54), (258.5, 43.5), (255.5, 43), (252, 49.6)], [0, 0, 1.6, 1.6, 4]), 'x', -11, 11), 0.7, 3), 'anodised', wear=1.4, label='handstop')
@@ -194,6 +194,6 @@ class Wespe(Model):
         def write(path, j, name, d, T, tp=False):
             if tp: j = dict(j, pieces=[dict(p, node='body' if p['node'] in ('std_barrel', 'std_muzzle', 'std_stock', 'std_optic', 'sight') else p['node']) for p in j['pieces']])
             return old(path, j, name, d, T, tp)
-        glb.write = write; full = glb.run; glb.run = lambda m, o: (full(m, o), lean(m, std_barrel_mesh=.5, std_muzzle_mesh=.2, sight_mesh=.55, std_optic_mesh=.5, std_magazine_mesh=.75, bolt_mesh=1.3)); super().run(build, argv)
+        glb.write = write; full = glb.run; glb.run = lambda m, o: (full(m, o), lean(m, std_barrel_mesh=.5, std_muzzle_mesh=.14, sight_mesh=.55, std_optic_mesh=.5, std_magazine_mesh=.75, bolt_mesh=1.3, **{'y128-264': .3})); super().run(build, argv)
 M = Wespe('wespe9', out=os.environ.get('OUT_DIR'))        # OUT_DIR: work in another folder, then move model and textures in place together
 if __name__ == '__main__': M.run(build)
