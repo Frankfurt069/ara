@@ -2,7 +2,7 @@
 import sys; sys.path.insert(0, '/home/user/ara/tools/attachments')
 from common import *
 def build(m):
-    m.node('tube', moves=True); T = 'tube'; ocular(m, -107, 19.5, 22.4, 90)
+    m.node('tube', moves=True); T = 'tube'; ocular(m, -107, 21, 23.4, 84)
     ft = foot(m, T, -36, 34, 9.0, w=14.2, lever=True, bolts=(-18, 22), sfx='s')
     # bridge that carries both rings, open in the middle
     side = rnd([(-34, 8), (-34, 13.5), (-28, 17), (56, 17), (66, 21), (71, 21), (71, 15), (58, 11.5), (34, 8)], [0, 3, 3, 6, 2, 1.5, 2, 6, 0]); b = prism(side, 'x', -10.4, 10.4); b = cut(b, prism(rnd([(-6.4, -12), (-6.4, 40), (6.4, 40), (6.4, -12)], 4), 'z', 9.6, 30)) if False else b; b = cut(b, join([prism(slant(-6 + i * 17, 13.4, 9.5, 4.4, 3, 1.4), 'x', s * 8.6, s * 14) for s in (-1, 1) for i in range(3)])); br = m.add(T, bevel(b, 0.6, 1, warn=False), 'anodised', wear=1.15, label='bridge')

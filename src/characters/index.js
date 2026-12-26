@@ -3,19 +3,19 @@ import { loadHooks } from './hooks.js';
 import { createMaterials } from './materials.js';
 import { createLibrary } from './library.js';
 import { Character } from './character.js';
-import { VARIANTS, variant } from './variants.js';
+import { VARIANTS, KINDS, choose } from './variants.js';
 import { preload } from './weaponProp.js';
 const ATTACH = ['gear', 'locomotion', 'aim', 'lod'];
 
 export async function create(ctx) {
-  const hooks = {}, sys = { ctx, hooks, active: [], pool: new Map(), variants: Object.keys(VARIANTS) };
+  const hooks = {}, sys = { ctx, hooks, active: [], pool: new Map(), variants: KINDS };
   const materials = (sys.materials = createMaterials({ ctx, hooks })), library = (sys.library = createLibrary({ ctx, materials }));
   Object.assign(hooks, await loadHooks(sys));
-  await Promise.all(Object.values(VARIANTS).map((v) => library.prepare(v.id).catch((e) => console.error('[characters]', e)))); Object.values(VARIANTS).forEach((v) => preload(ctx, v.weapon));
+  await Promise.all(KINDS.map((id) => library.prepare(id).catch((e) => console.error('[characters]', e)))); KINDS.forEach((id) => preload(ctx, VARIANTS[id].weapon));
 
-  /** spawn({ variant, weapon, pos, yaw, parent }) -> Character. Dead soldiers come back from a pool, so waves do not allocate. */
+  /** spawn({ variant, kit, weapon, friend, pos, yaw, parent }) -> Character. variant: a kind (variants.js), else it follows from the AI's kit name or the weapon. Dead soldiers come back from a pool, so waves do not allocate. */
   sys.spawn = (o = {}) => {
-    const id = variant(o.variant).id, free = sys.pool.get(id), c = free?.pop() ?? new Character(sys, library.kit(id)); c.reset(); c.setWeapon(o.weapon ?? c.variant.weapon);
+    const id = choose(o), free = sys.pool.get(id), c = free?.pop() ?? new Character(sys, library.kit(id)); c.reset(); c.wear(o.friend ? 'f' : 'a'); c.setWeapon(o.weapon ?? c.variant.weapon);
     if (o.pos) c.root.position.copy(o.pos); c.root.rotation.y = o.yaw ?? 0; (o.parent ?? ctx.scene).add(c.root); sys.active.push(c);
     for (const h of ATTACH) c.hook(h, 'attach'); c.update(1 / 60, ctx.time); c.root.updateWorldMatrix(true, true); return c;
   };

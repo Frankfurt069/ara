@@ -1,0 +1,8 @@
+// node tools/characters/soldier/pack.mjs <name...>    quantise and compress <W>/out/<name>.glb into public/models/characters. One quantisation box per file, so all levels of detail share one skeleton.
+import path from 'node:path'; import { statSync } from 'node:fs'; import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions'; import { dedup, quantize, reorder, weld } from '@gltf-transform/functions'; import { MeshoptEncoder } from 'meshoptimizer';
+const W = process.env.ARA_SOLDIER_WORK ?? '/tmp/claude-0/s/922367658858/scratchpad/work/finish/soldier/build', OUT = path.resolve(import.meta.dirname, '../../../public/models/characters'); await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+for (const n of process.argv.slice(2)) {
+  const doc = await io.read(`${W}/out/${n}.glb`); await doc.transform(dedup({ keepUniqueNames: true }), weld(), quantize({ quantizationVolume: 'scene', quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14, quantizeWeight: 8 }), dedup({ keepUniqueNames: true }), reorder({ encoder: MeshoptEncoder }));
+  doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER }); await io.write(`${OUT}/${n}.glb`, doc);
+  console.log(n, statSync(`${OUT}/${n}.glb`).size >> 10, 'KB', doc.getRoot().listMeshes().map((m) => `${m.getName()} ${m.listPrimitives().reduce((s, p) => s + p.getIndices().getCount() / 3, 0)}`).join(', '), 'skins', doc.getRoot().listSkins().length);
+}

@@ -4,8 +4,8 @@ import { encode } from '../../compress/basis.mjs';
 const [work, only = ''] = process.argv.slice(2), out = path.resolve(import.meta.dirname, '../../../public/maps/gerbergasse/props'); fs.mkdirSync(out, { recursive: true });
 if (!only || only === 'glb') {
   await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]); const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder }), doc = await io.read(`${work}/props.raw.glb`);
-  const seen = new Set(); for (const n of doc.getRoot().listNodes()) { const [a, b] = n.getName().split('.'); n.setName(b && b.length < 3 ? `${a}.${b}` : a); if (seen.has(n.getName())) throw new Error('twice: ' + n.getName()); seen.add(n.getName()); }
-  await doc.transform(prune(), weld(), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeTexcoord: 14, quantizeNormal: 10 })); await io.write(`${out}/props.glb`, doc); console.log('glb', (fs.statSync(`${out}/props.glb`).size / 1e6).toFixed(2), 'MB');
+  const seen = new Set(), UNUSED = /^(coffeecart|display|gate|hammer2)/; for (const n of doc.getRoot().listNodes()) if (UNUSED.test(n.getName())) n.dispose(); for (const n of doc.getRoot().listNodes()) { const [a, b] = n.getName().split('.'); n.setName(b && b.length < 3 ? `${a}.${b}` : a); if (seen.has(n.getName())) throw new Error('twice: ' + n.getName()); seen.add(n.getName()); }
+  await doc.transform(prune({ keepAttributes: true }), weld(), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeTexcoord: 14, quantizeNormal: 10 })); await io.write(`${out}/props.glb`, doc); console.log('glb', (fs.statSync(`${out}/props.glb`).size / 1e6).toFixed(2), 'MB');
 }
 const x = (quality) => ({ mode: 'xubc7', quality, effort: 2, wrap: false }), HOW = { color: { srgb: true, ...x(62) }, normal: { normal: true, ...x(58) }, orm: { mode: 'etc1s', quality: 200, effort: 1, wrap: false } };
 // The encoder stops at 4096 x 4096, so the large atlas becomes two pictures: its upper half `props`, its lower half `props2`. ../../../src/map/maps/gerbergasse/dress/models.js splits the triangles alike.

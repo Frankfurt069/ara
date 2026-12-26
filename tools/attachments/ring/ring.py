@@ -20,7 +20,7 @@ def build(m):
     # keys at the rear, battery drawer with latch in front, adjusters on the right
     for i, k in enumerate(('minus', 'plus')):
         x = -6.6 + i * 13.2; m.add(H, bevel(prism(rnd([(x - 4.8, 11.0), (x - 4.8, 17.4), (x + 4.8, 17.4), (x + 4.8, 11.0)], 1.8), 'y', -44.6, -42), 0.55, 3), 'rubber', dens=1.3, label=k)
-        m.mark(marks.lines([[(0.2, 1.5), (2.8, 1.5)]] + ([[(1.5, 0.2), (1.5, 2.8)]] if i else []), 3, 3, 0.45), (x, -44.6, 14.2), (0, -1, 0), kind='print', color=IVORY)
+        m.mark(marks.lines([[(0.2, 1.5), (2.8, 1.5)]] + ([[(1.5, 0.2), (1.5, 2.8)]] if i else []), 3, 3, 0.45), (x, -44.6, 14.2), (0, -1, 0), kind='print', color=IVORY, wear=0.2)
     m.add(H, bevel(prism(rnd([(-19.4, 9), (-19.4, 18.6), (19.4, 18.6), (19.4, 9)], 3.0), 'y', 33.5, 42.6), 0.8, 3), 'anodised', wear=1.4, dens=1.1, label='drawer'); m.add(H, bevel(prism(rnd([(35, 11), (35, 16.8), (41.4, 16.8), (41.4, 11)], 1.4), 'x', -21.6, -19.0), 0.6, 3), 'phosphate', wear=1.6, dens=1.2, label='latch'); m.add(H, knurl((19.2, 38, 13.8), (1, 0, 0), 4.0, 2.6, 1.2, 0.35, 0.5), 'phosphate', wear=1.5, dens=1.2, label='latchknob')
     for y in (-3.5, 8.0): m.add(H, orient(lathe([(-1.5, 3.9), (0.5, 3.9), (0.8, 3.5), (0.8, 2.9), (-1.5, 2.9)], 40, axis='z', closed=True), (17.4, y, 13.8), (1, 0, 0)), 'anodised', dens=1.2, tp=False); m.add(H, screw((17.0, y, 13.8), (1, 0, 0), 2.8, 0.8, 'slot', 'cap'), 'steel', wear=1.3, dens=1.3, tp=False)
     for s in (-1, 1): m.add(H, screw((s * 13.6, -34, 21.35), (0, 0, 1), 1.7, 0.5, 'torx', 'button', 28), 'steel', dens=1.3, tp=False, twin='top')

@@ -28,6 +28,9 @@ const MIX = {
 // Own materials without a mix: [set, metres per tile, colour, surface, own folder]
 const SETS = { earth: ['Ground103', 2.6, [1.15, 0.98, 0.8], 'dirt'], silt: ['silt', 2.4, [2.1, 1.75, 1.35], 'dirt', 1], leaf: ['plaster', 1.2, [0.42, 0.66, 0.12], 'dirt', 1] };
 const PLAIN = { pane: { color: 0x141b1f, roughness: 0.12, metalness: 0.2 }, dark: { color: 0x050506, roughness: 1 }, glow: { color: 0xffe2b0, emissive: 0xffc070, emissiveIntensity: 3, roughness: 0.6 }, iron: { color: 0x26241f, roughness: 0.58, metalness: 0.55 } };
+const DETAIL = /^(=(paint|sandstone|timber|soft|planks)|iron|leaf|bottle|hoop|rubber|castiron|steel|brass|cheese|sausage|paint(White|Ochre|Grey)|lamp(Red|Amber)|plate|pane)$/;
+/** Cell of a piece, as the middle part of a batch key. */
+export const cellOf = (g, mobile) => { if (!g.boundingBox) g.computeBoundingBox(); const { min, max } = g.boundingBox, size = mobile ? 20 : 15, c = (a, b, o, n) => Math.min(n - 1, Math.max(0, Math.floor(((a + b) / 2 + o) / size))); return `m${c(min.x, max.x, 30, 60 / size)}|m${c(min.z, max.z, 22.5, mobile ? 3 : 3)}`; };
 const done = new WeakSet();
 
 export function materials(ctx) {
@@ -70,6 +73,7 @@ const frugal = (make, mobile) => () => {
     g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); return g;
   };
   if (mobile) b.box = (mat, x, y, z, w, h, d, o) => box.call(b, mat, x, y, z, w, h, d, { ...o, bevel: 0 });
-  b.result = (extra) => { const all = new Map(); for (const [key, list] of b.batches) { const [mat, x, z, cast] = key.split('|'), k = `${mat}|${x < 0 ? -1 : 0}|${z < 0 ? -1 : 0}|${mobile ? 1 : cast}`; all.set(k, [...(all.get(k) ?? []), ...list]); } b.batches = all; return result.call(b, extra); };
+  // Details go into cells of their own ("m<column>|m<row>"), which dress/seen.js hides where walls stand in front of them; walls, roofs and floors stay in four quarters.
+  b.result = (extra) => { const all = new Map(); for (const [key, list] of b.batches) { const [mat, x, z, cast] = key.split('|'), put = (k, g) => { if (!all.has(k)) all.set(k, []); all.get(k).push(...g); }; if (DETAIL.test(mat)) for (const g of list) put(`${mat}|${cellOf(g, mobile)}|1`, [g]); else put(`${mat}|${x < 0 ? -1 : 0}|${z < 0 ? -1 : 0}|${mobile ? 1 : cast}`, list); } b.batches = all; return result.call(b, extra); };
   return b;
 };

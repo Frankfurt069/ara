@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Rig } from '../../characters/rig.js';
 import { poseArms } from '../../characters/poseArms.js';
 import { equip } from '../../characters/weaponProp.js';
-import { lower, sunOnly, shadowBody } from './shape.js';
+import { lower, metres, sunOnly, shadowBody } from './shape.js';
 import { matchSleeves } from './camo.js';
 import { createFeet, wrap } from './feet.js';
 const { clamp, lerp, damp, smoothstep, degToRad } = THREE.MathUtils, V = THREE.Vector3;
@@ -17,10 +17,10 @@ const bare = ({ geometry: s }) => { const g = new THREE.BufferGeometry(); g.setA
 const LEAN = { stand: 0.07, crouch: 0.6, slide: -0.5, prone: 1.22 };
 
 export async function create(ctx, p) {
-  if (ctx.safeLevel > 1 || ctx.params?.has('nobody')) return null;
+  if ((ctx.safeLevel > 1 && !ctx.mobile) || ctx.params?.has('nobody')) return null;
   const chars = ctx.characters, lib = chars?.library; if (!lib) return null;
   const kit = await lib.prepare('wache'), sun = !ctx.mobile && ctx.settings.quality !== 'low' && ctx.renderer.shadowMap.enabled, world = ctx.world;
-  const parts = kit.parts.filter((x) => ['uniform', 'boots', 'gear'].includes(x.slot)).map((x) => ({ ...x, meshes: x.meshes.map((m) => ({ ...m, geometry: lower(m.geometry, m.bones, TOP, x.slot === 'gear') })) }));
+  const parts = kit.parts.filter((x) => ['uniform', 'boots', 'gear'].includes(x.slot)).map((x) => ({ ...x, meshes: x.meshes.map((m) => metres(m, kit.rootBone)).map((m) => ({ ...m, geometry: lower(m.geometry, m.bones, TOP, x.slot === 'gear') })) }));
   for (const x of parts) if (x.slot === 'uniform') for (const m of x.meshes) try { m.material = await matchSleeves(ctx, m.material); } catch (e) { console.warn('[body] cloth', e); }
   const root = new THREE.Group(), model = new THREE.Group(); root.name = 'self'; model.scale.setScalar(SCALE); root.add(model);
   const { bones, meshes } = lib.instantiate({ ...kit, parts }, model); for (const m of meshes) { m.name = `self ${m.name}`; m.castShadow = false; m.frustumCulled = false; }
@@ -109,7 +109,7 @@ export async function create(ctx, p) {
       b.width = crouch ? 0.17 : 0.125; b.split = crouch ? 0.24 : 0.09; b.centre = lerp(crouch ? hipZ * 0.55 : hipZ * 0.3 - 0.04, hipZ * 0.9 - 0.02, feet.moving); b.heel = p.vel.x * b.sn + p.vel.z * b.cs > 0.5 ? 0.35 : 1; // the feet carry the hips, not the eye b.toe = crouch ? -0.55 : 0;
       feet.update(dt, b);
       // Only drawn when it can be in the picture: the lower edge of the view has to reach the legs.
-      const edge = degToRad(ctx.camera.fov) / 2 - p.pitch, see = p.alive !== false && (b.free === 'slide' ? edge > 0.3 : edge > (p.stance === 'stand' && !b.free ? 0.85 : 0.6)); shown = see;
+      const edge = degToRad(ctx.camera.fov) / 2 - p.pitch, see = p.alive !== false && (b.free === 'slide' ? edge > 0.3 : edge > (p.stance === 'stand' && !b.free ? 0.85 : 0.68)); shown = see;
       for (const m of meshes) m.visible = see; if (caster) { arm(); if (socket.visible !== !ctx.weapons?.hidden) socket.visible = !ctx.weapons?.hidden; }
       if (see || caster) { pose(dt); poseFeet(); }
     } catch (err) { off = true; root.visible = false; console.error('[player body]', err); ctx.errors?.push({ name: 'player/body', message: String(err?.stack || err) }); }

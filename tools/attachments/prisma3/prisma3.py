@@ -2,7 +2,7 @@
 import sys; sys.path.insert(0, '/home/user/ara/tools/attachments')
 from common import *
 def build(m):
-    m.node('tube', moves=True); T = 'tube'; ocular(m, -42, 16.5, 19.6, 68); foot(m, T, -24, 30, 8.0, w=14.2, lever=False, bolts=(-14, 20), sfx='p')
+    m.node('tube', moves=True); T = 'tube'; ocular(m, -42, 17.6, 19.8, 65); foot(m, T, -24, 30, 8.0, w=14.2, lever=False, bolts=(-14, 20), sfx='p')
     # body: eight-sided section that grows towards the prism and shrinks towards the objective
     def sec(y, w, u, d, c): return [(x, y, z) for x, z in rnd([(-w, AX - d + c), (-w, AX + u - c), (-w + c, AX + u), (w - c, AX + u), (w, AX + u - c), (w, AX - d + c), (w - c, AX - d), (-w + c, AX - d)], 2.4, 4)]
     o = loft([sec(-21, 17.4, 17.4, 17.4, 8), sec(-16, 19.0, 18.6, 21, 7), sec(10, 19.0, 18.6, 21, 7), sec(20, 18.0, 18.0, 18, 8), sec(26, 17.4, 17.4, 17.4, 9)]); b = m.add(T, bevel(o, 0.5, 2), 'anodised', wear=1.15, label='body')

@@ -74,8 +74,8 @@ def objective(m, y, r, ri, depth=16):
 def ocular(m, yb, eye, r, relief, n=64):
     """Everything that stays in the picture while aiming: the eyepiece ring, the reticle in it and the eye point."""
     m.node('ocular', moves=True); m.node('reticle', moves=True); m.node('aim', (0, yb - relief, AX))
-    m.add('ocular', lathe([(yb, eye + 0.5), (yb, r - 0.6), (yb + 1.0, r + 0.2), (yb + 5, r + 0.2), (yb + 6, r - 0.5), (yb + 14.5, r - 0.5), (yb + 14.5, eye - 0.6), (yb + 11, eye - 0.6), (yb + 8, eye + 0.4)], n, (0, 0, AX), 'y', closed=True, r=[.3, .4, .5, .4, .2, 0, 0, 0, .3], rn=2), 'rubber', wear=0.8, dens=1.3, label='eyecup')
-    m.add('reticle', disc(eye, yb + 12, n=96), 'reticle')
+    m.add('ocular', lathe([(yb, eye + 1.0), (yb, r - 0.6), (yb + 1.0, r + 0.2), (yb + 5, r + 0.2), (yb + 6, r - 0.5), (yb + 14.5, r - 0.5), (yb + 14.5, eye - 0.6), (yb + 5.6, eye - 0.6), (yb + 4.4, eye + 0.3)], n, (0, 0, AX), 'y', closed=True, r=[.3, .4, .5, .4, .2, 0, 0, 0, .3], rn=2), 'rubber', wear=0.8, dens=1.3, label='eyecup')
+    m.add('reticle', disc(eye, yb + 4.9, n=96), 'reticle')
 def numbers(m, piece, y, r, items, h=2.0, start=90, step=24, up=(0, 1, 0), color=IVORY):
     """Row of figures around the tube axis."""
     for i, t in enumerate(items): a = math.radians(start - i * step); v = Vector((math.cos(a), 0, math.sin(a))); m.mark(marks.text(t, h), Vector((0, y, AX)) + v * r, v, up=up, kind='engrave', color=color, on=piece, wrap=r)

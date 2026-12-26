@@ -21,8 +21,8 @@ M = {
  'picture': ['hanging_picture_frame_01', 300, {'glass': 0, '': 256}], 'clock': ['vintage_grandfather_clock_01', 2600, {'glass': 0, '': 512}], 'lantern': ['wooden_lantern_01', 1800, {'glass': 0, '': 256}], 'tyre': ['old_tyre', 900, 256], 'spade': ['rusted_spade_01', 900, 256], 'dartboard': ['dartboard', 500, 256],
  'cheese': ['CheeseBox_01', 300, 128], 'croissant': ['croissant', 300, 128], 'jug': ['jug_01', 800, 256], 'mjug': ['metal_jug', 900, 256], 'claypot': ['planter_pot_clay', 600, 256], 'boots': ['rubber_boots', 2200, 256, {'only': r'dirt'}], 'apple': ['food_apple_01', 160, 64], 'bowl': ['wooden_bowl_01', 500, 256],
  'chandelier': ['lantern_chandelier_01', 2600, {'glass': 0, '': 256}], 'rim': ['rusted_wheel_rim_01', 1400, 256], 'gate': ['large_iron_gate', 6000, 512], 'trunk': ['dead_tree_trunk_02', 3500, 512],
- 'pottedplant': ['potted_plant_02', 9000, 512, {'atlas': 'green'}], 'flowers': ['flower_gazania', 5200, 512, {'atlas': 'green'}],
- 'nettles': ['nettle_plant', 7000, 512, {'atlas': 'green'}], 'weeds': ['weed_plant_02', 3600, 512, {'atlas': 'green'}], 'grass': ['grass_medium_01', 5200, 512, {'atlas': 'green', 'only': r'(large|mid|small|tiny).*_[ab]_LOD0'}], 'fern': ['fern_02', 4200, 512, {'atlas': 'green'}],
+ 'pottedplant': ['potted_plant_02', 4500, 512, {'atlas': 'green'}], 'flowers': ['flower_gazania', 2800, 512, {'atlas': 'green'}],
+ 'nettles': ['nettle_plant', 2600, 512, {'atlas': 'green'}], 'weeds': ['weed_plant_02', 1400, 512, {'atlas': 'green'}], 'grass': ['grass_medium_01', 2700, 512, {'atlas': 'green', 'only': r'(large|mid|small|tiny).*_[ab]_LOD0'}], 'fern': ['fern_02', 2400, 512, {'atlas': 'green'}],
 }
 def pictures(model, mat):
     d = f'{src}/models/{model}'; g = json.load(open(f'{d}/{model}.gltf')); m = next(x for x in g['materials'] if x['name'] == mat); p = m.get('pbrMetallicRoughness', {})

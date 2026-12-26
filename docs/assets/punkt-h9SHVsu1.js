@@ -1,1 +1,0 @@
-import{n,t}from"./optic-D5Hj7UFW.js";var e={model:!0,third:!0,sets:{main:2048},create:(e,r)=>n(e,r,{draw:t.punkt,extent:.005,color:0xff2a14,gain:6})};export{e as default};

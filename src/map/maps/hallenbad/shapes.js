@@ -11,10 +11,11 @@ export function bench(ctx) {
   b.plain = plain; b.random = kit.random; b.layout = kit.layout;
   // Bevelled boxes come from chamfer() below: 44 triangles that look round, not the 300 of the shared builder.
   b.box = (m, x, y, z, w, h, d, { bevel = 0, matrix, rotX = 0, rotY = 0, rotZ = 0, ...o } = {}) => {
+    o.shadow ??= [w, h, d].filter((v) => v > 0.05).length > 1; if ([w, h, d].filter((v) => v < 0.014).length) bevel = 0; // thin things cast no shadow of their own
     const r = Math.min(bevel, w / 2.2, h / 2.2, d / 2.2); if (plain || r < 0.003) return box.call(b, m, x, y, z, w, h, d, { bevel: 0, matrix, rotX, rotY, rotZ, ...o, ...quiet });
     const at = pose(x, y + h / 2, z, rotX, rotY, rotZ); if (matrix) at.premultiply(matrix); return add.call(b, m, chamfer(w, h, d, r), { ...o, ...quiet, matrix: at });
   };
-  b.cyl = (m, p, q, r, o) => cyl.call(b, m, p, q, r, { ...o, ...quiet, seg: Math.min(o?.seg ?? 16, plain ? 6 : 64) }); b.lathe = (m, x, y, z, p, { seg = 24, matrix, rotX = 0, rotY = 0, rotZ = 0, ...o } = {}) => { const at = pose(x, y, z, rotX, rotY, rotZ); if (matrix) at.premultiply(matrix); return add.call(b, m, new THREE.LatheGeometry(p.map(([r, h]) => new THREE.Vector2(Math.max(r, 0.0005), h)), Math.min(seg, plain ? 10 : 64)), { ...o, ...quiet, matrix: at }); };
+  b.cyl = (m, p, q, r, o) => cyl.call(b, m, p, q, r, { shadow: r > 0.021, ...o, ...quiet, seg: Math.min(o?.seg ?? 16, plain ? 6 : r < 0.013 ? 5 : r < 0.03 ? 8 : 40) }); b.lathe = (m, x, y, z, p, { seg = 24, matrix, rotX = 0, rotY = 0, rotZ = 0, ...o } = {}) => { const at = pose(x, y, z, rotX, rotY, rotZ); if (matrix) at.premultiply(matrix); return add.call(b, m, new THREE.LatheGeometry(p.map(([r, h]) => new THREE.Vector2(Math.max(r, 0.0005), h)), Math.min(seg, plain ? 10 : 64)), { ...o, ...quiet, matrix: at }); };
   b.add = (m, g, o) => add.call(b, m, g, { ...o, ...quiet });
   /** a box between two corners */
   b.span = (m, x0, x1, y0, y1, z0, z1, o) => { const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0); return w > 0.001 && h > 0.001 && d > 0.001 ? b.box(m, mid(x0, x1), Math.min(y0, y1), mid(z0, z1), w, h, d, o) : null; };
@@ -27,8 +28,8 @@ export function bench(ctx) {
     const P = points.map((p) => new THREE.Vector3(...p)); let from = P[0].clone();
     for (let i = 1; i < P.length; i++) {
       const last = i === P.length - 1, dir = P[i].clone().sub(P[i - 1]).normalize(), to = last ? P[i] : P[i].clone().addScaledVector(dir, -bend); b.cyl(m, from.toArray(), to.toArray(), r, { seg, ...o }); if (last) break;
-      const next = P[i + 1].clone().sub(P[i]).normalize(), end = P[i].clone().addScaledVector(next, bend);
-      b.add(m, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(to.clone(), P[i].clone(), end.clone()), plain ? 3 : 7, r, plain ? 6 : seg, false), o); from = end;
+      seg = Math.min(seg, r < 0.013 ? 5 : r < 0.03 ? 8 : 40); const next = P[i + 1].clone().sub(P[i]).normalize(), end = P[i].clone().addScaledVector(next, bend);
+      b.add(m, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(to.clone(), P[i].clone(), end.clone()), plain ? 3 : 5, r, plain ? 6 : seg, false), { shadow: r > 0.021, ...o }); from = end;
     }
   };
   const result = b.result;

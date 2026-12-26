@@ -4,15 +4,20 @@ import * as THREE from 'three';
 import { materials } from '../blockout/materials.js';
 
 export async function build(ctx, L) {
-  materials(ctx); const b = ctx.map.builder(), quiet = { collide: false };
+  materials(ctx); const b = ctx.map.builder();
   for (const p of L.props) {
     const [w, h, d, mat, shape] = L.kinds[p.kind], s = p.size ?? 1, m = ctx.map.place(p, s), y = m.elements[13], surface = ctx.map.materials.surface(mat);
     if (shape === 'round') { const g = new THREE.CylinderGeometry(w / 2, w / 2, h, 12); g.translate(0, h / 2, 0); b.collider(g, surface, { matrix: m }); } else b.colliderBox(p.x, y, p.z, w * s, h * s, d * s, surface, { rotY: p.rot });
-    const box = (mt, x, y0, z, bw, bh, bd, o = {}) => b.box(mt, x, y0, z, bw, bh, bd, { matrix: m, ...quiet, ...o, bevel: ctx.mobile || Math.min(bw, bh, bd) < 0.12 ? 0 : o.bevel ?? 0.012 }), cyl = (mt, a, c, r, o = {}) => b.cyl(mt, a, c, r, { matrix: m, seg: ctx.mobile ? 8 : r < 0.09 ? 8 : 18, ...quiet, ...o }), lathe = (mt, prof, x = 0, y0 = 0, z = 0, o = {}) => b.add(mt, new THREE.LatheGeometry(prof.map(([r, v]) => new THREE.Vector2(r, v)), o.seg ?? 28), { matrix: m.clone().multiply(ctx.map.pose(x, y0, z, o.rx ?? 0, 0, o.rz ?? 0)), ...quiet });
-    (RECIPES[p.kind] ?? plain)({ p, w, h, d, mat, box, cyl, lathe, b, m, ctx });
+    (RECIPES[p.kind] ?? plain)(simple(ctx, b, p, L));
   }
   for (const l of L.lines ?? []) line(b, l);
   return b.result();
+}
+/** Tools of the simple recipes. */
+export function simple(ctx, b, p, L) {
+  const [w, h, d, mat] = L.kinds[p.kind], m = ctx.map.place(p, p.size ?? 1), quiet = { collide: false }, as = (mt) => (mt === 'wood' ? 'planks' : mt === 'woodDark' ? 'timber' : mt);
+  const box = (mt, x, y0, z, bw, bh, bd, o = {}) => b.box(as(mt), x, y0, z, bw, bh, bd, { matrix: m, ...quiet, ...o, bevel: ctx.mobile || Math.min(bw, bh, bd) < 0.12 ? 0 : o.bevel ?? 0.012 }), cyl = (mt, a, c, r, o = {}) => b.cyl(as(mt), a, c, r, { matrix: m, seg: ctx.mobile ? 8 : r < 0.09 ? 8 : 18, ...quiet, ...o }), lathe = (mt, prof, x = 0, y0 = 0, z = 0, o = {}) => b.add(as(mt), new THREE.LatheGeometry(prof.map(([r, v]) => new THREE.Vector2(r, v)), o.seg ?? 28), { matrix: m.clone().multiply(ctx.map.pose(x, y0, z, o.rx ?? 0, 0, o.rz ?? 0)), ...quiet });
+  return { p, w, h, d, mat, box, cyl, lathe, b, m, ctx };
 }
 
 const plain = ({ box, w, h, d, mat }) => box(mat, 0, 0, 0, w, h, d, { bevel: 0.05 });
@@ -21,7 +26,8 @@ const barrelForm = (lathe, cyl, r, h, x = 0, y = 0, z = 0) => { lathe('wood', [[
 const wheelAt = (cyl, x, y, z, r, t = 0.07, mat = 'timber') => { cyl(mat, [x, y, z - t / 2], [x, y, z + t / 2], r); cyl('rust', [x, y, z - t * 0.7], [x, y, z + t * 0.7], r * 0.2); };
 const hideForm = (box, x, y, z, w, h) => { box('leather', x, y, z, w, h, 0.02); box('leather', x, y + h * 0.15, z, w * 1.08, h * 0.2, 0.018); box('leather', x, y + h * 0.7, z, w * 1.1, h * 0.18, 0.018); };
 
-const RECIPES = {
+export const RECIPES = {
+  plain: (o) => plain(o),
   fountain({ lathe, cyl }) { lathe('sandstone', [[1.7, 0.12], [1.9, 0.12], [1.95, 0.62], [1.88, 0.7], [1.9, 0.8], [2.28, 0.8], [2.3, 0.7], [2.18, 0.62], [2.2, 0.16], [2.3, 0.12], [2.3, 0]], 0, 0, 0, { seg: 8 }); cyl('silt', [0, 0, 0], [0, 0.14, 0], 1.95); lathe('sandstone', [[0.62, 0.1], [0.5, 0.3], [0.42, 0.8], [0.6, 0.82]]); },
   figure({ lathe, box, cyl }) { lathe('sandstone', [[0.75, 0], [0.75, 0.16], [0.66, 0.22], [0.62, 1.0], [0.74, 1.08], [0.74, 1.2], [0.45, 1.28], [0.3, 1.34], [0.26, 1.5], [0.34, 1.62], [0, 1.62]], 0, 0, 0, { seg: 8 }); lathe('sandstone', [[0.3, 1.6], [0.32, 1.75], [0.2, 2.1], [0.26, 2.32], [0.24, 2.44], [0.08, 2.5]]); lathe('sandstone', [[0, 2.48], [0.1, 2.51], [0.12, 2.61], [0.09, 2.72], [0, 2.77]]); for (const s of [-1, 1]) cyl('sandstone', [s * 0.24, 2.4, 0], [s * 0.2, 1.95, 0.22], 0.065); box('sandstone', 0, 1.62, 0.24, 0.42, 0.5, 0.05, { rotX: 0.15 }); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; cyl('rust', [Math.cos(a) * 0.6, 0.72, Math.sin(a) * 0.6], [Math.cos(a) * 0.95, 0.64, Math.sin(a) * 0.95], 0.03); } },
   linden({ cyl, b, m, ctx }) { cyl('timber', [0, -0.1, 0], [0.05, 2.6, 0], 0.32); const rnd = ctx.map.random('linden'); for (let i = 0; i < 7; i++) { const a = i * 0.9, r = i === 6 ? 0.2 : 1.5; cyl('timber', [0.05, 2.2, 0], [Math.cos(a) * r, 4.4 + rnd(0, 0.6), Math.sin(a) * r], 0.1); } crown(b, ctx, rnd, m); },
@@ -89,7 +95,7 @@ function crown(b, ctx, rnd, m) { // twelve clouds of leaves around the branches
 }
 
 // Washing and pennants: a rope that sags, with cloth pegged to it.
-function line(b, { kind, from, to }) {
+export function line(b, { kind, from, to }) {
   const A = new THREE.Vector3(...from), B = new THREE.Vector3(...to), len = A.distanceTo(B), sag = len * 0.03, n = Math.ceil(len), at = (t) => A.clone().lerp(B, t).setY(A.y + (B.y - A.y) * t - sag * 4 * t * (1 - t)), yaw = Math.atan2(-(B.z - A.z), B.x - A.x), o = { collide: false };
   for (let i = 0; i < n; i++) b.cyl('timber', at(i / n).toArray(), at((i + 1) / n).toArray(), 0.01, { ...o, seg: 5, shadow: false });
   if (kind === 'pennants') { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-0.11, 0, 0, 0, -0.34, 0, 0.11, 0, 0, 0.11, 0, 0.004, 0, -0.34, 0.004, -0.11, 0, 0.004], 3)); for (let s = 0.4; s < len - 0.2; s += 0.42) { const p = at(s / len); b.add(['clothRed', 'cloth', 'clothBlue'][Math.round(s / 0.42) % 3], g, { ...o, matrix: new THREE.Matrix4().makeRotationY(yaw).setPosition(p) }); } return; }

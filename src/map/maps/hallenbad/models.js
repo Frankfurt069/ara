@@ -1,7 +1,7 @@
 // Scanned things (Poly Haven, CC0) that stand in the Hallenbad more than once: one instanced mesh per material. put(id, matrix), then await objects().
 import * as THREE from 'three';
 const SKIP = new Set(['fern_a', 'fern_b', 'grass', 'weed_a', 'weed_b', 'nettle', 'wheelchair_01', 'desk_lamp_arm_01', 'portable_welding_cart', 'bleach_bottle', 'plastic_broom', 'metal_toolbox', 'bench_vice_01', 'medical_box', 'television_02', 'branches', 'hand_truck', 'wooden_bucket_01']); // left out on phones
-const FLAT = new Set(['fern_a', 'fern_b', 'grass', 'weed_a', 'weed_b', 'nettle', 'branches', 'bleach_bottle', 'medical_box', 'plastic_crate_02', 'industrial_pastic_container', 'television_02', 'desk_lamp_arm_01', 'bench_vice_01', 'metal_toolbox', 'wooden_bucket_01']); // too small for a shadow of their own
+const FLAT = new Set(['fern_a', 'fern_b', 'grass', 'weed_a', 'weed_b', 'nettle', 'branches', 'bleach_bottle', 'medical_box', 'plastic_crate_02', 'industrial_pastic_container', 'television_02', 'desk_lamp_arm_01', 'bench_vice_01', 'metal_toolbox', 'wooden_bucket_01', 'cement_bag', 'trashbag', 'korean_fire_extinguisher_01', 'lifebuoy', 'plastic_broom', 'cardboard_box_01', 'wooden_ladder', 'portable_welding_cart']); // too small for a shadow of their own
 export function models(ctx) {
   const wanted = new Map(), M = (x, y, z, turn = 0, s = 1, rx = 0, rz = 0) => ctx.map.pose(x, y, z, rx, turn, rz, s);
   return {

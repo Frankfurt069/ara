@@ -1,9 +1,12 @@
 // Material per texture set. Sets live in public/models/characters/textures/<4k|2k>/<set>/{color,normal,orm}.webp
 // (orm = occlusion, roughness, metalness). Replace the files to replace the look. "4k" is used on the ultra tier and falls back to 2k.
 import * as THREE from 'three';
-const DIR = `${import.meta.env.BASE_URL}models/characters/textures/`;
+import { loadTexture } from '../core/compressed.js';
+const DIR = 'models/characters/textures/';
 // atlas = edge length of the whole atlas in metres (printed by the pipeline), weave = size of one fabric tile in metres
 const SLOT = {
+  man: { atlas: 2.12, weave: 0.045, weaveStrength: 0.28, normalScale: 1 },
+  kit: { atlas: 3.2, weave: 0.03, weaveStrength: 0.35, normalScale: 1 },
   skin: { atlas: 0.78, normalScale: 0.6, envMapIntensity: 0.9 },
   eye: { color: 0xffffff, roughness: 0.06, map: 'shared/eye' },
   uniform: { atlas: 1.79, weave: 0.045, weaveStrength: 0.5 },
@@ -13,12 +16,13 @@ const SLOT = {
 };
 
 export function createMaterials({ ctx, hooks }) {
-  const cache = new Map(), textures = new Map(), loader = new THREE.TextureLoader(), aniso = Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy());
+  const cache = new Map(), textures = new Map(), aniso = Math.min(8, ctx.renderer.capabilities.getMaxAnisotropy());
   const tiers = () => (ctx.settings.quality === 'ultra' ? ['4k', '2k'] : ['2k', '4k']);
-  const load = (url) => { if (!textures.has(url)) textures.set(url, loader.loadAsync(DIR + url).then((t) => { t.flipY = false; t.anisotropy = aniso; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }, () => null)); return textures.get(url); };
+  const load = (url) => { if (!textures.has(url)) textures.set(url, loadTexture(DIR + url, ctx.renderer, { flipY: false, size: ctx.settings.quality === 'ultra' ? 4096 : 2048, anisotropy: aniso, srgb: /color|eye/.test(url) }).catch(() => null)); return textures.get(url); };
   const first = async (urls) => { for (const u of urls) { const t = await load(u); if (t) return t; } return null; };
   async function maps(set) {
-    const [color, normal, orm] = await Promise.all(['color', 'normal', 'orm'].map((k) => first(tiers().map((t) => `${t}/${set}/${k}.webp`))));
+    const shape = set.replace(/_f$/, '_a'); // a friend only has his own colours
+    const [color, normal, orm] = await Promise.all(['color', 'normal', 'orm'].map((k) => first(tiers().map((t) => `${t}/${k === 'color' ? set : shape}/${k}.webp`))));
     if (color) color.colorSpace = THREE.SRGBColorSpace; return { color, normal, orm };
   }
   async function build(slot, set) {

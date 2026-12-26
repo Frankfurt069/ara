@@ -2,6 +2,13 @@
 import * as THREE from 'three';
 const ABOVE = /^(clavicle|upperarm|lowerarm|hand|thumb|index|middle|ring|pinky|neck|head)/;
 
+/** The small copies for phones store positions as whole numbers and hide the scale in the bind matrices. This brings a part back to metres in the rest pose. */
+export function metres(m, rootBone) {
+  const root = rootBone.clone(true); let bone = null; root.updateMatrixWorld(true); root.traverse((o) => { if (o.name === m.bones[0]) bone = o; }); if (!bone) return m;
+  const fix = new THREE.Matrix4().multiplyMatrices(bone.matrixWorld, m.inverses[0]), back = fix.clone().invert(); if (fix.elements.every((x, i) => Math.abs(x - (i % 5 ? 0 : 1)) < 1e-3)) return m;
+  const g = new THREE.BufferGeometry(), P = m.geometry.attributes.position, at = new Float32Array(P.count * 3), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) v.fromBufferAttribute(P, i).applyMatrix4(fix).toArray(at, i * 3);
+  for (const [k, a] of Object.entries(m.geometry.attributes)) g.setAttribute(k, a); g.setAttribute('position', new THREE.BufferAttribute(at, 3)); g.setIndex(m.geometry.index); return { ...m, geometry: g, inverses: m.inverses.map((x) => x.clone().multiply(back)) };
+}
 /** The part of a skinned geometry below `top` (rest pose, metres) that does not hang on arms or head, cut straight. lid: closes the cut with one plain face. */
 export function lower(geometry, bones, top, lid = false) {
   const names = Object.keys(geometry.attributes), src = names.map((n) => geometry.attributes[n]), size = src.map((a) => a.itemSize), out = names.map(() => []), P = geometry.attributes.position, J = geometry.attributes.skinIndex, W = geometry.attributes.skinWeight, I = geometry.index;

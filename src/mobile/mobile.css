@@ -79,3 +79,6 @@
 :root[data-phone] .slider { grid-template-columns: minmax(0, 1fr) 56px; gap: 10px; } :root[data-phone] .ara .set__foot .btn { min-height: 36px; } :root[data-phone] .set__side { padding: 12px calc(16px + var(--sr)) calc(12px + var(--sb)) 12px; }
 /* Nothing smaller than 10.5 px */
 :root[data-phone] :is(.kit__gun, .modes) :is(b, strong) { font-size: max(12px, 1em); } :root[data-phone] .hud-compass { font-size: 15px; } :root[data-phone] .hud-round > :first-child { font-size: 12px; } :root[data-phone] .hud-armor :is(b, .num) { font-size: 11.5px; }
+:root[data-phone] .ara :is(.spec__value, .ammo-facts dd, .hits__strip) { font-size: max(12px, 1.1875rem); } :root[data-phone] .ara .kit__name { font-size: max(12px, 1.125rem); } :root[data-phone] .ara .kit__gun--main .kit__name { font-size: max(15px, 1.75rem); }
+:root[data-phone] .ara .mode__name { font-size: max(13px, 1.375rem); } :root[data-phone] .ara .hud-round > * { font-size: max(12px, 1.125rem); } :root[data-phone] .ara .feed * { font-size: max(11.5px, 1.0625rem); } :root[data-phone] .lo__foot .btn { min-height: 38px; }
+:root[data-phone] .lo > * { touch-action: none; } :root[data-phone] .lo :is(.rack, .rack *, .spec-sheet, .spec-sheet *) { touch-action: pan-y; } :root[data-phone] .lo :is(.parts, .parts *) { touch-action: pan-x pan-y; }

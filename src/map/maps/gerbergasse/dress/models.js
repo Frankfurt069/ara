@@ -1,6 +1,7 @@
 // The scanned props of the quarter (public/maps/gerbergasse/props, made by tools/maps/gerbergasse/models.py and models.mjs): one GLB with a node per object, one common atlas.
 // They go through the builder of the map like every other piece, so a hundred objects cost a few draws. Materials: props and props2 (upper and lower half of the atlas), green (plants with holes).
 import * as THREE from 'three';
+import { cellOf } from '../blockout/materials.js';
 import { ktx2Loader } from '../../../../core/compressed.js';
 const DIR = 'maps/gerbergasse/props/', BASE = import.meta.env?.BASE_URL ?? '/', NAMES = ['props', 'props2', 'green'];
 const cache = new WeakMap();
@@ -11,11 +12,17 @@ async function load(ctx) {
   const kit = ctx.map, forms = new Map(), scene = await kit.model(`${DIR}props.glb`); if (!scene) return { put: () => false, has: () => false };
   scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isMesh) { const name = o.name || o.parent.name; forms.set(name.replace(/^([a-z]+\d?)(\d)$/, (s, a, n) => (/^(fern|flowers|grass|nettles|weeds)$/.test(a) ? `${a}.${n}` : s)), split(o)); } });
   for (const name of NAMES) kit.materials.set(name, surface(ctx, name), name === 'green' ? 'dirt' : 'wood');
+  let fine = kit.builder();
   return {
+    /** Adds the batches of all models placed so far to `out`. */
+    flush(out) {
+      const all = new Map(); for (const [key, list] of fine.batches) for (const g of list) { const mat = key.split('|')[0], k = `${mat}|${cellOf(g, ctx.mobile)}|${mat === 'green' ? 0 : 1}`; if (!all.has(k)) all.set(k, []); all.get(k).push(g); }
+      for (const [k, list] of all) out.set(k, list); fine = kit.builder();
+    },
     has: (name) => forms.has(name), names: () => [...forms.keys()],
     put(b, name, matrix, tint = [1, 1, 1], o = {}) {
       const list = forms.get(name); if (!list) return false;
-      for (const [mat, geo] of list) { const g = b.add(mat, geo, { collide: false, uv: false, matrix, ...o }), n = g.attributes.position.count, c = new Uint8Array(n * 4), v = [...tint.map((x) => Math.max(0, Math.min(255, Math.round(x * 127)))), 255]; for (let i = 0; i < n; i++) c.set(v, i * 4); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); }
+      for (const [mat, geo] of list) { const g = fine.add(mat, geo, { collide: false, uv: false, matrix, ...o }), n = g.attributes.position.count, c = new Uint8Array(n * 4), v = [...tint.map((x) => Math.max(0, Math.min(255, Math.round(x * 127)))), 255]; for (let i = 0; i < n; i++) c.set(v, i * 4); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); }
       return true;
     },
   };

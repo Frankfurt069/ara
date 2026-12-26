@@ -8,7 +8,7 @@ const IRON = [0.9, 0.9, 0.9];
 
 /** Glass with muntins in a frame of du x dv, its lower left corner at the origin of F. */
 function casement(F, du, dv, color, { cols = 1, rows = 3, bar = 0.045, t = 0.042, glass = true, w = 0 } = {}) {
-  const o = { tint: color, c: 0.007, k: 0.06, open: false }; F.put('paint', bar / 2, 0, w, bar, dv, t, o); F.put('paint', du - bar / 2, 0, w, bar, dv, t, o); F.put('paint', du / 2, 0, w, du - 2 * bar, bar * 1.25, t, o); F.put('paint', du / 2, dv - bar, w, du - 2 * bar, bar, t, o);
+  const o = { tint: color, c: 0, k: 0.06, open: false }; F.put('paint', bar / 2, 0, w, bar, dv, t, o); F.put('paint', du - bar / 2, 0, w, bar, dv, t, o); F.put('paint', du / 2, 0, w, du - 2 * bar, bar * 1.25, t, o); F.put('paint', du / 2, dv - bar, w, du - 2 * bar, bar, t, o);
   const thin = { ...o, c: 0, shadow: false }; for (let i = 1; i < rows; i++) F.put('paint', du / 2, bar + (dv - 2 * bar) * i / rows - 0.011, w + 0.008, du - 2 * bar, 0.022, t - 0.014, thin); for (let i = 1; i < cols; i++) F.put('paint', du * i / cols, bar, w + 0.008, 0.022, dv - 2 * bar, t - 0.014, thin);
   if (glass) pane(F, bar, bar, du - bar, dv - bar, w + t / 2);
 }

@@ -14,7 +14,7 @@ export function kit(b, m, M, plain, seed = 1) {
   const K = {
     b, m, M, plain, add,
     model: (name, x, y, z, ry = 0, s = 1, { rx = 0, rz = 0, tint, shadow = true } = {}) => { const q = pose(x, y, z, rx, ry, rz); q.scale(Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s)); return M.put(b, name, m.clone().multiply(q), tint, { shadow }); },
-    wood: (x, y, z, w, h, d, { mat = 'planks', tint, c = 0.008, rx = 0, ry = 0, rz = 0, k = 0.14, shadow = true } = {}) => add(mat, block(w, h, d, plain || Math.min(w, h, d) < 0.014 ? 0 : c), { uv: false, at: pose(x, y + h / 2, z, rx, ry, rz), tint: vary(tint, k), shadow }),
+    wood: (x, y, z, w, h, d, { mat = 'planks', tint, c = 0.008, rx = 0, ry = 0, rz = 0, k = 0.14, shadow = true } = {}) => add(mat, block(w, h, d, plain || Math.min(w, h, d) < 0.031 ? 0 : c), { uv: false, at: pose(x, y + h / 2, z, rx, ry, rz), tint: vary(tint, k), shadow }),
     cyl: (mat, a, c, r, o = {}) => b.cyl(mat, a, c, r, { matrix: m, collide: false, seg: plain ? 7 : r < 0.05 ? 8 : 16, ...o }),
     lathe: (mat, prof, x = 0, y = 0, z = 0, { rx = 0, ry = 0, rz = 0, seg = plain ? 12 : 28, ...o } = {}) => add(mat, new THREE.LatheGeometry(prof.map(([r, v]) => new THREE.Vector2(r, v)), seg), { ...o, at: pose(x, y, z, rx, ry, rz) }),
     sub: (x, y, z, ry = 0, rx = 0, rz = 0, s = 1) => kit(b, m.clone().multiply(pose(x, y, z, rx, ry, rz, s)), M, plain, Math.floor(rnd(1, 9999))),

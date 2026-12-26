@@ -24,6 +24,8 @@ export class Character {
     this.alive = true; this.time = this.seed; this.debt = 0; Object.assign(this.want, { speed: 0, strafe: 0, crouch: 0, aimPitch: 0, aimYaw: 0, ready: 1 }); Object.assign(this.motion, this.want, { planar: 0, firing: false });
     Object.assign(this.motionState, { phase: this.seed / 6.28, kick: 0, shot: 0, flinch: 0, reload: 0 }); this.model.position.set(0, 0, 0); this.model.rotation.set(0, 0, 0); this.root.visible = true;
   }
+  /** 'a' = enemy (dark green, black gear), 'f' = friend (sand, blue bands). */
+  wear(look) { for (const m of this.meshes) { const l = m.userData.looks; if (l) m.material = l[look] ?? l.a; } }
   setWeapon(id) { equip(this.system.ctx, this, id); }
   setMotion(o) { const w = this.want; for (const k in w) if (o[k] !== undefined) w[k] = +o[k]; if (o.sprint !== undefined) w.ready = o.sprint ? 0 : 1; if (o.firing !== undefined) this.motion.firing = !!o.firing; }
   /** 'reload' | 'hit' | anything a specialist adds */

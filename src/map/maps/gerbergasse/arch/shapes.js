@@ -42,7 +42,8 @@ export function block(w, h, d, c = 0.012, open = false) {
  */
 export function frame(b, m, plain = false, square = false) {
   const add = (mat, g, o = {}) => b.add(mat, g, { collide: false, uv: false, ...o, matrix: o.at ? m.clone().multiply(o.at) : m });
-  const put = (mat, u, v, w, du, dv, dw, { c = 0.012, tint, k = 0.14, rx = 0, ry = 0, rz = 0, open = true, shadow = true } = {}) => add(mat, block(du, dv, dw, plain || square ? 0 : c, open && !rx && !ry), { at: pose(u, v + dv / 2, w + dw / 2, rx, ry, rz), tint: vary(tint, k), shadow });
+  // Nobody comes close to what lies above 3.9 m: no chamfers there.
+  const put = (mat, u, v, w, du, dv, dw, { c = 0.012, tint, k = 0.14, rx = 0, ry = 0, rz = 0, open = true, shadow = true } = {}) => add(mat, block(du, dv, dw, plain || square || m.elements[13] + v > 3.9 ? 0 : c, open && !rx && !ry), { at: pose(u, v + dv / 2, w + dw / 2, rx, ry, rz), tint: vary(tint, k), shadow });
   /** A beam between two points of the front, lying on it. */
   const beam = (mat, [u0, v0], [u1, v1], w, wide, dw, o = {}) => { const L = Math.hypot(u1 - u0, v1 - v0); return put(mat, mid(u0, u1), mid(v0, v1) - L / 2, w, wide, L, dw, { ...o, rz: Math.atan2(-(u1 - u0), v1 - v0) }); };
   /** A profile [[w, v], ...] from the lower edge outwards and up, pulled along u. mitre: how far each end grows with w, 1 where the moulding turns around a corner of the house. */

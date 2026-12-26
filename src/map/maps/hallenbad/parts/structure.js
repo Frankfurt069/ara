@@ -47,7 +47,7 @@ function lamps(b, L, rnd) {
   for (const [x, y, z, t, k] of [[-13, 3.02, -10, 0, 0], [0.9, 3.02, -10, 0, 0], [10.6, 3.02, -10, 0, 0], [-15.4, 3.5, -3.2, Math.PI / 2, 0], [-7.4, 3.5, 10, 0, 0], [4.6, 3.42, 10, 0, 0.16], [8, 3.5, 10, 0, 0], [15.6, 3.5, 6, Math.PI / 2, 0], [14.6, 2.76, -2, Math.PI / 2, 0]]) tube(x, y, z, t, false, k);
   for (const z of [-5.6, 5.4]) for (const x of [-10.5, -6.3, -2.1, 2.1, 6.3, 10.5]) {
     if (x === 2.1 && z < 0) { b.cyl('hbRubber', [x, 8, z], [x + 0.05, 7.1, z], 0.006, { seg: 5 }); continue; } const y = 6.3; b.cyl('hbSteel', [x, y + 0.2, z], [x, 7.96, z], 0.012, { seg: 8 }); b.lathe('hbSteel', x, y + 0.16, z, [[0, 0.1], [0.05, 0.09], [0.075, 0.02], [0.1, 0]], { seg: 14 });
-    b.add('hbOpal', new THREE.SphereGeometry(0.21, b.plain ? 10 : 24, b.plain ? 6 : 14).translate(x, y, z)); b.lathe('hbSteel', x, 7.9, z, [[0.06, 0], [0.06, 0.07], [0, 0.08]], { seg: 12 });
+    b.add('hbOpal', new THREE.SphereGeometry(0.21, b.plain ? 10 : 18, b.plain ? 6 : 10).translate(x, y, z)); b.lathe('hbSteel', x, 7.9, z, [[0.06, 0], [0.06, 0.07], [0, 0.08]], { seg: 12 });
   }
 }
 // Every pipe has two ends (rooms.js)
@@ -95,7 +95,7 @@ const FIX = {
 // The way of a guest, readable: entrance, changing rooms, showers, hall
 function labels(S) {
   const over = 2.36; // hall walls are 0.3 m thick
-  S.put('name', -12.835, 4.25, -3.1, 'east', { scale: 0.5 }); S.put('changing', -14.5, over, -7.83, 'south'); S.put('changing', -5.6, over, -7.83, 'south'); S.put('showers', 13.7 + 0.8, over + 0.04, -8.17, 'north', { scale: 0.85 }); S.put('hall', -13.17, 2.82, 4.7, 'west'); S.put('hall', -5.6, over, -8.17, 'north', { scale: 0.85 });
+  S.put('name', -12.835, 4.35, -3.6, 'east', { scale: 0.72 }); S.put('changing', -14.5, over, -7.83, 'south'); S.put('changing', -5.6, over, -7.83, 'south'); S.put('showers', 13.7 + 0.8, over + 0.04, -8.17, 'north', { scale: 0.85 }); S.put('hall', -13.17, 2.82, 4.7, 'west'); S.put('hall', -5.6, over, -8.17, 'north', { scale: 0.85 });
   S.put('gallery', -17.785, 1.95, -0.2, 'east', { scale: 0.85 }); S.put('prices', -17.785, 1.75, 1.5, 'east'); S.put('poster', -13.17, 1.7, -0.9, 'west', { roll: 0.02 }); S.put('cash', -13.17, 2.3, 1.2, 'west', { scale: 0.7 });
   S.put('rules', -12.83, 1.65, -1.6, 'east', { scale: 1.05 }); S.put('nojump', -4.7, 1.72, 7.83, 'north', { scale: 0.85 }); S.put('nojump', 2.9, 2.75, -7.83, 'south', { scale: 0.85 });
   S.put('plant', -6.6, over, 7.83, 'north'); S.put('plant', 6.6, over, 7.83, 'north'); S.put('plant', -15.2, over, 7.83, 'north'); S.put('guard', 12.83, 2.82, 6.6, 'west', { scale: 0.9 }); S.put('firstaid', 14.6, 2.25, 7.83, 'north'); S.put('exit', 17.785, 2.85, 3.7, 'west', { scale: 0.9 }); S.put('exit', 14.9, 2.4, 0.49, 'south', { scale: 0.8 });

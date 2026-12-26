@@ -6,7 +6,7 @@ import sharp from 'sharp'; import { NodeIO } from '@gltf-transform/core'; import
 import { weld, simplify, meshopt, dedup, prune } from '@gltf-transform/functions'; import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 const run = promisify(execFile), ROOT = path.resolve(import.meta.dirname, '../..'), PUB = path.join(ROOT, 'public'), OUT = path.join(PUB, 'mobile'), STATE = path.join(import.meta.dirname, 'state.json'), only = process.argv[2] ?? '';
 sharp.concurrency(2);
-const pic = (edge, quality = 78) => ({ kind: 'pic', edge, quality }), glb = (tris, error = 0.02) => ({ kind: 'glb', tris, error });
+const pic = (edge, quality = 78) => ({ kind: 'pic', edge, quality }), glb = (tris, error = 0.02) => ({ kind: 'glb', tris, error, names: true });
 // First rule that fits wins. null = no copy, the phone takes the normal file.
 const RULES = [
   [/^textures\/.*\/(4k|8k)\//, null], [/^textures\/[^/]+\/(color)\.webp$/, pic(512, 80)], [/^textures\/[^/]+\/(normal|orm)\.webp$/, pic(512, 76)],
@@ -36,7 +36,7 @@ const MAKE = {
   async hdr({ src, out, rule }) { await run('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vf', `scale=${rule.edge}:${rule.edge / 2}:flags=area`, '-f', 'image2', '-c:v', 'hdr', out]); },
   async sound({ src, out }) { await run('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vn', '-c:a', 'aac', '-b:a', '72k', '-movflags', '+faststart', out]); },
   async glb({ src, out, rule }) {
-    io ??= await reader(); const doc = await io.read(src), before = count(doc); await doc.transform(dedup(), weld());
+    io ??= await reader(); const doc = await io.read(src), before = count(doc); await doc.transform(dedup({ keepUniqueNames: true }), weld());
     // Simplified in steps, because the small parts reach their limit long before the large ones.
     for (let i = 0, error = rule.error / 4; i < 4 && count(doc) > rule.tris * 1.08; i++, error *= 1.8) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: rule.tris / count(doc), error, lockBorder: false }));
     await doc.transform(prune({ keepLeaves: true, keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium' })); await io.write(out, doc); return `${Math.round(before)} -> ${Math.round(count(doc))} triangles`;

@@ -50,6 +50,8 @@ for f_in, dz in ((.10, -.012), (.45, -.022), (1.0, -.026), (1.12, -.016)):
 bm.normal_update(); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(tr.data); bm.free()
 # ---------------------------------------------------------------- jacket: flat below the vest, outside of the trousers, thick hem
 V, F = load('jacket'); ja = make('jacket', V, F); bisect(ja, (0, 0, .945), (0, 0, -1)); st = tree(skin); tt = tree(tr); X = hullify(coords(ja), .94, 1.12, .9)
+for s in 'lr':                                                                  # buttoned cuffs close round the glove
+    a, b, c = J(s + '-shoulder'), J(s + '-elbow'), J(s + '-hand'); t, q, d = limb_frame(X, a, b, c); lu, lv = np.linalg.norm(b - a), np.linalg.norm(c - b); m = (np.sign(X[:, 0]) == np.sign(a[0])) & (np.abs(X[:, 0]) > abs(a[0])); r = np.linalg.norm(X - q, axis=1); k = ss(lu + lv * .74, lu + lv * .92, t) * m; tg = np.minimum(r, .0405 + .10 * (r - r[m & (t > lu + lv * .9)].mean())); X = q + (X - q) * (1 + (tg / np.maximum(r, 1e-6) - 1) * k)[:, None]
 def clear(X, t, gap, top=9):
     for i, p in enumerate(X):
         if p[2] > top: continue

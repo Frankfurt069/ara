@@ -2,7 +2,7 @@
 import sys; sys.path.insert(0, '/home/user/ara/tools/attachments')
 from common import *
 def build(m):
-    m.node('tube', moves=True); T = 'tube'; ocular(m, -130, 19.5, 22.6, 90)
+    m.node('tube', moves=True); T = 'tube'; ocular(m, -130, 21, 23.4, 88)
     foot(m, T, -46, 78, 8.5, w=14.2, lever=False, bolts=(-34, 66), sfx='f')
     for y in (-32, 64): scopering(m, T, y, 17, 15.2, 8.5, sfx=str(y))
     m.add(T, bevel(prism(rnd([(-24, 7.5), (-22, 11.5), (54, 11.5), (56, 7.5)], [0, 1.5, 1.5, 0]), 'x', -5.5, 5.5), 0.6, 2), 'anodised', dens=0.7, label='spine')

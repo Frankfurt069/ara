@@ -19,7 +19,7 @@ export function build(ctx, L) {
   for (const [, z, a, c, y] of h.rails) {
     const n = 10, step = (c - a) / n; b.span('wood', a, c, y + 1.02, y + 1.065, z - 0.032, z + 0.032, { bevel: 0.014 }); b.span('paintTeal', a, c, y + 0.985, y + 1.02, z - 0.02, z + 0.02); b.span('paintTeal', a, c, y + 0.12, y + 0.15, z - 0.015, z + 0.015);
     for (let i = 0; i <= n; i++) { const x = Math.min(c - 0.03, Math.max(a + 0.03, a + i * step)); b.span('paintTeal', x - 0.012, x + 0.012, y, y + 1, z - 0.03, z + 0.03); b.span('paintTeal', x - 0.05, x + 0.05, y, y + 0.01, z - 0.05, z + 0.045); }
-    const gap = b.plain ? 0.36 : 0.125; for (let x = a + gap; x < c - 0.05; x += gap) b.span('paintTeal', x - 0.007, x + 0.007, y + 0.15, y + 0.985, z - 0.007, z + 0.007);
+    const gap = b.plain ? 0.36 : 0.125; for (let x = a + gap; x < c - 0.05; x += gap) b.span('paintTeal', x - 0.007, x + 0.007, y + 0.15, y + 0.985, z - 0.007, z + 0.007, { shadow: true });
   }
   return b.done();
 }

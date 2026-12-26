@@ -27,14 +27,16 @@ export async function create(ctx) {
     renderer.autoClear = true; renderer.render(scene, camera); const w = ctx.weapons;
     if (w?.viewmodelScene && w.viewmodelCamera && !w.hidden) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(w.viewmodelScene, w.viewmodelCamera); renderer.autoClear = true; }
   }
-  function update(dt) { if ((look -= dt) <= 0) { look = 0.5; marks(); } lamps.update(dt, camera); if (ctx.state === 'playing' || slow-- <= 0) { blobs.update(); slow = 10; } draw(); }
+  // The effects join the scene with the first picture, the pictures of the explosion and other weapons come later still. Whatever is new gets its shader in the menu or while a match starts, never at the first shot.
+  let next = 0, early = 0; const build = () => { next = ctx.state !== 'playing' ? 4 : early-- > 0 ? 1.5 : Infinity; if (ctx.renderer.getContext().isContextLost()) return; const w = ctx.weapons; try { renderer.compile(scene, camera); if (w?.viewmodelScene && w.viewmodelCamera) renderer.compile(w.viewmodelScene, w.viewmodelCamera); } catch (e) { console.warn('[phone] build', e); } };
+  events.on('state', ({ state }) => { next = 0; early = 1; });
+  function update(dt) { if (ctx.ready && (next -= dt) <= 0) build(); if ((look -= dt) <= 0) { look = 0.5; marks(); } lamps.update(dt, camera); if (ctx.state === 'playing' || slow-- <= 0) { blobs.update(); slow = 10; } draw(); }
   // Fewer steps through the smoke of a grenade: the most expensive thing a phone has to draw.
   for (const c of ctx.fx?.smokeClouds ?? []) for (const m of c.materials) if (m.defines.STEPS > 18) { m.defines.STEPS = 18; m.defines.FINE = '0.450'; m.needsUpdate = true; }
   // Everything a match shows is built behind the loading screen: one soldier of each kind stands in front of the camera for one picture.
   const guests = [], ahead = new THREE.Vector3(); camera.updateMatrixWorld();
   try { for (const [i, variant] of (ctx.characters?.variants ?? []).entries()) guests.push(ctx.characters.spawn({ variant, pos: camera.localToWorld(ahead.set((i - 2) * 0.9, -1.6, -6)).clone() })); } catch (e) { console.warn('[phone] soldiers', e); }
   for (const g of guests) g.root.traverse((o) => { o.castShadow = false; });
-  for (let i = 0; i < 80 && ctx.fx?.engine && !ctx.fx.engine.systems.has('frag@soft'); i++) await new Promise((r) => setTimeout(r, 50)); // the pictures of the explosion arrive a little later; without them its shader would be built at the first grenade
   marks(); lamps.update(1, camera); blobs.update(); try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 15000))]); draw(); } catch (e) { console.warn('[phone] warm', e); }
   for (const g of guests) ctx.characters.release(g); progress(0.96, 1)(1);
   const spawn = ctx.characters?.spawn; if (spawn) ctx.characters.spawn = (o) => { const c = spawn(o); if (!c.root.userData.phone) { c.root.userData.phone = true; c.root.traverse((x) => { x.castShadow = false; }); } return c; };

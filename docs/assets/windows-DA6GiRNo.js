@@ -1,1 +1,0 @@
-export{s as build,c as glass,l as glazing}from"./shapes-BYopNFxW.js";
