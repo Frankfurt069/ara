@@ -1,0 +1,5 @@
+import { install, step, shot } from './real.mjs';
+export default async ({ page, log, act }) => { const out = process.env.OUT, ids = process.env.IDS.split(','); await page.evaluate(() => { __ARA.debug.god = true; }); await install(page); await step(page, 3, 50);
+  for (const id of ids) { await page.evaluate((id) => __ARA.weapons.setLoadout([id, id === 'dorn45' ? 'falk7' : 'dorn45']), id); await step(page, 50, 50); if (process.env.ADS) { await act('ads', true); await step(page, 20, 40); }
+    const a = await page.evaluate(() => { const m = __ARA.weapons.machine; return m.current.ammo; }); await act('fire', true); let i = 0, hit = -1; for (; i < 12; i++) { await step(page, 1); if (await page.evaluate((a) => __ARA.weapons.machine.current.ammo < a, a)) { hit = i; break; } } await act('fire', false);
+    await shot(page, `${out}/${id}-0.png`); await step(page, 1); await shot(page, `${out}/${id}-1.png`); await step(page, 2); await shot(page, `${out}/${id}-3.png`); if (process.env.ADS) await act('ads', false); log(id, 'fired in frame', hit); } };

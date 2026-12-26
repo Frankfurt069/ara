@@ -25,13 +25,15 @@ export class Viewmodel {
     this.look = createLook(ctx, this); // reflections of the surroundings, own shadows; final materials: look/index.js
   }
   get parts() { return this.model.parts; }
+  /** false while the model is still on its way: then nothing of the first-person view is drawn */
+  get ready() { return !!this.model && !this.model.placeholder; }
   /** true while the picture is seen through a magnifying scope: hands and arms stay hidden then */
   get scoped() { return this.model.scoped; }
   #take(model) { model.prepare(); model.root.visible = false; this.mount.add(model.root); model.root.updateWorldMatrix(true, true); this.models.set(model.id, model); return model; }
-  /** Loads the model with its attachments; resolves when it is ready to draw. The stand-in stays until then, and for good while there is no GLB. */
+  /** Loads the model with its attachments; resolves when it is ready to draw. Until then neither weapon nor hands are drawn; a failed load is tried again and again. */
   load(id) {
     if (!this.loads.has(id)) this.loads.set(id, (async () => {
-      const w = this.wanted.get(id) ?? { equipped: this.ctx.settings.loadout?.attachments?.[id], finish: finishOf(this.ctx.settings, id) }, next = await buildWeapon(this.ctx, id, { attachments: w.equipped, finish: w.finish }), old = this.models.get(id); if (old && next.placeholder) { next.dispose(); await old.equip(old.equipped); return; }
+      const w = this.wanted.get(id) ?? { equipped: this.ctx.settings.loadout?.attachments?.[id], finish: finishOf(this.ctx.settings, id) }, next = await buildWeapon(this.ctx, id, { attachments: w.equipped, finish: w.finish }), old = this.models.get(id); if (next.placeholder) setTimeout(() => { this.loads.delete(id); this.load(id); }, 4000); if (old && next.placeholder) { next.dispose(); return; }
       this.#take(next); if (old) { const active = this.model === old; old.dispose(); if (active) this.show(id); } const now = this.wanted.get(id); if (now) await Promise.all([next.equip(now.equipped), next.setFinish(now.finish)]); this.onModel?.(next);
     })()); return this.loads.get(id);
   }

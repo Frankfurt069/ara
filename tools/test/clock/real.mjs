@@ -1,0 +1,5 @@
+// tools/test/play.mjs scenario helper: a clock of its own. Every frame counts as 1/60 s, whatever the machine needs, so flames and flicker look as on a real PC.
+// step(page, n) draws n frames; shot(page, file) saves the frame just drawn, exactly.
+export const install = (page) => page.evaluate(() => { const real = window.requestAnimationFrame.bind(window); let t = performance.now() + 50, wait = []; window.__step = (ms = 1000 / 60) => new Promise((ok) => real(() => { t += ms; const w = wait; wait = []; for (const f of w) f(t); ok(__ARA.canvas.toDataURL('image/png')); })); window.requestAnimationFrame = (f) => { wait.push(f); return 1; }; });
+export const step = async (page, n = 1, ms) => { let u; for (let i = 0; i < n; i++) u = await page.evaluate((ms) => __step(ms).then((x) => ((window.__last = x), 0)), ms); };
+export const shot = async (page, file) => { const u = await page.evaluate(() => __last); (await import('node:fs')).writeFileSync(file, Buffer.from(u.split(',')[1], 'base64')); };

@@ -23,6 +23,8 @@ export async function create(ctx) {
   const forced = params?.get('quality'); if (TIERS[forced] && !ctx.mobile) { settings.quality = forced; ctx.dynres?.refresh(); } // ?quality=ultra for tests
   ctx.tier = tierOf(settings);
   const library = new TextureLibrary(renderer, BASE, ctx.tier, await TextureManifest.load(BASE + 'textures/manifest.json')), cache = new Map(), hooks = new Hooks(ctx);
+  // A lost connection must not leave a hole in the game for good: three more tries, each after a longer rest.
+  const again = async (make) => { for (let i = 0; ; i++) try { return await make(); } catch (e) { if (i >= 3) throw e; await new Promise((r) => setTimeout(r, 400 * 3 ** i)); } };
   const once = (key, make) => { if (!cache.has(key)) { const v = make(); cache.set(key, v); v?.catch?.(() => cache.delete(key)); } return cache.get(key); };
   const gltfLoader = new GLTFLoader().setKTX2Loader(library.ktx2).setMeshoptDecoder(MeshoptDecoder), hdrLoader = new HDRLoader();
   const assets = {
@@ -31,7 +33,7 @@ export async function create(ctx) {
       const def = definition(name), m = hooks.call('materials', 'build', name, def, assets) ?? buildSurface(name, def, assets);
       m.name = name; m.userData.tile = def.tile; hooks.call('materials', 'finish', m, name, def); return m;
     }),
-    gltf: (url) => once('g:' + url, () => gltfLoader.loadAsync(BASE + url).then(floatJoints)), hdri: (name) => once('h:' + name, () => hdrLoader.loadAsync(`${BASE}hdri/${name}.hdr`)),
+    gltf: (url) => once('g:' + url, () => again(() => gltfLoader.loadAsync(BASE + url)).then(floatJoints)), hdri: (name) => once('h:' + name, () => hdrLoader.loadAsync(`${BASE}hdri/${name}.hdr`)),
     settled: (timeout) => library.settled(timeout), get progress() { return library.progress; },
     setTier(tier) { library.setTier(tier); hooks.call('materials', 'setTier', tier); },
   };

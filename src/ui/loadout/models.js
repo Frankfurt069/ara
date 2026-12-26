@@ -14,7 +14,7 @@ export function createModels(ctx) {
     const model = { id, root, weapon: w, placeholder: w.placeholder, box, size, center, anchors: at, equip(list) { const p = w.equip(list); places(); return p.then(places).catch((e) => console.warn('[loadout] attachments', e)); }, anchor: (a, kind) => at[kind] ?? center, update(dt) { w.update(dt, REST); } };
     const pivot = new THREE.Group(); pivot.add(root); model.pivot = pivot; model.dispose = () => {}; places(); return model;
   }
-  return { get: (id) => { if (!cache.has(id)) { const p = build(id); cache.set(id, p); p.catch(() => cache.delete(id)); } return cache.get(id); }, shape: (id) => cache.get(id) ?? build(id, 'third') };
+  return { get: (id) => { if (!cache.has(id)) { const p = build(id); cache.set(id, p); p.then((m) => m.placeholder && cache.delete(id), () => cache.delete(id)); } return cache.get(id); }, shape: (id) => cache.get(id) ?? build(id, 'third') };
 }
 /** Box of the visible meshes only, in the space of the model root. */
 function boundsOf(root) {

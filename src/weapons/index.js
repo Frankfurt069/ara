@@ -27,7 +27,7 @@ export async function create(ctx) {
   const w = {
     machine, rig, motion, data: { WEAPONS, ATTACHMENTS, GRENADES }, viewmodelScene: rig.scene, viewmodelCamera: rig.camera, forceHidden: false,
     get current() { return machine.current; }, get sight() { const s = machine.current.stats; return s.sights[s.sight]; }, get slots() { return machine.slots; }, get ammo() { return machine.current.ammo; }, get reserve() { return machine.current.reserve; }, get state() { return machine.state; }, get grenades() { return machine.grenades; },
-    get hidden() { return this.forceHidden || (!frozen && ((ctx.debug?.pinned ?? false) || !(ctx.state === 'playing' || ctx.state === 'paused') || ctx.player?.alive === false)); },
+    get hidden() { return this.forceHidden || !rig.ready || (!frozen && ((ctx.debug?.pinned ?? false) || !(ctx.state === 'playing' || ctx.state === 'paused') || ctx.player?.alive === false)); },
     get busy() { return machine.blocksSprint; }, get mobility() { return machine.current.stats.mobility; }, get adsFov() { return machine.current.stats.view.zoom; }, get zoomSens() { return machine.current.stats.view.zoomSens; },
     spread: () => shooting.spread(), makeGrenade: (kind = 'frag') => hooks?.byName.grenade?.mesh?.(kind), get hooks() { return hooks?.byName ?? {}; },
     setLoadout(ids) { const list = toList(ids); if (!list.length) return Promise.resolve(); machine.setLoadout(list); present(); events.emit('weapon:switch', { weapon: machine.current.id }); return wear(); }, refit,
@@ -65,7 +65,7 @@ export async function create(ctx) {
   const emitters = (w.emitters = createEmitters(ctx, w)); shooting = createShooting(w, ctx); const toss = shooting.shell; shooting.shell = () => { if (machine.current.stats.ejects !== false) toss(); }; present(); hooks = await loadHooks(w, ctx); hooks.on('switch', machine.current.id);
   events.on('ui:start', (e) => w.setLoadout(Array.isArray(e?.loadout) && e.attachments ? { primary: e.loadout[0], secondary: e.loadout[1], attachments: e.attachments } : e?.loadout ?? carried(settings))); events.on('settings:changed', () => { if (settings.loadout) refit().catch((e) => console.warn('[weapons] refit', e)); }); events.on('player:respawn', () => w.refill()); events.on('player:land', (e) => hooks.on('land', e?.speed ?? 0)); events.on('player:jump', () => hooks.on('jump'));
   const q = params?.get('weapon'), first = WEAPONS[q] ? [q, WEAPONS[q].slot === 'secondary' ? 'falk7' : 'dorn45'] : carried(settings);
-  // Do not hang the loading screen on a stalled download; the placeholder is swapped as soon as the model arrives.
-  await Promise.race([w.setLoadout(first), new Promise((r) => setTimeout(r, 20000))]); if (params?.has('ads')) { const f = () => w.debug.freeze({ ads: Number(params.get('ads')) || 1 }); f(); }
+  // Do not hang the loading screen on a stalled download; the weapon appears as soon as its model arrives.
+  await Promise.race([w.setLoadout(first), new Promise((r) => setTimeout(r, 60000))]); if (params?.has('ads')) { const f = () => w.debug.freeze({ ads: Number(params.get('ads')) || 1 }); f(); }
   await Promise.race([rig.warm(), new Promise((r) => setTimeout(r, 8000))]); return w;
 }

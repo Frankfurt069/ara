@@ -11,7 +11,7 @@ import { WEAPONS, ATTACHMENTS, CATEGORIES, TUNING } from '../data.js';
 import { loadRegistry, weaponFile, partFile, arm, kit } from './registry.js';
 import { dress } from './materials.js';
 import { fit } from './loadout.js';
-import { standIn, standInAct, tint } from './standins.js';
+import { standInAct, tint } from './standins.js';
 import { derive, derives } from './derive.js';
 import { buildPlaceholder } from '../placeholder.js';
 export const PARTS = ['body', 'magazine', 'bolt', 'trigger', 'sight', 'muzzle', 'ejection', 'hand_r', 'hand_l', 'aim', 'butt', 'charge', 'pump', 'cylinder', 'crane', 'hammer', 'cover', 'belt', 'safety', 'catch', 'release', 'dustcover'];
@@ -46,14 +46,14 @@ export class Weapon {
   prepare() { for (const a of this.data.attachments) if (!this.mounted.has(a)) this.#stand(a); this.layout(); return this; }
   // Red dots leave the open sights folded down on the rail behind them.
   #folded() { return this.data.irons === 'rail' && this.equipped.some((a) => ATTACHMENTS[a].sight?.folds); }
-  #stand(a) { if (!derives(this, a) && !partFile(this.id, a, this.view === 'third')) this.#put(a, this.#noModel(a) ? new THREE.Group() : standIn(this.ctx.assets, a, this.data, this.finish)); }
+  #stand(a) { if (!derives(this, a) && !partFile(this.id, a, this.view === 'third')) this.#put(a, new THREE.Group()); }
   #noModel(a) { return a === 'kimme' && this.data.irons === 'own'; }
   async #load(a) {
     const third = this.view === 'third', file = partFile(this.id, a, third); if (!file?.own && derives(this, a)) { this.#put(a, derive(this, a), { dir: this.file.dir, sets: this.file.sets, own: true }); return true; } if (!file || this.#noModel(a)) return false; if (this.loading.has(a)) return this.loading.get(a);
     const job = (async () => {
       try {
         const gltf = await this.ctx.assets.gltf(file.url), o = gltf.scene.clone(true); await dress(this.ctx, o, file, { id: this.id, finish: this.finish, third }); this.#put(a, o, file); return true;
-      } catch (e) { console.warn(`[weapons] ${file.url}: ${e?.message ?? e}, stand-in stays`); this.#put(a, standIn(this.ctx.assets, a, this.data, this.finish)); return true; } finally { this.loading.delete(a); }
+      } catch (e) { console.warn(`[weapons] ${file.url}: ${e?.message ?? e}, left out for now`); this.#put(a, new THREE.Group()); setTimeout(() => { if (this.equipped.includes(a) && this.root.parent) { this.#drop(a); this.equip(this.equipped); } }, 6000); return true; } finally { this.loading.delete(a); }
     })(); this.loading.set(a, job); return job;
   }
   #put(a, content, file = null) {
@@ -97,10 +97,10 @@ export class Weapon {
   dispose() { for (const a of [...this.mounted.keys()]) this.#drop(a); this.own?.dispose?.(); this.root.removeFromParent(); }
 }
 const STATE = { ads: 0, mag: 1, active: false, on: true };
-/** The bare stand-in, without waiting. */
-export const quickWeapon = (ctx, id, view = 'first') => new Weapon(ctx, id, buildPlaceholder(WEAPONS[id], ctx.assets), { placeholder: true, view });
+/** Only the nodes of a weapon, without waiting: something to animate while the model is on its way. Nothing of it is ever drawn. */
+export const quickWeapon = (ctx, id, view = 'first') => { const root = buildPlaceholder(WEAPONS[id], ctx.assets), solid = []; root.traverse((o) => o.isMesh && solid.push(o)); for (const o of solid) o.layers.disableAll(); return new Weapon(ctx, id, root, { placeholder: true, view }); };
 export async function buildWeapon(ctx, id, { attachments, finish = 'werk', view = 'first' } = {}) {
   await loadRegistry(ctx.errors); const third = view === 'third', file = weaponFile(id, third); let w = null;
-  if (file) try { const root = (await ctx.assets.gltf(file.url)).scene.clone(true); await dress(ctx, root, file, { id, finish, third }); w = new Weapon(ctx, id, root, { view, file }); w.finish = finish; } catch (e) { console.warn(`[weapons] ${file.url}: ${e?.message ?? e}, stand-in stays`); }
+  if (file) try { const root = (await ctx.assets.gltf(file.url)).scene.clone(true); await dress(ctx, root, file, { id, finish, third }); w = new Weapon(ctx, id, root, { view, file }); w.finish = finish; } catch (e) { console.warn(`[weapons] ${file.url}: ${e?.message ?? e}, not drawn for now`); }
   w ??= quickWeapon(ctx, id, view); if (w.finish !== finish) await w.setFinish(finish); await w.equip(attachments); return w;
 }

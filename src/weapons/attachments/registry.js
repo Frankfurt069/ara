@@ -3,13 +3,13 @@
 //   src/weapons/arms/<id>/parts.js       default { kurz: { third: true }, gross: {} }          parts built for this weapon only
 //   src/weapons/arms/<id>/finishes.js    default { sand: { main: ['color', 'orm'] } }          maps that differ from the finish "werk"
 //   src/weapons/attachments/<id>/index.js default { model, third, sets: { main: 2048 }, create?(part, ctx) }
-// Without `model: true` the stand-in is shown. A file that throws is reported once and counts as missing.
+// Without `model: true` nothing is shown. Built in (eager), not loaded piece by piece: a lost piece used to turn a finished weapon into a block.
 import { TUNING } from '../data.js';
-const FILES = { arm: import.meta.glob('../arms/*/index.js'), parts: import.meta.glob('../arms/*/parts.js'), finishes: import.meta.glob('../arms/*/finishes.js'), kit: import.meta.glob('./*/index.js') };
+const FILES = { arm: import.meta.glob('../arms/*/index.js', { eager: true }), parts: import.meta.glob('../arms/*/parts.js', { eager: true }), finishes: import.meta.glob('../arms/*/finishes.js', { eager: true }), kit: import.meta.glob('./*/index.js', { eager: true }) };
 const found = { arm: {}, parts: {}, finishes: {}, kit: {} }; let ready = null;
 export function loadRegistry(errors = []) {
-  return (ready ??= Promise.all(Object.entries(FILES).flatMap(([kind, files]) => Object.entries(files).map(async ([file, load]) => {
-    const id = file.split('/').at(-2); try { const d = (await load()).default; if (d) found[kind][id] = d; if (kind === 'arm' && d) TUNING[id] = { view: d.view, nodes: d.nodes }; } catch (e) { console.error(`[weapons ${file}]`, e); errors.push({ name: `weapons/${kind}/${id}`, message: String(e?.stack || e) }); }
+  return (ready ??= Promise.all(Object.entries(FILES).flatMap(([kind, files]) => Object.entries(files).map(async ([file, module]) => {
+    const id = file.split('/').at(-2); try { const d = module.default; if (d) found[kind][id] = d; if (kind === 'arm' && d) TUNING[id] = { view: d.view, nodes: d.nodes }; } catch (e) { console.error(`[weapons ${file}]`, e); errors.push({ name: `weapons/${kind}/${id}`, message: String(e?.stack || e) }); }
   }))).then(() => found));
 }
 export const arm = (id) => found.arm[id] ?? {};
