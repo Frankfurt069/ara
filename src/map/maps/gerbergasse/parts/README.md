@@ -7,3 +7,6 @@ Finished parts of the Gerbergasse. `parts/x.js` replaces `base/x.js`; format in 
 - `dress/seen.json` says which details no eye can reach from a cell. **After every change of walls, props or dressing run `node tools/maps/gerbergasse/see.mjs`** (about 3 minutes, also prints draws and triangles of every view; `--check` only prints).
 - `../blockout/materials.js` registers all materials and cuts details into cells; textures in `public/maps/gerbergasse/textures`.
 - Checks: `node src/map/check-layout.mjs map=gerbergasse`, `node src/map/test.mjs map=gerbergasse`, `node tools/maps/gerbergasse/walk.mjs [plan.svg]`.
+- `dress/foliage.js`: linden and ivy as cards with painted twigs (`tools/maps/gerbergasse/foliage.py`).
+- Light twins: chamfered and thin blocks get a version without chamfers (`userData.lo` in `arch/shapes.js`); `blockout/materials.js` puts them into `=<material>.far` batches, `dress/seen.js` changes whole cells at 8 m.
+- Pictures without HUD: `tools/maps/gerbergasse/look.mjs`. Phone: small things in SPARE (`dress/models.js`) are left out, some normal maps are dropped; check with `tools/test/phone.mjs <site> <out> map=gerbergasse` (346 of 350 MB, so nothing large may be added).

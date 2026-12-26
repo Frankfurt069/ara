@@ -93,3 +93,5 @@ Poly Haven (polyhaven.com), all CC0, 1K files, decimated and packed into one atl
 | rough_linen | colormass, Rico Cilliers |
 | brown_leather | Rob Tuytel |
 | hessian_230 | colormass, Rico Cilliers |
+
+- `public/maps/gerbergasse/foliage.webp` (twig of the linden, ivy): own work, painted by `tools/maps/gerbergasse/foliage.py`, no source picture.

@@ -30,7 +30,7 @@ function limb(b, matrix, points, r0, r1, seg, ribs = 0) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const f = g.toNonIndexed(); b.add('timber', f, { collide: false, matrix, tint: [1.02, 0.98, 0.9] });
 }
 export function linden(b, matrix, plain) {
-  reseed(4711); const seg = plain ? 7 : 14, boughs = []; limb(b, matrix, [[0, -0.12, 0], [0.03, 0.7, 0.02], [-0.03, 1.6, 0], [0.04, 2.5, 0.03], [0.02, 4.4, 0]], 0.29, 0.12, seg, 0.5);
+  reseed(4711); const seg = plain ? 7 : 14, boughs = []; limb(b, matrix, [[0, -0.12, 0], [0.03, 0.7, 0.02], [-0.03, 1.6, 0], [0.04, 2.5, 0.03], [0.02, 5.2, 0]], 0.29, 0.035, seg, 0.5);
   for (let i = 0; i < 8; i++) { const a = i * 2.4, r = i > 5 ? 0.8 : 1.75, y = 2.2 + (i % 4) * 0.28, e = [Math.cos(a) * r, 4.3 + (i % 3) * 0.5 + (i > 5 ? 0.9 : 0), Math.sin(a) * r]; limb(b, matrix, [[0, y, 0], [Math.cos(a) * r * 0.42, y + 0.75, Math.sin(a) * r * 0.42], [Math.cos(a + 0.12) * r * 0.75, (y + e[1]) / 2 + 0.4, Math.sin(a + 0.12) * r * 0.75], e], 0.1, 0.03, plain ? 5 : 8); boughs.push(e); }
   // The crown: fifteen tufts, each a shell of twigs that point outwards and hang a little at the rim.
   const F = cards(b, matrix), tufts = Array.from({ length: 15 }, (_, i) => { const k = Math.sqrt((i + 0.4) / 15), a = i * 2.4; return [Math.cos(a) * k * 2.15, 4.35 + (1 - k * k) * 2 + rnd(-0.35, 0.35), Math.sin(a) * k * 2.15, rnd(0.8, 1.12)]; }), normal = ([x, y, z]) => [x, (y - 3.9) * 0.9 + 0.5, z];

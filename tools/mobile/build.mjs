@@ -18,8 +18,9 @@ const RULES = [
   [/^models\/arms\/.*\.glb$/, null], [/^models\/(equipment|attachments)\/.*\.glb$/, glb(5000, 0.03)], // the arms bring their own light model
   [/^hdri\/.*puresky.*\.hdr$/, { kind: 'hdr', edge: 1024 }], [/^hdri\/.*\.hdr$/, { kind: 'hdr', edge: 512 }],
   [/^fx\/explosion\/(blast)\.[^/]*2k\.webp$/, pic(1024)], [/^fx\/explosion\/marks\.[^/]*2k\.webp$/, pic(512)],
+  [/^maps\/gerbergasse\/textures\/(linen|jute|leather|silt)\/.*\.webp$/, pic(256, 82)],
   [/^maps\/[^/]+\/textures\/.*\/color\.webp$/, pic(512, 80)], [/^maps\/[^/]+\/textures\/.*\.webp$/, pic(512, 76)], [/^maps\/[^/]+\/(models|props)\/.*\.webp$/, pic(512, 78)],
-  [/^maps\/gerbergasse\/(posters|foliage|signs)\.webp$/, pic(512, 82)], [/^maps\/gerbergasse\/props\/props\.lo\.glb$/, null], // already light, made smaller the barrels lose their staves
+  [/^maps\/gerbergasse\/(posters|foliage|signs)\.webp$/, pic(512, 82)], [/^maps\/gerbergasse\/props\/props\.lo\.glb$/, glb(14000, 0.03)], // without closing the seams: the barrels would lose their staves
   [/^maps\/gerbergasse\/props\/props(\.lo)?\.glb$/, { ...glb(10000, 0.03), seams: 0.16 }],
   [/^fx\/.*\.ktx2$/, null],
   [/^vista\/[^/]+\/[^/]*\.webp$/, pic(1024)],

@@ -41,7 +41,7 @@ export function materials(ctx) {
   const texture = (set, tile) => (url, o = {}) => assets.texture(DIR + set + '/' + url.split('/').pop(), { ...o, repeat: +((assets.tile?.('concrete') ?? 3.5) / tile).toFixed(4) });
   const three = (get) => ({ map: get('color.webp', { srgb: true }), normalMap: get('normal.webp'), roughnessMap: get('orm.webp') }), put = (name, m, surface) => { m.name = name; m.userData.tile = assets.tile?.('concrete') ?? 3.5; kit.materials.set(name, m, surface); };
   // On a phone the simple material of src/mobile/surface.js: colour and relief only.
-  const phone = (name, set, tile, color) => { const get = texture(set, tile), m = assets.hooks?.call?.('materials', 'build', name, { set, tile, metalness: 0 }, { ...assets, texture: get }) ?? new THREE.MeshStandardMaterial(three(get)); color.isColor ? m.color.copy(color) : m.color.setRGB(...color); return m; };
+  const phone = (name, set, tile, color) => { const get = texture(set, tile), m = assets.hooks?.call?.('materials', 'build', name, { set, tile, metalness: 0 }, { ...assets, texture: get }) ?? new THREE.MeshStandardMaterial(three(get)); color.isColor ? m.color.copy(color) : m.color.setRGB(...color); if (set !== 'tile' && set !== 'mosaic') m.normalMap = null; return m; }; // relief only where it shows: graphics memory of phones is short
   const leaks = layout.leaks.map((l) => vec4(l.x, l.z, l.r, layout.groundY(l.x, l.z))); while (leaks.length < 12) leaks.push(vec4(0, 0, 0.01, -99)); const shared = { uLeaks: leaks, uDirt: DIRT };
   for (const [name, [set, tile, count, tint, o]] of Object.entries(TILED)) {
     if (ctx.mobile) { put(name, phone(name, set, tile, new THREE.Color(tint)), 'concrete'); continue; }

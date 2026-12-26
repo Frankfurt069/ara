@@ -39,7 +39,7 @@ export function materials(ctx) {
   for (const [name, { set, tile, kind, side }] of Object.entries(BASE)) {
     const texture = own(tile), def = { set, tile, metalness: 0 }, under = kind === 'lime' && (([color, normal]) => ({ color, normal }))(['color', 'normal'].map((f) => assets.texture(`${OWN}brick/${f}.webp`, { srgb: f === 'color', repeat: +(BUILDER_TILE / BASE.brickwork.tile).toFixed(3) })));
     const m = ctx.mobile ? assets.hooks?.call?.('materials', 'build', name, def, { ...assets, texture }) ?? buildSurface(name, def, { texture }) : buildOld({ set, kind, texture, under, ratio: tile / BASE.brickwork.tile, detail: ctx.tier?.detail !== false });
-    if (ctx.mobile && /^(soft|cloth|jute|boards|paint|planks|timber|glazed)$/.test(name)) m.normalMap = null; // phone: saves 12 MB, the grain is in the colour
+    if (ctx.mobile && /^(soft|cloth|jute|boards|paint|planks|timber|glazed|rooftile)$/.test(name)) m.normalMap = null; // phone: saves 12 MB, the grain is in the colour
     m.name = `alt ${name}`; m.vertexColors = true; m.color.setScalar(RANGE); if (side) m.side = side; shared[name] = m; kit.materials.set(`=${name}`, m, 'concrete');
   }
   // ctx.map.material(name) is for own meshes, which have no colour per vertex: the same surface with the colour in the material.
@@ -47,7 +47,7 @@ export function materials(ctx) {
   kit.material = (name) => { const mix = MIX[name]; if (!mix) return known(name); if (!single.has(name)) { const from = shared[mix[0]], m = from.clone(); Object.assign(m, { name: `alt ${name}`, vertexColors: false, onBeforeCompile: from.onBeforeCompile, customProgramCacheKey: from.customProgramCacheKey }); m.color.setRGB(...mix[1]); single.set(name, m); } return single.get(name); };
   for (const [name, [set, tile, color, surface, mine]] of Object.entries(SETS)) {
     const texture = mine ? own(tile) : (url, o = {}) => assets.texture(url, { ...o, repeat: +(BUILDER_TILE / tile).toFixed(3) }), def = { set, tile, metalness: 0 }, m = assets.hooks?.call?.('materials', 'build', name, def, { ...assets, texture }) ?? buildSurface(name, def, { texture });
-    m.color.setRGB(...color); m.name = name; if (name === 'leaf') m.side = THREE.DoubleSide; assets.hooks?.call?.('materials', 'finish', m, name, def); kit.materials.set(name, m, surface);
+    m.color.setRGB(...color); m.name = name; if (name === 'leaf') m.side = THREE.DoubleSide; if (ctx.mobile && mine) m.normalMap = null; assets.hooks?.call?.('materials', 'finish', m, name, def); kit.materials.set(name, m, surface);
   }
   for (const [name, o] of Object.entries(PLAIN)) { const m = new THREE.MeshStandardMaterial(o); m.name = name; kit.materials.set(name, m, name === 'pane' ? 'glass' : name === 'iron' ? 'metal' : 'concrete'); }
   // Window glass: a thin film of sky over whatever lies behind it. On a phone the dark pane does the same job without blending.
@@ -63,7 +63,14 @@ function compressed(ctx) {
 }
 
 /** Normals in 4 (phone) or 8 bytes instead of 12: a fifth less memory for the walls and props. */
-function pack(g, mobile) { const n = g.attributes.normal, F = mobile ? 127 : 32767; if (n.itemSize !== 3) return; const a = new (mobile ? Int8Array : Int16Array)(n.count * 4); for (let i = 0; i < n.count; i++) { a[i * 4] = Math.round(n.getX(i) * F); a[i * 4 + 1] = Math.round(n.getY(i) * F); a[i * 4 + 2] = Math.round(n.getZ(i) * F); } g.setAttribute('normal', new THREE.BufferAttribute(a, 4, true)); }
+function pack(g, mobile) { const n = g.attributes.normal, F = mobile ? 127 : 32767; if (n.itemSize !== 3) return; const a = new (mobile ? Int8Array : Int16Array)(n.count * 4); for (let i = 0; i < n.count; i++) { a[i * 4] = Math.round(n.getX(i) * F); a[i * 4 + 1] = Math.round(n.getY(i) * F); a[i * 4 + 2] = Math.round(n.getZ(i) * F); } g.setAttribute('normal', new THREE.BufferAttribute(a, 4, true)); if (mobile) share(g); }
+/** Phone: two triangles in a row that form a quad share their corners, a third fewer points. */
+function share(g) {
+  if (g.index) return; const A = Object.values(g.attributes), n = A[0].count, index = new Uint32Array(n), keep = [], same = (i, j) => A.every((t) => { for (let k = 0; k < t.itemSize; k++) if (t.array[i * t.itemSize + k] !== t.array[j * t.itemSize + k]) return false; return true; });
+  for (let i = 0; i < n; i++) { let at = -1; if (i % 6 > 2) for (let j = i - i % 6, e = j + 3; j < e && at < 0; j++) if (same(i, j)) at = index[j]; if (at < 0) { at = keep.length; keep.push(i); } index[i] = at; }
+  for (const [name, t] of Object.entries(g.attributes)) { const S = t.itemSize, out = new t.array.constructor(keep.length * S); for (let i = 0; i < keep.length; i++) for (let k = 0; k < S; k++) out[i * S + k] = t.array[keep[i] * S + k]; g.setAttribute(name, new THREE.BufferAttribute(out, S, t.normalized)); }
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+}
 
 // The builder of this map. Names of MIX become their shared material plus a colour per vertex. The houses reach a little over the edge of the map: without the four quarters
 // every material would get extra 30 m cells out there. On a phone edges stay square and one batch carries both the pieces with and without a shadow.

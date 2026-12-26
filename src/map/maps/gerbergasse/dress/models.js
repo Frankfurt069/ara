@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { cellOf } from '../blockout/materials.js';
 import { ktx2Loader } from '../../../../core/compressed.js';
 const DIR = 'maps/gerbergasse/props/', BASE = import.meta.env?.BASE_URL ?? '/', NAMES = ['props', 'props2', 'green'];
+const SPARE = /^(goblet|bowl|trash|broom|spade|basket2?)$/; // small things a phone leaves out
 const cache = new WeakMap();
 /** Resolves to { put(b, name, matrix, tint), has(name) }. The pictures follow later, nothing waits for them. */
 export function models(ctx) { const key = ctx.map.materials; if (!cache.has(key)) cache.set(key, load(ctx)); return cache.get(key); }
@@ -23,7 +24,7 @@ async function load(ctx) {
     has: (name) => forms.has(name), names: () => [...forms.keys()],
     // Two versions lie at the same place: the full one near the eye, `.far` with a third of the triangles beyond (dress/seen.js). Phones only get the light one.
     put(b, name, matrix, tint = [1, 1, 1], o = {}) {
-      const list = forms.get(name), lo = light.get(name); if (!list) return false; if (ctx.mobile) return place(lo ?? list, matrix, tint, o); if (lo) place(lo.map(([mat, geo]) => [`${mat}.far`, geo]), matrix, tint, o); return place(list, matrix, tint, o);
+      const list = forms.get(name), lo = light.get(name); if (!list) return false; if (ctx.mobile) return SPARE.test(name) || place(lo ?? list, matrix, tint, o); if (lo) place(lo.map(([mat, geo]) => [`${mat}.far`, geo]), matrix, tint, o); return place(list, matrix, tint, o);
     },
   };
   function place(list, matrix, tint, o) {

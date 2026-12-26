@@ -24,7 +24,7 @@ void main(){ vec3 d = vP - cameraPosition; float far = max(length(d), 1e-3); d /
   float ray = smoothstep(.18, .85, n3(vec3(vU.y * 5., vS * 3.7, 2.)) * .65 + n3(vec3(vU.y * 17., vS * 5.1, 8.)) * .35), rim = smoothstep(0., .1, vU.y) * (1. - smoothstep(.9, 1., vU.y)), run = smoothstep(0., .03, vU.x) * pow(max(1. - vU.x, 0.), .75);
   float dust = .55 + .9 * n3(vP * .7 + vec3(uTime * .05, uTime * .03, 0.)) * n3(vP * 2.3 - vec3(0., uTime * .06, uTime * .04)) * 1.6, face = abs(dot(d, vN)); face *= face;
   float scatter = .55 + 1.5 * pow(max(dot(d, uSun) * .5 + .5, 0.), 4.);
-  gl_FragColor = vec4(vec3(1., .95, .86) * uGain * ray * rim * run * dust * face * scatter * smoothstep(.3, 2.2, far) * (1. - .5 * smoothstep(8., 24., far)), 1.);
+  gl_FragColor = vec4(vec3(1., .95, .86) * uGain * ray * rim * run * dust * face * scatter * (1. - smoothstep(12.4, 12.8, abs(vP.x))) * smoothstep(.3, 2.2, far) * (1. - .5 * smoothstep(8., 24., far)), 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }` });
