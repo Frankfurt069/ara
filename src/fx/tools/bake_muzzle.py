@@ -26,9 +26,12 @@ def gas(g, jets, parcels=26000, steps=70, wild=1., start=.03, cool=1.5, tear=1.)
     img = img.reshape(N, N); torn = nd.gaussian_filter(g.normal(size=(N, N)), 7) ; torn = torn / torn.std() + .8 * (lambda q: q / q.std())(nd.gaussian_filter(g.normal(size=(N, N)), 16)); img = img * np.clip(1 - .20 * tear + .42 * tear * torn * ss(.06, .42, R), .05, 1.9)
     return .62 * nd.gaussian_filter(img, 1.3) + .30 * nd.gaussian_filter(img, 3.2) + .16 * nd.gaussian_filter(img, 9)
 
+# Colour from the rim to the core (sRGB). The particle is many times brighter than white, and the tone curve of the game (AgX) turns bright red-orange into pink:
+# so the rim is dark brown-grey smoke, the flame behind it a yellowish orange, never a pure red.
+HEAT = [0, .08, .18, .36, .60, .90, 1.2, 1.5]; RAMP = np.array([(.17, .165, .16), (.19, .17, .155), (.29, .20, .11), (.56, .335, .045), (.78, .50, .07), (.93, .72, .24), (1, .90, .56), (1, .97, .86)])
 def cell(e, top, core=0., gamma=.62):
     e = e / np.percentile(e[e > 1e-4], top); e = np.clip(e, 0, None) ** gamma + core; e = e * (1 - ss(.80, .985, np.maximum(abs(X), abs(Y)))); b = np.clip(e - .035, 0, 1.6)
-    col = np.dstack([np.ones_like(b), .36 + .30 * ss(.02, .55, b) + .30 * ss(.55, 1.25, b), .07 + .20 * ss(.10, .60, b) + .62 * ss(.60, 1.30, b)]); return np.dstack([col, np.clip(1 - np.exp(-2.1 * b ** 1.35), 0, 1)])
+    return np.dstack([np.interp(b, HEAT, RAMP[:, i]) for i in range(3)] + [np.clip(1 - np.exp(-3.4 * b ** 1.15), 0, 1)])
 
 def star(s, n):  # n tongues around the slots of a flash hider, none like the other
     g = np.random.default_rng(s); a0 = g.random() * 6.283; j = [(a0 + i * 6.283 / n + g.normal() * .20, .20 + .16 * g.random(), .58 + .38 * g.random(), .7 + .6 * g.random(), 0, 0) for i in range(n)]; j += [(b[0] + .5 * 6.283 / n, .55, .30 + .14 * g.random(), .35, 0, 0) for b in j]
@@ -44,7 +47,7 @@ def plume(s):  # from the side: narrow at the muzzle, a belly, a torn tip
     g = np.random.default_rng(s); j = [(1.571 + g.normal() * .05, .13, 1.72, 1.5, 0, -.88), (1.571 + g.normal() * .12, .34, 1.15 + .3 * g.random(), 1.0, 0, -.88), (1.571 + g.normal() * .3, .8, .5, .35, 0, -.86)]
     return cell(gas(g, j, 32000, wild=.62, tear=.45, cool=1.15), 97.0, .7 * np.exp(-((X / .09) ** 2 + ((Y + .76) / .16) ** 2)))
 def glow():
-    b = np.exp(-(R / .30) ** 2) * .55 + np.exp(-(R / .55) ** 2) * .30; b = b * (1 - ss(.70, .98, R)); return np.dstack([np.ones_like(b), .62 + .2 * b, .30 + .3 * b, b])
+    b = np.exp(-(R / .30) ** 2) * .55 + np.exp(-(R / .55) ** 2) * .30; b = b * (1 - ss(.70, .98, R)); return np.dstack([np.ones_like(b), .76 + .14 * b, .44 + .3 * b, b])
 
 m = [star(21, 3), star(22, 4), star(23, 5), star(24, 4), star(25, 5), ball(31), ball(32), ball(33), wide(41), wide(42), brake(51), brake(52), plume(61), plume(62), plume(63), glow()]
 big = np.concatenate([np.concatenate([m[r * 4 + c] for c in range(4)], 1) for r in range(4)], 0)

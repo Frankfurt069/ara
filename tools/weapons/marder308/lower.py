@@ -15,7 +15,7 @@ def frame(m):
     bevel(w, 0.6, 2, 25); w = cut(w, prism(rnd(rect(0, 135, 24.8, 77.4), 2.6), 'z', -20, 90), loft([[(u, v, z) for u, v in rect(0, 135 + d, a, b, 3)] for z, a, b, d in ((24, 24.4, 77.0, 0), (0, 36, 88, 1))]), box((0, 92, 60), (17, 14, 30)))
     bevel_at(w, .45, lambda x, y, z: z < 17 and abs(x) < 18.2 and 90.6 < y < 180); inn = part(w, lambda c, n: (abs(c.x) < 12.6 and 96 < c.y < 174) or c.z > 64.6); wl = m.add('body', w, 'anodised_grey', wear=0.85, dens=0.85, label='well'); m.add('body', inn, 'anodised_grey', wear=1.0, tp=False, dens=0.25, label='well_in')
     # fence round the magazine release, bosses of the bolt catch
-    f = cut(prism(rect(104, 42, 23, 18, 5.5), 'x', 13, 18.4), prism(rect(104, 42, 15.4, 11, 4), 'x', 0, 30)); m.add('body', bevel(f, .8, 3), 'anodised_grey', wear=1.1, label='fence')
+    f = cut(prism(rect(104, 42, 23, 18, 5.5), 'x', 13, 18.4), prism(rect(104, 42, 15.2, 10.4, 4), 'x', 0, 30)); m.add('body', bevel(f, .8, 3), 'anodised_grey', wear=1.1, label='fence')
     m.add('body', join([bevel(cyl(y - 2.8, y + 2.8, 3.6, 'y', (-15.6, 0, 55.4), 22), .5, 2) for y in (76.4, 89.6)]), 'anodised_grey', wear=1.1, label='catch_boss'); m.add('body', rod([(-15.6, 73, 55.4), (-15.6, 93, 55.4)], 1.4, 20), 'steel', brush='ry', label='catch_rod')
     # trigger guard: wide, squared bow, one piece with the receiver
     g = band(smooth2([(95.6, 27), (94, 12), (88.6, 1.6), (76, -2.6), (56, -3.0), (43, .6), (34.6, 10), (30.4, 23), (29, 35)], 5), 3.3); m.add('body', bevel(prism(g, 'x', -6.6, 6.6), 1.0, 3, 50), 'anodised_grey', wear=1.1, label='guard')

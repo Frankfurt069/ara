@@ -41,13 +41,13 @@ const FREE = {
   pinch: { thumb: [-0.25, 0.75, 0, 0.35, 0.25], index: [0, 0.75, 0.75, 0.35], middle: [0, 0.8, 0.8, 0.4], ring: [-0.03, 0.75, 0.9, 0.5], pinky: [-0.08, 0.7, 0.9, 0.5] },
   hook: { thumb: [-0.1, 0.5, 0, 0.5, 0.4], index: [0, 0.35, 1.45, 0.8], middle: [0, 0.4, 1.5, 0.8], ring: [0, 0.5, 1.5, 0.8], pinky: [0, 0.6, 1.5, 0.8] },
 };
-/** Parts a hand can hold. kind 'stick': like a bar, low = height above the lower end. 'tip': thumb and fingertips on a handle; end = direction in which the handle sticks out of the weapon.
+/** Parts a hand can hold. kind 'stick': like a bar, low = height above the lower end. 'tip': thumb and fingertips on a handle; 'ball': a knob in the hooked fingers; end = direction in which the handle sticks out of the weapon.
  *  along = fingers, back = back of the hand. solid: the rest of the weapon is in the way too. */
 const MAGAZINE = { side: 'l', kind: 'stick', low: 0.045, solid: true, thumb: [-0.022, 0.06, -0.012], point: [0, 0.75, -0.65], thumbStart: [0, -0.8, 0, 0.1, 0.1] }, REAR = { side: 'l', kind: 'tip', end: [0, 0.1, 1], along: [0.45, -0.3, -0.85], back: [-0.3, 0.9, -0.4], solid: true }, PUMP = { side: 'l', kind: 'cup', solid: true };
 const HOLDS = {
   falk7: { magazine: MAGAZINE, charge: REAR }, marder308: { magazine: MAGAZINE, charge: REAR }, brecher12: { pump: PUMP },
   wespe9: { magazine: MAGAZINE, charge: { side: 'l', kind: 'tip', end: [-1, 0.4, 0], along: [0.6, -0.05, -0.8], back: [-0.45, 0.85, -0.25], solid: true } },
-  lanze338: { magazine: { ...MAGAZINE, low: 0.03 }, charge: { side: 'r', kind: 'tip', end: [1, -0.6, 0], along: [-0.3, 0.15, -0.94], back: [0.8, 0.6, 0], solid: true } },
+  lanze338: { magazine: { ...MAGAZINE, low: 0.03 }, charge: { side: 'r', kind: 'ball', end: [0.8, -0.5, 0.3], along: [-0.1, 0.55, -0.83], back: [0.9, -0.42, 0], solid: true } },
   keiler762: { magazine: { ...MAGAZINE, low: 0.095 }, bolt: { side: 'r', kind: 'tip', end: [1, 0.2, 0], along: [-0.35, 0, -0.94], back: [0.6, 0.8, 0], solid: true } },
   amboss6: { magazine: MAGAZINE, charge: { side: 'r', kind: 'tip', end: [1, 0, 0], along: [-0.35, 0, -0.94], back: [0.6, 0.8, 0], solid: true }, cover: { side: 'l', kind: 'tip', end: [0, 0.4, 1], along: [0.4, -0.35, -0.85], back: [-0.2, 0.9, -0.4], solid: true } },
   natter57: { magazine: { side: 'l', kind: 'cup', along: [0.85, -0.35, -0.4], back: [-0.3, 0.92, -0.2], end: [0, 0, 1] }, charge: { side: 'l', kind: 'tip', end: [-1, 0, 0], along: [0.6, -0.05, -0.8], back: [-0.6, 0.78, -0.25], solid: true } },
@@ -138,12 +138,18 @@ function clear(hand, surface, wrist, pose, f) {
 }
 /** Middle of the part that sticks out furthest in the direction dir. */
 function end(surface, dir, out, depth) { let far = -1e9; surface.each((x, y, z) => { far = Math.max(far, x * dir.x + y * dir.y + z * dir.z); }); const b = new THREE.Box3(), v = new V(); surface.each((x, y, z) => { if (x * dir.x + y * dir.y + z * dir.z > far - depth) b.expandByPoint(v.set(x, y, z)); }); return b.getCenter(out); }
-/** The left hand on `surface` around the point `at`. kind: cup, stick, wrap, tip. m = -1: directions below are for a left hand. */
+/** The left hand on `surface` around the point `at`. kind: cup, stick, wrap, tip, ball. m = -1: directions below are for a left hand. */
 function solveLeft(hand, surface, at, cfg, m = hand.m) {
   const s = -m, dirs = { // [fingers, back of the hand, direction of the last push, thumb]
-    cup: [[0.78 * s, -0.16, -0.6], [-0.2 * s, -0.98, 0]], stick: [[0.08 * s, 0.05, -1], [-1 * s, 0, -0.08]], wrap: [[0.12 * s, -0.42, -0.9], [-1 * s, -0.05, -0.1]], tip: [[0.5 * s, 0.25, -0.83], [-0.62 * s, 0.78, -0.1]],
+    cup: [[0.78 * s, -0.16, -0.6], [-0.2 * s, -0.98, 0]], stick: [[0.08 * s, 0.05, -1], [-1 * s, 0, -0.08]], wrap: [[0.12 * s, -0.42, -0.9], [-1 * s, -0.05, -0.1]], tip: [[0.5 * s, 0.25, -0.83], [-0.62 * s, 0.78, -0.1]], ball: [[0.35 * s, 0.3, -0.9], [-0.95 * s, -0.2, 0]],
   }[cfg.kind], along = vec(cfg.along ?? dirs[0]).normalize(), out = vec(cfg.back ?? dirs[1]).normalize(), quat = frame(along, out), wrist = wristAt(hand, quat, at.clone().addScaledVector(out, 0.012)), pose = {}, placed = [], report = {};
   out.set(0, 1, 0).applyQuaternion(quat); along.set(0, 0, -1).applyQuaternion(quat); report.seat = hand.seat(wrist, out.clone().negate(), () => { let g = hand.palmGap(surface, wrist); if (cfg.kind === 'cup') for (const f of ['index', 'middle', 'ring']) { const L = hand.lines(f, [0, -0.2, 0.1, 0.05], wrist)[0]; g = Math.min(g, surface.gap(L.a, L.b, L.ra, L.rb) + 0.0005); } return g; }, { back: 0.045, travel: 0.07, squash: cfg.squash ?? 0.002 });
+  if (cfg.kind === 'ball') { // a knob that points into the hand: index and middle finger hook around it, its end lies under their first joints, the thumb closes it from behind
+    const hook = { index: [0.03, 0.42, 1.2, 0.5], middle: [0, 0.48, 1.25, 0.55], ring: [0, 0.62, 1.35, 0.6], pinky: [0, 0.75, 1.4, 0.6] }, I = hand.fingers.index.joints[0], K = hand.fingers.middle.joints[0], q = new V(I.x * 0.6 + K.x * 0.4, 0, K.z - 0.01).applyQuaternion(quat), back = along.clone().negate(), gap = (from, to) => { let g = 0.006; for (const f of ['index', 'middle']) for (const L of hand.lines(f, hook[f], wrist).slice(from, to)) g = Math.min(g, surface.gap(L.a, L.b, L.ra, L.rb)); return g; };
+    wrist.pos.copy(at).sub(q).addScaledVector(out, 0.03).addScaledVector(along, 0.012); for (const o of [0.03, 0.01]) { report.seat = hand.seat(wrist, out.clone().negate(), () => Math.min(hand.palmGap(surface, wrist), gap(0, 1)), { back: o, travel: 0.06, squash: 0.0015 }); hand.seat(wrist, back, () => gap(1, 3), { back: o * 0.5, travel: 0.03, squash: 0.001 }); }
+    for (const f of ['middle', 'index', 'ring', 'pinky']) { pose[f] = hook[f].slice(); clear(hand, surface, wrist, pose, f); placed.push(...keepLines(hand, f, pose[f], wrist)); }
+    pose.thumb = placeThumb(hand, surface, wrist, nearest(placed), { to: at.clone().addScaledVector(along, -0.012).addScaledVector(out, -0.004), dir: null, start: FREE.pinch.thumb, w: 3 }); return { wrist, pose, report, clip: clipping(hand, surface, wrist, pose) };
+  }
   if (cfg.kind === 'tip') { // the handle goes between the pulps of thumb, index and middle finger
     const p = FREE.pinch, a = hand.lines('index', p.index) && hand.pad.clone(), b = hand.lines('thumb', p.thumb) && hand.pad.clone(), mid = a.lerp(b, 0.42).applyQuaternion(quat); wrist.pos.copy(at).sub(mid); const lift = () => { let g = hand.palmGap(surface, wrist); for (const f of ['index', 'middle', 'ring']) for (const L of hand.lines(f, [0, 0.25, 0.3, 0.15], wrist)) g = Math.min(g, surface.gap(L.a, L.b, L.ra, L.rb)); return g; };
     for (let i = 0; i < 16 && lift() < -0.002; i++) wrist.pos.addScaledVector(out, 0.002); // the knuckles stay clear of the receiver

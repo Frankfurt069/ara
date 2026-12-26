@@ -6,6 +6,8 @@ import { Events } from '/src/core/events.js';
 import { loadSettings } from '/src/core/settings.js';
 import { isPhone } from '/src/mobile/detect.js';
 const params = new URLSearchParams(location.search), phone = isPhone ? await import('/src/mobile/index.js') : null; await phone?.prepare();
+// &tex=512 takes small pictures: the software browser of a test machine holds the full ones uncompressed and runs out of memory
+if (params.has('tex')) (await import('/src/core/tiers.js')).TIERS[params.get('quality') ?? 'high'].textureSize = +params.get('tex');
 const canvas = document.createElement('canvas'), renderer = new THREE.WebGLRenderer({ canvas, antialias: isPhone, preserveDrawingBuffer: true }), W = innerWidth, H = innerHeight; document.body.append(canvas); renderer.setSize(W, H); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
 renderer.debug.onShaderError = (gl, p, v, f) => { const log = [v, f].map((s) => gl.getShaderInfoLog(s) ?? '').join(' '); console.error('SHADER', log.slice(0, 1500)); (window.shaderErrors ??= []).push(log.slice(0, 400)); };
 const settings = loadSettings(); settings.quality = params.get('quality') ?? 'high'; phone?.phoneSettings(settings);

@@ -1,0 +1,22 @@
+// tools/test/heavy.sh node tools/maps/salzwerk/puddles.mjs <tmpDir>   Takes the pictures that stand in the puddles of the Salzwerk: public/maps/salzwerk/textures/puddles.webp and puddles.big.webp.
+// Run it again when walls, buildings, light or big things near a puddle have changed. src/map/parts/ground/mirror.js reads them.
+import { createRequire } from 'node:module'; import { createServer } from 'vite'; import fs from 'node:fs';
+const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright'), out = process.argv[2], dir = 'public/maps/salzwerk/textures/'; fs.mkdirSync(out, { recursive: true });
+const page = { name: 'page', configureServer(s) { s.middlewares.use((q, r, next) => { if (!q.url.startsWith('/sw.html')) return next(); r.setHeader('content-type', 'text/html'); r.end('<!doctype html><script type="module" src="/tools/maps/salzwerk/page.js"></script>'); }); } };
+const server = await createServer({ plugins: [page], cacheDir: `${fs.realpathSync(out)}/.vite`, server: { port: 0, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' }); await server.listen();
+const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+try {
+  const pg = await br.newPage({ viewport: { width: 320, height: 180 } }); pg.setDefaultTimeout(240000); pg.on('console', (m) => m.type() === 'error' && console.log(m.text().slice(0, 600)));
+  await pg.goto(`http://127.0.0.1:${server.httpServer.address().port}/sw.html?map=salzwerk&quality=high`); await pg.waitForFunction(() => window.done || window.failed, null, { polling: 300 }); console.log(await pg.evaluate(() => window.failed ?? 'map ready'));
+  await pg.evaluate(async () => {
+    const { RANGE, HIGH, ROW, WIDE } = await import('/src/map/parts/ground/mirror.js'), { renderer, scene, world } = ctx, L = world.layout ?? (await import('/src/map/layout.js')).layout, list = L.ground.puddles, n = list.length; world.update(0.016, 1); renderer.toneMapping = THREE.NoToneMapping; renderer.autoClear = true;
+    const cube = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType }), cam = new THREE.CubeCamera(0.03, 600, cube); scene.add(cam); const flat = new THREE.WebGLRenderTarget(WIDE, ROW);
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { t: { value: cube.texture } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: `varying vec2 u; uniform samplerCube t; void main(){ float a = (u.x - .5) * 6.2831853, b = u.y * ${HIGH.toFixed(5)}; vec3 d = vec3(cos(a) * cos(b), sin(b), sin(a) * cos(b)); gl_FragColor = vec4(sqrt(clamp(textureCube(t, d).rgb / ${RANGE.toFixed(1)}, 0., 1.)), 1.); }` })), s2 = new THREE.Scene(); s2.add(q);
+    const c = document.createElement('canvas'); c.width = WIDE; c.height = ROW * n; const g = c.getContext('2d'), im = g.createImageData(WIDE, ROW), px = new Uint8Array(WIDE * ROW * 4);
+    window.count = n; window.shot = (i) => { const [x, z] = list[i]; cam.position.set(x, L.groundY(x, z) + 0.06, z); cam.updateMatrixWorld(); cam.update(renderer, scene); renderer.setRenderTarget(flat); renderer.render(s2, new THREE.Camera()); renderer.readRenderTargetPixels(flat, 0, 0, WIDE, ROW, px); renderer.setRenderTarget(null); for (let y = 0; y < ROW; y++) im.data.set(px.subarray((ROW - 1 - y) * WIDE * 4, (ROW - y) * WIDE * 4), y * WIDE * 4); g.putImageData(im, 0, i * ROW); };
+    window.sheet = () => {
+    const h = document.createElement('canvas'); h.width = WIDE / 2; h.height = c.height / 2; const k = h.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(c, 0, 0, h.width, h.height); return [h.toDataURL('image/webp', 0.85), c.toDataURL('image/webp', 0.85)]; };
+  });
+  const n = await pg.evaluate(() => window.count); for (let i = 0; i < n; i++) { await pg.evaluate((k) => window.shot(k), i); console.log('puddle', i); } const urls = await pg.evaluate(() => window.sheet());
+  urls.forEach((u, i) => { const b = Buffer.from(u.split(',')[1], 'base64'), f = `${dir}puddles${i ? '.big' : ''}.webp`; fs.writeFileSync(`${f}.new`, b); fs.renameSync(`${f}.new`, f); console.log(f, b.length); });
+} catch (e) { console.log('FAIL', e.message.slice(0, 600)); process.exitCode = 1; } finally { await br.close(); await server.close(); fs.rmSync(`${out}/.vite`, { recursive: true, force: true }); }

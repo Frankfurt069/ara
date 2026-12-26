@@ -1,11 +1,12 @@
 // Short and long barrels and large magazines, made at run time from the weapon's own finished parts (std_barrel, std_magazine): the plain middle
 // section is stretched or shortened, the ends keep their shape. Same mesh, textures and finishes as the weapon, no download. All numbers in metres.
 //   BARREL[gun]    kurz, lang: change of length; from, to: section that changes, measured from the seat of the barrel towards the muzzle (default: all but both ends)
+//                lang_from: another start of the section for one of the two
 //   MAGAZINE[gun]  add: how much longer; foot: height of the floor plate that keeps its shape; top: where the section ends below the socket; axis 'z' for tubes and flat magazines
 import * as THREE from 'three';
 const BARREL = {
   falk7: { kurz: -0.05, lang: 0.075 }, wespe9: { kurz: -0.018, lang: 0.06 }, brecher12: { kurz: -0.016, lang: 0.085 }, lanze338: { kurz: -0.19, lang: 0.09 }, amboss6: { kurz: -0.085, lang: 0.09 },
-  dorn45: { lang: 0.022, from: -0.012, to: 0.002 }, keiler762: { kurz: -0.09, lang: 0.085 }, natter57: { kurz: -0.024, lang: 0.075 }, marder308: { kurz: -0.075, lang: 0.09 }, hammer44: { kurz: -0.05, lang: 0.05 },
+  dorn45: { lang: 0.022, from: -0.012, to: 0.002 }, keiler762: { kurz: -0.094, lang: 0.085, to: 0.305, lang_from: 0.247 }, natter57: { kurz: -0.024, lang: 0.075 }, marder308: { kurz: -0.075, lang: 0.09 }, hammer44: { kurz: -0.05, lang: 0.05 },
 };
 const MAGAZINE = {
   falk7: { add: 0.046, foot: 0.022, top: 0.02 }, wespe9: { add: 0.05, foot: 0.016, top: 0.02 }, brecher12: { add: 0.04, axis: 'z', from: -0.004, to: 0.001 }, lanze338: { add: 0.036, foot: 0.014, top: 0.028 }, amboss6: { add: 0.034, foot: 0.012, top: 0.018 },
@@ -22,7 +23,7 @@ const smooth = (t) => Math.min(1, Math.max(0, t));
 function bend(geos, kind, id, node) {
   const box = new THREE.Box3(); for (const g of geos) box.union(new THREE.Box3().setFromBufferAttribute(g.attributes.position));
   if (kind !== 'gross') { // along the bore; -z is the muzzle
-    const B = BARREL[id], d = B[kind], from = B.from ?? 0.012, to = B.to ?? -box.min.z - node.tip - 0.012; for (const g of geos) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, a.getZ(i) - d * smooth((-a.getZ(i) - from) / (to - from))); } return;
+    const B = BARREL[id], d = B[kind], from = B[kind + '_from'] ?? B.from ?? 0.012, to = B.to ?? -box.min.z - node.tip - 0.012; for (const g of geos) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, a.getZ(i) - d * smooth((-a.getZ(i) - from) / (to - from))); } return;
   }
   const M = MAGAZINE[id]; if (M.axis === 'z') { for (const g of geos) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) if (id === 'natter57') a.setZ(i, a.getZ(i) + M.add * smooth((a.getZ(i) - box.min.z - 0.05) / (box.max.z - box.min.z - 0.1))); else a.setZ(i, a.getZ(i) - M.add * smooth((-a.getZ(i) - M.from) / (M.to - M.from))); } return; }
   // Direction of the lower part: middle line of the magazine between two heights.

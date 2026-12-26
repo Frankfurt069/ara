@@ -33,7 +33,7 @@ def cover(m):
     o = geo.bevel(o, 3.4, 4, 60, only=lambda e: e.verts[0].co.y < a + .01 and e.verts[1].co.y < a + .01 and max(v.co.z for v in e.verts) > ZT + 1)
     inner = prism(cover_out(-1.3, 60), 'y', a + 1.6, b + 9); o = cut(o, inner, prism(rnd([(24, 70), (24, 89.4), (83, 89.4), (89, 98.6), (163, 98.6), (163, 70)], [0, 2.4, 3, 3, 3, 0]), 'x', 5, 30), prism(rnd([(-6, 86), (6, 86), (6, 96), (-6, 96)], 2), 'y', a - 5, a + 5))
     o, q = part(o, lambda c, n: c.y > a + 1.4 and c.y < b - .4 and n.x * c.x + n.z * (c.z - 88) < 0 and abs(c.x) < 15.2 and c.z < 107.3); m.add('body', q, 'phosphate', dens=.25, wear=.4, tp=False, label='cover_inside'); cv = m.add('body', o, 'phosphate', wear=1.1, dens=1.3, smooth=42, edge=.5, label='cover'); m.mark(marks.text('K7-04418', 2.2), (-16.3, 11, 90.5), L, kind='laser', on=cv)
-    m.add('body', rail(-7, 164.6, TOP, slot(-6), 6.2), 'anodised', wear=1.0, dens=1.2, dirt=.6, label='rail')
+    m.add('body', rail(-7, 164.6, TOP, slot(-6), 6.2), 'anodised', wear=1.0, dens=1.2, dirt=.6, smooth=30, label='rail')
     for k in (-5, 2, 10): m.add('body', screw((0, slot(k), 114.05), (0, 0, 1), 2.5, 1.2, 'torx', 'flat'), 'steel_dark', dens=1.2, wear=1.2, tp=False, twin='railscrew')
     for i, k in enumerate(range(-6, 11)):
         if i % 2 == 0: m.mark(marks.text(f'{i + 1}', 2.0), (0, slot(k) + P / 2, TOP), (0, 0, 1), (0, 1, 0), kind='laser', reach=.6)

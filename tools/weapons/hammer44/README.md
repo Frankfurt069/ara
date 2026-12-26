@@ -20,5 +20,5 @@ Nodes: `body` > `crane` > `cylinder` > (`ejector`, `rounds` > `bullets`), `hamme
 - Thread for muzzle devices: radius 8, 10 long. The sockets for lamp and laser lie under the lug at y 126, slots at 116, 126 and 136; a short barrel must keep them (end 180 or more) or move `sock_side` in `data.js`.
 
 Stainless and bright steel are painted at about 0.6 of their real brightness (`stainless`, `steel` in `hammer44.py`): the sunlit side turned white in the game.
-At most 32,000 triangles in first person: `lean(...)` after the step `glb`, see tools/weapons/lean.mjs. Soldiers: `glb --tp 5000` (gives about 3,800).
+At most 32,000 triangles in first person: `lean(...)` after the step `glb`, see tools/weapons/lean.mjs. Soldiers: `lean_tp(...)` right after it, 5,900 triangles; the kit's own thinning pulled the wood off the back strap and left a gap.
 Build with `OUT_DIR=<folder>`, look at it, then move model and textures into `public/` together. A plain sleeve under the barrel nut stands in for the thread.

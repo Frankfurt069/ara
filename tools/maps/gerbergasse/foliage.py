@@ -42,12 +42,12 @@ def leaf(kind, size, base, seed):
     noise = np.asarray(Image.fromarray((np.random.RandomState(seed).rand(9, 9) * 255).astype('uint8')).resize((n, n), Image.BICUBIC), float) / 255
     rim = np.asarray(im.filter(ImageFilter.GaussianBlur(size * .05)), float) / 255
     c = np.array(base)[None, None] * (half * (.82 + .3 * noise) * (1.12 - .5 * soft) * (.75 + .3 * rim))[..., None]
-    vc = np.array([.42, .52, .2] if kind == 'linden' else [.5, .56, .36]); c = c * (1 - .6 * vein[..., None]) + vc * .6 * vein[..., None]
-    if r.random() < .25: spot = np.clip((noise - .72) * 6, 0, 1)[..., None]; c = c * (1 - .5 * spot) + np.array([.42, .34, .1]) * .5 * spot
+    vc = np.array([.46, .5, .27] if kind == 'linden' else [.5, .54, .38]); c = c * (1 - .6 * vein[..., None]) + vc * .6 * vein[..., None]
+    if r.random() < .4: spot = np.clip((noise - .72) * 6, 0, 1)[..., None]; c = c * (1 - .5 * spot) + np.array([.42, .34, .1]) * .5 * spot
     return Image.fromarray(np.dstack([np.clip(c, 0, 1) * 255, mask * 255]).astype('uint8'), 'RGBA')
 
 def stamp(sheet, kind, x, y, size, turn, shade, seed):
-    r = random.Random(seed); g = r.uniform(.85, 1.15); base = ([.23 * g, .36 * g, .075] if kind == 'linden' else [.105 * g, .205 * g, .06]); base = [min(1, b * shade) for b in base]
+    r = random.Random(seed); g = r.uniform(.85, 1.15); w = r.random(); base = ([(.25 + .07 * w) * g, (.31 + .02 * w) * g, .125 - .02 * w] if kind == 'linden' else [.12 * g, .185 * g, .085]); base = [min(1, b * shade) for b in base]
     im = leaf(kind, size, base, seed); w, h = im.size; k = r.uniform(.68, 1); im = im.resize((int(w * k), h), Image.LANCZOS).rotate(turn, Image.BICUBIC, expand=True)
     a = im.split()[3]; sh = Image.new('RGBA', im.size, (8, 14, 4, 0)); sh.putalpha(a.filter(ImageFilter.GaussianBlur(size * .05)).point(lambda v: int(v * .5))); at = (int(x - im.width / 2), int(y - im.height / 2))
     ins = Image.new('RGBA', sheet.size); ins.paste(sh, (at[0] + int(size * .04), at[1] + int(size * .07))); below = sheet.split()[3]; dark = Image.composite(ins, Image.new('RGBA', sheet.size), below.point(lambda v: 255 if v > 128 else 0)); sheet.alpha_composite(dark)
@@ -56,11 +56,11 @@ def stamp(sheet, kind, x, y, size, turn, shade, seed):
 def card(kind):
     sheet = Image.new('RGBA', (N, N)); d = ImageDraw.Draw(sheet)
     if kind == 'linden':
-        twigs = [((.5, .99), (.5, .12))] + [((.5, .86 - i * .15), (.5 + s * .37 * (1 - i * .1), .64 - i * .14)) for i in range(4) for s in (-1, 1)]
+        twigs = [((.5, .99), (.49, .08))] + [((.5, .9 - i * .13 - (s > 0) * .05), (.5 + s * (.4 - i * .05), .7 - i * .13 - (s > 0) * .05)) for i in range(6) for s in (-1, 1)]
         for (a, b), (c, e) in twigs: d.line([(a * N, b * N), (c * N, e * N)], fill=(70, 54, 34, 255), width=int(S * 2.4))
         spots = [(a + (c - a) * t, b + (e - b) * t) for (a, b), (c, e) in twigs for t in (.35, .62, .86, 1.0)]
-        for ring, count in ((0, 26), (1, 26), (2, 16)):
-            for i in range(count): (x, y) = R.choice(spots); x += R.uniform(-.09, .09); y += R.uniform(-.08, .08); x = min(.87, max(.13, x)); y = min(.86, max(.13, y)); stamp(sheet, kind, x * N, y * N, N * R.uniform(.115, .16), math.degrees(math.atan2(.55 - y, x - .5)) - 90 + R.uniform(-45, 45) if ring else R.uniform(0, 360), (.55, .8, 1.05)[ring] * R.uniform(.9, 1.1), R.randrange(1 << 30))
+        for ring, count in ((0, 88), (1, 84), (2, 44)):
+            for i in range(count): (x, y) = R.choice(spots); x += R.uniform(-.045, .045); y += R.uniform(-.045, .045); x = min(.93, max(.07, x)); y = min(.92, max(.07, y)); stamp(sheet, kind, x * N, y * N, N * R.uniform(.06, .092), math.degrees(math.atan2(.55 - y, x - .5)) - 90 + R.uniform(-45, 45) if ring else R.uniform(0, 360), (.5, .78, 1.05)[ring] * R.uniform(.9, 1.1), R.randrange(1 << 30))
     else:
         for i in range(5): x = .2 + i * .15; d.line([(x * N, .98 * N), ((x + R.uniform(-.1, .1)) * N, .5 * N), ((x + R.uniform(-.15, .15)) * N, .06 * N)], fill=(62, 48, 32, 255), width=int(S * 2.6))
         for ring, count in ((0, 44), (1, 46), (2, 26)):

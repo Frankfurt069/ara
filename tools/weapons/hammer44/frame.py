@@ -7,9 +7,20 @@ def crane_outline(g=0.0):
     """Section (x, z) of the crane arm; g makes it larger for the recess in the frame. Its top follows a circle round the hinge, so that it can swing out."""
     hub, neck, L = 4.3 + g, 6.3 + g, 40 if g else W; far = math.hypot(PX, A - PZ) + neck; a = 78 if g else 96
     p = arc(PX, PZ, hub, 300, 222 if g else 182, 10) + ([(-L, PZ - 3.4)] if g else []); e = arc(PX, PZ, far, 112 if g else 97.3, 80, 8); return p + [(-L, e[0][1])] * (1 if g else 0) + e + arc(0, A, neck, 78, -22, 16)
+def recoil_shield(rim=21.3, thick=4.8, rear=16.4):
+    """Flat plate behind the cartridge heads. Its edge is rounded to the rear, and it runs out into the sides of the frame in a hollow curve whose ends die away.
+    Loading cut on the right: a trough beside the chamber at 4 o'clock shows the rim of its cartridge."""
+    y = SHIELD - thick; half = [(W - 1.2, rear - 1)] + [(W + 5.6 * (1 - math.cos(t)), rear + (y - rear) * math.sin(t)) for t in np.linspace(0.12, PI / 2, 9)] + [(W + 6.6, y + .03), (W + 8, y + .14), (W + 9.8, y + .4), (W + 11.6, y + .85), (rim + 2, y + 1.7), (rim + 2, SHIELD)]
+    o = prism([(-x, v) for x, v in half[::-1]] + half, 'z', A - rim - 3, A + rim + 3)
+    edge = [(rear - 2, 9), (rear - .6, 11.4), (rear + .6, 12.9), (y - 3.6, 15), (y - 2.4, 16.7), (y - 1.2, 18.1), (y - .3, 19), (y + .4, 19.7), (y + 1.1, 20.4), (y + 1.9, 20.95), (y + 2.8, rim), (SHIELD + 4, rim)]
+    o = cut(o, lathe([(edge[0][0], 0)] + edge + [(SHIELD + 4, 0)], 96, (0, 0, A)), op='INTERSECT')
+    a = math.radians(-29); r, u0, q = 7.2, 18.6, 2.4; arc_ = [(u0 - r * math.cos(t), r * math.sin(t)) for t in np.linspace(0, PI / 2, 12)] + [(u0 + q * math.sin(t), r + q * (1 - math.cos(t))) for t in np.linspace(0.3, PI / 2, 6)] + [(u0 + 9, r + q)]     # its corners run out in a curve
+    o = cut(o, prism([(u * math.cos(a) - v * math.sin(a), A + u * math.sin(a) + v * math.cos(a)) for u, v in [(u, -v) for u, v in arc_[:0:-1]] + arc_], 'y', 0, SHIELD + 6))
+    near = lambda v: math.hypot(v.co.x - 18.6 * math.cos(a), v.co.z - A - 18.6 * math.sin(a)) < 9.8
+    return bevel(o, 0.8, 3, 40, only=lambda e: all(near(v) and v.co.y < SHIELD - 0.3 for v in e.verts), warn=False)
 def frame(m):
     o = prism(profile(), 'x', -W, W); o = bevel(o, 3.0, 5, 0.5, only=lambda e: all((v.co.y < -3.4 and v.co.z > 37 or v.co.z > TOP - .01) and abs(abs(v.co.x) - W) < 0.01 for v in e.verts) and e.verts[0].co.x * e.verts[1].co.x > 0, warn=False)
-    shield = lathe([(9.2, 0), (9.2, 8.6), (10.4, 13.2), (12.7, 17.2), (15.9, 20.2), (19.6, 21.4), (SHIELD, 21.4), (SHIELD, 0)], 96, (0, 0, A), r=[0, 0, 7, 7, 7, 5, 0, 0], rn=5)     # domed, stays clear of the latch
+    shield = recoil_shield()
     o = union(o, shield)
     win = prism(rnd([(SHIELD, 47), (WIN, 47), (WIN, UNDER), (SHIELD, UNDER)], [0, 0, 2.6, 1.6]), 'x', -40, 40)
     o = cut(o, win, cyl(SHIELD, WIN, CR + 0.75, 'y', (0, 0, A), 96))
@@ -35,12 +46,14 @@ def frame(m):
     rings = []
     for i, (y, z) in enumerate(P): t = (Vector(P[min(i + 1, len(P) - 1)]) - Vector(P[max(i - 1, 0)])).normalized(); rings.append([(u, y + v * t.y, z - v * t.x) for u, v in sec])
     m.add('body', bevel(loft(rings), 0.12, 1, 60, warn=False), STEEL_, wear=0.9, rough=0.06, brush='z', smooth=40, label='backstrap')
+    # dark steel behind the joint of wood and strap: nothing can be seen through it, not even in the thinned file of the soldiers
+    q = [p for p in BACK if -47 < p[1] < 47][::3]; m.add('body', prism([(y + 0.7, z) for y, z in q] + [(y + 8, z) for y, z in q[::-1]], 'x', -5.95, 5.95), 'steel_dark', dens=0.5, keep=True, label='filler')
     for kd, co in (('engrave', None), ('print', INK)): m.mark(marks.crystal(7.4, 0.05), (0, -27.7, 58.0), (0, -0.64, 0.77), (0, 0.77, 0.64), kind=kd, depth=0.2, on=f, color=co, wear=0.1)
     # firing pin bushing, cylinder stop
     m.add('body', lathe([(20, 0), (20, 3.6), (SHIELD + 0.12, 3.6), (SHIELD + 0.12, 1.4), (SHIELD - 0.8, 1.0), (SHIELD - 0.8, 0)], 40, (0, 0, B), r=[0, 0, .15, .1, 0, 0]), 'steel_dark', brush='ry', label='bushing')
     m.add('body', bevel(box((4.4, 40, 42.4), (3.0, 6.5, 3.6)), 0.5, 2), 'steel_dark', tp=False, label='cyl_stop')
     # side plate on the right with its screws, hinge pins, crane screw
-    seam = smooth2([(-33.4, 46.5), (-25, 57), (-14, 66.5), (-2, 71.5), (8, 69), (13, 60), (18, 50), (28, 45), (36, 40), (37, 33), (28, 30.8), (18, 29.6)], 6); y0, z0 = -40, 25
+    seam = smooth2([(-33.4, 46.5), (-25, 57), (-14, 66.5), (-2, 71.5), (7.4, 69), (12.4, 60), (14.2, 50), (19, 44.2), (28, 41.6), (35.4, 38.8), (37, 33), (28, 30.8), (18, 29.6)], 6); y0, z0 = -40, 25
     m.mark(marks.lines([[(y - y0, z - z0) for y, z in seam]], 85, 52, 0.17), (W, y0 + 42.5, z0 + 26), (1, 0, 0), kind='engrave', depth=0.22, on=f, color=INK, reach=0.6)
     for y, z in ((-25.5, 50.5), (-9.6, 63.6), (30.0, 34.6)): m.add('body', screw((W - 0.02, y, z), (1, 0, 0), 2.5, 0.35, 'slot', 'cap', turned=int(y * 37) % 180), 'steel_dark', wear=1.1, brush='rx', dens=1.2, tp=False)
     m.add('body', screw((W - 0.02, 68.5, 37.6), (1, 0, 0), 2.6, 0.4, 'slot', 'cap', turned=70), 'steel_dark', wear=1.1, brush='rx', dens=1.2, tp=False)

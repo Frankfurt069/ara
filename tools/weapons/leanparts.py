@@ -29,3 +29,6 @@ def rail(y0, y1, z, first, base=5.2, foot=15.6, low=None):
 def lean(m, target=31900, **fine):
     """First-person file from the raw one of the step `glb`: at most `target` triangles. fine: factors on the allowed error of single meshes, std_muzzle_mesh=.4 keeps the muzzle rounder."""
     import subprocess, json, os; subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lean.mjs'), f'{m.work}/raw/{m.id}.glb', f'{m.out}/{m.id}.glb', str(target), json.dumps(fine)], check=True)
+def lean_tp(m, target=5800, **fine):
+    """The soldiers' file the same way: every loose part is thinned alone, so none pulls away from its neighbour and leaves a gap to look through, as the kit's own thinning can do."""
+    import subprocess, json, os; subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lean.mjs'), f'{m.work}/raw/{m.id}.tp.glb', f'{m.out}/{m.id}.tp.glb', str(target), json.dumps(fine), '4'], check=True)

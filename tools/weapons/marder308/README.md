@@ -12,6 +12,7 @@ Look: titanium-grey receivers and tube, bright fluted stainless barrel, black po
 - **Travel** (mm): bolt 98 back, charging handle 90 back, trigger 6 to 8 degrees, selector turns about X (rest: ready to fire, lever to the muzzle; 180 degrees back is safe), bolt catch about its rod along Y, release 2 to the left, dust cover rests open and closes by turning about 170 degrees round its rod (Y axis in the script, Z in the game).
 - The cheek rest (`cheek_rest`, `cheek_pad`) belongs to `std_stock` and does not move in the game.
 - The soldiers' file joins barrel and stock with the body (`light` in `marder308.py`).
+- First-person file: at most 32,000 triangles. `lathe`, `cyl`, `screw`, `pin` in `dims.py` are lean; cut windows and grooves after `bevel` (the painted rounding does their edges); `split_y` keeps long faces with many openings clean. Factors for `lean` stand at the end of `marder308.py`.
 - `part()` in `dims.py` gives inside walls their own low texel density.
 
 Soldier file: labels in `SMALL` (marder308.py) are left out there. Keep the default `glb` limit: with `--tp 5950` the thinning tears holes and ends above 6000. After `cut()` on a flat face with many openings use `carve()` (dims.py), otherwise openings are closed again.
