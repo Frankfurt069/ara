@@ -30,10 +30,10 @@ def gas(m):
     t = prism(rnd([(-4, GZ + 6), (4, GZ + 6), (3.2, GZ + 19), (-3.2, GZ + 19)], [0, 0, 2.4, 2.4]), 'y', 522.6, 527.2); m.add('body', bevel(turn(t, 'Y', -52, (0, 0, GZ)), .5, 2), 'steel_dark', wear=1.5, label='regulator_lever')
     for x, q in ((-52, '1'), (-20, '2')): a_ = math.radians(x); m.mark(marks.text(q, 3.2, .12), (13.4 * math.sin(a_), 515.6, GZ + 13.4 * math.cos(a_)), (math.sin(a_), 0, math.cos(a_)), (0, 1, 0), color=CREAM, wrap=13.4, on=k)
     # front sight
-    x, y, z = FRONT; m.node('flip_front', FRONT, 'sight', moves=True)
+    x, y, z = FRONT; m.node('leaf_front', FRONT, 'sight', moves=True)
     l = prism(rnd([(y - 4.6, z - 4.4), (y + 4.6, z - 4.4), (y + 4.2, z + 10), (y + 2.6, z + 26), (y - 2.6, z + 26), (y - 4.2, z + 10)], [4, 4, 8, 1.5, 1.5, 8]), 'x', -4.9, 4.9); l = cut(l, prism(rect(y, z + 12, 3.0, 13, 1.4), 'x', -9, 9))
-    e = band(rndopen([(-8.0, AIM + 6.6), (-9.4, AIM - 4), (-7.6, AIM - 16.6), (7.6, AIM - 16.6), (9.4, AIM - 4), (8.0, AIM + 6.6)], [0, 14, 3.4, 3.4, 14, 0], 5), 2.4); l = union(l, prism(e, 'y', y - 3.4, y + 3.4)); m.add('flip_front', bevel(l, .45, 2), 'nitride', wear=1.3, dens=1.2, label='front_leaf')
-    m.add('flip_front', light(gear, (0, y, AIM - 16), (0, 0, 1), 3.2, 4.4, 10, .5, .15), 'nitride', wear=1.3, dens=1.2, label='post_wheel'); m.add('flip_front', lathe([(AIM - 13, 0), (AIM - 13, 1.9), (AIM - 5, 1.45), (AIM, 1.3), (AIM, 0)], 20, (0, y, 0), 'z', r=[0, 0, .4, .15, 0]), 'nitride', wear=.8, dens=1.4, label='post')
+    e = band(rndopen([(-8.0, AIM + 6.6), (-9.4, AIM - 4), (-7.6, AIM - 16.6), (7.6, AIM - 16.6), (9.4, AIM - 4), (8.0, AIM + 6.6)], [0, 14, 3.4, 3.4, 14, 0], 5), 2.4); l = union(l, prism(e, 'y', y - 3.4, y + 3.4)); m.add('leaf_front', bevel(l, .45, 2), 'nitride', wear=1.3, dens=1.2, label='front_leaf')
+    m.add('leaf_front', light(gear, (0, y, AIM - 16), (0, 0, 1), 3.2, 4.4, 10, .5, .15), 'nitride', wear=1.3, dens=1.2, label='post_wheel'); m.add('leaf_front', lathe([(AIM - 13, 0), (AIM - 13, 1.9), (AIM - 5, 1.45), (AIM, 1.3), (AIM, 0)], 20, (0, y, 0), 'z', r=[0, 0, .4, .15, 0]), 'nitride', wear=.8, dens=1.4, label='post')
     for s in (-1, 1): m.add('body', screw((s * 9.6, y, z), (s, 0, 0), 3.0, 1.2, 'slot', n=26), 'steel_dark', wear=1.2, dens=1.1, twin='frontpin', tp=False, label='front_pin')
 def barrel(m):
     m.node('std_barrel', (0, SEAT, B), 'body'); fa, fb = 524, 634
@@ -45,7 +45,6 @@ def barrel(m):
     o = lathe(prof, 64, (0, 0, B), wob=flute); k = part(o, lambda c, n: c.y < 520); m.add('std_barrel', o, 'steel_dark', brush='ry', wear=1.1, dens=.95, smooth=42, label='barrel'); m.add('std_barrel', k, 'steel_dark', brush='ry', wear=.9, dens=.42, smooth=42, keep=True, label='barrel_inside')
     m.add('std_barrel', thread(SHOULDER - 1.5, SHOULDER + 14, 6.35, 1.7, n=20, at=(0, 0, B)), 'steel', dens=1.0, tp=False, label='muzzle_thread')
     m.add('std_barrel', lathe([(SHOULDER + 12.5, 0), (SHOULDER + 12.5, 5.6), (SHOULDER + 15, 5.6), (SHOULDER + 15.6, 4.6), (SHOULDER + 14.8, 3.2), (SHOULDER + 14.6, 2.85), (SHOULDER - 6, 2.85), (SHOULDER - 6, 0)], 24, (0, 0, B), r=[0, 0, .5, .3, .1, 0, 0, 0], rn=1), 'steel', brush='ry', tp=False, label='crown')
-    m.mark(marks.text('5.56x45  1:7', 2.4, .11), (-11.0, 645, B), (-1, 0, 0), (0, 0, 1), wrap=11.0)
 def shield(m):
     """Sheet over the barrel, keeps the heat out of the sight picture."""
     r = 20.6; o = prism(band(arc(0, B, r, 14, 166, 24), 1.3), 'y', 288, 468); c = []

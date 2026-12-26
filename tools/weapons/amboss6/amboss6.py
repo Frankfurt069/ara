@@ -27,5 +27,10 @@ class Gun(Model):
         drop = super()._buried(dict(d, piece=pc))
         for p, x in zip(inner, mats): p.mat = x
         return drop
+    def run(s, build, argv=None):
+        """The soldiers' file: barrel and stock join the body, so that it stays at three draws (body, box, muzzle)."""
+        from kit import glb; plain = glb.write; fixed = ('std_barrel', 'std_stock', 'handle')
+        glb.write = lambda path, j, name, d, T, tp=False: plain(path, dict(j, pieces=[dict(p, node='body' if p['node'] in fixed else p['node']) for p in j['pieces']]) if tp else j, name, d, T, tp)
+        super().run(build, argv)
 M = Gun('amboss6', density=7.0)
 if __name__ == '__main__': M.run(build)

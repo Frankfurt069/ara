@@ -561,157 +561,78 @@
     "voices/enemy_c_choke_2.ogg"
    ]
   },
-  "voice.enemy.a.call.contact": {
+  "voice.player.call.reload": {
    "bus": "voice",
-   "near": 3,
-   "far": 80,
-   "reverb": 0.5,
-   "gainVar": 1,
-   "rate": [
-    0.98,
-    1.02
-   ],
+   "reverb": 0.1,
+   "max": 1,
    "load": "idle",
-   "gain": 1,
-   "max": 2,
+   "gain": -8,
    "files": [
-    "voices/call_a_contact_1.ogg"
+    "voices/player_call_reload_1.ogg",
+    "voices/player_call_reload_2.ogg"
    ]
   },
-  "voice.enemy.a.call.update": {
+  "voice.player.call.empty": {
    "bus": "voice",
-   "near": 3,
-   "far": 80,
-   "reverb": 0.5,
-   "gainVar": 1,
-   "rate": [
-    0.98,
-    1.02
-   ],
+   "reverb": 0.1,
+   "max": 1,
    "load": "idle",
-   "gain": 1,
-   "max": 2,
+   "gain": -8,
    "files": [
-    "voices/call_a_update_1.ogg"
+    "voices/player_call_empty_1.ogg"
    ]
   },
-  "voice.enemy.a.call.lost": {
+  "voice.player.call.last": {
    "bus": "voice",
-   "near": 3,
-   "far": 80,
-   "reverb": 0.5,
-   "gainVar": 1,
-   "rate": [
-    0.98,
-    1.02
-   ],
+   "reverb": 0.1,
+   "max": 1,
    "load": "idle",
-   "gain": 1,
-   "max": 2,
+   "gain": -8,
    "files": [
-    "voices/call_a_lost_1.ogg"
+    "voices/player_call_last_1.ogg"
    ]
   },
-  "voice.enemy.a.call.mandown": {
+  "voice.player.call.frag": {
    "bus": "voice",
-   "near": 3,
-   "far": 80,
-   "reverb": 0.5,
-   "gainVar": 1,
-   "rate": [
-    0.98,
-    1.02
-   ],
+   "reverb": 0.1,
+   "max": 1,
    "load": "idle",
-   "gain": 1,
-   "max": 2,
+   "gain": -8,
    "files": [
-    "voices/call_a_mandown_1.ogg"
+    "voices/player_call_frag_1.ogg",
+    "voices/player_call_frag_2.ogg"
    ]
   },
-  "voice.enemy.a.call.covering": {
+  "voice.player.call.smoke": {
    "bus": "voice",
-   "near": 3,
-   "far": 80,
-   "reverb": 0.5,
-   "gainVar": 1,
-   "rate": [
-    0.98,
-    1.02
-   ],
+   "reverb": 0.1,
+   "max": 1,
    "load": "idle",
-   "gain": 1,
-   "max": 2,
+   "gain": -8,
    "files": [
-    "voices/call_a_covering_1.ogg"
+    "voices/player_call_smoke_1.ogg"
    ]
   },
-  "voice.enemy.a.call.flanking": {
+  "voice.player.call.kill": {
    "bus": "voice",
-   "near": 3,
-   "far": 80,
-   "reverb": 0.5,
-   "gainVar": 1,
-   "rate": [
-    0.98,
-    1.02
-   ],
+   "reverb": 0.1,
+   "max": 1,
    "load": "idle",
-   "gain": 1,
-   "max": 2,
+   "gain": -8,
    "files": [
-    "voices/call_a_flanking_1.ogg"
+    "voices/player_call_kill_1.ogg",
+    "voices/player_call_kill_2.ogg",
+    "voices/player_call_kill_3.ogg"
    ]
   },
-  "voice.enemy.a.call.inposition": {
+  "voice.player.call.hit": {
    "bus": "voice",
-   "near": 3,
-   "far": 80,
-   "reverb": 0.5,
-   "gainVar": 1,
-   "rate": [
-    0.98,
-    1.02
-   ],
+   "reverb": 0.1,
+   "max": 1,
    "load": "idle",
-   "gain": 1,
-   "max": 2,
+   "gain": -8,
    "files": [
-    "voices/call_a_inposition_1.ogg"
-   ]
-  },
-  "voice.enemy.a.call.pushing": {
-   "bus": "voice",
-   "near": 3,
-   "far": 80,
-   "reverb": 0.5,
-   "gainVar": 1,
-   "rate": [
-    0.98,
-    1.02
-   ],
-   "load": "idle",
-   "gain": 1,
-   "max": 2,
-   "files": [
-    "voices/call_a_pushing_1.ogg"
-   ]
-  },
-  "voice.enemy.a.call.shaken": {
-   "bus": "voice",
-   "near": 3,
-   "far": 80,
-   "reverb": 0.5,
-   "gainVar": 1,
-   "rate": [
-    0.98,
-    1.02
-   ],
-   "load": "idle",
-   "gain": 1,
-   "max": 2,
-   "files": [
-    "voices/call_a_shaken_1.ogg"
+    "voices/player_call_hit_1.ogg"
    ]
   },
   "voice.radio.start": {
@@ -722,7 +643,8 @@
    "priority": 97,
    "max": 1,
    "files": [
-    "voices/hq_start_1.ogg"
+    "voices/hq_start_1.ogg",
+    "voices/hq_start_2.ogg"
    ]
   },
   "voice.radio.round": {
@@ -733,7 +655,9 @@
    "priority": 97,
    "max": 1,
    "files": [
-    "voices/hq_round_1.ogg"
+    "voices/hq_round_1.ogg",
+    "voices/hq_round_2.ogg",
+    "voices/hq_round_3.ogg"
    ]
   },
   "voice.radio.akkord": {
@@ -766,7 +690,130 @@
    "priority": 97,
    "max": 1,
    "files": [
-    "voices/hq_last_1.ogg"
+    "voices/hq_last_1.ogg",
+    "voices/hq_last_2.ogg"
+   ]
+  },
+  "voice.radio.clear": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_clear_1.ogg",
+    "voices/hq_clear_2.ogg"
+   ]
+  },
+  "voice.radio.flawless": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_flawless_1.ogg"
+   ]
+  },
+  "voice.radio.respawn": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_respawn_1.ogg"
+   ]
+  },
+  "voice.radio.lastlife": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_lastlife_1.ogg"
+   ]
+  },
+  "voice.radio.down": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_down_1.ogg"
+   ]
+  },
+  "voice.radio.over": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_over_1.ogg"
+   ]
+  },
+  "voice.radio.won": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_won_1.ogg"
+   ]
+  },
+  "voice.radio.lost": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_lost_1.ogg"
+   ]
+  },
+  "voice.radio.ahead": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_ahead_1.ogg"
+   ]
+  },
+  "voice.radio.behind": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_behind_1.ogg"
+   ]
+  },
+  "voice.radio.minute": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_minute_1.ogg"
    ]
   }
  }

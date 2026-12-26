@@ -18,7 +18,7 @@ Directions are those of this script; in the game y is -Z and z is +Y.
 | `charge` | in front | 110 back along its slot, then forward again; the bolt stays behind |
 | `trigger` | | 12 degrees |
 | `safety` | automatic fire, levers forward | turns about X, 60 degrees down is safe |
-| `sight` > `flip_rear`, `flip_front` | upright | +90 degrees about X folds both back. `index.js` does it when an optic is mounted |
+| `sight` > `leaf_rear`, `leaf_front` | upright | +90 degrees about X folds both back. `index.js` does it when an optic is mounted |
 | `handle` | folded to the left | turns about Y; about 95 degrees brings it upright |
 | `leg_l`, `leg_r` (bipod) | folded forward | -90 degrees about X in the game brings them down, then spread each by 18 degrees |
 

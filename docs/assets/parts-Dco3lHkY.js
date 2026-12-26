@@ -1,0 +1,1 @@
+var e={zweibein:{third:!0}};export{e as default};

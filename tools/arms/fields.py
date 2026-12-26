@@ -47,7 +47,7 @@ class Fields:
         return np.where(q['back'] & (q['F'] > 0), out, 9.)
     def macro(s, P, N, side, seed=0, detail=False):
         """Large relief that also moves the mesh."""
-        q = s.regions(P, N, side); F, t, th, L = q['F'], q['t'], q['th'], q['L']; h = np.zeros(len(P)); n1 = fbm(P, 9, 3, seed + 1); n2 = fbm(P, 4, 2, seed + 2); onf = ss(-2, 4, t - s.web[F]); front = ss(.15, -.45, np.cos(th)) * onf; dor = ss(-.1, .5, np.cos(th)) * onf
+        q = s.regions(P, N, side); F, t, th, L = q['F'], q['t'], q['th'], q['L']; h = np.zeros(len(P)); n1 = fbm(P, 17, 2, seed + 1); n2 = fbm(P, 9, 2, seed + 2); onf = ss(-2, 4, t - s.web[F]); front = ss(.15, -.45, np.cos(th)) * onf; dor = ss(-.1, .5, np.cos(th)) * onf
         for k in (0, 1):                                                                                                     # folds at the two finger joints: deep inside, stretched pleats outside
             u = t - L[:, k] + (n1 - .5) * 3.2
             for off, a, wd in ((0, 1.0, 1.1), (-3.6, .55, .9), (3.4, .5, .9)): h -= front * a * np.exp(-((u - off) / wd) ** 2)

@@ -64,7 +64,7 @@ def pump(m):
     m.add(N, lathe([(306, 13.1), (306, 15.1), (494, 15.1), (494, 13.1)], 56, (0, 0, T), closed=True), 'steel_dark', brush='ry', dens=.2, label='sleeve')
     nut_ = cut(lathe([(488.4, 13.1), (488.4, 17.2), (489.2, 18.0), (497.6, 18.0), (499.4, 16.4), (499.4, 13.1)], 52, (0, 0, T), closed=True, r=.4), join([turn(box((0, 497, T + 18), (4.6, 9, 4)), 'Y', 60 * i + 30, (0, 0, T)) for i in range(6)]), cyl(480, 505, 16.8, 'y', A, 64)); m.add(N, bevel(nut_, .4, 2, 40), 'steel_dark', brush='ry', wear=1.5, dens=1.0, label='pump_nut')
     pl = cut(prism(superellipse(0, 42.6, 41, 38.6, 2.4, 64), 'y', 306.4, 312.8), cyl(300, 320, 13.2, 'y', (0, 0, T), 56), cyl(300, 320, 16.9, 'y', A, 64)); m.add(N, bevel(pl, .5, 2, 40), 'steel_dark', wear=1.5, dens=1.0, label='pump_plate')
-    for s in (-1, 1): m.add(N, bevel(prism(rnd([(150, 50.0), (309, 50.0), (309, 58.6), (190, 58.6), (178, 56), (150, 56)], [1, 0, 0, 3, 3, 1]), 'x', s * 11.8, s * 14.0), .4, 2), 'steel', wear=1.2, brush='y', dens=.9, label='action_bar')
+    for s in (-1, 1): m.add(N, bevel(prism(rnd([(150, 50.0), (309, 50.0), (309, 58.6), (190, 58.6), (178, 56), (150, 56)], [1, 0, 0, 3, 3, 1]), 'x', s * 11.5, s * 13.6), .4, 2), 'steel', wear=1.2, brush='y', dens=.9, label='action_bar')
     u = cut(prism(rect(0, 402, 16.8, 100.8, 3.8), 'z', 19.4, 25), slotcut()); m.add(N, bevel(u, .45, 2, 40), 'steel_dark', wear=1.4, dens=.8, label='under_plate')
     for y in (358, 446): m.add(N, screw((0, y, 19.9), (0, 0, -1), 3.4, .6, 'torx', 'flat'), 'steel', twin='underscrew', tp=False, wear=1.2)
 def slotcut(): return join([prism(rect(0, 402 + s * 21, 7, 27, 3.49, 6), 'z', 10, 23.4) for s in (-1, 1)])

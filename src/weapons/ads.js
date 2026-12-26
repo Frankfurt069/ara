@@ -12,7 +12,7 @@ export function create(w, ctx) {
     on(name) { if (name === 'reset' || name === 'switch') { was = shown = 0; caught = true; } },
     update() {
       moves.weigh(); const rig = w.rig, a = w.machine.ads, k = a <= 0 ? 0 : a >= 1 ? 1 : curve(a), l = rig.layers.ads, v = w.current.stats.view, h = moves.feel.heavy, s = moves.settle; shown = k;
-      if (a < 0.6) caught = false; else if (!caught && a > 0.9 && a > was) { caught = true; s.y.kick(-0.0011 * h); s.z.kick(0.0022 * h); s.rz.kick(-0.007 * h); }
+      if (a < 0.6) caught = false; else if (!caught && a > 0.9 && a > was) { caught = true; s.y.kick(-0.0045 * h); s.z.kick(0.009 * h); s.rz.kick(-0.02 * h); }
       if (a > 0 && was <= 0) { s.rx.kick(0.012 * h); s.z.kick(0.003); } else if (a < 1 && was >= 1) { s.y.kick(-0.0035 * h); s.rx.kick(-0.012 * h); } was = a; if (k <= 0) return;
       goal.copy(rig.model.local.aim.pos).negate(); const arc = 4 * k * (1 - k), kx = 1 - (1 - k) ** 1.35; // sideways first, then up into the line
       l.position.set(lerp(l.position.x, goal.x, kx), lerp(l.position.y, goal.y, k) - 0.006 * h * arc, lerp(l.position.z, goal.z, k) + 0.01 * arc);

@@ -16,7 +16,7 @@ export function create(w, ctx) {
   const turnY = new Spring(), turnX = new Spring(), turnZ = new Spring(), sideX = new Spring(13, 0.75), sideZ = new Spring(12, 0.7), surge = new Spring(12, 0.6), air = new Spring(13, 0.6);
   let breath = 0, drift = Math.random() * 90, amount = 0, lagS = 0, lagF = 0, wasSprint = 0, wasAction = '', drawn = false, foot = 1, rough = 0;
   const inertia = [turnY, turnX, turnZ, sideX, sideZ, surge, air];
-  const kick = (x, y, z, rx, ry, rz) => { const k = 1 - w.machine.ads * 0.82, r = 1 - w.machine.ads * 0.93; settle.x.kick(x * k); settle.y.kick(y * k); settle.z.kick(z * k); settle.rx.kick(rx * r); settle.ry.kick(ry * r); settle.rz.kick(rz * r); };
+  const kick = (x, y, z, rx, ry, rz) => { settle.x.kick(x); settle.y.kick(y); settle.z.kick(z); settle.rx.kick(rx); settle.ry.kick(ry); settle.rz.kick(rz); };
   const bobbing = () => { const s = ctx.settings ?? {}, v = clamp(s.viewBob ?? s.cameraShake ?? 1, 0, 1); return 0.3 + 0.7 * v; };
   // A footfall is a small blow: the heavier the weapon, the more it nods.
   ctx.events?.on?.('player:step', (e) => { foot = -foot; const s = w.machine.sprint, k = Math.min(1.5, (e?.speed ?? 4) / 4.7) * (0.6 + 1.1 * s) * moves.feel.heavy * bobbing(); kick(0.0006 * foot * k, -0.0022 * k, 0.0006 * k, -0.0052 * k, 0, 0.0045 * foot * k); });
@@ -76,7 +76,9 @@ export function create(w, ctx) {
       // Leaning round a corner: the weapon stays more upright than the head.
       const lean = f.lean ?? p?.view?.lean ?? 0; step[5] += lean * 0.085 * free; step[0] += lean * 0.008 * free;
 
-      turnAbout(l, pivotOf(aim), step[0] + settle.x.step(0, dt), step[1] + settle.y.step(0, dt), step[2] + settle.z.step(0, dt), step[3] + settle.rx.step(0, dt), step[4] + settle.ry.step(0, dt), step[5] + settle.rz.step(0, dt));
+      // Blows of any kind. While aiming little of them is left, and next to nothing of what would turn the sight away.
+      const move = lerp(1, 0.2, aim), tilt = lerp(1, 0.05 / mag, aim), roll = lerp(1, 0.3, aim);
+      turnAbout(l, pivotOf(aim), step[0] + settle.x.step(0, dt) * move, step[1] + settle.y.step(0, dt) * move, step[2] + settle.z.step(0, dt) * move, step[3] + settle.rx.step(0, dt) * tilt, step[4] + settle.ry.step(0, dt) * tilt, step[5] + settle.rz.step(0, dt) * roll);
     },
   };
   /** Shoulder at the hip (the wrist for pistols), the eye point while aiming: there a turn cannot move the sight off the line. */

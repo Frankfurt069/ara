@@ -196,11 +196,11 @@
 "way": 0
 },
 "player_reload_2": {
-"text": "Ich lade nach!",
-"ok": 0.957,
-"tries": 5,
-"heard": "Ich laude nach.",
-"way": 4
+"text": "Nachladen!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Nachladen.",
+"way": 0
 },
 "player_frag_2": {
 "text": "Achtung, Granate!",
@@ -476,46 +476,46 @@
 "way": 0
 },
 "a_reload_1": {
-"text": "Ich lade nach!",
-"ok": 0.917,
-"tries": 2,
-"heard": "Ich lau den Nach.",
-"way": 1
-},
-"b_reload_1": {
-"text": "Ich lade nach!",
-"ok": 0.917,
-"tries": 5,
-"heard": "Ich lau den Nach.",
-"way": 4
-},
-"c_reload_1": {
-"text": "Ich lade nach!",
+"text": "Nachladen!",
 "ok": 1.0,
 "tries": 1,
-"heard": "Ich lade nach.",
+"heard": "Nachladen",
+"way": 0
+},
+"b_reload_1": {
+"text": "Nachladen!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Nachladen.",
+"way": 0
+},
+"c_reload_1": {
+"text": "Nachladen!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Nachladen.",
 "way": 0
 },
 "a_contact_2": {
-"text": "Da ist er!",
-"ok": 0.75,
-"tries": 3,
-"heard": "Darist air.",
+"text": "Da vorne ist einer!",
+"ok": 0.966,
+"tries": 2,
+"heard": "Da vorne ist eine.",
 "way": 1
 },
 "b_contact_2": {
-"text": "Da ist er!",
-"ok": 0.667,
-"tries": 5,
-"heard": "Darastea.",
-"way": 1
+"text": "Da vorne ist einer!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Da vorne ist einer.",
+"way": 0
 },
 "c_contact_2": {
-"text": "Da ist er!",
-"ok": 0.625,
-"tries": 5,
-"heard": "Doris Ayer",
-"way": 0
+"text": "Da vorne ist einer!",
+"ok": 0.828,
+"tries": 3,
+"heard": "Da vorne ist Aina.",
+"way": 1
 },
 "a_update_2": {
 "text": "Er ist da vorne!",
@@ -539,25 +539,25 @@
 "way": 0
 },
 "a_lost_2": {
-"text": "Wo ist er hin?",
-"ok": 0.667,
-"tries": 5,
-"heard": "Vorst Aea Hin.",
-"way": 0
+"text": "Ich habe ihn verloren!",
+"ok": 1.0,
+"tries": 2,
+"heard": "Ich habe ihn verloren.",
+"way": 1
 },
 "b_lost_2": {
-"text": "Wo ist er hin?",
-"ok": 0.696,
-"tries": 5,
-"heard": "Vorerst der Hin.",
+"text": "Ich habe ihn verloren!",
+"ok": 1.0,
+"tries": 4,
+"heard": "Ich habe ihn verloren.",
 "way": 3
 },
 "c_lost_2": {
-"text": "Wo ist er hin?",
-"ok": 0.762,
-"tries": 4,
-"heard": "Forst der Hin.",
-"way": 3
+"text": "Ich habe ihn verloren!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Ich habe ihn verloren.",
+"way": 0
 },
 "a_mandown_2": {
 "text": "Wir haben einen verloren!",
@@ -583,8 +583,169 @@
 "a_covering_2": {
 "text": "Feuerschutz!",
 "ok": 0.727,
-"tries": 1,
+"tries": 5,
 "heard": "Woher Schutz?",
+"way": 0
+},
+"b_covering_2": {
+"text": "Feuerschutz!",
+"ok": 0.87,
+"tries": 3,
+"heard": "Feuer schützt.",
+"way": 0
+},
+"c_covering_2": {
+"text": "Feuerschutz!",
+"ok": 0.909,
+"tries": 1,
+"heard": "Feuer schütz.",
+"way": 0
+},
+"a_flanking_2": {
+"text": "Ich gehe hinter ihn!",
+"ok": 0.848,
+"tries": 3,
+"heard": "ist geher hinter ihn.",
+"way": 2
+},
+"b_flanking_2": {
+"text": "Ich gehe hinter ihn!",
+"ok": 0.903,
+"tries": 1,
+"heard": "Ich gehe hinto ihn.",
+"way": 0
+},
+"c_flanking_2": {
+"text": "Ich gehe hinter ihn!",
+"ok": 0.941,
+"tries": 1,
+"heard": "Ich gehe hinter Ihnen.",
+"way": 0
+},
+"a_inposition_2": {
+"text": "Bin bereit!",
+"ok": 1.0,
+"tries": 3,
+"heard": "Bin bereit.",
+"way": 2
+},
+"b_inposition_2": {
+"text": "Bin bereit!",
+"ok": 0.889,
+"tries": 1,
+"heard": "Bin beheit.",
+"way": 0
+},
+"c_inposition_2": {
+"text": "Bin bereit!",
+"ok": 0.889,
+"tries": 1,
+"heard": "Bin beheit.",
+"way": 0
+},
+"a_pushing_2": {
+"text": "Los, los, los!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Los, los, los!",
+"way": 0
+},
+"b_pushing_2": {
+"text": "Los, los, los!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Los, los, los!",
+"way": 0
+},
+"c_pushing_2": {
+"text": "Los, los, los!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Los, los, los!",
+"way": 0
+},
+"a_shaken_2": {
+"text": "In Deckung!",
+"ok": 0.824,
+"tries": 3,
+"heard": "In Dekong.",
+"way": 0
+},
+"b_shaken_2": {
+"text": "In Deckung!",
+"ok": 0.824,
+"tries": 3,
+"heard": "In Dekong.",
+"way": 0
+},
+"c_shaken_2": {
+"text": "In Deckung!",
+"ok": 1.0,
+"tries": 1,
+"heard": "In Deckung!",
+"way": 0
+},
+"a_grenade_2": {
+"text": "Achtung, Granate!",
+"ok": 0.929,
+"tries": 1,
+"heard": "Achtung, Ghanate!",
+"way": 0
+},
+"b_grenade_2": {
+"text": "Achtung, Granate!",
+"ok": 0.889,
+"tries": 1,
+"heard": "Achtung, Kanate!",
+"way": 0
+},
+"c_grenade_2": {
+"text": "Achtung, Granate!",
+"ok": 0.889,
+"tries": 1,
+"heard": "Achtung Kanate!",
+"way": 0
+},
+"a_reload_2": {
+"text": "Magazin leer!",
+"ok": 0.818,
+"tries": 3,
+"heard": "Magatzin Lea",
+"way": 0
+},
+"b_reload_2": {
+"text": "Magazin leer!",
+"ok": 0.857,
+"tries": 3,
+"heard": "Magazin Lea.",
+"way": 2
+},
+"c_reload_2": {
+"text": "Magazin leer!",
+"ok": 0.818,
+"tries": 3,
+"heard": "Magatzin Lea.",
+"way": 1
+},
+"a_contact_3": {
+"text": "Feind gesichtet!",
+"ok": 0.963,
+"tries": 1,
+"heard": "Fein gesichtet.",
+"way": 0
+},
+"b_contact_3": {
+"text": "Feind gesichtet!",
+"ok": 0.963,
+"tries": 1,
+"heard": "Fein gesichtet.",
+"way": 0
+},
+"c_contact_3": {
+"text": "Feind gesichtet!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Feind gesichtet.",
 "way": 0
 }
 }

@@ -1,7 +1,10 @@
 """Step "mesh": glove, knuckle guard, wrist strap, watch, in the bind pose (a hand half closed, so that the grip needs little bending).
 Right hand, hand space in millimetres (see hand.py). The left one is the mirror image with its own texture area."""
 import sys; sys.path.insert(0, '/home/user/ara/tools/arms'); sys.path.insert(0, '/home/user/ara/tools/weapons')
-from hand import *
+import os, numpy as np
+from scipy.spatial import cKDTree
+WORK = '/tmp/claude-0/s/922367658858/scratchpad/work/arsenal/arms'; FINGERS = ['thumb', 'index', 'middle', 'ring', 'pinky']
+def unit(v): v = np.asarray(v, float); return v / np.linalg.norm(v)
 SCALE = .955
 CUFF = -66                                                          # end of the glove on the forearm
 # extra bend of the bind pose in degrees: spread, joint 1, 2, 3
@@ -62,37 +65,33 @@ def finger(rig, P, bind=False):
             d = (p[i + 1] - p[i]) / L[i]; u = (P - p[i]) @ d; u = np.clip(u, -40 if i == 0 else 0, 1e9 if i == 2 else L[i]); r = P - p[i] - np.minimum(u, L[i])[:, None] * d; D = np.linalg.norm(r, axis=1) + (np.maximum(0, -u) * .6 if i == 0 else 0); m = D < best; best[m] = D[m]; F[m] = k; t[m] = at + u[m]; R[m] = (P - p[i] - u[:, None] * d)[m]; ax[m] = d; at += L[i]
     d = np.array([rig.fing[f]['d'] for f in FINGERS])[F]; d = norm(d - ax * dot(d, ax)[:, None]); s = np.cross(ax, d); return F, t, np.arctan2(dot(R, s), dot(R, d)), np.linalg.norm(R, axis=1), d
 def lengths(rig, f): return np.cumsum(np.linalg.norm(np.diff(rig.fing[f]['p'], axis=0), axis=1))
-def skin():
+def subdivide(P, F, A):
+    """Catmull-Clark step on quads with a border; A = values per vertex, smoothed the same way."""
+    F = np.array(F); n, m = len(P), len(F); X = np.column_stack([P, A]); fp = X[F].mean(1); e = np.sort(np.stack([F, np.roll(F, -1, 1)], -1).reshape(-1, 2), 1); u, inv, cnt = np.unique(e, axis=0, return_inverse=True, return_counts=True); inv = inv.ravel(); fi = np.repeat(np.arange(m), 4)
+    es = np.zeros((len(u), X.shape[1])); np.add.at(es, inv, fp[fi]); mid = (X[u[:, 0]] + X[u[:, 1]]) / 2; border = cnt == 1; ep = np.where(border[:, None], mid, (X[u[:, 0]] + X[u[:, 1]] + es) / 4)
+    val = np.bincount(u.ravel(), minlength=n).astype(float); Fs = np.zeros_like(X); fc = np.bincount(F.ravel(), minlength=n); np.add.at(Fs, F.ravel(), np.repeat(fp, 4, 0)); Rs = np.zeros_like(X); np.add.at(Rs, u[:, 0], mid); np.add.at(Rs, u[:, 1], mid); V = (Fs / fc[:, None] + 2 * Rs / val[:, None] + (val[:, None] - 3) * X) / val[:, None]
+    b = u[border]; bs = np.zeros_like(X); np.add.at(bs, b[:, 0], X[b[:, 1]]); np.add.at(bs, b[:, 1], X[b[:, 0]]); k = np.unique(b); V[k] = X[k] * .75 + bs[k] * .125
+    Y = np.vstack([V, ep, fp]); E = inv.reshape(-1, 4) + n; c = np.arange(m) + n + len(u); Q = np.concatenate([np.stack([F[:, i], E[:, i], c, E[:, i - 1]], 1) for i in range(4)]); return Y[:, :3], Q, Y[:, 3:]
+class Source:
+    def __init__(s): z = np.load(f'{WORK}/hand.npz'); s.v, s.f, s.w, s.names = z['v'], z['f'], z['w'], [n[:-2] for n in z['names']]; s.J = {n: tuple(j) for n, j in zip(z['jn'], z['j'])}
+def skin(levels=2):
     """Base hand, two subdivisions, thickened to a glove. Returns rest and bind positions, triangles, weights."""
-    reset(); H = Hand(); rig = Rig(H); v = H.v * SCALE; keep = [q for q in H.f if v[q][:, 1].min() > CUFF - 22]; used = sorted({i for q in keep for i in q}); m = {o: n for n, o in enumerate(used)}; o = tomesh('g', v[used], [[m[i] for i in q] for q in keep])
-    col = lambda n: H.vw[used][:, H.names.index(n + '_r')]
-    for f in FINGERS:
-        for i in (1, 2, 3): o.data.attributes.new(f'{f}_{i}', 'FLOAT', 'POINT').data.foreach_set('value', col(f'{f}_0{i}').astype('f'))
-    md = o.modifiers.new('s', 'SUBSURF'); md.levels = 2; dg = bpy.context.evaluated_depsgraph_get(); me = o.evaluated_get(dg).to_mesh(); n = len(me.vertices); P = np.empty(n * 3, 'f'); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3).astype(float); F = [tuple(p.vertices) for p in me.polygons]
-    W = np.zeros((n, len(rig.names)))
-    for f in FINGERS:
-        for i in (1, 2, 3): a = np.empty(n, 'f'); me.attributes[f'{f}_{i}'].data.foreach_get('value', a); W[:, rig.names.index(f'{f}_{i}')] = a
-    W = np.clip(W, 0, 1); T = tri(F); E = edges(T); fs = W.sum(1); wr = ss(-22, 20, P[:, 1]); W[:, rig.names.index('hand')] = np.clip(1 - fs, 0, 1) * wr; W[:, rig.names.index('twist')] = np.clip(1 - fs, 0, 1) * (1 - wr); W = smooth(W, E, 3); W /= W.sum(1, keepdims=True)
-    N = vnormals(P, T); Fg, t, th, r, d = finger(rig, P); onf = ss(16, 30, t)
-    P = smooth(P, E, 5, .5, .25 + .75 * onf); N = vnormals(P, T); P = P + N * (1.0 + .55 * onf)[:, None]                     # nails and skin creases vanish under the material
+    H = Source(); rig = Rig(H); v = H.v * SCALE; keep = H.f[v[H.f][:, :, 1].min(1) > CUFF - 22]; used, F = np.unique(keep, return_inverse=True); P, F, A = v[used], F.reshape(-1, 4), H.w[used]
+    for _ in range(levels): P, F, A = subdivide(P, F, A)
+    W = np.zeros((len(P), len(rig.names))); 
+    for k, n in enumerate(H.names): W[:, rig.names.index(f"{n.split('_')[0]}_{int(n[-1])}")] = np.clip(A[:, k], 0, 1)
+    T = np.concatenate([F[:, [0, 1, 2]], F[:, [0, 2, 3]]]); E = edges(T); fs = W.sum(1); wr = ss(-22, 20, P[:, 1]); W[:, rig.names.index('hand')] = np.clip(1 - fs, 0, 1) * wr; W[:, rig.names.index('twist')] = np.clip(1 - fs, 0, 1) * (1 - wr); W = smooth(W, E, 3); W /= W.sum(1, keepdims=True)
+    N = vnormals(P, T); Fg, t, th, r, d = finger(rig, P); onf = ss(12, 24, t); P = smooth(P, E, 5, .5, .25 + .75 * onf); N = vnormals(P, T); tip = ss(18, 5, np.array([lengths(rig, f)[2] for f in FINGERS])[Fg] - t); P = smooth(P, E, 40, .5, tip * onf); N = vnormals(P, T); P = P + N * (1.0 + .55 * onf + 1.5 * tip)[:, None]      # nails and skin creases vanish under the material
     return rig, P, T, E, W, H
-def mesh_from(P, T):
-    me = bpy.data.meshes.new('m'); me.from_pydata(np.asarray(P).tolist(), [], np.asarray(T).tolist()); o = bpy.data.objects.new('m', me); bpy.context.scene.collection.objects.link(o); return o
-def decimate(P, T, target):
-    o = mesh_from(P, T); m = o.modifiers.new('d', 'DECIMATE'); m.ratio = target / len(T); m.use_collapse_triangulate = True; me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); Q = np.empty(len(me.vertices) * 3, 'f'); me.vertices.foreach_get('co', Q); t = np.empty(len(me.polygons) * 3, 'i'); me.polygons.foreach_get('vertices', t); bpy.data.objects.remove(o); return Q.reshape(-1, 3).astype(float), t.reshape(-1, 3)
 class Lookup:
-    """Closest point on a mesh, any per-vertex data there."""
-    def __init__(s, P, T): from mathutils.bvhtree import BVHTree; s.P, s.T = P, T; s.b = BVHTree.FromPolygons(P.tolist(), T.tolist())
-    def near(s, Q):
-        i = np.zeros(len(Q), int); B = np.zeros((len(Q), 3))
-        for k, q in enumerate(Q.tolist()):
-            p, n, f, d = s.b.find_nearest(q); i[k] = f; B[k] = p
-        a, b, c = (s.P[s.T[i, j]] for j in range(3)); v0, v1, v2 = b - a, c - a, B - a; d00, d01, d11, d20, d21 = dot(v0, v0), dot(v0, v1), dot(v1, v1), dot(v2, v0), dot(v2, v1); D = d00 * d11 - d01 * d01; v = (d11 * d20 - d01 * d21) / D; w = (d00 * d21 - d01 * d20) / D; return lambda A: A[s.T[i, 0]] * (1 - v - w)[:, None] + A[s.T[i, 1]] * v[:, None] + A[s.T[i, 2]] * w[:, None]
-    def ray(s, o, d):
-        out = np.full(len(o), np.nan)
-        for k in range(len(o)):
-            h = s.b.ray_cast(o[k].tolist(), d[k].tolist())
-            if h[0] is not None: out[k] = h[3]
-        return out
+    """Closest point on a mesh and any per-vertex data there."""
+    def __init__(s, P, T): s.P, s.T = P, T; s.t = cKDTree(P[T].mean(1))
+    def near(s, Q, k=10):
+        d, c = s.t.query(Q, k=k); T = s.T[c]; a, b, e = (s.P[T[..., j]] for j in range(3)); v0, v1, v2 = b - a, e - a, Q[:, None] - a; d00, d01, d11, d20, d21 = dot(v0, v0), dot(v0, v1), dot(v1, v1), dot(v2, v0), dot(v2, v1); D = d00 * d11 - d01 * d01 + 1e-12; v = np.clip((d11 * d20 - d01 * d21) / D, 0, 1); w = np.clip((d00 * d21 - d01 * d20) / D, 0, 1); q = np.maximum(v + w, 1); v, w = v / q, w / q
+        p = a + v0 * v[..., None] + v1 * w[..., None]; j = np.linalg.norm(p - Q[:, None], axis=-1).argmin(1); r = np.arange(len(Q)); T, v, w = T[r, j], v[r, j], w[r, j]; return lambda A: A[T[:, 0]] * (1 - v - w)[:, None] + A[T[:, 1]] * v[:, None] + A[T[:, 2]] * w[:, None]
+    def height(s, X):
+        """z of the surface seen from above at points x, y"""
+        from scipy.interpolate import LinearNDInterpolator
+        n = np.cross(s.P[s.T[:, 1]] - s.P[s.T[:, 0]], s.P[s.T[:, 2]] - s.P[s.T[:, 0]]); k = np.unique(s.T[n[:, 2] > 0]); return LinearNDInterpolator(s.P[k, :2], s.P[k, 2])(X)
 def grid(nu, nv, wrap=False):
     i = np.arange(nu * nv).reshape(nv, nu); a = i[:-1]; b = i[1:]; c = (lambda x: np.concatenate([x, x[:, :1]], 1)) if wrap else (lambda x: x); a, b = c(a), c(b); q = np.stack([a[:, :-1], a[:, 1:], b[:, 1:], b[:, :-1]], -1).reshape(-1, 4); return np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
