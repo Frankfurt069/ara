@@ -86,7 +86,7 @@ export const WEAPONS = {
     reload: { tactical: 2.55, empty: 2.55, commit: 0.72 }, phases: { tactical: [['open', 0.12], ['eject', 0.28], ['magin', 0.62], ['close', 0.82]], empty: [['open', 0.12], ['eject', 0.28], ['magin', 0.62], ['close', 0.82]] },
     tracerEvery: 1, flash: 'pistol', view: view({ hip: [0.09, -0.14, -0.36], zoom: 0.85 }), nodes: nodes({ muzzle: [0, 0.078, -0.21], ejection: [-0.03, 0.05, -0.02], hand_l: [-0.02, -0.02, -0.01], aim: [0, 0.106, 0.3], magazine: [0, 0.062, -0.045], cylinder: [0, 0.062, -0.045], bolt: [0, 0.09, 0.01], trigger: [0, 0.032, -0.04], butt: [0, 0, 0.05], rail: 0.096, sock_optic: [0, 0.096, -0.03], sock_barrel: [0, 0.078, -0.07], sock_side: [0, 0.052, -0.12], sock_under: [0, 0.052, -0.12] }), shape: { pistol: true, revolver: true, barrel: 0.14, body: [0.03, 0.05, 0.1], stock: 0, mag: null, guard: 0 },
     big: 6, fit: { optic: 'mini', muzzle: 'l', side: 'mini', under: 'mini' }, irons: 'own', fitted: ['kimme'],
-    attachments: ['kimme', 'punkt', 'bremse', 'kompensator', 'kurz', 'lang', 'laser', 'lampe', 'schnell'] },
+    attachments: ['kimme', 'punkt', 'bremse', 'kompensator', 'kurz', 'lang', 'laser', 'lampe'] },
 };
 
 export const GRENADES = { frag: { name: 'Splittergranate', count: 2, fuse: 3.6, radius: 7, damage: 145, speed: 17 }, smoke: { name: 'Rauchgranate', count: 1, fuse: 1.8, radius: 6, damage: 0, speed: 16 } };

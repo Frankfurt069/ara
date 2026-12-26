@@ -26,7 +26,7 @@ def turret(m, N, up=0.0, w=23.4):
     y1 = MAGY[0]; t = prism(rnd([(-w, A + 3), (w, A + 3), (w, -196), (12, y1), (-12, y1), (-w, -196)], [1, 1, 6, 5, 5, 6]), 'z', 85.2, 108.8 + up); t = bevel(t, 1.3, 3); t = cut(t, cyl(107.0 + up, 125, 17.6, 'z', (0, -188, 0), 48)); t = cut(t, join([px(stad(-178 - i * 5.4, 98 + up / 2, 2.6, 10 + up, 0, 3), s, 21.8, 40) for i in range(3) for s in (-1, 1)]))
     bevel_at(t, .4, lambda x, y, z: z > 106.5 + up and math.hypot(x, y + 188) < 18.2 or (abs(x) > 21 and 92 < z < 104 + up), 2, 50); t = m.add(N, t, 'polymer', color=BLK, wear=1.2, dens=1.15 if not up else .8, label='turret')
     d = lathe([(104, 0), (104, 16.9), (108.6, 16.9), (109.4, 16.1), (109.4, 12.4), (108.2, 11.6), (108.2, 4.6), (109.0, 4.0), (109.0, 0)], 46, (0, -188, up + .2), axis='z', r=0); d = cut(d, join([move(turn(prism(rnd([(6.4, -1.5), (10.4, -2.4), (10.4, 2.4), (6.4, 1.5)], .9, 3), 'z', 107.2, 112), 'Z', 60 * i), (0, -188, up + .2)) for i in range(6)])); m.add(N, d, 'polymer', color=(.034, .035, .036), wear=1.3, dens=1.2, twin='drumcap', label='drumcap')
-    m.add(N, screw((0, -188, 109.0 + up), (0, 0, 1), 2.8, .7, 'cross', 'button', 24), 'steel', dens=1.2, tp=False, twin='drumscrew', label='drumscrew'); m.add(N, cut(cyl(80.5, 90, 13.5, 'z', (0, -190, 0), 36, .8), box((0, -190, 80), (9, 60, 10))), 'polymer', color=BLK, dens=.5, twin='mouth', label='mouth')
+    m.add(N, screw((0, -188, 109.0 + up), (0, 0, 1), 2.8, .7, 'cross', 'button', 24), 'steel', dens=1.2, tp=False, twin='drumscrew', label='drumscrew'); m.add(N, cut(cyl(80.5, 90, 13.5, 'z', (0, -190, 0), 24), box((0, -190, 80), (9, 60, 10))), 'polymer', color=BLK, dens=.5, twin='mouth', label='mouth')
     m.add(N, bevel(cut(box((0, y1 - 1.0, 101), (17, 8, 8)), box((0, y1 - 5, 104.4), (30, 5, 5))), .7, 2), 'polymer', color=BLK, wear=1.6, twin='maglug', label='maglug')
 def body(m, N, hump=False):
     """Clear shell with flat cross ribs, lower frame with the count, floor, front cap, rounds, follower, springs."""
@@ -43,9 +43,9 @@ def body(m, N, hump=False):
     c = loft([[(x * k, y, 98 + (z - 98) * k - (.4 if z < 90 else 0)) for x, z in profile(E, .5, False)] for y, k in ((E - 2, 1), (MAGY[1] - 2.5, 1), (MAGY[1], .93))]); m.add(N, bevel(c, .6, 2, 25), 'polymer', color=BLK, wear=1.3, dens=.8, twin='frontcap', label='frontcap')
     m.node('rounds', MAG, N, moves=True)
     for i in range(PER_ROW):
-        for r in range(3 if hump and i < 10 else 2): ca, bu = round57((0, FIRST + (i + .5 * (r % 2)) * PITCH_R, ROWS[0] + r * STEP), r == 0); q = 'l' * (r == 0); m.add('rounds', ca, 'brass', tp=False, dens=.75, twin='rc' + q, label='round'); m.add('rounds', bu, 'copper', tp=False, dens=.75, twin='rb' + q, label='bullet')
+        for r in range(3 if hump and i < 10 else 2): ca, bu = round57((0, FIRST + (i + .5 * (r % 2)) * PITCH_R, ROWS[0] + r * STEP), r == 0 or i > 15); q = 'l' * (r == 0 or i > 15); m.add('rounds', ca, 'brass', tp=False, dens=.75, twin='rc' + q, label='round'); m.add('rounds', bu, 'copper', tp=False, dens=.75, twin='rb' + q, label='bullet')
     fy = FIRST + (PER_ROW + .5) * PITCH_R - 3.6; m.node('follower', (0, fy, 98), N, moves=True); f = box((0, fy + 6, 97.7), (39, 11, 13.6), 1.5); f = cut(f, join([cyl(fy + 8, fy + 20, 5.6, 'y', (s * 10.5, 0, 97.7), 32) for s in (-1, 1)]), box((0, fy + 3, 105), (8, 4, 4))); m.add('follower', bevel(f, .7, 2), 'polymer', color=(.42, .085, .018), wear=.7, dens=.8, tp=False, twin='follower', label='follower')
-    m.node('mag_spring', (0, E, 98), N, moves=True); m.add('mag_spring', join([spring((s * 10.5, E - .4, 97.7), (s * 10.5, fy + 8, 97.7), 5.0, .5, 8, 4, 11) for s in (-1, 1)]), 'steel', tp=False, dens=.6, twin='magspring', label='magspring')
+    m.node('mag_spring', (0, E, 98), N, moves=True); m.add('mag_spring', join([spring((s * 10.5, E - .4, 97.7), (s * 10.5, fy + 8, 97.7), 5.0, .5, 7, 4, 10) for s in (-1, 1)]), 'steel', tp=False, dens=.6, twin='magspring', label='magspring')
 def magazine(m):
     m.node('magazine', MAG, 'body'); N = m.node('std_magazine', MAG, 'magazine'); m.sock('sock_mag', MAG, 'magazine'); body(m, N); turret(m, N)
     # soldiers see a closed magazine instead of the clear one (natter57.py keeps it out of the first-person file)
@@ -56,6 +56,6 @@ def schnell(m):
     """Clamp round the foot of the turret and a wide strap over it: one pull lifts the magazine out."""
     m.file('parts/schnell', tp=False); q = Local(m, MAG); N = q.node('housing'); o = lambda g: rnd([(-23.4 - g, -175.5), (-23.4 - g, -196.3 - g * .4), (-12.2 - g * .4, -211 - g), (12.2 + g * .4, -211 - g), (23.4 + g, -196.3 - g * .4), (23.4 + g, -175.5)], [0, 6 + g, 5 + g, 5 + g, 6 + g, 0])
     b = prism(o(1.7) + o(-.5)[::-1], 'z', 85.8, 92.2); b = q.add(N, bevel(b, .55, 2), 'polymer', color=(.42, .085, .018), wear=1.0, dens=1.1, label='clamp')
-    for s in (-1, 1): q.add(N, screw((s * 24.9, -179.6, 89), (s, 0, 0), 1.9, .7, 'torx', 'button'), 'steel', twin='clampscrew', tp=False, label='clampscrew')
+    for s in (-1, 1): q.add(N, tiny((s * 24.9, -179.6, 89), (s, 0, 0), 1.9, .7), 'steel', twin='clampscrew', tp=False, label='clampscrew')
     P = smooth2([(-24.7, 87.5), (-24.9, 97), (-24.4, 107), (-20.2, 114.6), (-11, 118.6), (0, 119.8), (11, 118.6), (20.2, 114.6), (24.4, 107), (24.9, 97), (24.7, 87.5)], 4); st = prism(band(P, [2.4 + 1.6 * max(0, 1 - abs(i / (len(P) - 1) - .5) / .2) for i in range(len(P))]), 'y', -195, -181); q.add(N, bevel(st, .7, 2, 50), 'rubber', color=(.030, .031, .032), wear=.8, dens=1.0, label='strap').pattern('ribs', rect(0, -188, 27, 11), 'z', 2.4, .4, side=1)
     m.mark(marks.symbol('arrow', 5), tuple(Vector((-25.1, -188, 89)) - Vector(MAG)), (-1, 0, 0), kind='engrave', depth=.2, on=b, color=(.6, .58, .5)); m.file('natter57')

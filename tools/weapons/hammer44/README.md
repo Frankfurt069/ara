@@ -19,4 +19,5 @@ Nodes: `body` > `crane` > `cylinder` > (`ejector`, `rounds` > `bullets`), `hamme
 - `front.barrel(m, node, end)` builds the whole group for another length: `end` is the shoulder of the thread (standard 206; below 180 the side flutes are left out). Seat at `sock_barrel` y 85, bore z 78. Every barrel brings its own front sight, top edge z 103, and needs `muzzle` and `sock_muzzle`.
 - Thread for muzzle devices: radius 8, 10 long. The sockets for lamp and laser lie under the lug at y 126, slots at 116, 126 and 136; a short barrel must keep them (end 180 or more) or move `sock_side` in `data.js`.
 
-After painting, the bright steel in `color.webp` was darkened to about 0.58 of its value (linear light), because the sunlit side turned white in the game. Repeat this after a new paint run.
+Stainless and bright steel are painted at about 0.6 of their real brightness (`stainless`, `steel` in `hammer44.py`): the sunlit side turned white in the game.
+At most 32,000 triangles in first person: `lean(...)` after the step `glb`, see tools/weapons/lean.mjs.

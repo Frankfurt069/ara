@@ -47,7 +47,7 @@ def frame(m):
     for s in (-1, 1): m.add('body', pin((s * W, HAM[0], HAM[1]), (s, 0, 0), 2.1, 0.25, False), 'steel_dark', brush='rx', wear=1.2)
     m.add('body', pin((-W, TRIG[0], TRIG[1]), (-1, 0, 0), 1.7, 0.25, False), 'steel_dark', brush='rx', wear=1.2)
     m.mark(marks.text('H44-01977', 2.6, .115), (W, 51, 36.0), (1, 0, 0), kind='engrave', depth=0.16, on=f, color=INK); m.mark(marks.crystal(9.5, 0.04), (W, 3.4, 58.8), (1, 0, 0), kind='engrave', depth=0.2, on=f, color=INK)
-    m.mark(marks.text('ARA WERK SALZKUESTE', 2.0, .115), (-W, 50.5, 36.0), (-1, 0, 0), kind='engrave', depth=0.2, on=f, color=INK)
+    m.mark(marks.text('ARA WERK SALZKUESTE', 1.9, .115), (-W, 53.0, 36.0), (-1, 0, 0), kind='engrave', depth=0.2, on=f, color=INK)
     return f
 def crane(m):
     o = prism(crane_outline(), 'y', WIN - 0.9, FRONT - 0.25); o = bevel(o, 0.45, 2, 40)

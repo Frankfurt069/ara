@@ -1,7 +1,7 @@
 """Cylinder with flutes, ratchet star, ejector rod and six cartridges. The chamber at the top stands in line with the bore."""
 from dims import *
 def cylinder(m):
-    o = lathe([(CY0, 0), (CY0, CR - 0.9), (CY0 + 0.9, CR), (CY1 - 4.2, CR), (CY1 - 0.5, CR - 1.7), (CY1, CR - 2.6), (CY1, 0)], 144, (0, 0, A), r=[0, .5, .5, 1.6, .6, .5, 0])
+    o = lathe([(CY0, 0), (CY0, CR - 0.9), (CY0 + 0.9, CR), (CY1 - 4.2, CR), (CY1 - 0.5, CR - 1.7), (CY1, CR - 2.6), (CY1, 0)], 96, (0, 0, A), r=[0, .4, .4, 1.6, .6, .5, 0], rn=2)
     fl = []
     for i in range(6):                                                              # flutes between the chambers, ending in a ball
         c = lathe([(-26, 0)] + [(-26 + 7 * (1 - math.cos(math.radians(t))), 7 * math.sin(math.radians(t))) for t in (15, 30, 45, 60, 75, 90)] + [(14, 7), (14, 0)], 48); a = math.radians(60 * i); move(c, (25.2 * math.cos(a), CY1, A + 25.2 * math.sin(a))); fl.append(c)
@@ -33,8 +33,12 @@ def ejector(m):
     m.add('ejector', lathe([(CY0 - 0.9, 0), (CY0 - 0.9, 1.2), (CY0 - 0.4, 1.5), (CY0 + 0.4, 1.5)], 28, (0, 0, A)), 'steel', brush='ry', tp=False, dens=1.3, label='centre_pin')
     m.add('ejector', lathe([(CY0 + 2, 0), (CY0 + 2, 2.7), (122.5, 2.7), (122.5, 0)], 40, (0, 0, A)), 'steel', brush='ry', wear=0.9, dens=0.8, label='rod')
     m.add('ejector', knurl((0, 121.6, A), (0, 1, 0), 3.7, 9.6, 1.05, 0.32, 0.9), DARK, wear=1.2, dens=1.2, label='rod_head'); m.add('ejector', lathe([(131, 0), (131, 1.9), (132.4, 1.9), (133.0, 1.2), (133.0, 0)], 24, (0, 0, A)), 'steel', tp=False, label='rod_tip')
+def round44(at, n=28):
+    """The kit's .44 cartridge with fewer triangles: case, bullet, primer."""
+    L, rr, rb, rs, rn, zn, zs, r, oal = parts.ROUNDS['44']; o = L + (oal - L) * .1; t = lambda p, k=n: orient(lathe(p, k, axis='z'), at, (0, 1, 0))
+    return t([(.35, 0), (.35, 2.3), (0, 2.45), (0, rr - .25), (.25, rr), (1.0, rr), (1.3, rb), (L, rb - .1), (L, rn - .45), (L - 3, rn - .45), (L - 3, 0)]), t([(L - 2, 0), (L - 2, r)] + [(o + (oal - o) * k, r * (.45 + .55 * (1 - k ** 2.4))) for k in (0, .4, .65, .85, 1)] + [(oal + .02, 0)]), t([(.32, 0), (.12, 1.5), (.1, 1.95), (.4, 2.2)], 20)
 def rounds(m):
     for i in range(6):
-        x, z = chamber(i); case, bullet, primer = cartridge('44', (x, CY0 - 1.05, z), (0, 1, 0), 30)
+        x, z = chamber(i); case, bullet, primer = round44((x, CY0 - 1.05, z))
         k = m.add('rounds', case, 'brass', twin='case', brush='ry', wear=0.6, dens=1.25, tp=False, label=f'case{i}'); m.add('rounds', primer, 'brass', twin='primer', wear=0.6, dens=1.25, color=(.62, .50, .30), tp=False, label=f'primer{i}'); m.add('bullets', bullet, 'copper', twin='bullet', brush='ry', wear=0.7, tp=False, label=f'bullet{i}')
         if not i: m.mark(marks.text('.44 ARA', 1.15, 0.12), (x, CY0 - 1.05, z + 4.4), (0, -1, 0), kind='engrave', depth=0.1, on=k)

@@ -27,6 +27,10 @@ def stad(cx, cy, w, h, lean=0, n=6):
             out.append((cx + u + lean * v / h, cy + v))
     return out
 from leanparts import bevel, bevel_at, screw, pin, qd, rail    # few triangles, same looks
+def tiny(at, axis, r=2.4, h=.8):
+    """Small screw head with a six-pointed socket, 84 triangles."""
+    import math; from kit import geo; c = lambda i, k, z: (k * math.cos(math.tau * i / 12), k * math.sin(math.tau * i / 12), z); st = lambda k: (lambda i: r * k * (.58 if i % 2 == 0 else .44))
+    rings = [[c(i, r, -.4) for i in range(12)], [c(i, r, h * .55) for i in range(12)], [c(i, r * .74, h) for i in range(12)], [c(i, st(1)(i), h) for i in range(12)], [c(i, st(.94)(i), h - r * .45) for i in range(12)]]; return geo.orient(geo.turn(geo.loft(rings), 'Z', 17), at, axis)
 def split(o, *preds):
     """Take faces out of an object, one new object per pred(centre, normal): inside walls get their own, lower texel density. Returns [rest, first, ...]."""
     import bmesh; from kit import geo; out = []

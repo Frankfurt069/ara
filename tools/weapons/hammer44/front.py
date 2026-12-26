@@ -23,7 +23,7 @@ def barrel(m, node='std_barrel', end=SHOULDER, name='HAMMER 44'):
     b = m.add(node, o, STEEL_, wear=0.8, brush='y', rough=0.05, dens=1.05, label='shroud')
     # lining: forcing cone behind the frame wall, tube, thread and crown in front
     m.add(node, lathe([(CY1 + 0.25, 6.6), (CY1 + 0.25, 7.3), (FRONT + 0.6, 7.3), (FRONT + 0.6, 8.3), (end - 0.3, 8.3), (end - 0.3, 6.95), (end + 11.0, 6.95), (end + 11.6, 6.6), (end + 11.0, 5.5), (CY1 + 6, 5.45)], 72, (0, 0, B), closed=True, r=[.2, .4, 0, 0, 0, 0, .3, .3, .3, 0]), 'steel_dark', brush='ry', dens=0.7, label='barrel_tube')
-    t = thread(end - 0.4, end + 10.2, 8.0, 1.3, at=(0, 0, B)); bm = bmesh.new(); bm.from_mesh(t.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 8], context='FACES'); bm.to_mesh(t.data); bm.free(); m.add(node, t, 'steel_dark', dens=0.8, tp=False, label='muzzle_thread')
+    m.add(node, lathe([(end - 0.4, 6.9), (end - 0.4, 7.85), (end + 10.0, 7.85), (end + 10.4, 7.45), (end + 10.4, 6.9)], 48, (0, 0, B), closed=True), 'steel_dark', dens=0.8, tp=False, label='muzzle_thread')      # always covered by the barrel nut or a muzzle device
     lands = []
     for k in range(6): c = 2 * PI * k / 6; path = [(5.5 * math.cos(c + t_ * 0.22), end + 10.2 - t_ * 8, B + 5.5 * math.sin(c + t_ * 0.22)) for t_ in range(6)]; lands.append(sweep(rect(0, 0, 2.5, 0.5, 0.12, 1), path, up=(math.cos(c), 0, math.sin(c))))
     m.add(node, join(lands), 'steel', dens=0.6, tp=False, label='rifling')
@@ -41,7 +41,7 @@ def front_sight(m, node, end):
     m.add(node, bevel(prism([q(t0 + 0.004, -1.6), q(t1 - 0.004, -1.6), q(t1 - 0.004, -0.02), q(t0 + 0.004, -0.02)], 'x', -1.02, 1.02), 0.12, 1), 'paint', color=(.62, .028, .012), wear=0.15, dens=1.7, paint=False, rough=-0.08, label='insert')
     for s in (-1, 1): m.add(node, pin((s * 3.4, a + 9, TOP + 0.75), (s, 0, 0), 0.7, 0.12, False), 'steel', tp=False, dens=1.4); m.add(node, pin((s * 3.4, e - 5, TOP + 0.75), (s, 0, 0), 0.7, 0.12, False), 'steel', tp=False, dens=1.4)
 def nut_(m):
-    a, b = SHOULDER, MUZZLE; o = lathe([(a, 7.9), (a, 9.0), (a + .6, 9.7), (a + 1.6, 9.7), (a + 2.1, 9.3), (a + 2.9, 9.3), (a + 3.4, 9.7), (b - 1.6, 9.7), (b, 8.2), (b, 6.6), (b - 1.6, 5.9), (b - 2.4, 5.9), (b - 2.4, 7.9)], 96, (0, 0, B), closed=True, r=[0, .2, .3, .2, .15, .15, .2, .8, .8, .3, .1, 0, 0])
-    slot = lambda i: turn(prism(rnd([(-1.3, a + 6.2), (1.3, a + 6.2), (1.3, b + 3), (-1.3, b + 3)], [1.25, 1.25, 0, 0], 5), 'z', 8.3, 14), 'Y', 60 * i + 30)
+    a, b = SHOULDER, MUZZLE; o = lathe([(a, 7.9), (a, 9.0), (a + .6, 9.7), (a + 1.6, 9.7), (a + 2.1, 9.3), (a + 2.9, 9.3), (a + 3.4, 9.7), (b - 1.6, 9.7), (b, 8.2), (b, 6.6), (b - 1.6, 5.9), (b - 2.4, 5.9), (b - 2.4, 7.9)], 72, (0, 0, B), closed=True, r=[0, .2, .3, .2, 0, 0, .2, .8, .8, .3, 0, 0, 0], rn=2)
+    slot = lambda i: turn(prism(rnd([(-1.3, a + 6.2), (1.3, a + 6.2), (1.3, b + 3), (-1.3, b + 3)], [1.25, 1.25, 0, 0], 4), 'z', 8.3, 14), 'Y', 60 * i + 30)
     o = cut(o, move(join([slot(i) for i in range(6)]), (0, 0, B)))
     m.add('std_muzzle', tidy(o, 0.25, 2, 40, warn=False), DARK, brush='ry', wear=1.0, dens=1.2, label='barrel_nut')

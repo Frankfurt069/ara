@@ -126,7 +126,7 @@ Data: `src/weapons/attachments/catalog.js`. Everything is unlocked. One part per
 | keiler762 | stufe6 fern8 | rail, m, rail | kimme |
 | natter57 | all but kimme punkt ring daempfer kompensator kurz lang laser lampe gross schnell | rail, s, rail | ring |
 | marder308 | nothing | rail, m, rail | prisma3 |
-| hammer44 | all but kimme punkt bremse kompensator kurz lang laser lampe schnell | mini, l, mini | kimme |
+| hammer44 | all but kimme punkt bremse kompensator kurz lang laser lampe | mini, l, mini | kimme |
 
 **Sizes in one file.** Where sizes differ, the GLB holds one empty per size: `fit_s fit_m fit_l` for muzzle devices (9 mm class; 5.56 and 7.62; .338, 12 gauge and .44), `fit_rail fit_mini` for `punkt`, `laser` and `lampe`. All nodes inside end in the size: `muzzle_s`, `aim_mini`, `reticle_mini`. The code keeps one and drops the ending. Same textures for all sizes.
 

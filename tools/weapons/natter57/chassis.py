@@ -26,7 +26,7 @@ def shell(m):
     nose, front, mid, back, heel = slices(o, ('y', 107.5), ('y', -28.5), ('y', -112), ('z', 32)); k = [m.add('body', q, 'polymer', color=SHELL, wear=.85, dens=d, label=l) for q, d, l in ((nose, .8, 'chassis_nose'), (front, .8, 'chassis_front'), (mid, .95, 'chassis_mid'), (back, 1.0, 'chassis_back'), (heel, .8, 'chassis_heel'))]; m.add('body', inn, 'polymer', color=BLK, wear=.3, dens=.18, tp=False, label='chassis_in')
     # screws that hold the two halves, in raised bosses
     for p, n in spots:
-            m.add('body', orient(lathe([(-1.9, 3.4), (-1.9, 4.4), (-.4, 4.4), (-.4, 3.4)], 20, axis='z', closed=True), p, n), 'steel_dark', twin='bossring', dens=1.0, tp=False, label='bossring'); m.add('body', screw(p - n * 1.7, n, 2.75, .8, 'torx', 'button'), 'steel', twin='shellscrew', wear=1.2, dens=1.1, tp=False, label='shellscrew')
+            m.add('body', orient(lathe([(-1.9, 3.4), (-.4, 4.4), (-.4, 3.4)], 20, axis='z', closed=True), p, n), 'steel_dark', twin='bossring', dens=1.0, tp=False, label='bossring'); m.add('body', tiny(p - n * 1.7, n, 2.75, .8), 'steel', twin='shellscrew', wear=1.2, dens=1.1, tp=False, label='shellscrew')
     for s in (-1, 1): m.add('body', qd((s * 22.9, -243, 66), (s, 0, 0), 7.3, 4.8, 5, 30), 'steel_dark', twin='qd', dens=1.1, wear=1.2, label='qd')
     # steel frame of the case chute
     f = cut(prism(rect(0, -151, 27.4, 43.4, 3.6), 'z', 22.6, 30), prism(rect(0, -151, 22.6, 38.6, 2.4), 'z', 0, 60)); m.add('body', bevel(f, .6, 2), 'phosphate', wear=1.2, dens=.7, label='chute')
@@ -61,7 +61,7 @@ def controls(m):
             q = turn(q, 'Z', 180); q = move(q, Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))); q = turn(q, 'X', 90)
             if s < 0: q = flipx(q)
             m.add('safety', move(q, (s * x, 4.5, 49)), 'phosphate', wear=1.35, dens=1.3, label=lab)
-        m.add('safety', screw((s * (x + 3.3), 4.5, 49), (s, 0, 0), 2.4, .5, 'torx', 'button'), 'steel', twin='selscrew', dens=1.1, tp=False)
+        m.add('safety', tiny((s * (x + 3.3), 4.5, 49), (s, 0, 0), 2.4, .6), 'steel', twin='selscrew', dens=1.1, tp=False)
     # magazine latch: one sliding yoke, a ribbed button on each side of the comb
     m.node('release', (0, -231, 90), 'body', moves=True)
     for s in (-1, 1):
@@ -72,7 +72,7 @@ def pad(m):
     m.add('body', bevel(prism(rnd([(-261, 107), (-264.4, 107), (-264.4, -27), (-261, -27)], .5), 'x', -12, 12), .3, 1), 'polymer', color=BLK, tp=False, dens=.5, label='padplate')
 def bolt(m):
     m.node('bolt', (0, -150, B), 'body'); a = (0, 0, B)
-    c = lathe([(-206, 0), (-206, 11.6), (-204, 13), (FACE - 7, 13), (FACE - 5.4, 11.4), (FACE, 11.4), (FACE, 7), (FACE - 1.2, 6.6), (FACE - 1.2, 0)], 40, a, r=[0, .6, .6, .5, .3, .5, .3, 0, 0]); c = cut(c, join([box((s * 13.4, -168 + i * 5, B), (3, 2.2, 9)) for i in range(5) for s in (-1, 1)]), join([box((s * 13.2, -190, B - 5), (2.2, 32, 3)) for s in (-1, 1)])); m.add('bolt', bevel(c, .35, 2), 'steel', wear=1.0, brush='ry', dens=.8, label='bolt')
+    c = lathe([(-206, 0), (-206, 11.6), (-204, 13), (FACE - 7, 13), (FACE - 5.4, 11.4), (FACE, 11.4), (FACE, 7), (FACE - 1.2, 6.6), (FACE - 1.2, 0)], 36, a); c = cut(c, join([box((s * 13.4, -168 + i * 5, B), (3, 2.2, 9)) for i in range(5) for s in (-1, 1)]), join([box((s * 13.2, -190, B - 5), (2.2, 32, 3)) for s in (-1, 1)])); m.add('bolt', bevel(c, .35, 1, 60), 'steel', wear=1.0, brush='ry', dens=.8, label='bolt')
     for s in (-1, 1): m.add('bolt', bevel(box((s * 11.2, -140, B + 5.6), (4, 21, 3.4)), .5, 2), 'steel_dark', tp=False, label='extractor')
     m.add('body', lathe([(-126.6, 4), (-126.6, 13.4), (-114, 13.4), (-112, 11), (-92, 11), (-92, 4)], 30, a, closed=True), 'steel', brush='ry', tp=False, dens=.6, label='trunnion'); m.add('body', join([cyl(-248, -120, 2.1, 'y', (s * 9.4, 0, B - 9), 16) for s in (-1, 1)]), 'steel', brush='ry', tp=False, dens=.4, label='rods')
 def foregrip(m):

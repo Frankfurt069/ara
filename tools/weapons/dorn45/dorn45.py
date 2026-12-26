@@ -2,6 +2,7 @@
 threaded barrel under a knurled cap, cover plate over the seat for a small red dot, three-dot night sights.
 Run: tools/weapons/kit/run.sh tools/weapons/dorn45/dorn45.py mesh clay       Millimetres: x right, y to the muzzle, z up, origin in the palm."""
 import sys; sys.path.insert(0, '/home/user/ara/tools/weapons')
+import os
 from kit import *
 from kit import parts as _parts
 _parts.ROUNDS['45'] = (22.8, 6.10, 6.05, 6.02, 6.0, 12, 11, 5.72, 32.4); _parts.ROUNDS['45g'] = _parts.ROUNDS['45']
@@ -238,5 +239,6 @@ def magazine(m):
     m.add('std_magazine', orient(lathe([(-0.5, 0), (-0.5, 3.1), (0.5, 3.1), (0.5, 0)], 32, axis='z', r=0.4), (0, -18.6, -72.1), (0, 0, -1)), 'steel_dark', brush='rz', label='floor_catch')
 def build(m):
     nodes(m); slide(m); sights(m); barrel(m); frame(m); grips(m); controls(m); magazine(m)
-M = Model('dorn45', size=4096, density=9)
-if __name__ == '__main__': M.run(build)
+M = Model('dorn45', size=4096, density=9, out=os.environ.get('OUT_DIR'))
+if __name__ == '__main__':
+    from kit import glb; from leanparts import lean; full = glb.run; glb.run = lambda m, o: (full(m, o), lean(m, 31900, bolt_mesh=.7, sight_mesh=.6, hammer_mesh=.7, std_magazine_mesh=1.6)); M.run(build)      # first-person file under 32,000 triangles
