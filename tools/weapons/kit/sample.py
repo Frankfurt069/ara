@@ -23,7 +23,7 @@ def receiver(m):
     # charging handle
     h = prism(rnd([(-21, -44), (21, -44), (23, -40), (21, -33), (9, -31), (6, -24), (-6, -24), (-9, -31), (-21, -33), (-23, -40)], 2.2), 'z', Z + 10.4, Z + 16.4); m.add('charge', bevel(cut(h, *[join([box((s * (13 + i * 2.2), -44, Z + 13), (1.0, 2.4, 12)) for i in range(4)]) for s in (-1, 1)]), 0.5, 2), 'anodised', wear=1.6, label='handle')
     # marks: cut by machine, one row filled with paint
-    m.mark(marks.text('ARA PRÜFSTÜCK 01'.replace('Ü', 'UE'), 3.2), (-15.6, 44, Z + 3.4), (-1, 0, 0.05), kind='engrave', depth=0.16, on=r); m.mark(marks.text('KAL. 5.56x45\nSALZWERK NR. 004711', 2.2), (-15.2, 56, Z - 6.6), (-1, 0, -0.1), kind='laser', on=r); m.mark(marks.crystal(11), (-15.4, 22, Z - 6.2), (-1, 0, 0), depth=0.18, on=r); m.mark(marks.code(6.5, seed=7), (15.3, 82, Z + 10), (1, 0, 0.35), kind='laser', on=r)
+    m.mark(marks.text('ARA MUSTER 01', 3.0), (-15.6, 37, Z + 3.4), (-1, 0, 0.05), kind='engrave', depth=0.16, on=r); m.mark(marks.text('KAL. 5.56x45\nSALZWERK NR. 004711', 2.2), (-15.2, 56, Z - 6.6), (-1, 0, -0.1), kind='laser', on=r); m.mark(marks.crystal(11), (-15.4, 22, Z - 6.2), (-1, 0, 0), depth=0.18, on=r); m.mark(marks.code(6.5, seed=7), (15.3, 82, Z + 10), (1, 0, 0.35), kind='laser', on=r)
 def lower(m):
     p = [(-38, 45), (-38, 30), (-24, 24), (-6, 18), (30, 18), (34, 6), (92, -2), (94, 8), (93, 45)]; o = prism(rnd(p, [3, 6, 10, 6, 3, 2, 4, 4, 3], 5), 'x', -11.4, 11.4); o = cut(o, box((0, 63, 15), (17.4, 52, 80)))
     o = cut(o, join([prism(rnd([(42, 38), (86, 38), (86, 4), (42, 9)], 3), 'x', s * 10.2, s * 16) for s in (-1, 1)])); bevel(o, 0.45, 2); l = m.add('body', o, 'anodised', label='lower')

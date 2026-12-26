@@ -28,6 +28,7 @@ tools/weapons/kit/run.sh tools/weapons/falk7/falk7.py                    # every
 tools/weapons/kit/run.sh tools/weapons/falk7/falk7.py paint:sand paint:salz
 tools/weapons/kit/run.sh tools/weapons/falk7/falk7.py look --views "macro,fp" --finish sand
 ```
+Finishes write `color` and `orm`: announce `{ sand: { main: ['color', 'orm'] }, salz: { main: ['color', 'orm'] } }`. `--normal 1` adds an own normal map; that costs about 3 MB per finish.
 `run.sh` takes a slot of `heavy.sh` for each step by itself; do not wrap it again. Results between steps lie in `work/arsenal/kit-out/<id>-<set>/`, pictures in `look/` there.
 After `mesh` changed, run `uv bake paint glb` again. When only materials, colours, wear, marks or patterns changed, `mesh paint` is enough. A new or removed piece needs all steps.
 
@@ -82,6 +83,10 @@ Materials: `anodised anodised_grey anodised_bronze phosphate nitride blued steel
 - Known moving nodes (`bolt magazine trigger ...`) are baked alone, so that no shadow sticks to them. Others: `moves=True`.
 - Several files with one texture set: `m.file('parts/lang')`, then nodes and pieces for that file. Barrels, magazines and stocks made by another agent: `Model('falk7', set='parts', size=2048, work=...)` and announce the set in `sets`. Files without pieces are not written, so the main gun stays untouched.
 - `.tp.glb`: thinned to the budget by itself, same UVs. Check it; `glb --tp 4000` changes the limit.
+
+## See it in three.js
+
+`tools/test/heavy.sh node tools/weapons/kit/view.mjs <folder with the glb and tex/> <file.glb> <outDir> --views hero,fp --res 4k --finish sand` draws the packed files with the plain material of the game, before anything is announced. `swatches.py` shows every material and relief pattern side by side. `turn:12` renders a turntable (sheet and animated WebP).
 
 ## Check the numbers
 

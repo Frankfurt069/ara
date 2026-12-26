@@ -50,8 +50,6 @@ vec3 lkSlope = (lkW.x * vec3(0., lkHx.y, lkHx.x) + lkW.y * vec3(lkHy.y, 0., lkHy
 
 const NORMAL = `
 { vec3 y = cross(vLkZ, vLkX); normal = normalize(normal + vLkX * lkSlope.x + y * lkSlope.y + vLkZ * lkSlope.z);
-  // A normal map may turn a pixel away from the viewer. The anisotropic highlight of three.js then becomes endlessly bright: bend it back into view.
-  vec3 lkV = normalize(vViewPosition); normal = normalize(normal + lkV * max(0., .06 - dot(normal, lkV)));
   // What is too fine for a pixel becomes roughness instead of sparkle.
   vec3 dx = dFdx(normal), dy = dFdy(normal); float v = min((dot(dx, dx) + dot(dy, dy)) * .35, .16); roughnessFactor = sqrt(min(roughnessFactor * roughnessFactor + v, 1.)); }`;
 
@@ -60,15 +58,12 @@ const COAT_NORMAL = `
 clearcoatNormal = normalize(mix(nonPerturbedNormal, normal, .55));
 #endif`;
 
-// A face turned away from the sun gets none, even where the normal map tilts a texel towards it. Without this such texels flash white one by one.
-const SUN_CALL = 'getDirectionalLightInfo( directionalLight, directLight );';
-const LIGHTS = THREE.ShaderChunk.lights_fragment_begin.replace(SUN_CALL, `${SUN_CALL} directLight.color *= smoothstep(0., .14, dot(nonPerturbedNormal, directLight.direction));`);
-
 const PHYSICAL = `
 #ifdef LK_COAT
 #ifdef USE_ANISOTROPY
 { vec3 across = cross(normal, vLkZ); float l = length(across); material.anisotropy = lkPolish * .55 * smoothstep(.15, .5, l) * (1. - lkPrint * .6);
-  material.anisotropyT = across / max(l, .001); material.anisotropyB = cross(normal, material.anisotropyT);
+  // A face that looks along the part has no lengthwise direction. The highlight formula needs a full-length axis there too, or single pixels turn endlessly bright.
+  across = l > .15 ? across : cross(normal, vLkX); material.anisotropyT = normalize(across); material.anisotropyB = cross(normal, material.anisotropyT);
   material.alphaT = mix(pow2(material.roughness), 1., pow2(material.anisotropy)); }
 #endif
 #ifdef USE_CLEARCOAT
@@ -97,7 +92,6 @@ function apply(ctx, m, level, o) {
     const t = s.fragmentShader.replace('#include <common>', `#include <common>${PARS}`).replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>${CONTACT.pars}`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>${SURFACE}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>${NORMAL}`)
       .replace('#include <clearcoat_normal_fragment_begin>', `#include <clearcoat_normal_fragment_begin>${COAT_NORMAL}`).replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>${PHYSICAL}`)
-      .replace('#include <lights_fragment_begin>', LIGHTS)
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>${CONTACT.apply}`).replace('#include <opaque_fragment>', `${SHEEN}\n#include <opaque_fragment>`);
     s.fragmentShader = soft ? t.replace(`vLkP * ${f(1 / TILE.grain)}`, `vLkP * ${f(1 / TILE.cloth)}`) : t;
   };
@@ -109,6 +103,6 @@ function apply(ctx, m, level, o) {
  */
 export function surface(ctx, from, o = {}) {
   const m = new THREE.MeshPhysicalMaterial(); THREE.MeshStandardMaterial.prototype.copy.call(m, from); const n = (v, d) => (v === undefined || v === true ? d : v * d);
-  o = { ...o, soft: !!o.soft, k: { value: new THREE.Vector4(n(o.grain, 1), n(o.marks, o.soft ? 0.25 : 1), n(o.oil, 0.55), n(o.sheen, o.soft ? 0.12 : 0.22)) } }; m.userData.look = o.soft ? 'soft' : 'hard';
+  o = { ...o, soft: !!o.soft, k: { value: new THREE.Vector4(n(o.grain, 1), n(o.marks, o.soft ? 0.25 : 1), n(o.oil, 0.55), n(o.sheen, o.soft ? 0.12 : 0.22)) } }; m.userData.look = o.soft ? 'soft' : 'hard'; m.name ||= o.soft ? 'glove or cloth' : 'weapon';
   return { material: m, strength: o.k.value, apply: (level) => apply(ctx, m, level, o) };
 }

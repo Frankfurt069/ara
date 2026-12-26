@@ -85,8 +85,8 @@ def run(m):
         if len(g):                                                                  # strips that do not unroll cleanly: flat pieces instead
             c2, _, n2, _, v2 = charts(Q[g], piece[ix][g] * 1, d['fid'][ix][g], np.zeros(len(g), int)); uv[g] = project(Q[g], c2, n2, a[g]); chart[g] = c2 + chart.max() + 1; vi[g] = v2 + vi.max() + 1; print(f'{int(fail.sum())} strips did not unroll cleanly, split into {c2.max() + 1} flat charts'); _, chart = np.unique(chart, return_inverse=True)
     dens = np.array([p['dens'] for p in pcs])[piece[ix]]; dc = np.zeros(chart.max() + 1); dc[chart] = dens; uv *= dc[chart][:, None, None]; area = np.bincount(chart, np.abs(signed(uv)), chart.max() + 1).sum(); s = math.sqrt(0.6 / area); print(f'packing {chart.max() + 1} charts', flush=True)
-    fi, tr = _split(_same_uv(vi, uv), chart); flat = uv.reshape(-1, 2)[fi] * s; o = _mesh(np.column_stack([flat, np.zeros(len(flat))]), tr, flat); pad = 5 / m.size
-    w = _edit(o, lambda: bpy.ops.uv.pack_islands(rotate=True, rotate_method='CARDINAL', scale=True, margin_method='FRACTION', margin=pad, shape_method='CONCAVE')); lo, hi = w.min((0, 1)), w.max((0, 1)); w = (w - lo) / max(hi - lo) * (1 - 2 * pad) + pad
+    fi, tr = _split(_same_uv(vi, uv), chart); flat = uv.reshape(-1, 2)[fi] * s; o = _mesh(np.column_stack([flat, np.zeros(len(flat))]), tr, flat); pad = 3 / m.size
+    w = _edit(o, lambda: bpy.ops.uv.pack_islands(rotate=True, rotate_method='AXIS_ALIGNED', scale=True, margin_method='FRACTION', margin=pad, shape_method='CONCAVE')); lo, hi = w.min((0, 1)), w.max((0, 1)); w = (w - lo) / max(hi - lo) * (1 - 2 * pad) + pad
     UV = np.zeros((len(P), 3, 2)); UV[ix] = w; px = np.sqrt(np.abs(signed(w)).sum() / (a * dens ** 2).sum()) * m.size
     for i, f in enumerate(twin):
         if f >= 0: UV[piece == i] = UV[piece == f]

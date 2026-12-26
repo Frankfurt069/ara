@@ -12,7 +12,7 @@ class Tex:
     """A run of texels of one piece group. s.G collects slopes, s.col, s.rough, s.metal, s.ao the result."""
     def __init__(s, D, i, pieces, finish):
         s.i, s.finish = i, finish; s.p, s.n = D['pos'][i], D['nor'][i]; s.pid = D['pid'][i]; s.ao, s.cav, s.edge, s.conc, s.bulk = (D[k][i].copy() for k in ('ao', 'cav', 'edge', 'conc', 'bulk')); s.G = np.zeros_like(s.p); k = len(i); s.col = np.zeros((k, 3), 'f4'); s.rough = np.zeros(k, 'f4'); s.metal = np.zeros(k, 'f4')
-        s.wear, s.dirt, s.extra = (D[q][s.pid].astype('f4') for q in ('wear', 'dirt', 'roughx')); s.off = D['off'][s.pid]; w = np.abs(s.n) ** 6; s.w = w / w.sum(1, keepdims=True); s.pl = [np.flatnonzero(s.w[:, a] > 0.02) for a in range(3)]; s.tot = sum(np.bincount(q, s.w[q, a], k) for a, q in enumerate(s.pl)).astype('f4'); s.edge *= 0.12 + 0.88 * ss(0.22, 0.78, s.ao)
+        s.wear, s.dirt, s.extra = (D[q][s.pid].astype('f4') for q in ('wear', 'dirt', 'roughx')); s.off = D['off'][s.pid]; w = np.abs(s.n) ** 6; s.w = w / w.sum(1, keepdims=True); s.pl = [np.flatnonzero(s.w[:, a] > 0.02) for a in range(3)]; s.tot = sum(np.bincount(q, s.w[q, a], k) for a, q in enumerate(s.pl)).astype('f4'); s.edge = np.clip(s.edge / 0.45, 0, 1) * (0.12 + 0.88 * ss(0.22, 0.78, s.ao))
     def _look(s, a, u, v, ch):
         n = a.shape[0]; u = u * n - 0.5; v = v * n - 0.5; iu, iv = np.floor(u).astype('i4'), np.floor(v).astype('i4'); fu, fv = (u - iu)[:, None].astype('f4'), (v - iv)[:, None].astype('f4'); iu &= n - 1; iv &= n - 1; ju, jv = (iu + 1) & (n - 1), (iv + 1) & (n - 1); a = a[..., ch] if ch is not None else a
         return (a[iv, iu] * (1 - fu) + a[iv, ju] * fu) * (1 - fv) + (a[jv, iu] * (1 - fu) + a[jv, ju] * fu) * fv
@@ -21,7 +21,7 @@ class Tex:
         a, mm = tile(name); mm = mm * scale; out = None; AX = {'x': 0, 'y': 1, 'z': 2}
         for ax, q in enumerate(s.pl):
             if not len(q): continue
-            U, V = [(1, 2), (1, 0), (0, 1)][ax]
+            U, V = [(1, 2), (0, 2), (1, 0)][ax]
             if along is not None and AX[along] == V: U, V = V, U
             off = s.off[q]; r = s._look(a, (s.p[q, U] / mm + off[:, 0] + seed * 0.37) , (s.p[q, V] / mm + off[:, 1] + seed * 0.61), ch); w = (s.w[q, ax] / s.tot[q])[:, None].astype('f4')
             if out is None: out = np.zeros((len(s.p), r.shape[1]), 'f4')
@@ -53,12 +53,12 @@ def dust(t, amount=1.0, col=C(.098, .088, .076)):
     m = ss(0.42, 1.15, (1 - t.cav) * 1.15 + (1 - t.ao) * 0.30 + 0.60 * (t.blotch - 0.5)) * 0.50 * amount * t.dirt + ss(0.72, 1.0, t.soft * 0.6 + t.fine * 0.5) * 0.10 * amount * t.dirt; t.mix(np.clip(m, 0, 0.85), col * (0.6 + 0.8 * t.fine[:, None]), 0.92, 0.0)
 def rub(t, bare, rough, width=1.0, gloss=0.13, lift=1.9, chips=1.0, scr=1.0):
     """Wear in two steps: edges get polished first, then the bare metal shows, with torn borders. Deep scratches reach the metal too."""
-    e = t.edge * t.wear; pol = ss(0.05, 0.42, e * (0.45 + 0.9 * t.soft) + 0.16 * (t.blotch - 0.5)); t.rough -= gloss * pol; t.col *= (1 + (lift - 1) * pol * 0.8)[:, None]
-    k = e * width * (0.62 + 0.62 * t.soft) + 0.32 * (t.blotch - 0.5) + 0.26 * (t.fine - 0.5) * chips; m = ss(0.46, 0.58, k); s = ss(0.45, 0.9, t.scr * (0.5 + t.wear * 0.5) * (0.4 + 0.9 * t.blotch)) * scr; hair = ss(0.2, 0.9, t.scuff * t.wear) * 0.14 * scr; w = np.clip(np.maximum(m, np.maximum(s * 0.75, hair)), 0, 1); t.bare = w
-    t.mix(w * 0.94, bare * (0.82 + 0.3 * t.fine[:, None]), rough + 0.14 * t.blotch + 0.1 * t.scuff, 1.0); t.G *= (1 - 0.7 * m)[:, None]
+    e = t.edge * t.wear; pol = ss(0.08, 0.60, e * (0.35 + 0.8 * t.soft) + 0.16 * (t.blotch - 0.5)); t.rough -= gloss * pol; t.col *= (1 + (lift - 1) * pol * 0.8)[:, None]
+    k = e * width * (0.20 + 0.56 * t.soft) + 0.34 * (t.blotch - 0.5) + 0.26 * (t.fine - 0.5) * chips; m = ss(0.46, 0.58, k); s = ss(0.45, 0.9, t.scr * (0.5 + t.wear * 0.5) * (0.4 + 0.9 * t.blotch)) * scr; hair = ss(0.2, 0.9, t.scuff * t.wear) * 0.14 * scr; w = np.clip(np.maximum(m, np.maximum(s * 0.75, hair)), 0, 1); t.bare = w
+    t.mix(w * 0.94, bare * (0.52 + 0.34 * t.fine + 0.14 * t.soft)[:, None], rough + 0.14 * t.blotch + 0.1 * t.scuff, 1.0); t.G *= (1 - 0.7 * m)[:, None]
 # ---------------------------------------------------------------- materials: fn(t, D, col, rough)
 def anodised(t, D, col, rough):
-    h = t.tri('grain', slope=2.4); tools(t, D, 0.5); t.col[:] = col * (0.90 + 0.2 * t.blotch[:, None]); t.rough[:] = rough + 6 * h; t.metal[:] = 1; handling(t); rub(t, ALU, 0.30); t.col *= (1 + 14 * h)[:, None]
+    h = t.tri('grain', slope=1.25); tools(t, D, 0.5); t.col[:] = col * (0.90 + 0.2 * t.blotch[:, None]); t.rough[:] = rough + 6 * h; t.metal[:] = 1; handling(t); rub(t, ALU, 0.30); t.col *= (1 + 14 * h)[:, None]
 def phosphate(t, D, col, rough):
     h = t.tri('phosphate', slope=1.0); tools(t, D, 1.2); t.col[:] = col * (0.72 + 0.35 * t.fine + 14 * h)[:, None]; t.rough[:] = rough; t.metal[:] = 1; handling(t, 0.9); oil = ss(0.45, 0.8, t.soft + 0.3 * (t.blotch - 0.5)); t.rough -= 0.12 * oil; t.col *= (1 - 0.25 * oil)[:, None]; rub(t, STEEL, 0.26, 0.95, 0.2, 1.6)
 def nitride(t, D, col, rough):
@@ -66,23 +66,23 @@ def nitride(t, D, col, rough):
 def blued(t, D, col, rough):
     t.tri('grain', slope=0.18); tools(t, D, 1.0); t.col[:] = col * (0.8 + 0.4 * t.soft[:, None]) * (1 + C(.10, 0, -.12) * (t.blotch[:, None] - 0.5) * 2); t.rough[:] = rough; t.metal[:] = 1; handling(t, 1.1); rub(t, STEEL, 0.22, 1.0, 0.06, 1.7)
 def steel(t, D, col, rough):
-    t.tri('grain', slope=0.8); b = tools(t, D, 1.7); t.col[:] = col * (0.84 + 0.2 * t.soft + 0.1 * t.fine + 10 * b)[:, None]; t.rough[:] = rough + 0.05; t.metal[:] = 1; handling(t, 0.9); st = ss(0.55, 0.95, t.blotch * 0.55 + (1 - t.cav) * 0.7 + 0.2 * t.soft); t.col *= (1 - 0.55 * st[:, None] * C(.8, .95, 1.1)); t.rough += 0.18 * st; pol = ss(0.08, 0.5, t.edge * t.wear); t.rough -= 0.08 * pol; t.col *= (1 + 0.2 * pol)[:, None]; t.bare = np.ones(len(t.p), 'f4')
+    t.tri('grain', slope=0.8); b = tools(t, D, 1.7); t.col[:] = col * (0.84 + 0.2 * t.soft + 0.1 * t.fine + 10 * b)[:, None]; t.rough[:] = rough + 0.05; t.metal[:] = 1; handling(t, 0.9); st = ss(0.55, 0.95, t.blotch * 0.55 + (1 - t.cav) * 0.7 + 0.2 * t.soft); t.col *= (1 - 0.55 * st[:, None] * C(.8, .95, 1.1)); t.rough += 0.18 * st; pol = ss(0.15, 0.9, t.edge * t.wear); t.rough -= 0.08 * pol; t.col *= (1 + 0.2 * pol)[:, None]; t.bare = np.ones(len(t.p), 'f4')
 def alu(t, D, col, rough): steel(t, D, col, rough)
 def chrome(t, D, col, rough): t.tri('grain', slope=0.05); t.col[:] = col; t.rough[:] = rough + 0.05 * t.soft + 0.06 * t.scuff - 0.03 * t.prints; t.metal[:] = 1; t.bare = np.zeros(len(t.p), 'f4')
 def yellow(t, D, col, rough):
     t.tri('grain', slope=0.15); tools(t, D, 0.9); tar = ss(0.3, 0.9, t.soft * 0.6 + t.blotch * 0.4 + (1 - t.cav) * 0.5); t.col[:] = col * (1 - 0.5 * tar[:, None] * C(.55, .9, 1.25)); t.rough[:] = rough + 0.12 * tar; t.metal[:] = 1; handling(t, 0.7); t.bare = np.zeros(len(t.p), 'f4')
 def coat(t, D, col, rough):
     """Baked ceramic or powder paint in any colour over anodised metal."""
-    t.tri('peel', slope=0.8); h = t.tri('grain', slope=2.0); t.col[:] = col * (0.84 + 0.18 * t.soft + 0.14 * t.fine + 8 * h)[:, None]; t.rough[:] = rough; handling(t, 0.8); e = t.edge * t.wear; k = e * (0.80 + 0.70 * t.soft) + 0.40 * (t.blotch - 0.5) + 0.26 * (t.fine - 0.5); scr = ss(0.45, 0.9, t.scr * (0.4 + 0.9 * t.blotch)); t.mix(np.clip(t.scuff * t.wear * 0.5, 0, 0.6), col * 0.62, rough + 0.05, 0); grime = ss(0.55, 0.95, t.soft * 0.7 + t.blotch * 0.35); t.col *= (1 - 0.22 * grime)[:, None]; t.rough -= 0.08 * grime
-    t.mix(ss(0.08, 0.5, e) * 0.5, col * 1.35, rough - 0.12, 0); t.mix(np.maximum(ss(0.40, 0.50, k), scr * 0.7), C(.045, .046, .048), 0.42, 1); t.mix(np.maximum(ss(0.60, 0.70, k), scr * 0.5), ALU * 0.9, 0.32, 1); t.mix(t.prints * 0.12, col * 0.45, rough - 0.15, 0); t.bare = ss(0.40, 0.50, k)
+    t.tri('peel', slope=0.30); h = t.tri('grain', slope=1.15); t.col[:] = col * (0.84 + 0.18 * t.soft + 0.14 * t.fine + 8 * h)[:, None]; t.rough[:] = rough; handling(t, 0.8); e = t.edge * t.wear; k = e * (0.18 + 0.52 * t.soft) + 0.36 * (t.blotch - 0.5) + 0.26 * (t.fine - 0.5); scr = ss(0.45, 0.9, t.scr * (0.4 + 0.9 * t.blotch)); t.mix(np.clip(t.scuff * t.wear * 0.5, 0, 0.6), col * 0.62, rough + 0.05, 0); grime = ss(0.55, 0.95, t.soft * 0.7 + t.blotch * 0.35); t.col *= (1 - 0.22 * grime)[:, None]; t.rough -= 0.08 * grime
+    t.mix(ss(0.15, 0.8, e) * 0.5, col * 1.35, rough - 0.12, 0); t.mix(np.maximum(ss(0.40, 0.50, k), scr * 0.7), C(.045, .046, .048), 0.42, 1); t.mix(np.maximum(ss(0.60, 0.70, k), scr * 0.5), ALU * (0.5 + 0.4 * t.fine[:, None]), 0.34, 1); t.mix(t.prints * 0.12, col * 0.45, rough - 0.15, 0); t.bare = ss(0.40, 0.50, k)
 def polymer(t, D, col, rough):
-    h = t.tri('polymer', slope=1.0); t.col[:] = col * (0.92 + 0.16 * t.blotch[:, None]); t.rough[:] = rough - 2.2 * h; handling(t, 0.9); pol = ss(0.08, 0.5, t.edge * t.wear * (0.5 + 0.8 * t.soft)); t.rough -= 0.20 * pol; t.G *= (1 - 0.75 * pol)[:, None]; t.col *= (1 + 0.55 * pol)[:, None]; s = np.clip(t.scuff * 0.9 + ss(0.4, 0.9, t.scr), 0, 1) * np.clip(t.wear, 0, 1.4); t.mix(s * 0.30, col * 1.6 + 0.035, rough + 0.12, 0); t.bare = np.zeros(len(t.p), 'f4')
-def rubber(t, D, col, rough): t.tri('grain', slope=1.3); t.tri('cast', slope=0.12); t.col[:] = col * (0.85 + 0.3 * t.fine[:, None]); t.rough[:] = rough; handling(t, 0.4); t.mix(ss(0.1, 0.6, t.edge * t.wear) * 0.4, col * 2.2 + 0.01, rough - 0.08, 0); t.bare = np.zeros(len(t.p), 'f4')
+    h = t.tri('polymer', slope=1.0); t.col[:] = col * (0.92 + 0.16 * t.blotch[:, None]); t.rough[:] = rough - 2.2 * h; handling(t, 0.9); pol = ss(0.12, 0.8, t.edge * t.wear * (0.45 + 0.8 * t.soft)); t.rough -= 0.20 * pol; t.G *= (1 - 0.75 * pol)[:, None]; t.col *= (1 + 0.55 * pol)[:, None]; s = np.clip(t.scuff * 0.9 + ss(0.4, 0.9, t.scr), 0, 1) * np.clip(t.wear, 0, 1.4); t.mix(s * 0.30, col * 1.6 + 0.035, rough + 0.12, 0); t.bare = np.zeros(len(t.p), 'f4')
+def rubber(t, D, col, rough): t.tri('grain', slope=1.3); t.tri('cast', slope=0.12); t.col[:] = col * (0.85 + 0.3 * t.fine[:, None]); t.rough[:] = rough; handling(t, 0.4); t.mix(ss(0.2, 1.0, t.edge * t.wear) * 0.4, col * 2.2 + 0.01, rough - 0.08, 0); t.bare = np.zeros(len(t.p), 'f4')
 def wood(t, D, col, rough):
-    w = t.tri('wood', slope=1.0, along='y'); t.col[:] = w[:, :3] * col; t.rough[:] = rough + 0.35 * (w[:, 3] - 0.5); handling(t, 0.9); d = ss(0.35, 1.0, (1 - t.cav) + 0.4 * t.soft); t.col *= (1 - 0.6 * d)[:, None]; pol = ss(0.1, 0.5, t.edge * t.wear); t.col *= (1 + 0.45 * pol)[:, None]; t.rough -= 0.1 * pol; dent = ss(0.5, 0.9, t.scr); t.mix(dent * 0.55, w[:, :3] * 0.45, rough + 0.2, 0); t.bare = np.zeros(len(t.p), 'f4')
-def paint_(t, D, col, rough): t.tri('peel', slope=0.8); t.col[:] = col; t.rough[:] = rough; handling(t, 0.6); k = t.edge * t.wear * (0.6 + 0.6 * t.soft) + 0.34 * (t.blotch - 0.5) + 0.2 * (t.fine - 0.5); m = ss(0.42, 0.5, k); t.mix(m, STEEL * 0.6, 0.4, 1); t.bare = m
+    w = t.tri('wood', slope=1.0, along='y'); t.col[:] = w[:, :3] * col; t.rough[:] = rough + 0.35 * (w[:, 3] - 0.5); handling(t, 0.9); d = ss(0.35, 1.0, (1 - t.cav) + 0.4 * t.soft); t.col *= (1 - 0.6 * d)[:, None]; pol = ss(0.2, 0.9, t.edge * t.wear); t.col *= (1 + 0.45 * pol)[:, None]; t.rough -= 0.1 * pol; dent = ss(0.5, 0.9, t.scr); t.mix(dent * 0.55, w[:, :3] * 0.45, rough + 0.2, 0); t.bare = np.zeros(len(t.p), 'f4')
+def paint_(t, D, col, rough): t.tri('peel', slope=0.8); t.col[:] = col; t.rough[:] = rough; handling(t, 0.6); k = t.edge * t.wear * (0.2 + 0.5 * t.soft) + 0.34 * (t.blotch - 0.5) + 0.2 * (t.fine - 0.5); m = ss(0.42, 0.5, k); t.mix(m, STEEL * 0.6, 0.4, 1); t.bare = m
 MAT = {'anodised': (anodised, C(.036, .038, .042), .50), 'anodised_grey': (anodised, C(.125, .130, .138), .48), 'anodised_bronze': (anodised, C(.125, .088, .055), .48), 'phosphate': (phosphate, C(.062, .062, .060), .66), 'nitride': (nitride, C(.050, .051, .055), .40), 'blued': (blued, C(.030, .034, .043), .27), 'steel': (steel, STEEL, .27), 'steel_dark': (steel, STEEL * .42, .36), 'aluminium': (alu, ALU, .33), 'chrome': (chrome, C(.62, .62, .63), .08),
-       'brass': (yellow, BRASS, .24), 'copper': (yellow, COPPER, .25), 'coat': (coat, C(.05, .052, .054), .62), 'polymer': (polymer, C(.026, .027, .028), .64), 'rubber': (rubber, C(.020, .020, .020), .86), 'wood': (wood, C(.85, .62, .45), .46), 'paint': (paint_, C(.5, .5, .47), .5)}
+       'brass': (yellow, BRASS, .24), 'copper': (yellow, COPPER, .25), 'coat': (coat, C(.05, .052, .054), .62), 'polymer': (polymer, C(.026, .027, .028), .64), 'rubber': (rubber, C(.020, .020, .020), .86), 'wood': (wood, C(.58, .40, .28), .44), 'paint': (paint_, C(.5, .5, .47), .5)}
 METALS_IRON = ('phosphate', 'nitride', 'blued', 'steel', 'steel_dark')
 # ---------------------------------------------------------------- relief patterns and marks
 def poly_sdf(P, A):
@@ -97,7 +97,7 @@ def _height(kind, u, v, pitch):
     if kind == 'ribs': return ss(0.15, 0.5, 1 - tri(v / pitch))
     if kind == 'dots': r = np.round(v / (pitch * 0.866)); x = u / pitch - 0.5 * (r % 2); return np.sqrt(np.clip(1 - (((x - np.round(x)) ** 2 + ((v - r * pitch * 0.866) / pitch) ** 2) / 0.115), 0, 1))
     if kind == 'cubes':                                                             # ARA's own grip surface: tilted salt crystals
-        r = np.floor(v / pitch); x = u / pitch + 0.5 * (r % 2); c = np.floor(x); f, g = x - c - 0.5, v / pitch - r - 0.5; q = np.sin(c * 12.9898 + r * 78.233) * 43758.5453; q -= np.floor(q); s = np.sin(c * 39.346 + r * 11.135) * 24634.63; s -= np.floor(s); return ss(0.0, 0.10, 0.44 - np.maximum(np.abs(f), np.abs(g))) * (0.62 + (q - 0.5) * f * 0.9 + (s - 0.5) * g * 0.9 + 0.15 * q)
+        r = np.floor(v / pitch); x = u / pitch + 0.5 * (r % 2); c = np.floor(x); f, g = x - c - 0.5, v / pitch - r - 0.5; q = np.sin(c * 12.9898 + r * 78.233) * 43758.5453; q -= np.floor(q); s = np.sin(c * 39.346 + r * 11.135) * 24634.63; s -= np.floor(s); return ss(0.0, 0.10, 0.44 - np.maximum(np.abs(f), np.abs(g))) * (0.62 + (q - 0.5) * f * 2.2 + (s - 0.5) * g * 2.2 + 0.15 * q)
     raise SystemExit(f'unknown pattern {kind}')
 def patterns(D, pcs, R):
     for pc in pcs:
@@ -132,7 +132,7 @@ def marks(D, j, arts, R):
         v = d @ up; k = (np.abs(u) < w / 2) & (np.abs(v) < h / 2) & (np.abs(dn) < q['reach']) & ((nor[idx] * NN).sum(1) > 0.4); idx, u, v, RT = idx[k], u[k], v[k], RT[k]
         if not len(idx): print(f'WARNING mark at {q["at"]}: no surface found there'); continue
         H, W = img.shape; f = np.dstack([img, *(np.gradient(img)[::-1])]); x, y = (u / w + 0.5) * W - 0.5, (0.5 - v / h) * H - 0.5; x0, y0 = np.clip(x.astype(int), 0, W - 2), np.clip(y.astype(int), 0, H - 2); fx, fy = np.clip(x - x0, 0, 1)[:, None], np.clip(y - y0, 0, 1)[:, None]; s = (f[y0, x0] * (1 - fx) + f[y0, x0 + 1] * fx) * (1 - fy) + (f[y0 + 1, x0] * (1 - fx) + f[y0 + 1, x0 + 1] * fx) * fy
-        a, gu, gv = s[:, 0].astype('f4'), s[:, 1] * W / w, -s[:, 2] * H / h; kind = q['kind']; soft, scr, blo = R['soft'][idx], R['scr'][idx], R['blotch'][idx]; g3 = np.clip(gu, -12, 12)[:, None] * RT + np.clip(gv, -12, 12)[:, None] * up
+        a, gu, gv = s[:, 0].astype('f4') * (0.12 if R['finish'] == 'sand' and q['kind'] == 'laser' else 1), s[:, 1] * W / w, -s[:, 2] * H / h; kind = q['kind']; soft, scr, blo = R['soft'][idx], R['scr'][idx], R['blotch'][idx]; g3 = np.clip(gu, -12, 12)[:, None] * RT + np.clip(gv, -12, 12)[:, None] * up
         def mix(m, col, ro, me):
             R['col'][idx] += (np.asarray(col, 'f4') - R['col'][idx]) * m[:, None]; R['rough'][idx] += (ro - R['rough'][idx]) * m; R['metal'][idx] += (me - R['metal'][idx]) * m
         if kind in ('engrave', 'emboss'):
@@ -148,15 +148,15 @@ def marks(D, j, arts, R):
 def sand(t, col=C(.42, .315, .19)):
     """Sand-coloured field paint sprayed over everything outside; chipped on edges, thin where hands rub."""
     if not t.paint: return
-    cover = 1 - ss(0.35, 0.10, t.ao + 0.25 * (t.blotch - 0.5)); e = t.edge * t.wear; k = e * (0.75 + 0.6 * t.soft) + 0.40 * (t.blotch - 0.5) + 0.28 * (t.fine - 0.5); chip = ss(0.40, 0.44, k); rubd = ss(0.62, 0.95, t.soft * 0.65 + 0.45 * t.blotch) * 0.45; thin = ss(0.30, 0.41, k) * 0.55; m = cover * (1 - chip) * (1 - rubd * (0.4 + 0.6 * ss(0.3, 0.7, t.fine))) * (1 - 0.8 * ss(0.55, 0.95, t.scr))
-    G0 = t.G.copy(); t.G *= 0.45; t.tri('peel', slope=1.1); t.tri('grain', slope=1.2); g1 = t.G.copy(); t.G = G0 + (g1 - G0) * m[:, None]; c = col * (0.86 + 0.16 * t.soft + 0.14 * t.fine)[:, None]; c = c * (1 - 0.35 * thin[:, None]); t.mix(m, c, 0.74 - 0.10 * t.prints + 0.08 * t.scuff - 0.12 * ss(0.1, 0.4, e), 0)
+    cover = 1 - ss(0.35, 0.10, t.ao + 0.25 * (t.blotch - 0.5)); e = t.edge * t.wear; k = e * (0.22 + 0.50 * t.soft) + 0.40 * (t.blotch - 0.5) + 0.28 * (t.fine - 0.5); chip = ss(0.40, 0.44, k); rubd = ss(0.62, 0.95, t.soft * 0.65 + 0.45 * t.blotch) * 0.45; thin = ss(0.30, 0.41, k) * 0.55; m = cover * (1 - chip) * (1 - rubd * (0.4 + 0.6 * ss(0.3, 0.7, t.fine))) * (1 - 0.8 * ss(0.55, 0.95, t.scr))
+    G0 = t.G.copy(); t.G *= 0.45; t.tri('peel', slope=0.5); t.tri('grain', slope=1.0); g1 = t.G.copy(); t.G = G0 + (g1 - G0) * m[:, None]; c = col * (0.86 + 0.16 * t.soft + 0.14 * t.fine)[:, None]; c = c * (1 - 0.35 * thin[:, None]); t.mix(m, c, 0.74 - 0.10 * t.prints + 0.08 * t.scuff - 0.12 * ss(0.2, 0.9, e), 0)
 def salz(t, iron):
     """Years of sea air: bleached, chalky in the corners; iron rusts, aluminium gets white bloom."""
     lum = t.col.mean(1, keepdims=True); dull = 0.55 + 0.35 * t.soft; m = dull * (0.5 + 0.5 * t.ao)
     if iron:
-        r = t.tri('rust', slope=0.0); k = 0.52 * t.blotch + 0.30 * t.fine + 0.26 * (1 - t.cav) + 0.22 * t.edge + 0.22 * t.soft; b = ss(0.56, 0.70, k); G0 = t.G.copy(); t.G *= 0.3; t.tri('rust', slope=1.0); t.G = G0 + (t.G - G0) * b[:, None]; t.mix(ss(0.42, 0.60, k) * 0.5, C(.10, .052, .028), 0.7, 0.4); t.mix(b * 0.95, r[:, :3] * C(.62, .55, .5), 0.62 + 0.34 * r[:, 3], 0.05); t.rough += 0.08
+        r = t.tri('rust', slope=0.0); k = 0.52 * t.blotch + 0.30 * t.fine + 0.26 * (1 - t.cav) + 0.14 * t.edge + 0.22 * t.soft; b = ss(0.56, 0.70, k); G0 = t.G.copy(); t.G *= 0.3; t.tri('rust', slope=1.0); t.G = G0 + (t.G - G0) * b[:, None]; t.mix(ss(0.42, 0.60, k) * 0.5, C(.10, .052, .028), 0.7, 0.4); t.mix(b * 0.95, r[:, :3] * C(.62, .55, .5), 0.62 + 0.34 * r[:, 3], 0.05); t.rough += 0.08
     else:
-        t.col += (lum * 1.5 + C(.030, .036, .036) - t.col) * (0.42 * m)[:, None]; t.rough += 0.10 * m; bl = ss(0.62, 0.78, 0.55 * t.blotch + 0.38 * t.fine + 0.30 * (1 - t.cav) + 0.12 * t.edge); G0 = t.G.copy(); t.tri('cast', scale=0.5, slope=0.8); t.G = G0 + (t.G - G0) * bl[:, None]; t.mix(bl * 0.55, C(.40, .42, .41) * (0.6 + 0.6 * t.fine[:, None]), 0.88, 0)
+        t.col += (lum * 1.5 + C(.030, .036, .036) - t.col) * (0.42 * m)[:, None]; t.rough += 0.10 * m; bl = ss(0.70, 0.90, 0.55 * t.blotch + 0.38 * t.fine + 0.30 * (1 - t.cav) + 0.06 * t.edge); G0 = t.G.copy(); t.tri('cast', scale=0.5, slope=0.8); t.G = G0 + (t.G - G0) * bl[:, None]; t.mix(bl * 0.42, C(.30, .32, .315) * (0.6 + 0.6 * t.fine[:, None]), 0.88, 0)
     s = ss(0.55, 1.0, (1 - t.cav) * 0.9 + (1 - t.ao) * 0.3 + 0.55 * (t.fine - 0.4)); t.mix(s * 0.75, C(.58, .60, .58) * (0.7 + 0.5 * t.fine[:, None]), 0.93, 0)
 # ---------------------------------------------------------------- run
 def load(m, j):
@@ -165,7 +165,7 @@ def load(m, j):
     for i, (a, b) in D['span'].items(): q = D['pos'][order[a:b]]; D['centre'][i] = (q.min(0) + q.max(0)) / 2
     return D
 def run(m, finish, opt):
-    t0 = time.time(); _, j = m.load(False); D = load(m, j); pcs = j['pieces']; res = int(D['res']); n = len(D['on']); R = {k: np.zeros((n, 3) if k in ('col', 'G') else n, 'f4') for k in ('col', 'G', 'rough', 'metal', 'ao', 'soft', 'scr', 'blotch', 'edge')}; groups = {}
+    t0 = time.time(); _, j = m.load(False); D = load(m, j); pcs = j['pieces']; res = int(D['res']); n = len(D['on']); R = {k: np.zeros((n, 3) if k in ('col', 'G') else n, 'f4') for k in ('col', 'G', 'rough', 'metal', 'ao', 'soft', 'scr', 'blotch', 'edge')}; R['finish'] = finish; groups = {}
     for p in pcs:
         if p['i'] in D['span']:
             if p['mat'] not in MAT: raise SystemExit(f'{p["label"]}: material "{p["mat"]}" is not one of {", ".join(MAT)}')
@@ -180,4 +180,4 @@ def run(m, finish, opt):
     with ThreadPoolExecutor(4) as ex: list(ex.map(go, jobs))
     print(f'materials, {time.time() - t0:.0f} s', flush=True); patterns(D, pcs, R); marks(D, j, np.load(f'{m.work}/arts.npz'), R); print(f'patterns and marks, {time.time() - t0:.0f} s', flush=True)
     nn, nor, tan = D['nn'], D['nor'], D['tan']; G = R['G']; G -= nn * (G * nn).sum(1, keepdims=True); w = nn - G; w /= np.linalg.norm(w, axis=1, keepdims=True); bit = np.cross(nor, tan) * D['sg'][:, None]; ts = np.stack([(w * tan).sum(1), (w * bit).sum(1), np.maximum((w * nor).sum(1), 0.05)], 1); ts /= np.linalg.norm(ts, axis=1, keepdims=True)
-    from . import out; out.write(m, j, finish, res, D['on'], R, ts, t0)
+    from . import out; out.write(m, j, finish, res, D['on'], R, ts, t0, finish == 'werk' or 'normal' in opt)
