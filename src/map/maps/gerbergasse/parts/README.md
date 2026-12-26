@@ -4,7 +4,7 @@ Finished parts of the Gerbergasse. `parts/x.js` replaces `base/x.js`; format in 
 - `layout.kinds` is the size of an object and its collision, which always comes from `base/` (`arch/skeleton.js`). The picture fits inside; roofs, awnings and crowns above 2.2 m may be wider.
 - `arch/`: walls, openings, roofs, rooms. `dress/`: everything that stands around. `recipes.js` (streets, square, tools and shared forms), `rooms.js` (inn, workshops, yards, ditch), `van.js`, `posters.js`, `dressing.js` (list THINGS of loose objects, bills, greenery, ivy, litter; nothing there is solid), `models.js` (scanned models from one GLB and one atlas).
 - New scanned model: line in `tools/maps/gerbergasse/models.py`, then `models.mjs <work> glb`, `lo` and each `<atlas>.<map>`.
-- `dress/seen.json` says which details no eye can reach from a cell. **After every change of walls, props or dressing run `node tools/maps/gerbergasse/see.mjs`** (about 3 minutes, also prints draws and triangles of every view; `--check` only prints).
+- `dress/seen.json` says which details no eye can reach from a cell. **After every change of walls, props or dressing run `node tools/maps/gerbergasse/see.mjs`** (slow: up to 15 minutes for `phone` and 45 for `pc`, which can be given as a word to run one of them; also prints draws and triangles of every view; `--check` only prints).
 - `../blockout/materials.js` registers all materials and cuts details into cells; textures in `public/maps/gerbergasse/textures`.
 - Checks: `node src/map/check-layout.mjs map=gerbergasse`, `node src/map/test.mjs map=gerbergasse`, `node tools/maps/gerbergasse/walk.mjs [plan.svg]`.
 - `dress/foliage.js`: linden and ivy as cards with painted twigs (`tools/maps/gerbergasse/foliage.py`).

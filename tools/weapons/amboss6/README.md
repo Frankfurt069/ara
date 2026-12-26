@@ -6,6 +6,8 @@ Build: `tools/weapons/kit/run.sh tools/weapons/amboss6/amboss6.py [mesh uv bake 
 `whole()` in `dims.py` repairs flat faces with several openings: the kit's triangulation filled some of them wrongly (black or missing areas); it names those it could not repair, all of them small or hidden. `Gun.add` runs it on every piece.
 
 `LESS` in `amboss6.py` gives sides the shooter never sees up close fewer pixels (5.2 px per mm on average, 6 to 8 on cover, rail and sights). `Gun.run` joins barrel and stock with the body in the soldiers' file.
+After `glb`, `thin.mjs` (also used by `dorn45.py`) brings the first-person file under 32,000 triangles: the same error in pixels from the player's views, less for parts named in `FINE`, `@x,y,z` for one loose part, `TOP=40` lists the parts. The bipod goes to 9,000.
+Set `OUT_DIR` at EVERY step, `mesh` included, to build somewhere else than in `public/`; without it `mesh` already ties the output to the live folder.
 Finishes: `paint:sand paint:salz`, announced in `src/weapons/arms/amboss6/finishes.js`.
 
 ## For the movements

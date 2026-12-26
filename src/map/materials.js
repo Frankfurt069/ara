@@ -3,7 +3,7 @@ import * as THREE from 'three';
 // What a bullet or a boot hits, by material name.
 export const SURFACE = {
   asphalt: 'concrete', yard: 'concrete', concrete: 'concrete', concreteDark: 'concrete', brick: 'concrete', brickOld: 'concrete', plaster: 'concrete', plasterTeal: 'concrete', rock: 'concrete',
-  metal: 'metal', rust: 'metal', steel: 'metal', paintTeal: 'metal', paintOchre: 'metal', paintRed: 'metal', paintWhite: 'metal', paintGrey: 'metal',
+  metal: 'metal', rust: 'metal', steel: 'metal', paintTeal: 'metal', paintOchre: 'metal', paintRed: 'metal', paintWhite: 'metal', paintGrey: 'metal', galvanised: 'metal', galvanisedOld: 'metal',
   wood: 'wood', woodDark: 'wood', salt: 'salt', dirt: 'dirt', glass: 'glass', water: 'water', fabric: 'fabric',
 };
 // Metals: a scanned base coat, broken up by a second scan-like rust set. `rust` 0..1 is the corroded share, `run` the length of rust streaks.
@@ -16,6 +16,9 @@ const METALS = {
   paintRed: { base: 'Metal063', tile: 2, color: 0x93382c, metalness: 0, rust: 0.27, run: 0.8, paint: true },
   paintWhite: { base: 'Metal063', tile: 2, color: 0xcfcdc4, metalness: 0, rust: 0.2, run: 0.9, paint: true },
   paintGrey: { base: 'Metal063', tile: 2, color: 0x767c7c, metalness: 0, rust: 0.22, run: 0.8, paint: true },
+  // Hot-dip galvanised steel: gratings, handrails, ducts. The old one has lost its zinc at the edges and near the ground.
+  galvanised: { base: 'Metal055A', tile: 1.2, color: 0xb4b9ba, metalness: 0.72, rust: 0.04, run: 0.5 },
+  galvanisedOld: { base: 'Metal055A', tile: 1.2, color: 0x969b9b, metalness: 0.6, rust: 0.24, run: 0.9 },
 };
 const RUST_TILE = 2.2;
 
@@ -61,7 +64,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, rustColor * mix(.75, 1.15, patches), gR
 }
 
 export function createMaterials(ctx) {
-  const { assets } = ctx, cache = new Map(), dir4k = ctx.settings?.quality === 'ultra' ? '4k/' : '';
+  const { assets } = ctx, cache = new Map(), makers = new Map(), dir4k = ctx.settings?.quality === 'ultra' ? '4k/' : '';
   const rustSet = () => ({ color: assets.texture(`textures/MapRust/${dir4k}color.webp`, { srgb: true }), normal: assets.texture(`textures/MapRust/${dir4k}normal.webp`), orm: assets.texture(`textures/MapRust/${dir4k}orm.webp`) });
   function metal(name, spec) {
     const dir = `textures/${spec.base}/`, orm = assets.texture(dir + 'orm.webp');
@@ -70,6 +73,8 @@ export function createMaterials(ctx) {
     if (spec.paint) m.color.multiplyScalar(3.2);
     m.name = name; m.userData.tile = spec.tile; weathered(m, rustSet(), spec); return m;
   }
-  const get = (name) => { if (!cache.has(name)) cache.set(name, METALS[name] ? metal(name, METALS[name]) : assets.material(name)); return cache.get(name); };
-  return { get, tile: (name) => METALS[name]?.tile ?? assets.tile?.(name) ?? 2, surface: (name) => SURFACE[name] ?? 'concrete', set(name, material, surface) { cache.set(name, material); if (surface) SURFACE[name] = surface; return material; } };
+  const get = (name) => { if (!cache.has(name)) cache.set(name, makers.has(name) ? makers.get(name).make() : METALS[name] ? metal(name, METALS[name]) : assets.material(name)); return cache.get(name); };
+  // Announces a material that is only made, and its pictures only loaded, when something uses it.
+  const define = (name, make, { tile = 1, surface } = {}) => { makers.set(name, { make, tile }); if (surface) SURFACE[name] = surface; };
+  return { get, define, tile: (name) => makers.get(name)?.tile ?? METALS[name]?.tile ?? assets.tile?.(name) ?? 2, surface: (name) => SURFACE[name] ?? 'concrete', set(name, material, surface) { cache.set(name, material); if (surface) SURFACE[name] = surface; return material; } };
 }

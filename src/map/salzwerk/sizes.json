@@ -1,0 +1,116 @@
+{
+ "maps/salzwerk/textures/ceiling/color": [
+  [
+   "maps/salzwerk/textures/ceiling/color.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/ceiling/normal": [
+  [
+   "maps/salzwerk/textures/ceiling/normal.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/ceiling/orm": [
+  [
+   "maps/salzwerk/textures/ceiling/orm.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/checker/color": [
+  [
+   "maps/salzwerk/textures/checker/color.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/checker/normal": [
+  [
+   "maps/salzwerk/textures/checker/normal.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/checker/orm": [
+  [
+   "maps/salzwerk/textures/checker/orm.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/lino/color": [
+  [
+   "maps/salzwerk/textures/lino/color.webp",
+   1024
+  ],
+  [
+   "maps/salzwerk/textures/lino/color.2k.ktx2",
+   2048
+  ]
+ ],
+ "maps/salzwerk/textures/lino/normal": [
+  [
+   "maps/salzwerk/textures/lino/normal.webp",
+   1024
+  ],
+  [
+   "maps/salzwerk/textures/lino/normal.2k.ktx2",
+   2048
+  ]
+ ],
+ "maps/salzwerk/textures/lino/orm": [
+  [
+   "maps/salzwerk/textures/lino/orm.webp",
+   1024
+  ],
+  [
+   "maps/salzwerk/textures/lino/orm.2k.ktx2",
+   2048
+  ]
+ ],
+ "maps/salzwerk/textures/parquet/color": [
+  [
+   "maps/salzwerk/textures/parquet/color.webp",
+   1024
+  ],
+  [
+   "maps/salzwerk/textures/parquet/color.2k.ktx2",
+   2048
+  ]
+ ],
+ "maps/salzwerk/textures/parquet/normal": [
+  [
+   "maps/salzwerk/textures/parquet/normal.webp",
+   1024
+  ],
+  [
+   "maps/salzwerk/textures/parquet/normal.2k.ktx2",
+   2048
+  ]
+ ],
+ "maps/salzwerk/textures/parquet/orm": [
+  [
+   "maps/salzwerk/textures/parquet/orm.webp",
+   1024
+  ],
+  [
+   "maps/salzwerk/textures/parquet/orm.2k.ktx2",
+   2048
+  ]
+ ],
+ "maps/salzwerk/textures/wallpaper/color": [
+  [
+   "maps/salzwerk/textures/wallpaper/color.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/wallpaper/normal": [
+  [
+   "maps/salzwerk/textures/wallpaper/normal.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/wallpaper/orm": [
+  [
+   "maps/salzwerk/textures/wallpaper/orm.webp",
+   1024
+  ]
+ ]
+}

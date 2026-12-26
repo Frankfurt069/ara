@@ -39,4 +39,4 @@ def looks():
 M = Keiler('keiler762', density=7.0, out=os.environ.get('OUT_DIR'))      # OUT_DIR: work in another folder, then move model and textures in place together
 if __name__ == '__main__':
     from kit import glb; from leanparts import lean; looks(); full = glb.run
-    glb.run = lambda m, o: (full(m, o), lean(m, sight_mesh=.5, std_muzzle_mesh=.35, std_barrel_mesh=.6, bolt_mesh=.8, trigger_mesh=.6, small=.8, **{'y5-103': .5})); M.run(build)
+    glb.run = lambda m, o: (full(m, o), lean(m, sight_mesh=.5, std_muzzle_mesh=.3, std_barrel_mesh=.5, bolt_mesh=.9, trigger_mesh=.4, release_mesh=.6, safety_mesh=.6, **{'y5-103': .4, 'y372-420': .5})); M.run(build)
