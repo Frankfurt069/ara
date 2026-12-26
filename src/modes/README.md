@@ -35,11 +35,16 @@ Own team "Frühschicht" (the player and four soldiers) against "Nachtschicht". `
 - `teamSpawns.js` uses all spawn points of a map for both teams: out of sight of every opponent, not closer than `layout.play.near`, near the own people. A new map needs nothing extra.
 - Options for tests: `ui:start { mode: 'tdm', options: { limit, size, time } }`.
 
-## `progress.js`
-    export function create(mode, ctx) { return { points(reason, base, data) { return base; }, matchStart(match) {}, update(dt) {}, matchEnd(match, result) {} }; }
-All optional. The returned object is `ctx.mode.progress.own`. `points` sees every score before it counts. `matchEnd` runs before the results screen, so add fields such as `xp`, `medals`, `best` to `result`. Listen to `ctx.events` for everything else. Kills with weapon `debug` come from tests: do not reward them.
+## Supplies in "Schichtdienst": `crate.js`
+After every shift a crate stands near the player (model `public/models/equipment/supply/crate.glb`, built by `tools/assets/supply_crate.mjs`). It waits until it is opened with `interact`: full ammunition, grenades, armour and health. Between shifts only 40 % of the ammunition arrives by itself. The break lasts 20 s, away from the crate the same key ends it.
+`hud.marks`: `[{ pos, label, on }]` places shown in the picture with their distance (`src/ui/feed/marks.js`), any mode may use it. On a phone `hud.hint` is a button.
+
+## `career.js` and `progress.js`: experience, levels, tasks
+`career.js` holds the rules and the record in the browser (`ara.career.v1`): 60 levels, 12 ranks, 12 tasks with 3 or 4 steps, figures per weapon. Nothing is locked behind a level.
+`progress.js` counts during the match and saves at the end, when the player leaves and when the page closes. Experience = points of the match times difficulty (0.8 to 1.5), plus finishing, winning and shifts. `result.xp = { gained, match, before, after }`, `result.tasks`. Interface: `ctx.mode.progress.own.{career, tasks(), next(n), level}`, event `career:task`. Kills with weapon `debug` do not count.
+The hooks a progress file may have: `points(reason, base, data)`, `matchStart(match)`, `update(dt)`, `matchEnd(match, result)`, all optional. Screens: `src/ui/career` (rank plate in the menu, "Dienstakte", gain in the results).
 
 ## Tests
-`node src/modes/test/run.mjs` plays matches without a browser. `node src/modes/test/team.mjs map=all` plays whole team matches on the real maps in seconds and checks spawns, balance and score; `teamshots.mjs` takes pictures in the real game; `node src/ai/test/sides.mjs` tests soldiers against soldiers alone. `node src/modes/test/browser.mjs [outDir]` checks the real game.
+`node src/modes/test/run.mjs` plays matches without a browser. `node src/modes/test/shifts.mjs map=all` plays shifts on the real maps with a stand-in and checks crates and that nobody stands around. `node src/modes/test/team.mjs map=all` plays whole team matches on the real maps in seconds and checks spawns, balance and score; `teamshots.mjs` takes pictures in the real game; `node src/ai/test/sides.mjs` tests soldiers against soldiers alone. `node src/modes/test/browser.mjs [outDir]` checks the real game.
 URL: `?autostart=1&mode=wellen&round=5&god=1&noai=1&skirmish=5` (`skirmish` starts free roam with the loose enemies of the AI system). Console: `__ARA.debug.round(8)`, `.killAll()`, `.god`.
 While `ctx.debug.view` has pinned the camera, the match clock stands still.

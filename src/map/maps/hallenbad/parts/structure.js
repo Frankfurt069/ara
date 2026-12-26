@@ -97,7 +97,7 @@ function labels(S) {
   const over = 2.36; // hall walls are 0.3 m thick
   S.put('name', -12.835, 4.35, -3.6, 'east', { scale: 0.72 }); S.put('changing', -14.5, over, -7.83, 'south'); S.put('changing', -5.6, over, -7.83, 'south'); S.put('showers', 13.7 + 0.8, over + 0.04, -8.17, 'north', { scale: 0.85 }); S.put('hall', -13.17, 2.82, 4.7, 'west'); S.put('hall', -5.6, over, -8.17, 'north', { scale: 0.85 });
   S.put('gallery', -17.785, 1.95, -0.2, 'east', { scale: 0.85 }); S.put('prices', -17.785, 1.75, 1.5, 'east'); S.put('poster', -13.17, 1.7, -0.9, 'west', { roll: 0.02 }); S.put('cash', -13.17, 2.3, 1.2, 'west', { scale: 0.7 });
-  S.put('rules', -12.83, 1.65, -1.6, 'east', { scale: 1.05 }); S.put('nojump', -4.7, 1.72, 7.83, 'north', { scale: 0.85 }); S.put('nojump', 2.9, 2.75, -7.83, 'south', { scale: 0.85 });
+  S.put('rules', -12.83, 1.65, -1.6, 'east', { scale: 1.05 }); S.put('nojump', 2.1, 1.95, 7.83, 'north', { scale: 0.85 }); S.put('nojump', 2.9, 2.75, -7.83, 'south', { scale: 0.85 });
   S.put('plant', -6.6, over, 7.83, 'north'); S.put('plant', 6.6, over, 7.83, 'north'); S.put('plant', -15.2, over, 7.83, 'north'); S.put('guard', 12.83, 2.82, 6.6, 'west', { scale: 0.9 }); S.put('firstaid', 14.6, 2.25, 7.83, 'north'); S.put('exit', 17.785, 2.85, 3.7, 'west', { scale: 0.9 }); S.put('exit', 14.9, 2.4, 0.49, 'south', { scale: 0.8 });
   S.put('men', -11, 2.32, -8.17, 'north');
 }

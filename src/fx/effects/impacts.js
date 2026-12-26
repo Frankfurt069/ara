@@ -15,7 +15,7 @@ const LOOK = {
 const V = new THREE.Vector3(), N = new THREE.Vector3(), D = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0), C = new THREE.Color();
 
 export async function create(fx, ctx) {
-  const speck = { sheet: 'glow', layer: 'sharp', lit: 0, additive: 0, turned: false, wind: 0, fadeIn: 0.002, fadeOut: 0.2, gravity: 9.8, floor: true }, kinds = {};
+  const speck = { sheet: 'glow', shade: 1, layer: 'sharp', lit: 0, additive: 0, turned: false, wind: 0, fadeIn: 0.002, fadeOut: 0.2, gravity: 9.8, floor: true }, kinds = {};
   for (const [name, l] of Object.entries(LOOK)) {
     const k = (kinds[name] = { look: l }), color = l.dust;
     if (l.water) {
@@ -27,7 +27,7 @@ export async function create(fx, ctx) {
     k.cloud = fx.recipe({ sheet: 'dust', color, count: [5 * l.cloud, 7 * l.cloud], life: [0.9, 2.4], speed: [0.5, 2.4], cone: 0.8, along: [0.03, 0.12], size0: [0.14, 0.2], size1: [0.5, 0.95], grow: 3.5, alpha: [0.2 * l.cloud + 0.06, 0.46 * l.cloud + 0.06], drag: [3, 5], gravity: 0.25, turbulence: 0.06, wind: 0.6, fadeIn: 0.03, fadeOut: 0.9 });
     if (l.chips) k.chips = fx.recipe({ ...speck, color: l.chip, tint: 0.35, count: l.chips, life: [0.3, 0.95], speed: [1.8, 8.5], cone: 0.85, along: [0, 0.03], size0: [0.004, l.glint ? 0.008 : 0.013], size1: 0.003, alpha: [0.8, 1], drag: [0.8, 2.2], stretch: 0.006 * (l.long ?? 1) });
     if (l.sparks) {
-      k.sparks = fx.recipe({ ...speck, additive: 1, color: [17, 8, 2.1], tint: 0.35, count: l.sparks, life: [0.08, 0.5], speed: [4, 19], cone: 1.05, size0: [0.003, 0.0065], size1: 0.0015, drag: [1.5, 3.5], stretch: 0.012, fadeOut: 0.6 });
+      k.sparks = fx.recipe({ ...speck, shade: 0, additive: 1, color: [17, 8, 2.1], tint: 0.35, count: l.sparks, life: [0.08, 0.5], speed: [4, 19], cone: 1.05, size0: [0.003, 0.0065], size1: 0.0015, drag: [1.5, 3.5], stretch: 0.012, fadeOut: 0.6 });
       k.flash = fx.recipe({ sheet: 'muzzle', layer: 'sharp', still: [0, 8], lit: 0, additive: 1, count: 1, color: [7, 5.4, 3.6], alpha: 1, life: [0.03, 0.045], speed: 0.1, cone: 0.1, along: 0.015, size0: [0.10, 0.17], size1: [0.13, 0.2], drag: 1, wind: 0, fadeIn: 0.001 });
     }
   }

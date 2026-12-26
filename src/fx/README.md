@@ -9,6 +9,8 @@
 | `tools/` | `build-sheet.mjs` packs frames into 4K and 2K sheets, `bake_base.py` made the base sheets |
 | `dev/` | test range with one wall per surface: `node src/fx/dev/shot.mjs <outDir> --js file.js` |
 
+Owners now: `gunfire.js` muzzle, tracer, shell; `impacts.js` impact, blood; `explosion.js`; `smoke.js`. Never let `cover` in a soft shader go above 1: the background would turn negative (black and orange spots).
+
 ## Writing an effect
 `effects/impacts.js` (also `muzzle.js`, `blood.js`, `explosion.js`, `tracers.js`, `weather.js`):
 
@@ -39,7 +41,8 @@ Layers: `soft` smoke at reduced resolution with depth-aware upscale, `sharp` spa
 ## Sheets
 - `sixway` (smoke, fire): `a` = light from right, top, viewer + coverage; `b` = light from left, below, behind + heat. Optional `motion` = motion vectors in RG, 0.5 = none, `motionScale` in cell units, positive = right and down.
 - `color`: RGBA in `color`. `decal`: `color` (sRGB + alpha), `normal` (OpenGL), `orm`, plus `kinds` {kind: [cells]} and `sizes` {kind: [min, max] metres}.
-- Names in use: `smoke dust fire explosion steam mist splash`. A sheet with that name replaces the base one everywhere, without a code change. Sheets marked `4k` load on ultra, `2k` on the other tiers.
+- `still: [first, count]` in a recipe picks one random picture out of a part of a sheet (muzzle: 0 to 7 seen from the front, 8 to 15 from the side).
+- Names in use: `smoke dust fire explosion steam mist splash`. A sheet with that name replaces the base one everywhere, without a code change. Sheets marked `4k` load on ultra, `2k` on the other tiers, `1k` on low and on phones if there is one.
 - `frames / variants` = length of one animation. An animated sheet plays once over the particle's life.
 
 ## Rules

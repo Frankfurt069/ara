@@ -3,7 +3,7 @@
 // street and alleys lie half in shade, the ends of every way are bright.
 const lane = (rt, wet, pre, damp) => ({ indoor: false, rt, wet, pre, damp }), room = (rt, wet, pre, damp) => ({ indoor: true, rt, wet, pre, damp });
 export const look = {
-  sun: { dir: [-0.66, 0.59, 0.47], color: 0xffd0a0, intensity: 5 }, sky: { light: 0.62 }, shadow: { x: 39, z: 34, distance: 70, far: 140 }, fog: { color: 0xcdbb9f, density: 0.0045 },
+  sun: { dir: [-0.66, 0.59, 0.47], color: 0xffcb96, intensity: 5.4 }, sky: { light: 0.7 }, fill: { sky: 0xffe2c0, ground: 0xc79a6c, intensity: 0.42 }, shadow: { x: 39, z: 34, distance: 70, far: 140 }, fog: { color: 0xcdbb9f, density: 0.0045 },
   sound: {
     rooms: {
       brunnenplatz: lane(1.3, 0.3, 0.028, 3800), gerbergasse: lane(1.0, 0.32, 0.016, 4200), westgasse: lane(0.9, 0.3, 0.016, 4200), ostgasse: lane(0.9, 0.3, 0.016, 4200), hinterhoefe: lane(0.7, 0.22, 0.018, 3400), graben: lane(1.1, 0.36, 0.012, 3000),

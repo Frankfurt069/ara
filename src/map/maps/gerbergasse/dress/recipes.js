@@ -49,7 +49,7 @@ function smoothNormals(g) { // common normals at common places
 }
 /** Outline of a hide: neck above, four legs, flanks. Half width at height v in 0..1. */
 const flank = (v) => { const leg = (c, w, k) => k * Math.exp(-(((v - c) / w) ** 2)); return (0.34 + 0.05 * Math.sin(v * 9) + leg(0.1, 0.06, 0.2) - leg(0.3, 0.12, 0.04) + leg(0.8, 0.055, 0.2)) * Math.min(1, Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.86) / 0.14) ** 2 * 0.8))) * Math.min(1, 0.55 + v * 6); };
-export const HIDES = [[1.05, 0.95, 0.85], [0.8, 0.72, 0.6], [1.5, 1.6, 1.7], [1.25, 1.2, 1.1], [0.62, 0.5, 0.42]];
+export const HIDES = [[1.15, 1.02, 0.82], [0.72, 0.66, 0.6], [1.6, 1.62, 1.45], [1.45, 1.3, 1.0], [0.55, 0.46, 0.4]];
 /** A hide that hangs in the x-y plane, w wide, h high, lower edge at y. */
 export function hangingHide(K, x, y, z, w, h, { tint = HIDES[0], wave = 0.025, seed = 1 } = {}) { const s = seed * 1.7; sheet(K, 'leather', K.plain ? 6 : 14, K.plain ? 7 : 18, (u, v) => { const f = flank(v) * (1 + 0.06 * Math.sin(v * 23 + s)); return [x + (u - 0.5) * 2 * f * w, y + v * h + 0.02 * Math.sin(u * 7 + s), z + wave * Math.sin(u * 5 + v * 7 + s) + wave * 0.5 * Math.sin(v * 15 + u * 3)]; }, { tint, tile: 1.3 }); }
 /** Hides in a pile, lying in x-z, hanging over a little at the edges. */

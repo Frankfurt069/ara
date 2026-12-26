@@ -8,7 +8,7 @@ try { const p = await b.newPage({ viewport: { width: 1120, height: 630 } }); p.o
   const run = (sec, stop) => p.evaluate(([sec, stop]) => { const a = __ARA; for (let t = 0; t < sec; t += 0.033) { a.time += 0.033; a.weapons.update(0.033, a.time); a.fx.update?.(0.033, a.time); if (stop && window.boom) return true; } return !!window.boom; }, [sec, stop]);
   console.log(kind, 'went off', await run(9, true), await p.evaluate(() => JSON.stringify(window.boom))); let at = 0;
   await p.evaluate(() => { const q = window.boom[1], c = __ARA.camera.position; window.away = Math.hypot(q[0] - c.x, q[2] - c.z).toFixed(1); }); console.log('distance', await p.evaluate(() => window.away));
-  for (const t of kind === 'smoke' ? [0.6, 2.5, 7] : [0.05, 0.35, 1.2]) { await run(t - at, false); at = t; await p.waitForTimeout(1300); await p.screenshot({ path: `${out}/${kind}-${t}.png`, timeout: 60000 }); }
+  for (const t of kind === "smoke" ? [0.6, 2.5, 7] : [0.05, 0.25, 1, 2.5]) { await run(t - at, false); at = t; await p.waitForTimeout(1300); await p.screenshot({ path: `${out}/${kind}-${t}.png`, timeout: 60000 }); }
   if (kind === 'smoke') { await p.evaluate(() => { const q = window.boom[1]; __ARA.debug.view([q[0] + 1, q[1] + 1.6, q[2] + 1], [q[0] - 6, q[1] + 1.4, q[2] - 6]); }); await p.waitForTimeout(2500); await p.screenshot({ path: `${out}/smoke-inside.png`, timeout: 60000 }); }
   console.log(JSON.stringify(await p.evaluate((k) => ({ left: __ARA.weapons.grenades[k], boom: !!window.boom, err: __ARA.errors, bad: __ARA.renderer.recorder.bad }), kind)), 'before', n0);
 } catch (e) { console.log('FAILED', e.message.slice(0, 200)); } finally { await b.close(); }

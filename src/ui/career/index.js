@@ -18,8 +18,8 @@ export function create(ui) {
     gain(r) {
       if (!r?.xp?.after) return null; const a = levelOf(r.xp.before), b = levelOf(r.xp.after), up = b.level > a.level, from = up ? 0 : a.share;
       const bar = h('span', { class: 'rank__bar', style: { '--from': from } }, h('u', { style: { '--p': from } }), h('i', { style: { '--p': b.share } }));
-      return h('div', { class: 'earned' }, h('span', { class: 'rank__art' }, emblem(ui.dom, b)), h('div', { class: 'earned__main' }, h('p', { class: 'earned__line' }, h('b', {}, up ? `Aufgestiegen: Stufe ${b.level}` : `Stufe ${b.level}, ${b.rank}`), h('span', { class: 'num' }, `+${number(r.xp.gained)}`)), bar,
-        h('p', { class: 'earned__note' }, (r.tasks ?? []).length ? `Erfüllt: ${r.tasks.map((t) => t.name).join(', ')}` : b.max ? 'Höchste Stufe erreicht' : `Noch ${number(b.of - b.into)} Erfahrung bis Stufe ${b.level + 1}`)));
+      return h('div', { class: 'earned' }, h('span', { class: 'rank__art' }, emblem(ui.dom, b)), h('div', { class: 'earned__main' }, h('p', { class: 'earned__line' }, h('b', {}, up ? `Stufe ${b.level} erreicht` : `Stufe ${b.level}, ${b.rank}`), h('span', { class: 'num' }, `+${number(r.xp.gained)}`)), bar,
+        h('p', { class: 'earned__note' }, (r.tasks ?? []).length ? `Erfüllt: ${[...new Set(r.tasks.map((t) => t.name))].slice(0, 4).join(', ')}` : b.max ? 'Höchste Stufe erreicht' : `Noch ${number(b.of - b.into)} Erfahrung bis Stufe ${b.level + 1}`)));
     },
   };
 }

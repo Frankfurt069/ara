@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { pose } from '../../../builder.js';
 import { reseed, rnd, vary } from '../arch/shapes.js';
 import { poster } from './posters.js';
+import { ivyCards } from './foliage.js';
 import { kit, bottle, sack } from './recipes.js';
 const H = Math.PI / 2, PI = Math.PI;
 
@@ -57,16 +58,13 @@ function greens(ctx, L, W, plain) {
   if (plain) return; for (let i = 0; i < 30; i++) { const x = rnd(-17, 19), z = rnd(17.9, 21.2), y = L.groundY(x, z); if (open(x, z, 0.1)) W.model(`${i % 3 ? 'grass' : 'weeds'}.${Math.floor(rnd(0, 5))}`, x, y - 0.02, z, rnd(0, 6), rnd(0.8, 1.7), { tint: [1.3, 1.15, 0.7] }); }
 }
 
-/** Ivy: leaves that lie on the wall like tiles, on stems that fork upwards. [axis, wall face, middle along it, foot, width, height, direction out] */
+/** Ivy: tufts of painted leaves (foliage.js) on stems that fork upwards. [axis, wall face, middle along it, foot, width, height, direction out] */
 const IVY = [['z', -9.0 + 0.2, 1.6, 0, 1.1, 5.4, 1], ['z', 10 - 0.2, 9.4, 0, 2.2, 5.2, -1], ['x', 17.6 + 0.22, -14.5, -1.9, 3.4, 2.2, 1], ['x', 17.6 + 0.22, 8.8, -1.9, 2.6, 2.2, 1], ['z', -23 + 0.22, 12.6, -0.6, 2, 2.3, 1], ['x', 21.4, -18.6, -1.9, 2.8, 6, -1], ['x', 21.4, 7.6, -1.9, 3.2, 6.6, -1], ['x', 11 + 0.02, 9.2, -0.6, 1.4, 5.6, 1]];
 function ivy(b, W, L, plain) {
   for (const [axis, face, mid, y0, w, h, out] of IVY) {
-    const pos = [], nor = [], n = Math.round(w * h * (plain ? 30 : 150)), V = (u, v, o) => (axis === 'x' ? [mid + u, y0 + v, face + out * o] : [face + out * o, y0 + v, mid + u]);
+    const V = (u, v, o) => (axis === 'x' ? [mid + u, y0 + v, face + out * o] : [face + out * o, y0 + v, mid + u]);
     const stems = Array.from({ length: Math.ceil(w * 2.2) }, () => ({ u: rnd(-w / 2, w / 2) * 0.55, a: rnd(-0.45, 0.45), h: h * rnd(0.45, 1), f: rnd(1, 3), p: rnd(0, 6) })), along = (s, v) => s.u + s.a * v * 0.6 + 0.14 * Math.sin(v * s.f + s.p);
-    for (let i = 0; i < n; i++) { const s = stems[Math.floor(rnd(0, stems.length))], v = s.h * Math.sqrt(rnd(0, 1)) , spread = 0.1 + 0.42 * (1 - v / s.h) , u = along(s, v) + rnd(-1, 1) * spread * Math.sqrt(rnd()), o = 0.02 + rnd(0, 0.1) * (1 - v / h * 0.5), k = rnd(0.045, 0.09) * (plain ? 2 : 1), t = rnd(-0.9, 0.9), c = Math.cos(t), si = Math.sin(t), tilt = rnd(0.2, 0.8);
-      const p = (x, y) => V(u + (x * c - y * si) * k, v + (x * si + y * c) * k, o - y * k * tilt * 0.5), shape = [[0, 0.9], [-0.85, 0.35], [-0.5, -0.55], [0, -1.15], [0.5, -0.55], [0.85, 0.35]].map(([x, y]) => p(x, y)), N = V(rnd(-0.4, 0.4), 0.5 + rnd(-0.2, 0.3), 1).map((q, j) => q - V(0, 0, 0)[j]), l = Math.hypot(...N) || 1, nn = N.map((q) => q / l);
-      for (const [a, d, e] of [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 5]]) { pos.push(...shape[a], ...shape[d], ...shape[e]); nor.push(...nn, ...nn, ...nn); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); b.add('leaf', g, { collide: false });
+    ivyCards(b, stems, along, V, h, w, plain);
     for (const s of stems) for (let v = 0; v < s.h * 0.8; v += 0.5) b.cyl('timber', V(along(s, v), v, 0.01), V(along(s, v + 0.5), v + 0.5, 0.01), Math.max(0.005, 0.022 * (1 - v / h)), { collide: false, seg: 5, shadow: false, tint: [0.7, 0.62, 0.55] });
   }
 }

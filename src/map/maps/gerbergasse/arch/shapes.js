@@ -19,7 +19,11 @@ export class Mesher { // triangles with their own normals and picture coordinate
 
 /** A block w x h x d around its centre with chamfered edges and soft normals: 44 triangles, 12 without a chamfer. open: leaves out the side against the wall (-z). */
 export function block(w, h, d, c = 0.012, open = false) {
-  const H = [w / 2, h / 2, d / 2], pos = [], nor = [], uv = [], long = w >= h && w >= d ? 0 : h >= d ? 1 : 2, ou = rnd(0, 9), ov = rnd(0, 9); c = Math.min(c, w / 3, h / 3, d / 3);
+  const ou = rnd(0, 9), ov = rnd(0, 9), g = chamfered(w, h, d, Math.min(c, w / 3, h / 3, d / 3), open, ou, ov); if (c > 0.0015 || Math.min(w, h, d) < THIN) g.userData.lo = () => chamfered(w, h, d, 0, open, ou, ov, true); return g; // lo: the same block for the far view (blockout/materials.js), without its thin edges
+}
+const THIN = 0.027;
+function chamfered(w, h, d, c, open, ou, ov, lite = false) {
+  const H = [w / 2, h / 2, d / 2], pos = [], nor = [], uv = [], long = w >= h && w >= d ? 0 : h >= d ? 1 : 2;
   const corner = (s, axis) => [0, 1, 2].map((k) => s[k] * (H[k] - (k === axis ? 0 : c))), unit = (s, axis) => [0, 1, 2].map((k) => (k === axis ? s[k] : 0));
   const map = (p, axis) => { const o = [0, 1, 2].filter((k) => k !== axis), v = o.includes(long) ? long : o[1], u = o.find((k) => k !== v); return [(p[u] + ou + axis * 0.37) / TILE, (p[v] + ov) / TILE]; };
   const face = (list, axisUv) => { // list of [sign, axis]; the winding is chosen so that the face looks outwards
@@ -27,7 +31,7 @@ export function block(w, h, d, c = 0.012, open = false) {
     const e = [0, 1, 2].map((k) => P[1][k] - P[0][k]), f = [0, 1, 2].map((k) => P[2][k] - P[0][k]), x = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], out = x[0] * (N[0][0] + N[1][0] + N[2][0]) + x[1] * (N[0][1] + N[1][1] + N[2][1]) + x[2] * (N[0][2] + N[1][2] + N[2][2]);
     const order = P.length === 3 ? (out > 0 ? [0, 1, 2] : [0, 2, 1]) : out > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]; for (const i of order) { pos.push(...P[i]); nor.push(...N[i]); uv.push(...map(P[i], axisUv)); }
   };
-  for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const [p, q] = [0, 1, 2].filter((k) => k !== a), S = (x, y) => { const r = [0, 0, 0]; r[a] = s; r[p] = x; r[q] = y; return r; }; face([[S(-1, -1), a], [S(1, -1), a], [S(1, 1), a], [S(-1, 1), a]], a); }
+  for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const [p, q] = [0, 1, 2].filter((k) => k !== a); if (lite && 2 * Math.min(H[p], H[q]) < THIN) continue; const S = (x, y) => { const r = [0, 0, 0]; r[a] = s; r[p] = x; r[q] = y; return r; }; face([[S(-1, -1), a], [S(1, -1), a], [S(1, 1), a], [S(-1, 1), a]], a); }
   if (c > 0.0015) {
     for (let e = 0; e < 3; e++) { const [p, q] = [0, 1, 2].filter((k) => k !== e); for (const x of [-1, 1]) for (const y of [-1, 1]) { const S = (z) => { const r = [0, 0, 0]; r[e] = z; r[p] = x; r[q] = y; return r; }; if (open && ((p === 2 && x < 0) || (q === 2 && y < 0))) continue; face([[S(-1), p], [S(1), p], [S(1), q], [S(-1), q]], p); } }
     for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of open ? [1] : [-1, 1]) face([[[x, y, z], 0], [[x, y, z], 1], [[x, y, z], 2]], 0);

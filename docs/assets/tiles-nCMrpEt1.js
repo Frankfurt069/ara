@@ -1,0 +1,1 @@
+import{t}from"./materials-BsXTyjAb.js";function e(e){return t(e),{}}export{e as build};

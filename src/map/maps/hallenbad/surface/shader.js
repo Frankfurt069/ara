@@ -37,7 +37,7 @@ float wave = sin(comb), left = step(.36, n2(id * 1.7 + f * 1.3 + 40.)); bed *= m
 c = mix(c, bed, hole); ro = mix(ro, .94, hole); ao = mix(ao, mix(.45, 1., smoothstep(0., 14., rim)), hole); c *= mix(1., mix(.4, 1., smoothstep(0., 7., rim)), hole);
 tn = mix(tn, normalize(vec3(mix(vec2(cos(comb), 0.), vec2(0., cos(comb)), turn) * .5 * calm * left, 1.)), hole); glaze *= 1. - hole;
 /* Dirt: into the joints first, along the foot of walls, in runs below ledges, building dust on every floor. */
-float fine = n3(vWP * 7.3), runs = n3(vec3(vWP.x * 8., vWP.y * .5, vWP.z * 8.)), grime = smoothstep(.42, .86, broad * .72 + fine * .2 + low * .2 * (1. - up) + (runs - .5) * .34 * side) * uWear.z;
+float fine = n3(vWP * 7.3), runs = n3(vec3(vWP.x * 8., vWP.y * .5, vWP.z * 8.)) * .55 + n3(vec3(vWP.x * 31., vWP.y * .8, vWP.z * 31.)) * .45, grime = smoothstep(.42, .86, broad * .72 + fine * .2 + low * .2 * (1. - up) + (runs - .5) * .55 * side) * uWear.z;
 c = mix(c, c * uDirt, clamp(grime * mix(1., .62, glaze), 0., 1.)); ro = mix(ro, .72, grime * .55);
 float dust = up * smoothstep(.36, .8, n3(vWP * .8 + 31.) * .55 + fine * .22 + broad * .32) * uWear.w; c = mix(c, vec3(.42, .4, .36) * mix(.75, 1.1, fine), dust * .5); ro = mix(ro, .82, dust * .8); tn.xy *= 1. - dust * .35;
 c *= mix(.86, 1.06, n3(vWP * .3 + 9.));
@@ -65,7 +65,7 @@ vec3 wn = vWN / max(length(vWN), 1e-4); float up = step(.75, wn.y), side = 1. - 
 vec4 tc = texture2D(map, vMapUv), to = texture2D(roughnessMap, vMapUv); vec3 tn = texture2D(normalMap, vMapUv).xyz * 2. - 1.;
 /* A second look at another size takes the repeat out of the broad pattern. */
 vec3 again = texture2D(map, vMapUv * .37 + .31).rgb; tc.rgb *= mix(vec3(1.), again / max(dot(again, vec3(.3333)) , .02) * mix(.8, 1.25, smoothstep(.1, .6, again.g)), .45);
-float broad = n3(vWP * .5 + 3.) * .62 + n3(vWP * 1.7) * .38, fine = n3(vWP * 6.1), runs = n3(vec3(vWP.x * 6., vWP.y * .35, vWP.z * 6.)); vec3 c = tc.rgb * uCoat; float ro = to.g, ao = to.r;
+float broad = n3(vWP * .5 + 3.) * .62 + n3(vWP * 1.7) * .38, fine = n3(vWP * 6.1), runs = n3(vec3(vWP.x * 6., vWP.y * .35, vWP.z * 6.)) * .45 + n3(vec3(vWP.x * 19. + 5., vWP.y * .55, vWP.z * 19.)) * .33 + n3(vec3(vWP.x * 57., vWP.y * 1.1, vWP.z * 57. + 9.)) * .22; vec3 c = tc.rgb * uCoat; float ro = to.g, ao = to.r;
 float oil = (1. - smoothstep(uDado.w - .004, uDado.w + .004, tall)) * side * step(.01, uDado.w); c = mix(c, uDado.rgb * (.75 + tc.g * .5), oil); ro = mix(ro, .34 + fine * .12, oil);
 float stripe = (1. - smoothstep(.012, .016, abs(tall - uDado.w - .03))) * side * step(.01, uDado.w); c = mix(c, uDado.rgb * .4, stripe * .9);
 #ifdef COAT
@@ -75,7 +75,7 @@ float lost = smoothstep(edge - .012, edge + .012, field), lift = smoothstep(edge
 c = mix(c, bc.rgb * uLayer.w, lost); ro = mix(ro, .93, lost); ao = mix(ao, bo.r, lost); tn = mix(tn, bn, lost); c *= 1. - under * lost * .45; c = mix(c, c * 1.12 + .02, lift * .6);
 vec2 slope = vec2(dFdx(field), dFdy(field)); gLip = (lift + under * lost) * slope;
 #endif
-float grime = smoothstep(.45, .9, broad * .7 + fine * .18 + (runs - .5) * .5 * side + (1. - smoothstep(0., .9, tall)) * .22 * side) * uLayer.y; c = mix(c, c * uDirt, grime); ro = mix(ro, max(ro, .8), grime * .6);
+float grime = smoothstep(.45, .9, broad * .7 + fine * .18 + (runs - .5) * .85 * side + (1. - smoothstep(0., .9, tall)) * .22 * side) * uLayer.y; c = mix(c, c * uDirt, grime); ro = mix(ro, max(ro, .8), grime * .6);
 c *= mix(.84, 1.08, n3(vWP * .27 + 5.));
 gWet = wetness(vWP, up, broad * .6 + fine * .4); float soak = smoothstep(.0, .5, gWet), pool = smoothstep(.45, .8, gWet); c *= mix(1., .5, soak); ro = mix(mix(ro, ro * .55, soak), .04, pool); tn = normalize(mix(tn, vec3(0., 0., 1.), pool * .95));
 diffuseColor.rgb *= c; gRough = ro; gAo = ao; gN = tn;`;

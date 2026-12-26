@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { layout } from '../layout.js';
 import { glass } from './glass.js';
 import { weathered, vec4 } from './shader.js';
-import { sheeting, cardboard, bubbles, dry } from './sheet.js';
+import { sheeting, cardboard, bubbles, dry, worn } from './sheet.js';
 import sizes from './sizes.json';
 const DIR = 'maps/hallenbad/textures/', lin = (hex) => { const c = new THREE.Color(hex); return new THREE.Vector3(c.r, c.g, c.b); }, DIRT = lin(0x8c7a5c);
 // tiled: [set, metres per picture, tiles per picture, colour of the glaze, { miss: share of fallen tiles, sound: 0..1 where broken tiles begin (1 = never), grime, dust, basin }]
@@ -25,7 +25,7 @@ const PLAIN = {
   hbDry: [{ color: 0x7d6238, roughness: 0.95, side: THREE.DoubleSide }, 'dirt'],
   hbShard: [{ color: 0xa9c4bf, roughness: 0.08, metalness: 0.3, side: THREE.DoubleSide }, 'glass'],
   hbSteel: [{ color: 0xaeb3b4, roughness: 0.27, metalness: 0.95 }, 'metal'],
-  hbFoil: [{ color: 0x3f7595, roughness: 0.3, metalness: 0 }, 'fabric'], hbFoam: [{ color: 0xd9c78e, roughness: 0.9 }, 'fabric'], hbMirror: [{ color: 0xc8d2d2, roughness: 0.06, metalness: 1 }, 'glass'],
+  hbFoil: [{ color: 0x3f7595, roughness: 0.3, metalness: 0 }, 'fabric'], hbFoam: [{ color: 0xd9c78e, roughness: 0.9 }, 'fabric'], hbTape: [{ color: 0x8d6a3c, roughness: 0.24 }, 'fabric'], hbMirror: [{ color: 0xc8d2d2, roughness: 0.06, metalness: 1 }, 'glass'],
   hbDarkGlass: [{ color: 0x10181b, roughness: 0.08, metalness: 0 }, 'glass'], hbMotor: [{ color: 0x2d5a6d, roughness: 0.48, metalness: 0.1 }, 'metal'],
 };
 // Scans without own shader: [folder, metres, colour, surface]
@@ -55,7 +55,7 @@ export function materials(ctx) {
   for (const [name, [o, surface]] of Object.entries(PLAIN)) put(name, new THREE.MeshStandardMaterial(o), surface);
   for (const [name, [set, tile, tint, surface, roughness = 1, side = 0]] of Object.entries(SCANS)) put(name, ctx.mobile ? phone(name, set, tile, new THREE.Color(tint)) : new THREE.MeshStandardMaterial({ ...three(texture(set, tile)), color: tint, roughness, side, metalness: 0 }), surface);
   kit.materials.get('hbForm').shadowSide = THREE.FrontSide; // the far side of the walls casts, so no sun creeps in along the floor
-  if (!ctx.mobile) { sheeting(kit.materials.get('hbSheet')); cardboard(kit.materials.get('hbCarton')); dry(kit.materials.get('hbDry')); const reel = layout.props.find((p) => p.kind === 'coverreel'); if (reel) bubbles(kit.materials.get('hbFoil'), [0.66, reel.z]); }
+  if (!ctx.mobile) { sheeting(kit.materials.get('hbSheet')); cardboard(kit.materials.get('hbCarton')); dry(kit.materials.get('hbDry')); for (const [name, rust] of [['hbWhite', 0.55], ['hbRed', 0.8], ['hbTeal', 0.3], ['hbOchre', 0.2]]) worn(kit.materials.get(name), rust); const reel = layout.props.find((p) => p.kind === 'coverreel'); if (reel) bubbles(kit.materials.get('hbFoil'), [0.66, reel.z]); }
   put('hbGlass', glass(ctx), 'glass');
   return kit;
 }

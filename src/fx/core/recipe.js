@@ -13,6 +13,7 @@ const DEFAULTS = {
   frames: 'variants', fps: 0,                  // 'variants' = one random still per particle, 'play' = whole flipbook over life, or [first, count]
   stretch: 0,                                  // seconds of motion a streak covers
   fadeIn: 0.05, fadeOut: 0.6, additive: 0, heat: 0, lit: 1, inherit: 0,
+  shade: 0,                                    // 1: unlit specks of earth or water get darker under a roof
 };
 const T = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0), O = new THREE.Vector3();
 const pair = (v) => (Array.isArray(v) ? v : [v, v]);
@@ -21,7 +22,7 @@ export class Recipe {
   constructor(core, o) {
     const r = { ...DEFAULTS, ...o }; this.core = core; this.system = core.system(r.sheet, r.layer);
     for (const k of ['count', 'life', 'speed', 'along', 'size0', 'size1', 'spin', 'alpha', 'drag']) this[k] = pair(r[k]);
-    for (const k of ['cone', 'radius', 'grow', 'turned', 'tint', 'gravity', 'wind', 'turbulence', 'floor', 'fps', 'stretch', 'fadeIn', 'fadeOut', 'additive', 'heat', 'lit', 'inherit']) this[k] = r[k];
+    for (const k of ['cone', 'radius', 'grow', 'turned', 'tint', 'gravity', 'wind', 'turbulence', 'floor', 'fps', 'stretch', 'fadeIn', 'fadeOut', 'additive', 'heat', 'lit', 'inherit', 'shade']) this[k] = r[k];
     this.color = Array.isArray(r.color) ? new THREE.Color(...r.color) : new THREE.Color(r.color);
     const s = this.system.sheet, all = s ? s.frames ?? s.cols * s.rows : 1, variants = s?.variants ?? 1, len = Math.max(1, Math.floor(all / variants));
     if (Array.isArray(r.frames)) [this.first, this.length, this.variants] = [r.frames[0], r.frames[1], 1];
@@ -33,10 +34,10 @@ export class Recipe {
   burst(pos, dir = UP, scale = 1, amount = 1, velocity = null) {
     const c = this.core, want = range(this.count) * amount * c.countScale, n = Math.floor(want) + (rnd() < want % 1 ? 1 : 0); if (n < 1) return;
     const sys = this.system, d = sys.data, now = c.uniforms.uTime.value, floor = this.floor ? c.floorBelow(pos) : -1e4, lit = this.lit > 0 ? Math.max(0.01, this.lit * c.openness(sys.layer === 'view' ? c.ctx.camera.position : pos)) : 0;
-    basis(dir, T, B);
+    const dim = this.shade ? 1 - this.shade * 0.85 * (1 - c.openness(pos)) : 1; basis(dir, T, B);
     for (let i = 0; i < n; i++) {
       const life = range(this.life), v = range(this.speed) * scale, along = range(this.along) * scale, o = sys.next(now + life); inCone(dir, T, B, this.cone, D);
-      const a = rnd() * 6.2832, r = Math.sqrt(rnd()) * this.radius * scale, x = Math.cos(a) * r, y = Math.sin(a) * r, h = 1 + (rnd() - 0.5) * 2 * this.tint;
+      const a = rnd() * 6.2832, r = Math.sqrt(rnd()) * this.radius * scale, x = Math.cos(a) * r, y = Math.sin(a) * r, h = dim * (1 + (rnd() - 0.5) * 2 * this.tint);
       d[o] = pos.x + D.x * along + T.x * x + B.x * y; d[o + 1] = pos.y + D.y * along + T.y * x + B.y * y; d[o + 2] = pos.z + D.z * along + T.z * x + B.z * y; d[o + 3] = now;
       d[o + 4] = D.x * v; d[o + 5] = D.y * v; d[o + 6] = D.z * v; d[o + 7] = life;
       if (velocity && this.inherit) { d[o + 4] += velocity.x * this.inherit; d[o + 5] += velocity.y * this.inherit; d[o + 6] += velocity.z * this.inherit; }

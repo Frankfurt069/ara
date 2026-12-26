@@ -8,7 +8,7 @@ def leg(m, s):
     m.add(N, gear((X, 93.5, Z), (0, 1, 0), 8.6, 7.4, 20, .6, .2, bore=6), 'phosphate', wear=1.6, dens=1.1, tp=False, label='lockring')
     t = [(104, 0), (104, 4.7)]
     for i in range(6): y = 112 + i * 9; t += [(y - 1.4, 4.7), (y - .9, 3.9), (y + .9, 3.9), (y + 1.4, 4.7)]
-    m.add(N, lathe(t + [(171, 4.7), (171, 0)], 40, (X, 0, Z), r=.15, rn=1), 'steel', wear=1.2, brush='ry', label='rod')
+    m.add(N, lathe(t + [(171, 4.7), (171, 0)], 24, (X, 0, Z), r=.15, rn=1), 'steel', wear=1.2, brush='ry', label='rod')
     m.add(N, lathe([(168, 0), (168, 6.4), (171, 7.2), (175, 7.2), (177, 8.8), (186, 9.2), (190, 7.6), (191, 0)], 48, (X, 0, Z), r=[0, .5, .5, .6, 1, 1.5, 1.5, 0]), 'rubber', wear=1.3, label='foot'); m.add(N, gear((X, 178.4, Z), (0, 1, 0), 9.7, 7, 14, 1.0, .3, bore=5), 'rubber', wear=1.2, tp=False, label='tread')
     m.add(N, screw((X + s * 6.1, 0, Z), (s, 0, 0), 4.6, 1.4, 'torx', 'button'), 'steel_dark', wear=1.4, dens=1.2, tp=False)
     m.add(N, bevel(box((X, 21, Z - 7.6), (5, 9, 4), 1), .5, 2), 'steel_dark', wear=1.5, tp=False, label='release')

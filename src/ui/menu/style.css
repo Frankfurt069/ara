@@ -42,5 +42,6 @@
 
 @media (max-aspect-ratio: 13/10) { .menu .menu__slab { --slab: min(33rem, 78vw); } .kit__gun:not(.kit__gun--main) { display: none; } }
 
+.task .here__do { align-self: baseline; } :root[data-phone] .task .here__do { align-self: center; }
 :root[data-phone] .ara .task { width: 230px; margin: 4px 0 2px 10px; min-height: 30px; align-items: center; } :root[data-phone] .task b { font-size: 14.5px; } :root[data-phone] .menu__mode > span { display: none; } :root[data-phone] .here__do { font-size: 12px; }
 :root[data-phone] .ara .grade { width: 230px; margin: 2px 0 4px 10px; } :root[data-phone] .ara .grade__step { min-height: 30px; padding: 0; font-size: 12.5px; }

@@ -26,7 +26,7 @@ export async function build(ctx, L) {
   // Weeds and ferns: joints of the basin floor below the glass, the wet corner, cracks along the steps
   if (!few) {
     for (const [x, z, s] of [[7.6, 2.2, 1.1], [7.9, -1.3, 1], [6.1, 3.75, 0.9], [2.9, 3.7, 0.8], [1.6, -3.7, 1], [-1.9, -3.75, 0.9], [-5.4, 3.72, 1], [2.3, 0.9, 0.6], [-1.9, 0.6, 0.55]]) { put('fern_a', x, z, undefined, s * 0.8); if (s > 0.85) put('fern_b', x + rnd(-0.2, 0.2), z + rnd(-0.12, 0.12), undefined, s * 0.75); }
-    for (let i = 0; i < 20; i++) put(i % 2 ? 'grass' : 'weed_a', rnd(-5.6, 7.9), i % 3 ? (rnd() < 0.5 ? z0 + rnd(0.05, 0.4) : z1 - rnd(0.05, 0.4)) : rnd(-3, 3), undefined, rnd(0.5, 1.1)); for (const [x, z] of [[-8.9, 4.6], [-3, -4.6], [2.8, 4.7], [8.9, -4.4], [0.6, -4.7], [-5.6, 4.75]]) put('weed_b', x, z, undefined, rnd(0.8, 1.2)); for (const [x, z] of [[2.2, -4.55], [-0.2, 0.9], [5.4, -0.6]]) put('branches', x, z, undefined, 0.8);
+    for (let i = 0; i < 14; i++) put(i % 2 ? 'grass' : 'weed_a', rnd(-5.6, 7.9), i % 3 ? (rnd() < 0.5 ? z0 + rnd(0.05, 0.4) : z1 - rnd(0.05, 0.4)) : rnd(-3, 3), undefined, rnd(0.5, 1.1)); for (const [x, z] of [[-8.9, 4.6], [-3, -4.6], [2.8, 4.7], [8.9, -4.4], [0.6, -4.7], [-5.6, 4.75]]) put('weed_b', x, z, undefined, rnd(0.8, 1.2)); for (const [x, z] of [[2.2, -4.55], [-0.2, 0.9], [5.4, -0.6]]) put('branches', x, z, undefined, 0.8);
   }
   // Left behind. Beside walls and props only.
   put('korean_fire_extinguisher_01', -13.42, 5.35, -Q); put('korean_fire_extinguisher_01', 12.65, -2.35, -Q); put('korean_fire_extinguisher_01', -9.02, 8.32, 0.2); put('hand_truck', -16.75, -3.3, 2.1); put('trashbag', -17.4, 6.9, 1, 1.15); put('trashbag', -17.15, 6.35, 2.4); put('trashbag', 12.6, 7.35, 2); put('trashbag', 9.95, -11.45, 0.4);

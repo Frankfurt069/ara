@@ -18,11 +18,11 @@ export function createCrate(match) {
   function place() {
     const nav = world?.nav, p = ctx.player; if (!nav?.nearest || !p?.pos) return false; let best = null, score = -Infinity;
     eye.set(p.pos.x, p.pos.y + 1.6, p.pos.z); const look = { x: -Math.sin(p.yaw ?? 0), z: -Math.cos(p.yaw ?? 0) };
-    for (let i = 0; i < 26; i++) {
-      const a = match.random() * Math.PI * 2, r = NEAR + (FAR - NEAR) * match.random(); probe.set(p.pos.x + Math.cos(a) * r, p.pos.y, p.pos.z + Math.sin(a) * r);
+    for (let i = 0; i < 70 && !(i > 26 && best); i++) { const tight = i > 26; // narrow maps: less room is fine then
+      const a = match.random() * Math.PI * 2, r = NEAR + (FAR - NEAR) * match.random() * (tight ? 1.4 : 1); probe.set(p.pos.x + Math.cos(a) * r, p.pos.y, p.pos.z + Math.sin(a) * r);
       const at = nav.nearest(probe, 1.2); if (!at || Math.hypot(at.x - p.pos.x, at.z - p.pos.z) < NEAR - 1) continue; spot.copy(at);
-      let room = 0; for (let k = 0; k < 8; k++) { probe.set(spot.x + Math.cos(k * 0.785) * 0.8, spot.y, spot.z + Math.sin(k * 0.785) * 0.8); if (nav.isFree?.(probe) !== false) room++; } if (room < 8) continue;
-      const way = nav.findPath?.(p.pos, spot); if (way && !way.length) continue; let length = 0, last = p.pos; for (const w of way ?? [spot]) { length += last.distanceTo(w); last = w; } if (length > 34) continue;
+      let room = 0; for (let k = 0; k < 8; k++) { probe.set(spot.x + Math.cos(k * 0.785) * 0.8, spot.y, spot.z + Math.sin(k * 0.785) * 0.8); if (nav.isFree?.(probe) !== false) room++; } if (room < (tight ? 5 : 8)) continue;
+      const way = nav.findPath?.(p.pos, spot); if (way && !way.length) continue; let length = 0, last = p.pos; for (const w of way ?? [spot]) { length += last.distanceTo(w); last = w; } if (length > (tight ? 50 : 34)) continue;
       const seen = (look.x * (spot.x - p.pos.x) + look.z * (spot.z - p.pos.z)) / r > 0.35 && match.spawns.sees(p.pos, spot), s = -length * 0.5 - (seen ? 14 : 0) + match.random() * 5; if (s > score) { score = s; best = spot.clone(); }
     }
     if (!best) return false; probe.copy(best); probe.y += 1; const floor = world.raycast?.(probe, DOWN, 2.5); if (floor?.point) best.y = floor.point.y;

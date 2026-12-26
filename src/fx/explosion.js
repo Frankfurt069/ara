@@ -9,7 +9,7 @@ import { createDebris } from './explosion/debris.js';
 //   to 4 s       dust ring of about 6 m and dark smoke that drift off; scorch mark, stones, holes in the walls stay; wood keeps small flames for a few seconds
 // Colour, stones and the mark follow the ground. Next to a wall the dust stops at the wall and the wall gets marks as well.
 // Wiring: src/fx/effects/explosion.js with `export { create } from '../explosion.js';`
-const DUST = { concrete: [0.40, 0.365, 0.325], dirt: [0.225, 0.165, 0.115], wood: [0.36, 0.28, 0.20], metal: [0.25, 0.235, 0.22], salt: [0.74, 0.725, 0.69], glass: [0.52, 0.54, 0.53], water: [0.62, 0.66, 0.68], fabric: [0.33, 0.30, 0.26], flesh: [0.40, 0.365, 0.325] };
+const DUST = { concrete: [0.40, 0.365, 0.325], dirt: [0.225, 0.165, 0.115], wood: [0.34, 0.285, 0.225], metal: [0.25, 0.235, 0.22], salt: [0.74, 0.725, 0.69], glass: [0.52, 0.54, 0.53], water: [0.62, 0.66, 0.68], fabric: [0.33, 0.30, 0.26], flesh: [0.40, 0.365, 0.325] };
 const MARK = { concrete: 'blast_concrete', glass: 'blast_concrete', flesh: 'blast_concrete', fabric: 'blast_wood', dirt: 'blast_dirt', salt: 'blast_salt', metal: 'blast_metal', wood: 'blast_wood' };
 const UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0), O = new THREE.Vector3(), V = new THREE.Vector3(), HOT = new THREE.Vector3(), RAYS = 12, FRONT = 60; // m/s the splinter marks travel outwards: slow enough to be seen
 
@@ -21,7 +21,7 @@ export async function create(fx, ctx) {
   const debris = createDebris(fx, ctx), spark = { sheet: 'glow', layer: 'sharp', lit: 0, additive: 1, tint: 0.35, alpha: 1, turned: false, wind: 0, fadeIn: 0.001 };
   const splinters = fx.recipe({ ...spark, color: [16, 9.5, 4], count: 70, life: [0.06, 0.26], speed: [26, 95], cone: 1.62, along: [0.3, 1.0], size0: [0.012, 0.026], size1: 0.006, drag: [2, 6], gravity: 9, stretch: 0.011, fadeOut: 0.5 });
   const embers = fx.recipe({ ...spark, color: [10, 3.3, 0.6], count: 44, life: [0.4, 1.5], speed: [5, 21], cone: 1.35, along: [0.2, 0.7], size0: [0.009, 0.019], size1: 0.004, drag: [1.2, 2.6], gravity: 9.8, floor: true, stretch: 0.018, fadeOut: 0.7 });
-  const grit = Object.fromEntries(Object.entries(DUST).map(([k, c]) => [k, fx.recipe({ sheet: 'glow', layer: 'sharp', lit: 0, additive: 0, turned: false, wind: 0, tint: 0.5, color: c.map((x) => x * 0.42), count: 120, life: [0.6, 1.6], speed: [4, 17], cone: 1.0, along: [0.2, 0.7], size0: [0.012, 0.055], size1: [0.012, 0.035], alpha: [0.75, 1], drag: [0.8, 2.4], gravity: 9.8, floor: true, stretch: 0.012, fadeIn: 0.02, fadeOut: 0.25 })]));
+  const grit = Object.fromEntries(Object.entries(DUST).map(([k, c]) => [k, fx.recipe({ sheet: 'glow', shade: 1, layer: 'sharp', lit: 0, additive: 0, turned: false, wind: 0, tint: 0.5, color: c.map((x) => x * 0.42), count: 120, life: [0.6, 1.6], speed: [4, 17], cone: 1.0, along: [0.2, 0.7], size0: [0.012, 0.055], size1: [0.012, 0.035], alpha: [0.75, 1], drag: [0.8, 2.4], gravity: 9.8, floor: true, stretch: 0.012, fadeIn: 0.02, fadeOut: 0.25 })]));
   const haze = shock && fx.recipe({ layer: 'distort', count: 3, life: [0.5, 0.95], speed: [0.6, 1.6], cone: 0.7, size0: [1.6, 2.4], size1: [3.4, 4.8], alpha: [0.6, 0.9], lit: 0, gravity: -1.6, fadeOut: 0.9 });
 
   // Small flames that stay on wood and cloth for a few seconds, with a thread of smoke.
@@ -58,7 +58,7 @@ export async function create(fx, ctx) {
     const lit = Math.max(0.05, engine.openness(HOT)), cam = ctx.camera.position, near = HOT.distanceTo(cam), wet = surface === 'water'; if (near > 140) return;
     if (near < 60) feel(HOT, s, grounded); else { free.fill(20); push.set(0, 0, 0); } push.y = 0; if (push.lengthSq() > 1) push.normalize();
     V.copy(HOT); V.y += 0.75; // light: a hard flash and the short glow of the gas after it
-    if (fx.tier.lights > 1) { fx.light(V, 0xffdcae, 620 * s, 0.11, 34 * s); V.y += 0.5; fx.light(V, 0xff7d38, 110 * s, 0.34, 16 * s); } else fx.light(V, 0xffc080, 420 * s, 0.17, 26 * s);
+    if (fx.tier.lights > 1) { fx.light(V, 0xffdcae, 620 * s, 0.11, 34 * s); V.y += 0.5; fx.light(V, 0xff8c48, 90 * s, 0.22, 15 * s); } else fx.light(V, 0xffc080, 420 * s, 0.17, 26 * s);
 
     // dust skirt over the ground: far pictures first, so that near ones cover them
     let n = 0; const heavy = grounded ? count(17) : 0, thin = grounded ? count(18) : 0; const lay = heavy + thin; dir.copy(cam).sub(HOT).setY(0).normalize();

@@ -7,14 +7,14 @@ export const info = { id: 'wellen', order: 10, name: 'Schichtdienst', text: 'Hal
 
 const PREP = 6, BREAK = 20, RESPAWN = 4, LAST_LOOK = 2.5;
 const LIVES = 2, MAX_LIVES = 3, LIFE_EVERY = 5;
-const URGE = 6, HUNT_AFTER = 18, RELOCATE_AFTER = 60, KILLS_PER_SUPPLY = 4;
+const URGE = 6, HUNT_AFTER = 18, RELOCATE_AFTER = 60, KILLS_PER_SUPPLY = 4, HANG = 16;
 const KIND_TEXT = { normal: '', akkord: 'Viele leichte Gegner im Laufschritt.', schwerlast: 'Wenige, aber schwer gepanzerte Gegner.' };
 const resultTitle = (n) => (n ? `${n} ${n === 1 ? 'Schicht' : 'Schichten'} überstanden` : 'Dienstschluss in der ersten Schicht');
 
 export function create(match) {
   const { ctx, hud, squad, stats } = match, limit = Math.min(activeLimit(ctx.settings?.quality), ctx.world?.layout?.play?.most ?? Infinity); // a small map holds fewer soldiers at once
   const baseLevel = () => ctx.settings?.difficulty ?? 'soldat';
-  let plan = null, sent = 0, spawnIn = 0, urgeIn = 0, quiet = 0, failures = 0, damageBefore = 0, supplyAt = KILLS_PER_SUPPLY, crate = null, cleared = 0, lost = false;
+  let plan = null, sent = 0, spawnIn = 0, urgeIn = 0, quiet = 0, failures = 0, damageBefore = 0, supplyAt = KILLS_PER_SUPPLY, crate = null, watchAt = 0, cleared = 0, lost = false;
   const setLevel = () => ctx.ai?.setDifficulty?.(levelFor(baseLevel(), Math.max(1, hud.round)));
 
   function prepare(round, seconds) {
@@ -51,6 +51,15 @@ export function create(match) {
     console.warn(`[mode] no enemy could be placed for 15 s, round ${plan.round} ends with ${sent} of ${plan.total}`);
     if (sent) { plan.total = hud.enemiesTotal = sent; failures = 0; } else match.finish({ title: 'Einsatz abgebrochen', roundsCleared: cleared });
   }
+  /** Nobody hangs in a corner: whoever stays on one spot for long without seeing the player starts again elsewhere, unseen. */
+  function watch() {
+    if (match.time < watchAt) return; watchAt = match.time + 2;
+    for (const e of squad.alive) {
+      if (!e.pos?.clone) continue; const s = (e.post ??= { pos: e.pos.clone(), since: match.time });
+      if (e.mind?.sees || e.pos.distanceToSquared(s.pos) > 2.25) { s.pos.copy(e.pos); s.since = match.time; continue; }
+      if (match.time - s.since > HANG && !match.spawns.sees(e.pos, ctx.player.pos) && squad.relocate(e)) { s.pos.copy(e.pos); s.since = match.time; squad.urge(); }
+    }
+  }
   /** Keeps the pressure up and makes sure that a round always ends. */
   function press(dt) {
     quiet += dt;
@@ -80,7 +89,7 @@ export function create(match) {
         if (hud.timer <= 0 || early) beginWave();
         return;
       }
-      if (ctx.player?.alive !== false) { send(dt); press(dt); }
+      if (ctx.player?.alive !== false) { send(dt); press(dt); watch(); }
       hud.enemiesLeft = plan.total - sent + squad.count;
       if (sent >= plan.total && squad.count === 0) endWave();
     },

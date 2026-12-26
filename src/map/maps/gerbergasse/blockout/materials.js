@@ -20,15 +20,15 @@ const BASE = {
 };
 // name in the layout: [material, colour (multiplies the scan), what a boot or a bullet hits]
 const MIX = {
-  limeOchre: ['lime', [1.55, 1.0, 0.44], 'concrete'], limeSand: ['lime', [1.66, 1.34, 0.86], 'concrete'], limeWhite: ['lime', [1.86, 1.72, 1.42], 'concrete'], limeRose: ['lime', [1.5, 0.86, 0.56], 'concrete'], limeSage: ['lime', [1.1, 1.14, 0.76], 'concrete'], limeBlue: ['lime', [0.8, 1.0, 1.04], 'concrete'],
-  leather: ['soft', [0.62, 0.4, 0.27], 'fabric'], cloth: ['cloth', [1.75, 1.68, 1.5], 'fabric'], sacking: ['jute', [1.2, 1.1, 0.95], 'fabric'], clothBlue: ['cloth', [0.2, 0.36, 0.72], 'fabric'], clothRed: ['cloth', [0.95, 0.15, 0.1], 'fabric'], glaze: ['glazed', [0.13, 0.36, 0.24], 'concrete'],
+  limeOchre: ['lime', [1.8, 1.24, 0.66], 'concrete'], limeSand: ['lime', [1.8, 1.46, 0.98], 'concrete'], limeWhite: ['lime', [1.86, 1.72, 1.42], 'concrete'], limeRose: ['lime', [1.72, 1.06, 0.76], 'concrete'], limeSage: ['lime', [1.38, 1.36, 0.95], 'concrete'], limeBlue: ['lime', [1.12, 1.24, 1.16], 'concrete'],
+  leather: ['soft', [0.62, 0.42, 0.25], 'fabric'], cloth: ['cloth', [1.75, 1.68, 1.5], 'fabric'], sacking: ['jute', [1.2, 1.1, 0.95], 'fabric'], clothBlue: ['cloth', [0.2, 0.36, 0.72], 'fabric'], clothRed: ['cloth', [0.95, 0.15, 0.1], 'fabric'], glaze: ['glazed', [0.13, 0.36, 0.24], 'concrete'],
   sandstone: ['sandstone', [1.42, 1.18, 0.86], 'concrete'], fieldstone: ['fieldstone', [1.25, 1.14, 0.98], 'concrete'], cobble: ['cobble', [1.32, 1.24, 1.14], 'concrete'], paving: ['paving', [1.5, 1.38, 1.22], 'concrete'], rooftile: ['rooftile', [1.62, 1.36, 1.16], 'concrete'],
-  brick: ['brickwork', [1.25, 1.12, 1.02], 'concrete'], brickOld: ['brickwork', [1.0, 0.94, 0.9], 'concrete'], timber: ['timber', [0.78, 0.6, 0.46], 'wood'], planks: ['planks', [1.7, 1.42, 1.16], 'wood'], boards: ['boards', [1.75, 1.5, 1.24], 'wood'], shutter: ['paint', [0.16, 0.3, 0.2], 'wood'], paint: ['paint', [1.5, 1.42, 1.24], 'wood'],
+  brick: ['brickwork', [1.25, 1.12, 1.02], 'concrete'], brickOld: ['brickwork', [1.0, 0.94, 0.9], 'concrete'], timber: ['timber', [0.78, 0.6, 0.46], 'wood'], planks: ['planks', [1.7, 1.42, 1.16], 'wood'], boards: ['boards', [1.34, 1.3, 1.12], 'wood'], shutter: ['paint', [0.16, 0.3, 0.2], 'wood'], paint: ['paint', [1.5, 1.42, 1.24], 'wood'],
 };
 // Own materials without a mix: [set, metres per tile, colour, surface, own folder]
 const SETS = { earth: ['Ground103', 2.6, [1.15, 0.98, 0.8], 'dirt'], silt: ['silt', 2.4, [2.1, 1.75, 1.35], 'dirt', 1], leaf: ['plaster', 1.2, [0.42, 0.66, 0.12], 'dirt', 1] };
 const PLAIN = { pane: { color: 0x141b1f, roughness: 0.12, metalness: 0.2 }, dark: { color: 0x050506, roughness: 1 }, glow: { color: 0xffe2b0, emissive: 0xffc070, emissiveIntensity: 3, roughness: 0.6 }, iron: { color: 0x26241f, roughness: 0.58, metalness: 0.55 } };
-const DETAIL = /^(=(paint|sandstone|timber|soft|cloth|jute)|iron|leaf|posters|bottle|hoop|rubber|castiron|steel|brass|cheese|sausage|paint(White|Ochre|Grey)|lamp(Red|Amber)|plate|pane)$/;
+const DETAIL = /^(=(paint|sandstone|timber|soft|cloth|jute)|iron|leaf|foliage|posters|bottle|hoop|rubber|castiron|steel|brass|cheese|sausage|paint(White|Ochre|Grey)|lamp(Red|Amber)|plate|pane)$/;
 /** Cell of a piece, as the middle part of a batch key. */
 export const cellOf = (g, mobile) => { if (!g.boundingBox) g.computeBoundingBox(); const { min, max } = g.boundingBox, size = mobile ? 20 : 15, c = (a, b, o, n) => Math.min(n - 1, Math.max(0, Math.floor(((a + b) / 2 + o) / size))); return `m${c(min.x, max.x, 30, 60 / size)}|m${c(min.z, max.z, 22.5, mobile ? 3 : 3)}`; };
 const done = new WeakSet();
@@ -70,10 +70,14 @@ const frugal = (make, mobile) => () => {
     const g = add.call(b, `=${mix[0]}`, geo, { ...o, surface: o.surface ?? mats.surface(name) }), n = g.attributes.position.count, c = new Uint8Array(n * 4), { position: p, normal: q } = g.attributes, t = o.tint ?? [1, 1, 1], put = (v) => Math.max(0, Math.min(255, Math.round(v * 255 / RANGE)));
     if (o.paint) for (let i = 0; i < n; i++) { const [r, s, u, dirt = 0] = o.paint(p.getX(i), p.getY(i), p.getZ(i), q.getX(i), q.getY(i), q.getZ(i)); c[i * 4] = put(mix[1][0] * t[0] * r); c[i * 4 + 1] = put(mix[1][1] * t[1] * s); c[i * 4 + 2] = put(mix[1][2] * t[2] * u); c[i * 4 + 3] = Math.max(0, Math.min(255, dirt * 255)); }
     else { const v = [put(mix[1][0] * t[0]), put(mix[1][1] * t[1]), put(mix[1][2] * t[2]), (t[3] ?? 0) * 255]; for (let i = 0; i < n; i++) c.set(v, i * 4); }
-    g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); return g;
+    g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); g.userData = {};
+    // A light twin without chamfers for the far view. Whole cells change between both versions (dress/seen.js), so twins only exist where they save a lot.
+    if (!mobile && !o.paint && o.uv === false && geo.userData.lo && !(o.matrix?.determinant() < 0)) { const f = geo.userData.lo(), k = f.attributes.position.count, e = new Uint8Array(k * 4); if (o.matrix) f.applyMatrix4(o.matrix); for (let i = 0; i < k; i++) e.set([c[0], c[1], c[2], c[3]], i * 4); f.setAttribute('color', new THREE.BufferAttribute(e, 4, true)); g.userData.far = f; }
+    return g;
   };
   if (mobile) b.box = (mat, x, y, z, w, h, d, o) => box.call(b, mat, x, y, z, w, h, d, { ...o, bevel: 0 });
   // Details go into cells of their own ("m<column>|m<row>"), which dress/seen.js hides where walls stand in front of them; walls, roofs and floors stay in four quarters.
-  b.result = (extra) => { const all = new Map(); for (const [key, list] of b.batches) { const [mat, x, z, cast] = key.split('|'), put = (k, g) => { if (!all.has(k)) all.set(k, []); all.get(k).push(...g); }; if (DETAIL.test(mat)) for (const g of list) put(`${mat}|${cellOf(g, mobile)}|1`, [g]); else put(`${mat}|${x < 0 ? -1 : 0}|${z < 0 ? -1 : 0}|${mobile ? 1 : cast}`, list); } b.batches = all; return result.call(b, extra); };
+  b.result = (extra) => { const all = new Map(); for (const [key, list] of b.batches) { const [mat, x, z, cast] = key.split('|'), put = (k, g) => { if (!all.has(k)) all.set(k, []); all.get(k).push(...g); }; if (DETAIL.test(mat)) for (const g of list) put(`${mat}|${cellOf(g, mobile)}|1`, [g]); else put(`${mat}|${x < 0 ? -1 : 0}|${z < 0 ? -1 : 0}|${mobile ? 1 : cast}`, list); } for (const [key, list] of [...all]) { if (mobile || key[0] !== '=' || !DETAIL.test(key.split('|')[0])) continue; const n = (l) => l.reduce((t, g) => t + g.attributes.position.count, 0), far = list.map((g) => g.userData.far ?? g), saved = n(list) - n(far); if (saved > 12000 && saved > n(list) * 0.35) { const mat = key.split('|')[0]; mats.set(`${mat}.far`, mats.get(mat), 'wood'); all.set(key.replace('|', '.far|'), far); } }
+    b.batches = all; return result.call(b, extra); };
   return b;
 };

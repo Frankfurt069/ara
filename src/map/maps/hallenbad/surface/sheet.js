@@ -24,8 +24,8 @@ export function cardboard(m) {
 varying vec3 vSP, vSN; float cc(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float cn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(cc(i), cc(i + vec3(1.,0.,0.)), f.x), mix(cc(i + vec3(0.,1.,0.)), cc(i + vec3(1.,1.,0.)), f.x), f.y), mix(mix(cc(i + vec3(0.,0.,1.)), cc(i + vec3(1.,0.,1.)), f.x), mix(cc(i + vec3(0.,1.,1.)), cc(i + vec3(1.,1.,1.)), f.x), f.y), f.z); }`)
       .replace('#include <map_fragment>', /* glsl */`{ vec3 q = vSP; float lum = dot(texture2D(map, vMapUv).rgb, vec3(.333)), top = step(.7, abs(vSN.y)), s = mix(q.x + q.z, q.x, top) / .0066, w = fwidth(s), rib = sin(s * 6.2831853) * (1. - smoothstep(.2, .6, w)), fibre = cn(vec3(q.x * 90., q.y * 700., q.z * 90.)), broad = cn(q * 2.6) * .6 + cn(q * 7.) * .4;
-float damp = smoothstep(.5, .72, broad), scuff = smoothstep(.68, .8, cn(q * vec3(16., 5., 16.)) * .6 + cn(q * 31.) * .4), lot = cn(floor(q * vec3(3.4, 5.6, 3.4)) + .5);
-diffuseColor.rgb *= vec3(.86, .82, .78) * (.8 + lum * .35) * (.92 + lot * .16) * (1. + rib * .035) * (.93 + fibre * .14); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.55, .5, .46), damp * .8); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.55, .43, .3), scuff * .3); }`)
+float damp = smoothstep(.46, .6, broad), scuff = smoothstep(.68, .8, cn(q * vec3(16., 5., 16.)) * .6 + cn(q * 31.) * .4), lot = cn(floor(q * vec3(3.4, 5.6, 3.4)) + .5);
+diffuseColor.rgb *= vec3(.86, .82, .78) * (.8 + lum * .35) * (.8 + lot * .4) * (1. + rib * .035) * (.93 + fibre * .14); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.52, .46, .41), damp * (.65 + .35 * smoothstep(.0, .06, abs(broad - .56)))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.55, .43, .3), scuff * .3); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = .86;');
   };
   m.customProgramCacheKey = () => 'hallenbad-cardboard'; return m;
@@ -59,4 +59,16 @@ export function water(m, { top, deep: [x, y], slope }) {
     .replace('#include <normal_fragment_maps>', 'normal += (viewMatrix * vec4(wn(vSP * 3.1) - .5, 0., wn(vSP * 3.1 + 19.) - .5, 0.)).xyz * .018; normal /= max(length(normal), 1e-6);')
     .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor = vec3(.12); material.specularColorBlended = vec3(.12);'); };
   m.customProgramCacheKey = () => 'hallenbad-water'; return m;
+}
+/** Painted sheet metal and laminate after years in chlorine air: runs of rust and dirt, scratches, chalky fading, spots down to the primer. rust: 0 laminate .. 1 steel */
+export function worn(m, rust = 1) {
+  m.onBeforeCompile = (s) => {
+    PLACE(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSP, vSN; ${NOISE('pn')}`)
+      .replace('#include <map_fragment>', /* glsl */`float pl = dot(texture2D(map, vMapUv).rgb, vec3(.333)), pa = pn(vSP * 1.9) * .6 + pn(vSP * 5.3) * .4, pb = pn(vSP * 13.) * .6 + pn(vSP * 47.) * .4, run = pn(vec3(vSP.x * 21., vSP.y * .8, vSP.z * 21.)) * .6 + pn(vec3(vSP.x * 63., vSP.y * 2.1, vSP.z * 63.)) * .4, up = smoothstep(.6, .9, abs(vSN.y));
+float chip = smoothstep(.70, .735, pa * .42 + pb * .58), halo = smoothstep(.60, .70, pa * .42 + pb * .58) * (1. - chip), dirt = clamp(smoothstep(.5, .85, run * .7 + pa * .3) * (1. - up) + up * smoothstep(.3, .7, pa * .5 + pb * .5) * .8, 0., 1.), scratch = smoothstep(.80, .86, pn(vec3(vSP.x * 9. + vSP.y * 60., vSP.y * 7. - vSP.x * 5., vSP.z * 9. + vSP.y * 47.))) * smoothstep(.45, .65, pa);
+diffuseColor.rgb *= (.78 + pl * .4) * mix(.82, 1.1, pa); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .5, .2))) * 1.25, .1 + .25 * smoothstep(.45, .75, pa)); diffuseColor.rgb *= mix(vec3(1.), vec3(.46, .39, .29), dirt * .7);
+diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.38, .36, .32), vec3(.16, .07, .032) * (.6 + pb), ${rust.toFixed(2)}), chip * .92); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.8, .5, .32), halo * ${(0.7 * rust).toFixed(2)}); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + .06, scratch * .45);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness * .8 + dirt * .3 + chip * .45 - scratch * .05, .08, 1.);');
+  };
+  m.customProgramCacheKey = () => `hallenbad-worn-${rust.toFixed(2)}`; return m;
 }

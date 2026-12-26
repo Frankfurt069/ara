@@ -15,7 +15,7 @@ export function build(ctx, L) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('seed', new THREE.Float32BufferAttribute(seed, 1));
   const time = { value: 0 }, m = new THREE.ShaderMaterial({
-    name: 'hallenbad sun beams', transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: time, uSun: { value: sun.clone() }, uGain: { value: low ? 0.085 : 0.044 } },
+    name: 'hallenbad sun beams', transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: time, uSun: { value: sun.clone() }, uGain: { value: low ? 0.075 : 0.037 } },
     vertexShader: 'attribute float seed; varying vec3 vP, vN; varying vec2 vU; varying float vS; void main(){ vP = (modelMatrix * vec4(position, 1.)).xyz; vN = normal; vU = uv; vS = seed; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }',
     fragmentShader: /* glsl */`uniform float uTime, uGain; uniform vec3 uSun; varying vec3 vP, vN; varying vec2 vU; varying float vS;
 float c3(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }

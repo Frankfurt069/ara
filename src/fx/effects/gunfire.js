@@ -13,8 +13,8 @@ const SHELL = { rifle: 'rifle', smg: 'pistol', pistol: 'pistol', shotgun: 'hull'
 
 export async function create(fx, ctx) {
   const hot = { sheet: 'muzzle', lit: 0, additive: 1, alpha: 1, tint: 0.12, drag: 1, wind: 0, fadeIn: 0.001, fadeOut: 0.7, grow: 1.5, count: 1, speed: 0.6, cone: 0.02, spin: 0 }, more = 1 / fx.engine.countScale;
-  const front = (layer) => fx.recipe({ ...hot, layer, still: [0, 8], color: [3.6, 3.0, 2.4], life: [0.036, 0.052], size0: [0.75, 1.0], size1: [0.95, 1.3] });
-  const flame = { view: front('view'), sharp: front('sharp') }, plume = fx.recipe({ ...hot, layer: 'sharp', still: [8, 8], turned: false, stretch: 1e-5, color: [3.6, 3.0, 2.4], life: [0.036, 0.052], size0: [1.3, 1.7], size1: [1.7, 2.2] });
+  const front = (layer) => fx.recipe({ ...hot, layer, still: [0, 8], color: [3.3, 3.7, 2.4], life: [0.036, 0.052], size0: [0.75, 1.0], size1: [0.95, 1.3] });
+  const flame = { view: front('view'), sharp: front('sharp') }, plume = fx.recipe({ ...hot, layer: 'sharp', still: [8, 8], turned: false, stretch: 1e-5, color: [3.3, 3.7, 2.4], life: [0.036, 0.052], size0: [1.3, 1.7], size1: [1.7, 2.2] });
   const smoke = (layer) => fx.recipe({ sheet: 'smoke', layer, color: [0.55, 0.55, 0.57], count: layer === 'view' ? [1, 2] : [2, 3], life: layer === 'view' ? [0.35, 0.8] : [0.6, 1.3], speed: [0.5, 2.2], cone: 0.3, along: [0.02, 0.12], size0: [0.04, 0.07], size1: layer === 'view' ? [0.16, 0.28] : [0.35, 0.6], alpha: layer === 'view' ? [0.035, 0.075] : [0.10, 0.18], drag: [3, 5], gravity: -0.35, turbulence: 0.04, fadeIn: 0.12, fadeOut: 0.85 });
   const wisp = { view: smoke('view'), soft: smoke('soft') };
   const powder = fx.recipe({ sheet: 'glow', layer: 'sharp', lit: 0, additive: 1, color: [14, 7, 2.2], tint: 0.3, alpha: 1, turned: false, wind: 0, fadeIn: 0.001, count: 1, life: [0.04, 0.13], speed: [9, 28], cone: 0.24, along: [0.05, 0.3], size0: [0.003, 0.006], size1: 0.002, drag: [4, 9], gravity: 5, stretch: 0.010 });
@@ -36,7 +36,7 @@ export async function create(fx, ctx) {
       const quiet = kind === 'suppressed', [size, puffs, sparks, candela] = KIND[FROM[kind] ?? kind] ?? KIND.rifle;
       if (opts?.view) { // own gun: pos is in viewmodel space, the barrel points away from the viewer
         const cam = ctx.weapons?.viewmodelCamera; if (cam) cam.getWorldDirection(D); else D.set(0, 0, -1); warmth = Math.min(1, warmth + 0.12); wisp.view.burst(pos, D, 1, (quiet ? 1.1 : 0.6 + warmth) * more);
-        if (quiet) return; const big = size * (rnd() < 0.3 ? 0.55 : 0.8 + rnd() * 0.35); V.copy(pos).addScaledVector(D, 0.03); flame.view.burst(V, D, big, more); fx.light(pos, 0xffb566, candela * 0.7, 0.06, 7, true); if (opts.world) powder.burst(opts.world, dir, 1, sparks * 0.7); return;
+        if (quiet) return; const big = size * (rnd() < 0.3 ? 0.55 : 0.8 + rnd() * 0.35); V.copy(pos).addScaledVector(D, 0.03); flame.view.burst(V, D, big, more); fx.light(pos, 0xffb566, candela * 0.4, 0.05, 6, true); if (opts.world) powder.burst(opts.world, dir, 1, sparks * 0.7); return;
       }
       SIDE.copy(ctx.camera.position).sub(pos); const away = SIDE.length(); if (away > 0.01) SIDE.divideScalar(away); const across = Math.sqrt(Math.max(0, 1 - SIDE.dot(dir) ** 2));
       if (!quiet) { const big = size * (0.8 + rnd() * 0.45) * (1 + Math.min(1, away / 60)); if (across > 0.4) { V.copy(pos).addScaledVector(dir, big * 0.62); plume.burst(V, dir, big * across, more); } flame.sharp.burst(V.copy(pos).addScaledVector(dir, 0.05), dir, big * (across > 0.4 ? 0.62 : 1.05), more); if (away < 30) powder.burst(pos, dir, 1, sparks); fx.light(pos, 0xffb566, candela, 0.06, 9); }

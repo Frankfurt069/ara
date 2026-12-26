@@ -16,3 +16,5 @@ Rebuild, in an empty work folder W (about 20 minutes on a free machine):
     $R ./blast puff1 puff 1 128 3 1.0 "0 1 2 3"; $R ./blast puff2 puff 2 128 3 1.0 "0 1 2 3"
     python -I src/fx/explosion/tools/pack.py W W; python -I src/fx/explosion/tools/bake_marks.py W
     node src/fx/explosion/tools/encode.mjs W
+
+blast.b and the normal and orm marks are kept in 2K only, WebP fallbacks in 1K (12 MB in all).
