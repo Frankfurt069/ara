@@ -30,9 +30,9 @@ void main(){
   float alpha = on * aCol.a * smoothstep(0., max(aFade.x, 1e-3), n) * (1. - smoothstep(1. - max(aFade.y, 1e-3), 1., n));
   vec4 mv = viewMatrix * vec4(p, 1.); vec3 upv = mat3(viewMatrix) * vec3(0., 1., 0.), toCam = normalize(-mv.xyz + vec3(0., 0., 1e-4));
   float r = aSize.z + aSize.w * s, c = cos(r), q = sin(r); vec3 X = vec3(c, q, 0.), Y = vec3(-q, c, 0.);
-  // standing pictures keep their foot on the ground and turn around the vertical axis; seen from above they lean back
+  // standing pictures keep their foot on the ground and turn around the vertical axis; seen from above they lean back and step towards the viewer, over the crater
   vec3 side = cross(upv, toCam); float sl = length(side); side = sl > .05 ? side / sl : vec3(1., 0., 0.); vec3 tall = cross(toCam, side); X = mix(X, side, up); Y = mix(Y, tall, up); X *= aAnim.w;
-  vec2 o = position.xy * size; o.y += up * size * (.5 - .035); vec3 at = mv.xyz + X * o.x + Y * o.y; float dist = -mv.z; vQuad = position.xy * 2.;
+  vec2 o = position.xy * size; o.y += up * size * (.5 - .035); vec3 fore = toCam - upv * dot(toCam, upv); mv.xyz += fore * (up * size * .26 * smoothstep(.15, .8, dot(toCam, upv))); vec3 at = mv.xyz + X * o.x + Y * o.y; float dist = -mv.z; vQuad = position.xy * 2.;
   alpha *= smoothstep(.15, .5 + size * .22, length(mv.xyz)); // not a wall in front of the eyes when standing inside
   gl_Position = alpha > 0. ? projectionMatrix * vec4(at, 1.) : vec4(2., 2., 2., 1.);
   vec3 iv = (vec4(X * o.x + Y * o.y, 0.) * viewMatrix).xyz; float sun = .5 * (sunAt(p + iv * .55) + sunAt(p + iv * .2 + vec3(0., size * .12, 0.)));
@@ -52,18 +52,18 @@ ${GLSL.noise}
 vec2 cell(float i, vec2 q){ i = floor(i + .5); return (vec2(mod(i, uGrid.x), floor(i / uGrid.x)) + clamp(q, .003, .997)) / uGrid; }
 float six(vec3 d, vec3 pos, vec3 neg){ vec3 w = d * d, s = step(0., d); return dot(w, mix(neg, pos, s)); }
 // Colour of glowing gas: h = how much of it is seen, k = how hot it still is. White-yellow only while it is new, then dull orange.
-vec3 glowing(float h, float k){ float b = h * k; return vec3(1., .16 + .52 * smoothstep(.1, .95, b), .02 + .42 * smoothstep(.45, 1.25, b)) * (h * k * (1.6 + 34. * b * b)); }
+vec3 glowing(float h, float k){ float b = h * k; return vec3(1., .15 + .50 * smoothstep(.15, 1., b), .015 + .42 * smoothstep(.55, 1.3, b)) * (h * k * (1.6 + 34. * b * b)); }
 void main(){
   vec2 q = vec2(vQuad.x * .5 + .5, .5 - vQuad.y * .5), ca = cell(vAnim.x, q), cb = cell(vAnim.y, q); float f = clamp(vAnim.z, 0., 1.), film = vInfo.y;
   vec4 C = texture2D(uMapC, ca); vec2 m = (C.rg - vec2(.50196)) * MOTION * film; ca = cell(vAnim.x, q - m * f); cb = cell(vAnim.y, q + m * (1. - f));
   vec4 A = mix(texture2D(uMapA, ca), texture2D(uMapA, cb), f), B = mix(texture2D(uMapB, ca), texture2D(uMapB, cb), f);
   float size = vUp.w, r2 = min(dot(vQuad, vQuad), 1.), fine = fxNoise(q * size * 9. + vFlashDir.w * 57.) * .6 + fxNoise(q * size * 21. + vFlashDir.w * 91.) * .4; // grain finer than the pictures
-  float a = clamp(A.a + (fine - .5) * .9 * A.a * (1. - A.a), 0., 1.), front = vInfo.x - size * .16 * (1. - r2) * A.a, cover = a * vColor.a * softFade(front, clamp(size * .16, .05, .7)), hot = B.a * film * (1. - smoothstep(.05, .30, vAnim.w)) * step(.5, film);
+  float a = clamp(A.a + (fine - .5) * .9 * A.a * (1. - A.a), 0., 1.), front = vInfo.x - size * .16 * (1. - r2) * A.a, cover = a * vColor.a * softFade(front, clamp(size * .16, .05, .7)), hot = B.a * film * (1. - smoothstep(.06, .32, vAnim.w)) * step(.5, film);
   hot *= softFade(vInfo.x - size * .1, .3) * step(1e-4, vColor.a); if (cover + hot < .002) discard;
   float soot = clamp(C.b * vInfo.z, 0., 1.), cool = exp(-vAnim.w * 7.5); vec3 base = mix(vColor.rgb, vec3(.050, .044, .040), soot) * (.9 + .2 * fine);
   float phase = .72 + .85 * pow(max(0., -vSun.z), 3.); vec3 sky = uSky * six(vUp.xyz, A.rgb, B.rgb) + uGround * six(-vUp.xyz, A.rgb, B.rgb) + (uSky + uGround) * .18 * dot(A.rgb + B.rgb, vec3(.16667));
   vec3 lit = uSunColor * vSun.w * six(vSun.xyz, A.rgb, B.rgb) * phase + vInfo.w * sky + vFlash * six(vFlashDir.xyz, A.rgb, B.rgb);
-  lit += vec3(1., .42, .12) * hot * cool * 5.; // the fire lights the dust around it
+  lit += vec3(1., .36, .08) * hot * cool * 1.8; // the fire lights the dust around it
   float fog = exp(-uFogDensity * uFogDensity * vInfo.x * vInfo.x); vec3 col = mix(uFogColor, base * lit, fog);
   gl_FragColor = vec4(col * cover + glowing(hot, cool) * fog, cover);
 }`;

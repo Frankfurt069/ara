@@ -28,14 +28,14 @@ def handguard(m):
     m.add('body', qd((-22.6, 282, 58.4), (-.925, 0, -.38), 6.8, 4.8, 7), 'steel_dark', wear=1.3, label='qd_front')
     m.mark(marks.text('FREISCHWINGEND', 2.2, .1), (-26.6, 499, B - 8), (-1, 0, 0), kind='print', color=(.33, .32, .27), on=h)
 def barrel(m):
-    m.node('std_barrel', (0, SEAT, B), 'body'); n = 120; a, b, F = 352, 762, 6; R = lambda y: 13.3 - 1.0 * (y - a) / (b - a)
+    m.node('std_barrel', (0, SEAT, B), 'body'); n = 96; a, b, F = 352, 762, 6; R = lambda y: 13.3 - 1.0 * (y - a) / (b - a)
     def flute(i, n, y):
         if not a < y < b: return 0
         e = min(y - a, b - y); f = math.sqrt(max(0, 1 - (1 - min(1, e / 15)) ** 2)); u = abs((F * i / n) % 1 - .5) / .33; return -2.9 * f * math.sqrt(max(0, 1 - (u / max(.05, f)) ** 2)) if u < f else 0
-    ys = [a + e for e in (0, .4, 1.2, 2.6, 4.6, 7, 10, 13, 15)] + [a + (b - a) * i / 8 for i in range(1, 8)] + [b - e for e in (15, 13, 10, 7, 4.6, 2.6, 1.2, .4, 0)]
+    ys = [a + e for e in (0, .4, 1.2, 2.6, 4.6, 7, 10, 13, 15)] + [(a + b) / 2] + [b - e for e in (15, 13, 10, 7, 4.6, 2.6, 1.2, .4, 0)]
     prof = [(SEAT - 6, 0), (SEAT - 6, 16.4), (300, 16.4)] + [(300 + 46 * i / 8, 13.3 + 3.1 * (.5 + .5 * math.cos(PI * i / 8))) for i in range(1, 9)] + [(y, R(y)) for y in ys] + [(774, 12.3), (775, 12.9), (SHOULDER - .7, 12.9), (SHOULDER, 12.2), (SHOULDER, 0)]
     m.add('std_barrel', lathe(prof, n, (0, 0, B), wob=flute), 'steel_dark', brush='ry', wear=1.0, dens=.95, smooth=42, label='barrel')
-    m.add('std_barrel', thread(SHOULDER - 1.5, SHOULDER + 15.5, 9.0, 1.5, at=(0, 0, B)), 'steel', dens=1.1, tp=False, label='muzzle_thread')
+    m.add('std_barrel', thread(SHOULDER - 1.5, SHOULDER + 15.5, 9.0, 1.5, n=40, at=(0, 0, B)), 'steel', dens=1.1, tp=False, label='muzzle_thread')
     m.add('std_barrel', lathe([(SHOULDER + 14, 0), (SHOULDER + 14, 7.9), (SHOULDER + 17, 7.9), (SHOULDER + 17.6, 6.2), (SHOULDER + 16.4, 4.75), (SHOULDER + 16, 4.32), (SHOULDER - 8, 4.32), (SHOULDER - 8, 0)], 56, (0, 0, B), r=[0, 0, .6, .3, .2, 0, 0, 0]), 'steel', brush='ry', tp=False, label='crown')
     m.mark(marks.text('8.6x70  1:10', 2.6, .11), (0, 324, B + 15.1), (0, .1, 1), (-1, 0, 0), wrap=15.1)
     m.add('std_barrel', gear((0, SEAT + 1, B), (0, 1, 0), 19.6, 8, 20, 1.6, .4), 'phosphate', brush='ry', tp=False, dens=.6, label='barrel_nut')

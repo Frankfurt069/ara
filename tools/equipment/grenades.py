@@ -127,7 +127,7 @@ def frag(m):
     import numpy as np; gz = [zat(g + d) for g in G for d in (-1.3, 1.3)]; pitch = 2 * PI * RB / N
     def near(U, Z):
         low = np.where((Z < zat(-2.6)) & (Z > gz[-1] - 1), 0, 9); v = np.abs(np.abs((U / pitch + .5) % 1 - .5) * pitch - 1.35); h = np.min([np.abs(Z - g) for g in gz], 0); return np.minimum(np.minimum(v, h) + low, np.minimum(np.abs(Z - zat(1.2)), np.abs(Z - zat(-1.2))))
-    worn(m, b, RB, -33, 33, near, 5, 20)
+    worn(m, b, RB, -33, 33, near, 5, 20, amount=2.1)
     levermarks(m, lv, z0, 'ARA\nSG-4', AMBER); m.sock('hand_l', (-rad(0), 0, 0), 'body', rot('Y', -90)); m.sock('hand_r', (rad(0), 0, 0), 'body', rot('Y', 90)); m.sock('fuse', (0, 0, z0 + 24), 'body')
 def levermarks(m, lv, z0, txt, col):
     m.mark(marks.text(txt, 2.6, .1), (0, 1.0, 25.3 + z0), (0, 0, 1), up=(0, 1, 0), kind='engrave', depth=.16, on=lv, reach=1.2)
@@ -152,7 +152,7 @@ def smoke(m):
     for d in (146, -30): wrap(marks.text('BRENNZEIT 18 S\nLOS 0226  SALZWERK\nNICHT IN RAEUMEN ZUENDEN', 2.3, .10), d, -17.5, WHITE); wrap(marks.symbol('warn', 7), d + 59, -17.5, AMBER)
     wrap(marks.crystal(17), 58, 8, WHITE); wrap(marks.code(8.5, seed=26), 72, -17.5, WHITE); wrap(marks.symbol('up', 7), 94, 33.6, WHITE)
     import numpy as np; E = (-ZC + 1.6, -ZC + 11, 25, ZC - 12.4, ZC - 4.0, ZC - 1.6)
-    worn(m, c, RC, -ZC + .3, ZC - .3, lambda U, Z: np.min([np.abs(Z - e) for e in E], 0), 11, 3.5, edge=.45, amount=1.25)
+    worn(m, c, RC, -ZC + .3, ZC - .3, lambda U, Z: np.min([np.abs(Z - e) for e in E], 0), 11, 3.5, edge=.45, amount=1.9)
     levermarks(m, lv, z0, 'ARA\nRG-2', None); m.sock('hand_l', (-RC, 0, 2), 'body', rot('Y', -90)); m.sock('hand_r', (RC, 0, 2), 'body', rot('Y', 90)); m.sock('vent', (0, 0, ZC + 1), 'body'); m.sock('vent_base', (0, 0, -ZC), 'body'); m.sock('fuse', (0, 0, z0 + 24), 'body')
 def build(m): m.file('frag'); frag(m); smoke(m)
 M = Model('frag', kind='attachment', set='main', size=4096, density=12, out=OUT, work='/tmp/claude-0/s/922367658858/scratchpad/work/arsenal/equipment/grenades')

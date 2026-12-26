@@ -9,4 +9,11 @@ def build(m):
     for n, at in dict(sock_optic=(0, slot(0), TOP), sock_rear=(0, slot(-7), TOP), sock_front=(0, slot(40), TOP), sock_canted=(0, slot(9), TOP), sock_muzzle=(0, SHOULDER, B), sock_barrel=(0, SEAT, B), sock_under=(0, 345, 60.4), sock_side=(22.6, 425, 85.5), sock_stock=(0, PLATE, B), sock_grip=(0, 0, 0),
                       muzzle=(0, MUZZLE, B), ejection=(20, 118, 88), hand_r=(0, 0, 0), hand_l=(0, 325, 58), aim=(0, -100, TOP + 38), butt=(0, BUTT, 50)).items(): m.sock(n, at, 'body')
 M = Model('falk7', density=7.0)
-if __name__ == '__main__': M.run(build)
+def light(write):
+    """Soldiers' file: barrel and stock join the body, three draws in all (body, magazine, muzzle)."""
+    def go(path, j, name, d, T, tp=False):
+        if tp: j = {**j, 'pieces': [{**p, 'node': 'body' if p['node'] in ('std_barrel', 'std_stock') else p['node']} for p in j['pieces']]}
+        return write(path, j, name, d, T, tp)
+    return go
+if __name__ == '__main__':
+    from kit import glb; glb.write = light(glb.write); M.run(build)

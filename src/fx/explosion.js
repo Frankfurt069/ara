@@ -60,19 +60,19 @@ export async function create(fx, ctx) {
     for (let i = 1; i < lay; i++) { const j = order[i], f = far[j]; let k = i - 1; while (k >= 0 && far[order[k]] > f) { order[k + 1] = order[k]; k--; } order[k + 1] = j; }
     const film = grounded ? ATLAS.ground : ATLAS.air; let shown = false;
     const main = () => {
-      shown = true; const size = film[5] * s * (grounded ? 1.08 : 0.95); Object.assign(P, REST); P.life = film[4]; P.size0 = P.size1 = size; P.alpha = 1; P.in = 0; P.out = 0.42; P.first = film[0]; P.film = film[1]; P.start = film[2]; P.speed = film[3]; P.soot = wet ? 0.15 : 0.8; P.upright = grounded ? 1 : 0; P.floor = grounded ? floor : -1e4; P.vy = 0; P.rise = 0.12;
+      shown = true; const size = film[5] * s * (grounded ? 1.08 : 0.95); Object.assign(P, REST); P.life = film[4]; P.size0 = P.size1 = size; P.alpha = 1; P.in = 0; P.out = 0.42; P.first = film[0]; P.film = film[1]; P.start = film[2]; P.speed = film[3]; P.soot = wet ? 0.15 : 0.95; P.upright = grounded ? 1 : 0; P.floor = grounded ? floor : -1e4; P.vy = 0; P.rise = 0.12;
       picture(O.x, O.y, O.z, dust, lit);
     };
     for (let q = 0; q < lay; q++) {
       const i = order[q]; if (!shown && far[i] > 0) main(); const a = angle[i], slow = i < heavy, x = Math.cos(a), z = Math.sin(a), room = Math.max(0.15, free[Math.min(RAYS - 1, (a / 6.2832 * RAYS + RAYS) % RAYS | 0)] - 0.45); Object.assign(P, REST);
       const drag = slow ? 3.4 : 5.5, way = Math.min(room, (slow ? 1.5 + rnd() * 1.1 : 3.2 + rnd() * 1.9) * s), r0 = Math.min(0.35, room * 0.5); P.life = slow ? 1.5 + rnd() * 1.1 : 0.55 + rnd() * 0.45; P.drag = drag; P.vx = x * way * drag; P.vz = z * way * drag; P.vy = slow ? 0.5 + rnd() * 0.9 : 0.15;
-      P.size0 = (slow ? 0.45 : 0.3) * s; P.size1 = (slow ? 1.7 + rnd() * 0.9 : 1.2 + rnd() * 0.7) * s; P.alpha = (slow ? 0.55 : 0.32) * (0.75 + rnd() * 0.5); P.floor = floor; P.first = puff(); P.in = 0.04; P.out = slow ? 0.8 : 0.85; P.grow = slow ? 3.2 : 2.6; P.spin = 0.5; P.swirl = 0.12; P.rise = 0.05;
+      P.size0 = (slow ? 0.45 : 0.3) * s; P.size1 = (slow ? 1.7 + rnd() * 0.9 : 1.2 + rnd() * 0.7) * s; P.alpha = (slow ? 0.74 : 0.36) * (0.75 + rnd() * 0.5); P.floor = floor; P.first = puff(); P.in = 0.04; P.out = slow ? 0.8 : 0.85; P.grow = slow ? 3.2 : 2.6; P.spin = 0.5; P.swirl = 0.12; P.rise = 0.05;
       picture(O.x + x * r0, O.y + 0.12, O.z + z * r0, dust, lit);
     }
     if (!shown) main();
     // thin smoke that is left and drifts off
     for (let i = 0; i < 3; i++) mixed[i] = wet ? dust[i] : dark[i] + (dust[i] - dark[i]) * 0.42;
-    for (n = count(8); n > 0; n--) { Object.assign(P, REST); const a = rnd() * 6.2832, r = Math.sqrt(rnd()) * 0.55 * s; P.delay = 0.12 + rnd() * 0.5; P.life = 1.7 + rnd() * 1.5; P.vx = Math.cos(a) * 0.9; P.vz = Math.sin(a) * 0.9; P.vy = 0.9 + rnd() * 1.6; P.drag = 1.7; P.rise = 0.35; P.size0 = 0.9 * s; P.size1 = (2.3 + rnd() * 1.4) * s; P.alpha = 0.16 + rnd() * 0.16; P.in = 0.16; P.out = 0.8; P.first = puff(); P.floor = floor; P.spin = 0.25; P.swirl = 0.3; picture(HOT.x + Math.cos(a) * r, HOT.y + rnd() * 0.9 * s, HOT.z + Math.sin(a) * r, mixed, lit); }
+    for (n = count(8); n > 0; n--) { Object.assign(P, REST); const a = rnd() * 6.2832, r = Math.sqrt(rnd()) * 0.55 * s; P.delay = 0.12 + rnd() * 0.5; P.life = 1.7 + rnd() * 1.5; P.vx = Math.cos(a) * 0.9; P.vz = Math.sin(a) * 0.9; P.vy = 0.9 + rnd() * 1.6; P.drag = 1.7; P.rise = 0.35; P.size0 = 0.9 * s; P.size1 = (2.3 + rnd() * 1.4) * s; P.alpha = 0.24 + rnd() * 0.2; P.in = 0.16; P.out = 0.8; P.first = puff(); P.floor = floor; P.spin = 0.25; P.swirl = 0.3; picture(HOT.x + Math.cos(a) * r, HOT.y + rnd() * 0.9 * s, HOT.z + Math.sin(a) * r, mixed, lit); }
 
     splinters.burst(HOT, UP, s); embers.burst(HOT, UP, s); if (grounded) (grit[surface] ?? grit.concrete).burst(V.copy(O).setY(O.y + 0.1), UP, s); haze?.burst(HOT, UP, s); shock?.start(HOT, engine.time, 8 * s, 0.17, 0.024);
     if (near < 45) debris.throwPieces(V.copy(O).setY(O.y + 0.06), surface, grounded);

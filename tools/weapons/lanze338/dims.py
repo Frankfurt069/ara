@@ -20,13 +20,32 @@ STROKE = 118.0              # travel of the bolt; it turns 60 degrees (node `cha
 OLIVE = (.105, .100, .062)  # coat of chassis and handguard, linear
 BLK = (.022, .0225, .024)   # polymer and rubber
 GREY = (.040, .041, .042)
-def bevel(o, *a, **k):
-    """The kit's bevel; a warning names the line that asked for it."""
+def bevel(o, w=.6, seg=2, ang=35, only=None):
+    """The kit's bevel. One very short edge holds back the width of all others, so on a warning short edges are pulled together and it is tried again.
+    A warning that remains names the line that asked for it."""
     import io, sys, contextlib; from kit import geo
-    s = io.StringIO()
-    with contextlib.redirect_stdout(s): o = geo.bevel(o, *a, **k)
-    if s.getvalue(): f = sys._getframe(1); print(f'{f.f_code.co_filename.split("/")[-1]}:{f.f_lineno} {s.getvalue().strip()[:80]}', flush=True)
+    keep = o.data.copy(); f = sys._getframe(1); f = f.f_back if f.f_code.co_name == 'bevel_at' else f; last = ''
+    for short in (0, .35, .7, 1.1):
+        if short: old = o.data; o.data = keep.copy(); geo.bpy.data.meshes.remove(old); merge_short(o, w * short, ang, only)
+        s = io.StringIO()
+        with contextlib.redirect_stdout(s): geo.bevel(o, w, seg, ang, only=only)
+        last = s.getvalue()
+        if not last: break
+    geo.bpy.data.meshes.remove(keep)
+    if last: print(f'{f.f_code.co_filename.split("/")[-1]}:{f.f_lineno} {last.strip()[:80]}', flush=True)
     return o
+def merge_short(o, length, ang=35, only=None):
+    import bmesh
+    for _ in range(5):
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); lim = math.radians(ang)
+        E = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_length() < length and any(q.calc_face_angle(0) > lim for v in e.verts for q in v.link_edges if len(q.link_faces) == 2) and (only is None or only(e))]
+        if not E: bm.free(); return
+        used = set()
+        for e in sorted(E, key=lambda e: e.calc_length()):
+            if any(v in used for v in e.verts): continue
+            used |= set(e.verts); q = max(e.verts, key=lambda v: sum(x.calc_face_angle(0) > lim for x in v.link_edges if len(x.link_faces) == 2)).co.copy()
+            for v in e.verts: v.co = q
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-4); bm.to_mesh(o.data); bm.free()
 def bevel_at(o, w, region, seg=2, ang=35):
     """Bevel only the edges whose middle lies in region(x, y, z): for openings cut after the outside is finished."""
     return bevel(o, w, seg, ang, only=lambda e: region(*((e.verts[0].co + e.verts[1].co) / 2)))

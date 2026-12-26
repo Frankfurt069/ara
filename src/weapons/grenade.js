@@ -21,14 +21,15 @@ export async function create(w, ctx) {
     // Pin and lever once more, for the moment they fly on their own.
     for (const n of ['pin', 'lever']) { const c = g.parts[n].clone(true); c.position.set(0, 0, 0); c.quaternion.identity(); loose[n].add(c); g[n + 'Loose'] = c; g[n + 'Home'] = g.parts[n].position.clone(); }
   }
+  let warm = false; hold.traverse((o) => { if (o.isMesh) o.onAfterRender = () => { warm = true; }; });
   const pool = Array.from({ length: POOL }, (_, i) => ({ ...body(), kind: i < 4 ? 'frag' : 'smoke', model: null, root: new THREE.Group(), fuse: 0, age: 0, total: 1, shift: V(), popped: false, warned: false, since: 0, inHand: false })), scraps = Array.from({ length: 4 }, (_, i) => ({ ...body(), r: 0.007, kind: i < 2 ? 'frag' : 'smoke', root: null, age: 0 }));
   /** The first picture draws everything once, out of sight, so that nothing is compiled in the middle of a fight. */
-  function prepare(root) { root.visible = true; root.position.set(0, -60, 0); let left = 0; root.traverse((o) => { if (!o.isMesh) return; left++; o.frustumCulled = false; o.onAfterRender = () => { o.onAfterRender = () => {}; o.frustumCulled = true; if (!--left && !root.userData.busy) root.visible = false; }; }); }
+  function prepare(root) { root.userData.fresh = true; root.visible = true; root.position.set(0, -60, 0); root.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.onAfterRender = () => { o.onAfterRender = () => {}; o.frustumCulled = true; root.userData.fresh = false; }; } }); }
   for (const g of pool) { g.model = {}; for (const k of KINDS) { const o = createGrenade(ctx, k, { view: 'world' }); g.model[k] = o.root; g.root.add(o.root); } g.root.name = 'thrown grenade'; ctx.scene.add(g.root); prepare(g.root); }
   for (const s of scraps) { s.root = new THREE.Group(); s.root.add(createLever(ctx, s.kind)); ctx.scene.add(s.root); prepare(s.root); }
 
   // ---------------- blast and smoke
-  const plume = ctx.fx && !ctx.fx.smoke && ctx.fx.recipe ? ctx.fx.recipe({ sheet: 'smoke', color: [0.62, 0.64, 0.65], count: 1, life: [6, 9], speed: [1.6, 3.4], cone: 1.5, radius: 0.25, size0: [0.5, 0.8], size1: [4.4, 6], grow: 2.6, alpha: [0.75, 0.95], drag: [0.9, 1.3], gravity: -0.12, turbulence: 0.35, wind: 0.12, fadeIn: 0.05, fadeOut: 0.55 }) : null;
+  const plume = ctx.fx && !ctx.fx.smoke && ctx.fx.recipe ? ctx.fx.recipe({ sheet: 'smoke', color: [0.62, 0.64, 0.65], count: 1, life: [6, 9], speed: [2.4, 5.2], cone: 1.5, radius: 0.25, size0: [0.5, 0.8], size1: [4.4, 6], grow: 2.6, alpha: [0.75, 0.95], drag: [0.9, 1.3], gravity: -0.12, turbulence: 0.35, wind: 0.12, fadeIn: 0.05, fadeOut: 0.55 }) : null;
   const at = V(), to = V(), push = V(), chest = V(), UP = new THREE.Vector3(0, 1, 0), SMOKE_TIME = 14;
   function smoke(g) {
     const d = GRENADES.smoke, pos = g.pos.clone(); g.popped = true; g.since = 0; let seconds = SMOKE_TIME;
@@ -50,7 +51,7 @@ export async function create(w, ctx) {
   ctx.events.on('explosion', (e) => { if (!e?.pos) return; for (const g of pool) { if (!g.live || g.pos.distanceToSquared(e.pos) > 25) continue; push.subVectors(g.pos, e.pos); const r = push.length(); if (r < 0.01) continue; g.vel.addScaledVector(push.divideScalar(r), 9 * (1 - r / 5)); g.vel.y += 3 * (1 - r / 5); g.spin.set(9, 4, 12); g.ground = g.rest = false; } });
 
   // ---------------- the throw
-  const eye = { pos: V(), quat: new THREE.Quaternion() }, start = V(), hide = (g) => { g.live = false; g.root.userData.busy = false; g.root.visible = false; };
+  const eye = { pos: V(), quat: new THREE.Quaternion() }, start = V(), hide = (g) => { g.live = false; if (g.root.userData.fresh) g.root.position.set(0, -60, 0); else g.root.visible = false; };
   const look = () => { const c = ctx.camera; c.getWorldPosition(eye.pos); c.getWorldQuaternion(eye.quat); return eye; }, force = (kind) => GRENADES[kind].speed;
   function free(kind) { let g = pool.find((x) => !x.live && x.kind === kind) ?? pool.find((x) => !x.live); if (!g) { g = pool[0]; for (const x of pool) if (x.age > g.age) g = x; } g.kind = kind; for (const k of KINDS) g.model[k].visible = k === kind; return g; }
   /** cooked: seconds the fuse has burnt. drop: it only falls out of the hand. */
@@ -59,11 +60,11 @@ export async function create(w, ctx) {
     g.age = g.since = 0; g.popped = g.warned = false; g.total = d.fuse; g.fuse = kind === 'smoke' ? d.fuse : Math.max(0, d.fuse - cooked); g.inHand = kind === 'frag' && g.fuse <= 0; g.lob = lob; if (g.inHand) g.pos.copy(eye.pos).addScaledVector(UP, -0.2);
     // It leaves the hand where the hand is seen, and slides onto its real path within a moment.
     g.shift.set(0, 0, 0); if (!drop && hold.visible) { rig.toWorld(hold, start); g.shift.subVectors(start, g.pos); if (g.shift.length() > 0.7) g.shift.set(0, 0, 0); g.rot.copy(rig.view.quaternion).multiply(hold.quaternion); }
-    g.root.position.copy(g.pos); g.root.userData.busy = true; g.root.visible = true; if (kind === 'smoke') fling('smoke', g.pos, g.vel); sound('weapon.throw_cloth'); emit('grenade:throw', { kind, pos: g.pos, fuse: g.fuse, lob }); return g;
+    g.root.position.copy(g.pos); g.root.visible = true; if (kind === 'smoke') fling('smoke', g.pos, g.vel); sound('weapon.throw_cloth'); emit('grenade:throw', { kind, pos: g.pos, fuse: g.fuse, lob }); return g;
   }
   /** The lever springs off and lands somewhere. */
   function fling(kind, pos, vel, lift = 1) {
-    let s = null; for (const x of scraps) if (x.kind === kind && (!s || !x.live || x.age > s.age)) s = x; const q = look().quat; s.pos.copy(pos); s.vel.set(-0.8 - Math.random(), (1.9 + Math.random() * 0.8) * lift, -0.5).applyQuaternion(q); if (vel) s.vel.addScaledVector(vel, 0.35); s.spin.set(14, 9 * (Math.random() - 0.5), 20); s.rot.copy(q); s.live = true; s.ground = s.rest = false; s.hits = 0; s.age = 0; s.rnd = Math.random; s.root.userData.busy = true; s.root.visible = true;
+    let s = null; for (const x of scraps) if (x.kind === kind && (!s || !x.live || x.age > s.age)) s = x; const q = look().quat; s.pos.copy(pos); s.vel.set(-0.8 - Math.random(), (1.9 + Math.random() * 0.8) * lift, -0.5).applyQuaternion(q); if (vel) s.vel.addScaledVector(vel, 0.35); s.spin.set(14, 9 * (Math.random() - 0.5), 20); s.rot.copy(q); s.live = true; s.ground = s.rest = false; s.hits = 0; s.age = 0; s.rnd = Math.random; s.root.visible = true;
   }
   const heard = (b, speed, surface, roll = false) => { if (b.pos.distanceToSquared(ctx.camera.position) < 2500) emit('grenade:bounce', { pos: b.pos.clone(), speed, surface, roll }); }, tinkle = (b, speed, surface) => { if (speed > 0.8) sound(surface === 'dirt' || surface === 'salt' ? 'casing.dirt' : 'casing.metal', { pos: b.pos.clone(), volume: Math.min(0.7, speed / 5), rate: 0.8 }); };
   // Grenades bounce off soldiers too.
@@ -143,7 +144,7 @@ void main(){
     else { o.position.x -= 0.55 * s; o.position.y += 1.25 * s - 0.5 * G * s * s; o.position.z -= 0.35 * s; o.rotateX(-19 * s); o.rotateZ(6 * s); }
   }
   function pose(dt) {
-    const act = m.action, cook = act === 'cook', busy = (cook || act === 'throw') && view[m.kind]; clock += dt; hold.visible = false; loose.pin.visible = loose.lever.visible = false; w.grenadeRing = 0; drawArc(cook && m.t > 0.4 && ctx.state === 'playing', m.t, dt); if (!busy) { lob = 0; pinned = popped = false; return; }
+    const act = m.action, cook = act === 'cook', busy = (cook || act === 'throw') && view[m.kind]; clock += dt; hold.visible = false; loose.pin.visible = loose.lever.visible = false; w.grenadeRing = 0; drawArc(cook && m.t > 0.4 && ctx.state === 'playing', m.t, dt); if (!busy) { lob = 0; pinned = popped = false; if (!warm) { hold.visible = true; hold.position.set(0, 0, 3); } return; }
     const kind = m.kind, s = cook ? m.t : m.progress * THROW, whole = cook ? s : (m.cooked ?? 9) + s, a = view[kind], l = rig.layers.action; lob += ((steer.lob ? 1 : 0) - lob) * (1 - Math.exp(-13 * dt));
     weaponAt(act, s, offset, rot); l.position.add(offset); l.rotation.x += rot.x; l.rotation.y += rot.y; l.rotation.z += rot.z;
     handAt(act, s, lob, clock, pos, quat); if (cook && kind === 'frag') { const late = clamp((s - 2) / 1.6, 0, 1); pos.x += Math.sin(clock * 41) * 0.0011 * late; pos.y += Math.sin(clock * 53) * 0.0011 * late; } // the last second shows in the hand
@@ -160,14 +161,14 @@ void main(){
   // ---------------- flight
   function fly(dt) {
     for (const g of pool) {
-      if (!g.live) continue; g.age += dt; g.fuse -= dt;
+      if (!g.live) { if (g.root.visible && !g.root.userData.fresh) g.root.visible = false; continue; } g.age += dt; g.fuse -= dt;
       if (g.kind === 'frag') {
         if (g.fuse <= 0) { const rest = g.fuse + dt; if (rest > 0) step(g, rest, castAll, heard); blast(g); continue; }
         if (!g.warned && g.fuse < 1.7 && g.hits > 0) { g.warned = true; ctx.ai?.warnDanger?.(g.pos.clone(), GRENADES.frag.radius); }
       } else if (!g.popped) { if (g.fuse <= 0 && (g.ground || g.rest || g.fuse < -0.9)) smoke(g); } else if ((g.since += dt) > g.total + 8) { hide(g); continue; }
       if (!g.rest) { step(g, dt, castAll, heard); if (!g.live) { hide(g); continue; } } g.root.position.copy(g.pos); if (g.age < 0.2) g.root.position.addScaledVector(g.shift, (1 - g.age / 0.2) ** 2); g.root.quaternion.copy(g.rot);
     }
-    for (const s of scraps) { if (!s.live) continue; if ((s.age += dt) > 25) { hide(s); continue; } if (!s.rest) step(s, dt, cast, tinkle, 60); if (!s.live) { hide(s); continue; } s.root.position.copy(s.pos); s.root.quaternion.copy(s.rot); }
+    for (const s of scraps) { if (!s.live) { if (s.root.visible && !s.root.userData.fresh) s.root.visible = false; continue; } if ((s.age += dt) > 25) { hide(s); continue; } if (!s.rest) step(s, dt, cast, tinkle, 60); if (!s.live) { hide(s); continue; } s.root.position.copy(s.pos); s.root.quaternion.copy(s.rot); }
     for (const f of foes) if (f.fuse > 0) f.fuse -= dt;
   }
   const clear = () => { for (const g of pool) hide(g); for (const s of scraps) hide(s); for (const f of foes) f.fuse = 0; steer.clear(); popped = pinned = false; if (arc) arc.visible = false; shown = 0; };

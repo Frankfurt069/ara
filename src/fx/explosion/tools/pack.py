@@ -4,8 +4,8 @@ import sys, glob
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-W, OUT = sys.argv[1:3]; C, S, MOTION = 512, 128, .25; COLS, ROWS = 8, 6
-cells = [('ground1', i, 0) for i in range(2, 28)] + [('air1', i, 0) for i in range(2, 14)] + [(p, 2, t) for p in ('puff1', 'puff2') for t in range(4)] + [('puff1', 1, 1), ('puff2', 1, 2)]
+W, OUT = sys.argv[1:3]; C, S, MOTION = 512, 128, .64; COLS, ROWS = 8, 6
+cells = [('ground1', i, 0) for i in range(2, 28)] + [('air1', i, 0) for i in range(2, 14)] + [(p, 1, t) for p in ('puff1', 'puff2') for t in range(4)] + [('puff1', 2, 1), ('puff2', 2, 2)]
 A, B, M = np.zeros((ROWS * C, COLS * C, 4), np.float32), np.zeros((ROWS * C, COLS * C, 4), np.float32), np.zeros((ROWS * S, COLS * S, 3), np.float32)
 def size(a, n): # premultiplied planes, cubic up, area down
     m = a.shape[0]; k = n / m

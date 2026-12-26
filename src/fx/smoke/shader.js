@@ -20,7 +20,10 @@ const FINISH = /* glsl */ `
   gl_FragColor = vec4(light / max(shown, 1e-4), shown);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
-  gl_FragColor = vec4(gl_FragColor.rgb * shown, 1. - through * (1. - shade));`;
+  gl_FragColor = vec4(gl_FragColor.rgb * shown, 1. - through * (1. - shade));
+  #ifdef IN_SCENE
+    vec4 clip = uProj * viewMatrix * vec4(ro + rd * depth, 1.); float z = clip.z / clip.w; gl_FragDepth = clamp(uReversed > .5 ? z : z * .5 + .5, 0., 1.);
+  #endif`;
 
 export const fragmentShader = /* glsl */ `
 ${COMMON}
@@ -32,38 +35,38 @@ uniform highp sampler2DShadow uShadowMap; uniform mat4 uShadowMatrix; uniform fl
 float body(vec3 q, float d, float lod, out float big, out float small){
   vec4 n = textureLod(uNoise, q * .205 + uFlow, max(lod, 0.));
   small = textureLod(uNoise, q * .63 + uFlow2 + (n.gba - .5) * .2, max(lod + 1.6, 0.)).g; big = n.r;
-  return d * 1.55 - (1. - big) * .78 - (1. - small) * .34 - uThin * (.5 + 1.1 * (1. - big) + .5 * (1. - small));
+  return d * 1.55 - (1. - big) * .78 - (1. - small) * .34 - uThin * (.75 + .9 * (1. - big) + .25 * (1. - small));
 }
 void main(){
   vec3 ro = cameraPosition, rd = normalize(vWorld - ro), inv = safeInverse(rd), fwd = -vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z);
   float along = max(dot(rd, fwd), .05), scene = uHasDepth > .5 ? sceneViewZ(gl_FragCoord.xy / uRes) / along : 1e4;
   vec2 hit = span(ro, inv, uLo, uHi); float end = min(hit.y, scene), start = max(hit.x, .04);
-  float pixel = 2. / (uProj[1][1] * uRes.y);
-  float t = start, last = 0., inside = 0., empty = 0., through = 1., depth = 0., weight = 0.; vec3 light = vec3(0.), sunward = uSun * .3;
+  float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), pixel = 2. / (uProj[1][1] * uRes.y);
+  float t = start, last = 0., before = 0., gone = 0., inside = 0., empty = 0., through = 1., depth = 0., weight = 0.; vec3 light = vec3(0.), sunward = uSun * .3;
   float c = dot(rd, uSun), phase = .84 + .5 * pow(max(c, 0.), 4.) + .16 * max(-c, 0.); // brighter around the sun
   // With the camera in the smoke: a little clearer right in front of the eye and more contrast, so that the billows stay visible.
   vec3 eye = (ro - uGridLo) / uGridSize, in0 = step(vec3(0.), eye) * step(eye, vec3(1.)); float deep = smoothstep(.2, .7, textureLod(uGrid, eye, 0.).r) * in0.x * in0.y * in0.z;
   for (int i = 0; i < STEPS; i++) {
-    if (t < end && through > .008) {
+    if (t <= end && through > .008) {
       vec3 p = ro + rd * t; vec4 g = textureLod(uGrid, (p - uGridLo) / uGridSize, 0.);
-      if (inside < .5) { // empty air: long steps; on contact back to where the smoke begins, then short ones. No noise, so no grain and no bands
-        if (g.r > .1) { inside = 1.; empty = 0.; t = max(start, t - uCell * .9 * (g.r - .1) / max(g.r - last, .001)); } else { last = g.r; t += uCell * .9; }
+      if (inside < .5) { // empty air: long steps; on contact back to where the smoke begins, then short ones. The edge is found exactly and a small shift per pixel breaks up what is left of the bands
+        if (g.r > .1) { inside = 1.; empty = 0.; t = max(start, t - uCell * .9 * (g.r - .1) / max(g.r - last, .001)) + grain * FINE * .2; before = 0.; gone = grain * FINE * .2; } else { last = g.r; t += uCell * .9; }
       } else {
-        float near = FINE * (1. + t * .045 + 1.6 * (1. - through)), ds = min(near, end - t), big, small, lod = min(log2(max(t * pixel, ds * .1) * 13. + 1e-3), 4.);
-        vec3 q = (p - uCenter) * uPuff; float b = body(q, g.r, lod, big, small), thick = smoothstep(0., .42, b);
-        if (thick > .001) {
+        float near = FINE * (1. + t * .045 + 1.6 * (1. - through)), next = t > end - .001 ? end + 1. : min(t + near, end), big, small, lod = min(log2(max(t * pixel, near * .1) * 13. + 1e-3), 4.);
+        vec3 q = (p - uCenter) * uPuff; float b = body(q, g.r, lod, big, small), thick = smoothstep(0., .42 + .4 * uThin, b), now = thick * (.42 + 1.45 * smoothstep(.22, .85, small * .5 + big * .5)) * uDense * mix(1., .1 + .9 * smoothstep(.3, 2., t), deep);
+        if (now + before > .003) {
           #ifdef DETAIL
             float b2, s2, ahead = smoothstep(-.05, 1.25, body(q + sunward * uPuff, g.r, lod + .5, b2, s2));
           #else
             float ahead = smoothstep(0., 1.25, b);
           #endif
           float crease = (.5 + .5 * smoothstep(.05, .9, small)) * (.62 + .38 * smoothstep(.1, .8, big)), low = smoothstep(-.4, 2.8, p.y - uPot.y), sun = g.g * g.a * mix(1.12, .06, ahead) * (.7 + .3 * crease);
-          vec3 lit = uSunColor * sun * phase + (uSky * (.08 + .92 * g.b) * (.45 + .55 * low) + uGround * (.1 + .4 * g.a * g.g)) * crease * mix(1.08, .5, ahead);
-          float a = 1. - exp(-thick * (.42 + 1.45 * smoothstep(.22, .85, small * .5 + big * .5)) * uDense * mix(1., .1 + .9 * smoothstep(.3, 2., t), deep) * ds);
+          vec3 lit = uSunColor * sun * phase + (uSky * (.15 + .85 * g.b) * (.5 + .5 * low) + uGround * (.17 + .36 * g.a * g.g)) * crease * mix(1.08, .5, ahead);
+          float a = 1. - exp(-(now + before) * .5 * gone); // mean of both ends of the last step
           lit *= mix(1., .25 + 1.35 * smoothstep(.2, .85, small * .55 + big * .45), deep);
           light += lit * (through * a); depth += t * through * a; weight += through * a; through *= 1. - a;
         }
-        empty = g.r > .1 ? 0. : empty + 1.; if (empty > 3.) { inside = 0.; last = g.r; } t += near;
+        before = now; gone = next - t; empty = g.r > .1 ? 0. : empty + 1.; if (empty > 3.) { inside = 0.; last = g.r; } t = next;
       }
     }
   }
@@ -87,9 +90,9 @@ void main(){
     if (h.y > max(h.x, 0.)) {
       vec4 g = textureLod(uGrid, (p + uSun * max(h.x, 0.) - uGridLo) / uGridSize, 0.); float lit = g.a;
       #ifdef SHADOWS
-        if (uHasShadow > .5) { vec4 m = uShadowMatrix * vec4(p, 1.); m.xyz /= m.w; lit = m.x > 0. && m.x < 1. && m.y > 0. && m.y < 1. && m.z < 1. ? texture(uShadowMap, vec3(m.xy, m.z + uShadowBias)) : 1.; }
+        if (uHasShadow > .5) { vec4 m = uShadowMatrix * vec4(p + uSun * .07, 1.); m.xyz /= m.w; lit = m.x > 0. && m.x < 1. && m.y > 0. && m.y < 1. && m.z < 1. ? texture(uShadowMap, vec3(m.xy, m.z + uShadowBias)) : 1.; }
       #endif
-      shade = (1. - g.g * g.g * sqrt(g.g)) * .74 * lit;
+      shade = (1. - g.g * g.g * sqrt(g.g)) * .74 * lit / (.26 + .74 * lit); // the sun's part of the light at this point
     }
   }
   float shown = 1. - through, haze = exp(-uFogDensity * uFogDensity * depth * depth); light = mix(uFogColor * shown, light, haze);
@@ -101,7 +104,7 @@ export const plainShader = /* glsl */ `
 ${COMMON}
 void main(){
   vec3 ro = cameraPosition, rd = normalize(vWorld - ro), size = max((uHi - uLo) * .5, vec3(.05)), mid = (uLo + uHi) * .5, o = (ro - mid) / size, d = rd / size, fwd = -vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z);
-  float along = max(dot(rd, fwd), .05), scene = uHasDepth > .5 ? sceneViewZ(gl_FragCoord.xy / uRes) / along : 1e4, a = dot(d, d), b = dot(o, d), k = b * b - a * (dot(o, o) - .8), r = sqrt(max(k, 0.)), from = max(0., (-b - r) / a), to = min(scene, (-b + r) / a), l = max(0., to - from) * step(0., k);
+  float along = max(dot(rd, fwd), .05), scene = uHasDepth > .5 ? sceneViewZ(gl_FragCoord.xy / uRes) / along : 1e4, a = dot(d, d), b = dot(o, d), k = b * b - a * (dot(o, o) - .8), r = sqrt(max(k, 0.)), from = max(.05, (-b - r) / a), depth = from, to = min(scene, (-b + r) / a), l = max(0., to - from) * step(0., k);
   float through = exp(-l * l * uDense * .5 * (1. - uThin)), shown = 1. - through, shade = 0.; vec3 n = o + d * from; float up = clamp(n.y * .5 + .5, 0., 1.), sun = clamp(dot(normalize(n + vec3(1e-4)), uSun) * .5 + .5, 0., 1.);
   vec3 light = .85 * (uSunColor * sun * .8 + mix(uGround, uSky, up) + flashes(ro + rd * from) * .3) * shown; float haze = exp(-uFogDensity * uFogDensity * from * from); light = mix(uFogColor * shown, light, haze);
   ${FINISH}

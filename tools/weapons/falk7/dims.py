@@ -14,8 +14,8 @@ MUZZLE = 600.0              # front of the standard flash hider
 BUTT = -286.0
 MAG = (0, 122.5, 40)        # pivot of the magazine: middle of the well
 TUBE_R = 14.8               # buffer tube
-TAN = (.150, .108, .066)    # coat of the handguard, linear
-TANP = (.128, .094, .060)   # matching polymer
+TAN = (.150, .111, .063)    # coat of the handguard, linear
+TANP = (.118, .089, .054)   # matching polymer
 BLK = (.022, .0225, .024)
 def bevel(o, *a, **k):
     """The kit's bevel; a warning names the line that asked for it."""
@@ -27,3 +27,11 @@ def bevel(o, *a, **k):
 def bevel_at(o, w, region, seg=2, ang=35):
     """Bevel only the edges whose middle lies in region(x, y, z): for openings cut after the outside is finished."""
     return bevel(o, w, seg, ang, only=lambda e: region(*((e.verts[0].co + e.verts[1].co) / 2)))
+def split(o, *preds):
+    """Take faces out of an object, one new object per pred(centre, normal): inside walls and hidden sides get their own, lower texel density. Returns [rest, first, second ...]."""
+    import bmesh; from kit import geo; out = []
+    for p in preds:
+        bm = bmesh.new(); bm.from_mesh(o.data); b2 = bm.copy(); bm.normal_update(); b2.normal_update()
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if p(f.calc_center_median(), f.normal)], context='FACES'); bmesh.ops.delete(b2, geom=[f for f in b2.faces if not p(f.calc_center_median(), f.normal)], context='FACES')
+        bm.to_mesh(o.data); bm.free(); out.append(geo.obj(b2, fix=False))
+    return [o] + out

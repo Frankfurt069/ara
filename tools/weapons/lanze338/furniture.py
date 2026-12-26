@@ -36,10 +36,10 @@ def magazine(m):
     o = cut(o, join([prism(slant(y, -9, 6.0, 50, 2.6, 2.6), 'x', s * 13.6, s * 20) for y in (124, 139, 154, 169, 184) for s in (-1, 1)])); bevel_at(o, .4, lambda x, y, z: abs(x) > 13.2 and 114 < y < 196 and -36 < z < 18)
     b = m.add('std_magazine', o, 'polymer', color=BLK, wear=1.1, label='mag_body')
     fl = prism(rnd([(101.6, -45), (204.5, -38.8), (207.5, -42.5), (207, -49), (103, -55.2), (100.4, -52)], [1.5, 1.5, 3, 3, 3, 3]), 'x', -16.8, 16.8); fl = cut(fl, join([box((s * 17.4, 112 + i * 4.0, -50), (2.4, 1.6, 20)) for i in range(4) for s in (-1, 1)])); fp = m.add('std_magazine', bevel(fl, .8, 3), 'polymer', color=BLK, wear=1.4, label='floorplate')
-    m.mark(marks.crystal(11), (0, 155, -52.1), (0, .06, -1), (0, 1, 0), kind='emboss', depth=.4, on=fp, reach=3); m.mark(marks.text('5 x 8.6x70', 3, .11), (-14.6, 154, 12 - 32 - 21), (-1, 0, 0), kind='print', color=(.40, .38, .33), on=b)
+    m.mark(marks.crystal(11), (0, 155, -52.1), (0, .06, -1), (0, 1, 0), kind='emboss', depth=.4, on=fp, reach=3); m.mark(marks.text('338\n5x', 2.6, .11), (-14.6, 197, -30), (-1, 0, 0), kind='print', color=(.40, .38, .33), on=b)
     # feed lips in steel, two rounds on the follower
     for s in (-1, 1):
         l = prism(rnd([(s * 13.4, 40), (s * 13.4, 60), (s * 11.0, 66.6), (s * 6.0, 68.6), (s * 5.4, 67.4), (s * 9.6, 65.2), (s * 11.8, 59.4), (s * 11.8, 40)], [0, 4, 3, .4, .4, 2.5, 4, 0]), 'y', 108, 202); l = cut(l, box((s * 8, 187, 70), (12, 34, 12))); m.add('std_magazine', bevel(l, .3, 2), 'steel_dark', wear=1.5, dens=.9, label='lips')
     for i, (x, z) in enumerate(((0, 60.4), (4.8, 47.5))):
-        for q, mt in zip(cartridge('338', (x, 108.6, z), (0, 1, 0), 36), ('brass', 'copper', 'brass')): m.add('std_magazine', q, mt, tp=False, dens=.75, brush='ry' if x == 0 else None, twin=f'round{mt}{q.data.vertices[0].co.y > 150}', label='round')
+        for k, (q, mt) in enumerate(zip(cartridge('338', (x, 108.6, z), (0, 1, 0), 36), ('brass', 'copper', 'brass'))): m.add('std_magazine', q, mt, tp=False, dens=.75, brush='ry', twin=f'round{k}', label='round')
     m.add('std_magazine', bevel(box((0, 156, 36), (24, 90, 8), 3), .8, 2), 'polymer', color=(.30, .10, .02), tp=False, dens=.5, label='follower')

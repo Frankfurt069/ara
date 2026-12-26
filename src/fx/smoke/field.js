@@ -6,7 +6,7 @@
 export const NX = 40, NY = 20, NZ = 40, COUNT = NX * NY * NZ;
 const NXY = NX * NY, BX = NX / 2, BY = NY / 2, BZ = NZ / 2, STEP = [1, NX, NXY], SIZE = [NX, NY, NZ];
 const SOLID = 64, SCANNED = 8, NEVER = 1e9, SPREAD = 1.45, SKY = [[0.45, 0.45], [-0.45, 0.45], [-0.45, -0.45], [0.45, -0.45]];
-export const TIMES = { swell: 2.1, thin: 14.5, end: 20.5 };
+export const TIMES = { swell: 2.1, thin: 14.5, fade: 6 };
 const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const value = (x, y, z) => { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1440662683); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Smooth random field, 0..1, one bump per unit. */
@@ -25,7 +25,8 @@ export class SmokeField {
     this.min = [0, 0, 0]; this.lo = [0, 0, 0]; this.hi = [0, 0, 0]; this.o = { x: 0, y: 0, z: 0 }; this.v = { x: 0, y: 0, z: 0 }; this.sun = { x: 0.6, y: 0.5, z: 0.4 }; this.alive = false; this.rays = 0;
   }
   /** cast(origin, dir, max) -> { distance, back? } | null. floorY: ground below the pot. */
-  start(pos, radius, floorY, sun, cast, seed = 0) {
+  start(pos, radius, floorY, sun, cast, seed = 0, thick = TIMES.thin) {
+    this.thin = thick; this.end = thick + TIMES.fade;
     const c = (this.cell = radius * 0.06), m = this.min; this.cast = cast; this.time = 0; this.alive = true; this.radius = radius; this.seed = seed; this.rays = 0;
     m[0] = pos.x - NX * c / 2; m[2] = pos.z - NZ * c / 2; m[1] = floorY > pos.y - 1.5 ? floorY - 4 * c : pos.y - 8 * c; // cell sides lie on the floor
     const l = Math.hypot(sun.x, sun.y, sun.z) || 1; this.sun.x = sun.x / l; this.sun.y = sun.y / l; this.sun.z = sun.z / l;
@@ -34,7 +35,7 @@ export class SmokeField {
     this.full = Math.round(2 / 3 * Math.PI * 0.94 * 0.94 * 0.72 * radius ** 3 / c ** 3); this.most = Math.min(COUNT, Math.round(this.full * 1.35));
     for (let i = 0; i <= 256; i++) { this.fade[i] = Math.exp(-0.62 * i / 255); this.fadeSky[i] = Math.exp(-0.5 * i / 255); } // per metre, softened by light that is scattered on
     const x = NX >> 1, z = NZ >> 1, y = Math.max(0, Math.min(NY - 1, Math.floor((pos.y - m[1]) / c + 0.15))); this.px = pos.x; this.py = pos.y; this.pz = pos.z; this.from = x + y * NX + z * NXY; this.push(this.from, 0);
-    this.o.x = pos.x; this.o.y = pos.y + 0.1; this.o.z = pos.z; const s = this.probe(this.sun, 60), k = this.probe(UP, 25) ? 1 : 0.3; this.sunOut.fill(s); this.skyOut.fill(k); this.sunIn.fill(1); for (const a of this.sky) a.fill(1);
+    this.o.x = pos.x; this.o.y = pos.y + 0.1; this.o.z = pos.z; const s = this.probe(this.sun, 60), k = this.probe(UP, 25) ? 1 : 0.42; this.sunOut.fill(s); this.skyOut.fill(k); this.sunIn.fill(1); for (const a of this.sky) a.fill(1);
   }
   stop() { this.alive = false; this.cast = null; }
   probe(dir, max) { this.rays++; return this.cast(this.o, dir, max) ? 0 : 1; }
@@ -58,8 +59,8 @@ export class SmokeField {
   }
   /** Works on the filling order until about `budget` rays are used up. */
   flow(budget) {
-    const { reach, state, wall, order, cell: c, min: m } = this, end = this.rays + budget;
-    while (this.heapN && this.count < this.most && this.rays < end) {
+    const { reach, state, wall, order, cell: c, min: m } = this, end = this.rays + budget, late = performance.now() + 3;
+    while (this.heapN && this.count < this.most && this.rays < end && performance.now() < late) {
       const i = this.heap[0]; if (state[i] === 2) { this.pop(); continue; } for (let a = 0; a < 3; a++) if (!(wall[i] & (SCANNED << a))) this.scan(i, a);
       const t = this.heapT[0]; this.pop(); state[i] = 2; reach[i] = t; order[this.count++] = i;
       const x = i % NX, y = Math.floor(i / NX) % NY, z = Math.floor(i / NXY); this.cap[i] = clamp(Math.min(x, NX - 1 - x, z, NZ - 1 - z, NY - 1 - y) / 3);
@@ -92,7 +93,7 @@ export class SmokeField {
     for (let s = from; s <= to; s += c) {
       const px = (a.x + dir.x * s - m[0]) / c - 0.5, py = (a.y + dir.y * s - m[1]) / c - 0.5, pz = (a.z + dir.z * s - m[2]) / c - 0.5, X = Math.round(px), Y = Math.round(py), Z = Math.round(pz);
       for (let z = Math.max(0, Z - n); z <= Math.min(NZ - 1, Z + n); z++) for (let y = Math.max(0, Y - n); y <= Math.min(NY - 1, Y + n); y++) for (let x = Math.max(0, X - n); x <= Math.min(NX - 1, X + n); x++) {
-        const dx = x - px, dy = y - py, dz = z - pz, l = dx * dir.x + dy * dir.y + dz * dir.z, r = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - l * l)) * c, h = strength * clamp((wide - r) / (wide - width * 0.62)), i = x + y * NX + z * NXY; if (h > this.hole[i]) { this.hole[i] = h; this.torn = true; hit ||= this.density[i] > 0.05; }
+        const dx = x - px, dy = y - py, dz = z - pz, l = dx * dir.x + dy * dir.y + dz * dir.z, r = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - l * l)) * c * (0.72 + 0.62 * lumps(x * 0.45 + this.time, y * 0.45, z * 0.45)), h = strength * clamp((wide - r) / (wide - width * 0.62)), i = x + y * NX + z * NXY; if (h > this.hole[i]) { this.hole[i] = h; this.torn = true; hit ||= this.density[i] > 0.05; }
       }
     }
     return hit;
@@ -112,16 +113,16 @@ export class SmokeField {
     return sum * this.strength;
   }
   /** 1 while the smoke is thick, falls to 0 at the end. */
-  get strength() { return 1 - clamp((this.time - TIMES.thin) / (TIMES.end - TIMES.thin)); }
+  get strength() { return 1 - clamp((this.time - this.thin) / TIMES.fade); }
 
   // ---- once per frame
   /** Returns true when `data` changed. A cloud that has grown is worked out every second frame. */
   advance(step, windX = 0, windZ = 0, budget = 60) {
-    this.time += step; this.owed += step; const t = this.time; if (t >= TIMES.end) { this.alive = false; return false; }
-    this.flow(this.first ? 260 : budget); this.first = false; if (t > 3 && !this.torn && this.owed < 0.03 && (this.rest = !this.rest)) return false; const dt = this.owed; this.owed = 0; this.torn = false;
-    for (let n = 0; n < 14 && this.probed < this.asked; n++) { const i = this.queue[this.probed++], b = (i % NX >> 1) + BX * ((Math.floor(i / NX) % NY >> 1) + BY * (Math.floor(i / NXY) >> 1)), c = this.cell, m = this.min; this.o.x = m[0] + (i % NX + 0.5) * c; this.o.y = m[1] + (Math.floor(i / NX) % NY + 0.5) * c; this.o.z = m[2] + (Math.floor(i / NXY) + 0.5) * c; this.probeSun[b] = this.probe(this.sun, 60); this.probeSky[b] = this.probe(UP, 25) ? 1 : 0.3; }
+    this.time += step; this.owed += step; const t = this.time; if (t >= this.end) { this.alive = false; return false; }
+    this.flow(this.first ? 180 : budget); this.first = false; if (t > 3 && !this.torn && this.owed < 0.03 && (this.rest = !this.rest)) return false; const dt = this.owed; this.owed = 0; this.torn = false;
+    for (let n = 0; n < 14 && this.probed < this.asked; n++) { const i = this.queue[this.probed++], b = (i % NX >> 1) + BX * ((Math.floor(i / NX) % NY >> 1) + BY * (Math.floor(i / NXY) >> 1)), c = this.cell, m = this.min; this.o.x = m[0] + (i % NX + 0.5) * c; this.o.y = m[1] + (Math.floor(i / NX) % NY + 0.5) * c; this.o.z = m[2] + (Math.floor(i / NXY) + 0.5) * c; this.probeSun[b] = this.probe(this.sun, 60); this.probeSky[b] = this.probe(UP, 25) ? 1 : 0.42; }
     // How far the front has come. The cloud's radius grows quickly at first, then slows down and keeps creeping a little.
-    const s = clamp(t / TIMES.swell), grown = (1 - (1 - s) ** 2.2) * 0.95 + 0.05 * clamp(t / 9), want = Math.max(1, Math.round(this.full * grown ** 3)), { order, reach, density: D, hole, open, cap, cell: c } = this; if (!this.count) return false;
+    const s = clamp((t - 0.22) / TIMES.swell), grown = (0.05 + 0.95 * (1 - (1 - s) ** 2.2)) * 0.95 + 0.05 * clamp(t / 9), want = Math.max(1, Math.round(this.full * grown ** 3)), { order, reach, density: D, hole, open, cap, cell: c } = this; if (!this.count) return false;
     const front = reach[order[Math.min(want, this.count) - 1]], edge = Math.min(SPREAD, 0.35 + front * 0.4), away = clamp((t - 2) / 14) * 2.2, ox = windX * away, oz = windZ * away, k = 1 - Math.exp(-dt * 7), heal = dt * 0.8, tear = 1 - Math.exp(-dt * 26), close = 1 - Math.exp(-dt * 5);
     const lo = this.lo, hi = this.hi; let x0 = NX, y0 = NY, z0 = NZ, x1 = -1, y1 = -1, z1 = -1;
     for (let n = 0; n < this.count; n++) {

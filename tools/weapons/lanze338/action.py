@@ -25,11 +25,11 @@ def top_rail(m):
     for k in range(-5, 20):
         if k % 2 == 0: m.mark(marks.text(f'{k // 2 + 3}', 2.1, .1), (-7.6, slot(k) + 5, TOP), (0, 0, 1), (0, 1, 0), kind='print', color=(.42, .41, .37))
 def bolt(m):
-    n = 84; a, b = 24, 184
+    n = 72; a, b = 24, 184
     def flute(i, n, y):                                                                  # six spiral flutes that run out softly
         if not a < y < b: return 0
         t = 6 * (i / n + (y - a) / 520) % 1; u = abs(t - .5) / .27; f = min(1, (y - a) / 9, (b - y) / 9); return -1.35 * math.sqrt(max(0, 1 - u * u)) * math.sin(f * PI / 2) if u < 1 else 0
-    prof = [(-7, 0), (-7, 10.95), (22, 10.95)] + [(a + (b - a) * i / 44, 10.95) for i in range(45)] + [(190, 10.95), (190, 8.3), (211, 8.3), (212, 7.6), (212, 6.2), (209.6, 6.0), (209.6, 0)]
+    prof = [(-7, 0), (-7, 10.95), (22, 10.95)] + [(a + (b - a) * i / 22, 10.95) for i in range(23)] + [(190, 10.95), (190, 8.3), (211, 8.3), (212, 7.6), (212, 6.2), (209.6, 6.0), (209.6, 0)]
     m.add('charge', lathe(prof, n, (0, 0, B), wob=flute), 'steel', wear=1.0, brush='ry', dens=.8, label='bolt_body')
     lug = []
     for k in range(3): c = 90 + 120 * k; lug.append(prism([(x, B + z) for x, z in arc(0, 0, 10.95, c - 27, c + 27, 9) + arc(0, 0, 6.5, c + 27, c - 27, 6)], 'y', 197.5, 211.2))

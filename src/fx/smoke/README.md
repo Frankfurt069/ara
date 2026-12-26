@@ -10,9 +10,9 @@ After that `ctx.fx.smoke(pos, radius)` exists.
 
 | Call | Meaning |
 |---|---|
-| `ctx.fx.smoke(pos, radius = 6)` | starts a cloud at the pot. At most three at once; a fourth replaces the oldest |
-| `ctx.fx.smoke.between(a, b)` | metres of thick smoke between two points, holes included. About 1.3 m block the view. No allocation |
-| event `smoke { pos, radius, seconds }` | sent by the cloud itself, for enemies and sound. Do not send it again |
+| `ctx.fx.smoke(pos, radius = 6, { seconds = 14, follow })` | starts a cloud at the pot; `seconds` it stays thick, `follow` = live position of a rolling pot. Returns `{ seconds, stop() }`: how long it blocks the view, and an early end. At most three at once; a fourth replaces the oldest |
+| `ctx.fx.smokeBetween(a, b)` | metres of thick smoke between two points, holes included. About 1.3 m block the view. No allocation |
+| event `smoke { pos, radius, seconds }` | for enemies and sound. Sent by the cloud itself only when the call has no third argument; with options the caller sends it |
 
 **Timing:** swells for 2 s, stays thick until 14.5 s, gone at 20.5 s (`TIMES` in `field.js`). The pot hisses until about 13 s, so it should stay on the ground that long. The jet leaves at `pos` and points up.
 

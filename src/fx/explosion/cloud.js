@@ -3,7 +3,7 @@ import { vertexShader, fragmentShader, shockVertex, shockFragment } from './shad
 const STRIDE = 32, NAMES = ['aPos', 'aVel', 'aSize', 'aCol', 'aPhys', 'aAnim', 'aFade', 'aMat'];
 const quad = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0; return g; };
 const flat = (o) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, ...o });
-export const MOTION = 0.25; // full range of the motion map in cell widths, as in tools/pack.py
+export const MOTION = 0.64; // full range of the motion map in cell widths, as in tools/pack.py
 
 /** Ring buffer of blast pictures: one draw call. Same interface as ParticleSystem, so the engine warms, draws and clears it like its own. */
 export class Cloud {

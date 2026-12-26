@@ -17,8 +17,8 @@ def shear(o, k=TAN): return bend(o, lambda x, y, z: (x, y + k * z, z))
 def side_edges(w, test): return lambda e: all(abs(abs(v.co.x) - w) < 0.02 and test(v.co.y, v.co.z) for v in e.verts) and abs(e.verts[0].co.x - e.verts[1].co.x) < 0.02
 
 def round_edges(o, w, seg=2, ang=32, only=None, short=0.45, warn=True):
-    """Bevel after pulling very short edges together; one tiny edge would hold back the width of all others."""
-    lim = math.radians(ang)
+    """Bevel after pulling very short edges together; one tiny edge would hold back the width of all others. Keeps the part as it was if that tears it open."""
+    old = o.data.copy(); lim = math.radians(ang)
     for _ in range(4):
         bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); E = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > lim and (only is None or only(e)) and e.calc_length() < w * short]
         if not E: bm.free(); break
@@ -28,7 +28,10 @@ def round_edges(o, w, seg=2, ang=32, only=None, short=0.45, warn=True):
             used |= set(e.verts); q = max(e.verts, key=lambda v: len(v.link_edges)).co.copy()
             for v in e.verts: v.co = q
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-4); bm.to_mesh(o.data); bm.free()
-    return bevel(o, w, seg, ang, only=only, warn=warn)
+    if geo.solid(o)[0]: print(f'round_edges: short edges could not be merged ({w})', flush=True); o.data = old.copy()
+    o = bevel(o, w, seg, ang, only=only, warn=warn)
+    if geo.solid(o)[0]: print(f'round_edges: left sharp ({w})', flush=True); o.data = old
+    return o
 def nodes(m):
     m.node('body'); m.node('bolt', (0, 0, Z), 'body'); m.node('sight', (0, -29, TOP), 'bolt'); m.node('std_optic', (0, 4, TOP), 'bolt')
     m.node('trigger', (0, 53, 37.5), 'body'); m.node('hammer', (0, -33.5, 34.5), 'body'); m.node('magazine', (0, WELL - 9.5, -30), 'body'); m.node('std_magazine', (0, WELL - 9.5, -30), 'magazine')
@@ -123,22 +126,31 @@ def barrel(m):
 
 # ---------------------------------------------------------------- frame
 BACK = smooth2([(-57.4, 38.4), (-56.4, 35.2), (-52, 32.9), (-44, 30.4), (-35, 25.4), (-29.6, 18), (-28.4, 6), (-31.4, -8), (-36.6, -24), (-42.2, -42), (-48.2, -62)], 5)
-FRONT = smooth2([(4.2, -62), (9.4, -44), (14.8, -27), (17.8, -12), (21.6, -1), (25.4, 7.4)], 5)
-GUARD = smooth2([(33, 3.4), (42, 1.0), (56, 0.4), (69, 0.8), (77.6, 3.2), (82.6, 9.6), (85.6, 18), (88.6, 25.6)], 5)
+FRONT = smooth2([(4.2, -62), (9.4, -44), (14.8, -27), (17.8, -12), (21.0, -2.4), (24.0, 3.0), (27.6, 5.3), (32, 4.6), (38, 2.2), (46, 0.8), (57, 0.4), (69, 0.9), (77.6, 3.6), (82.4, 10), (85.4, 18), (88.6, 25.6)], 5)
+TAIL = [(-38, FW), (-42, 12.7), (-46, 11.6), (-50, 9.8), (-54, 7.2), (-56.6, 5.0), (-58, 3.4)]     # half width of the beavertail over y
+def taper(o):
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    for y in np.arange(-56, -37, 2.0): bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, y, 0), plane_no=(0, 1, 0), dist=1e-3)
+    bm.to_mesh(o.data); bm.free(); Y = [p[0] for p in TAIL][::-1]; W = [p[1] for p in TAIL][::-1]; return bend(o, lambda x, y, z: (x * (np.interp(y, Y, W) / FW if y < -38 and z > 28 else 1), y, z))
 def frame(m):
-    out = [(-40.5, FT), (-45, 41.6), (-54.6, 40.4)] + BACK + FRONT + GUARD + [(94, 31), (138, 31), (138, FT)]; w = FW; o = prism(out, 'x', -w, w, strip=True)
-    zb = lambda y, z: (z < 41.8 and y < -38) or (y < 25.5 and z < 34); o = bevel(o, 4.6, 5, 0.5, only=lambda e: side_edges(w, zb)(e) and not (e.verts[0].co.z < -61.9 and e.verts[1].co.z < -61.9), warn=False)
-    # trigger guard: thinner than the frame, big finger hole
-    o = cut(o, join([prism(rnd([(24.6, -12), (24.9, 6.5), (29.5, 20.5), (39, 31.5), (91.5, 31.5), (97, 26), (97, -12)], [0, 3, 8, 4, 0, 0, 0]), 'x', *((5.7, 30) if s > 0 else (-30, -5.7))) for s in (1, -1)]), prism(rnd([(30.6, 21), (32.2, 9.5), (38, 5.0), (69, 4.6), (75.4, 7), (79.4, 14), (84.2, 29), (80, 33), (38, 33)], [6, 5, 6, 8, 6, 14, 3, 3, 5], 6), 'x', -20, 20))
+    out = [(-40.5, FT), (-45, 41.6), (-54.6, 40.4)] + BACK + FRONT + [(94, 31), (138, 31), (138, FT)]; w = FW; o = prism(out, 'x', -w, w, strip=True)
+    zb = lambda y, z: (z < 41.8 and y < -38) or (y < 25.3 and z < 34); o = bevel(o, 4.6, 5, 0.5, only=lambda e: side_edges(w, zb)(e) and not (e.verts[0].co.z < -61.9 and e.verts[1].co.z < -61.9), warn=False); o = taper(o)
     # dust cover: side grooves of the rail; flat machined into the side above the trigger
     o = cut(o, join([prism([(s * 10.6, 37.0), (s * 10.6, 34.9), (s * 12.2, 33.3), (s * 20, 33.3), (s * 20, 38.4), (s * 12.0, 38.4)], 'y', 97, 141) for s in (-1, 1)]), prism([(133, 30), (139, 34), (139, 30)], 'x', -20, 20))
     o = cut(o, join([prism(rnd([(40, 33.2), (90, 33.2), (92.5, 35.7), (92.5, 41), (6, 41), (6, 35.2), (34, 35.2)], [3, 2, 1.5, 1.5, 1.5, 1.5, 6]), 'x', *((FW - 0.55, 20) if s > 0 else (-20, -FW + 0.55))) for s in (1, -1)]))
+    o = round_edges(o, 0.45, 2, 33, only=lambda e: not all(v.co.y < -38 for v in e.verts) and not all(23 < v.co.y < 100 and v.co.z < 32 for v in e.verts))
+    # trigger guard: thinner than the frame, big finger hole
+    side = lambda k: rnd([(24.4 + 2.6 * k, -12), (24.8 + 2.6 * k, 7), (29.5 + k, 20.5), (39 + k, 31.5 - k * 0.12), (95.5 - k * 0.4, 31.5 - k * 0.12), (95.5 - k * 0.4, -12)], [0, 12, 12, 4, 0, 0], 6)
+    side_cut = [loft([[(s * x, y, z) for y, z in side(k)] for x, k in ((5.7, 3.4), (6.6, 2.1), (8.4, 1.0), (10.8, 0.25), (13.2, 0), (30, 0))], strip=False) for s in (1, -1)]
+    hole = smooth2([(31.4, 19), (32.0, 12), (35.4, 7.0), (42, 5.0), (56, 4.5), (69, 4.8), (76, 7.4), (80.0, 14), (83.4, 24), (84.0, 30.4), (80.5, 33), (56, 33), (40, 33), (35.4, 28.5)], 5, closed=True)
+    o = cut(o, join(side_cut), prism(hole, 'x', -20, 20))
     guard_ = lambda e: all(abs(abs(v.co.x) - 5.7) < 0.05 and v.co.z < 31.4 and v.co.y > 24.4 for v in e.verts) and any(abs(f.normal.x) < 0.3 for f in e.link_faces)
-    o = round_edges(o, 0.45, 2, 33, only=lambda e: not guard_(e)); o = bevel(o, 1.5, 4, 40, only=guard_, warn=False)
+    o = bevel(o, 1.5, 4, 40, only=guard_, warn=False)
+    o = cut(o, cyl(-70, -40.8, 12.0, 'y', (0, 0, 51.9), 96))                                    # shallow valley under the hammer
     # magazine well, room for hammer, trigger and spring
     well = lambda z0, z1, hx, a, b, r: shear(prism(rect(0, WELL + (a + b) / 2, 2 * hx, b - a, r), 'z', z0, z1))
     o = cut(o, well(-70, 31, 11.5, -18.6, 18.6, 3.5), well(28, 50, 8.0, -18.6, 18.6, 2), shear(loft([[(x * k, WELL + (y - WELL) * k2, z) for x, y in rect(0, WELL, 23, 37.2, 3.5)] for z, k, k2 in ((-64, 1.10, 1.09), (-61.9, 1.075, 1.065), (-57.5, 1.0, 1.0), (-56, 0.98, 0.98))], strip=False)))
-    o = cut(o, box((0, -27.5, 38), (10.6, 31, 24)), box((0, 49, 38), (8.6, 24, 16)), cyl(60, 141, 7.6, 'y', (0, 0, 48.9), 48)); o = cut(o, join([bevel(box((0, y, 31), (40, 5.2, 5.0)), 0.3, 1) for y in (102.5, 112.5, 122.5)]))
+    o = cut(o, box((0, -27, 42), (10.0, 28, 16)), box((0, -20, 36), (10.6, 16, 20)), box((0, 49, 38), (8.6, 24, 16)), cyl(60, 141, 7.6, 'y', (0, 0, 48.9), 48)); o = cut(o, join([bevel(box((0, y, 31), (40, 5.2, 5.0)), 0.3, 1) for y in (102.5, 112.5, 122.5)]))
     f = m.add('body', o, 'anodised_grey', wear=0.7, label='frame')
     for s in (-1, 1): f.pattern('checker', rnd([(-8.4, -58), (8.4, -58), (8.4, -2), (-8.4, -2)], 2), 'y', 1.35, 0.32, border=0.8, side=1) if s > 0 else f.pattern('checker', rnd([(-8.4, -58), (8.4, -58), (8.4, 12), (-8.4, 12)], 2), 'y', 1.35, 0.32, border=0.8, side=-1)
     # guide rod, stays with the frame
@@ -178,12 +190,12 @@ def grid(o, step=3.0):
     bm.to_mesh(o.data); bm.free(); return o
 # ---------------------------------------------------------------- controls
 def controls(m):
-    path = smooth2([(51.6, 40), (52.2, 35.5), (50.0, 29.5), (47.6, 23.5), (48.6, 17.0), (52.4, 11.6)], 7); t = prism(rnd(band(path, [6.4 - 2.4 * i / (len(path) - 1) for i in range(len(path))]), 1.9, 5), 'x', -3.7, 3.7); m.add('trigger', bevel(t, 1.3, 4, 40, only=side_edges(3.7, lambda y, z: True), warn=False), 'nitride', wear=0.9, brush='z', dens=1.2, label='trigger')
+    path = smooth2([(51.6, 40), (52.2, 35.5), (50.0, 29.5), (47.6, 23.5), (48.6, 17.0), (52.4, 11.6)], 7); t = prism(rnd(band(path, [6.4 - 2.4 * i / (len(path) - 1) for i in range(len(path))]), 1.9, 5), 'x', -3.7, 3.7); t = union(t, cyl(-3.7, 3.7, 2.02, 'x', (0, path[-1][0], path[-1][1]), 28)); m.add('trigger', bevel(t, 1.3, 4, 40, only=side_edges(3.7, lambda y, z: True), warn=False), 'nitride', wear=0.9, brush='z', dens=1.2, label='trigger')
     # hammer: ring above a slim neck, thumb side with cross grooves
-    H = rnd([(-28.6, 30), (-37.6, 29.6), (-40.8, 38), (-44.6, 48.5), (-49.6, 54.4), (-54.6, 59.2), (-57.0, 65.0), (-54.8, 69.8), (-49.6, 70.4), (-44.6, 68.4), (-40.55, 67.4), (-40.55, 55.8), (-37.6, 49), (-30.2, 38)], [4, 4, 14, 8, 8, 6, 5, 3, 5, 6, 0.8, 1.2, 8, 6], 6); h = prism(H, 'x', -4.3, 4.3); h = cut(h, prism(circle(-48.2, 62.0, 3.7, 40), 'x', -9, 9)); path = smooth2([(-55.4, 60.2), (-57.0, 65.0), (-55.0, 69.6), (-50.4, 70.4), (-46.6, 69.2)], 24)
-    d = np.r_[0, np.cumsum([math.dist(p, q) for p, q in zip(path, path[1:])])]; g = [cyl(-9, 9, 0.55, 'x', (0, np.interp(t, d, [p[0] for p in path]), np.interp(t, d, [p[1] for p in path])), 14) for t in np.arange(0.8, d[-1], 1.55)]
+    H = rnd([(-28.6, 30), (-37.6, 29.6), (-40.8, 38), (-44.6, 48.5), (-49.6, 54.4), (-54.6, 59.2), (-57.0, 65.0), (-54.8, 69.8), (-49.6, 70.4), (-44.6, 68.4), (-40.55, 67.4), (-40.55, 55.8), (-37.6, 49), (-30.2, 38)], [4, 4, 14, 8, 8, 6, 5, 3, 5, 6, 0.8, 1.2, 8, 6], 6); h = prism(H, 'x', -4.0, 4.0); h = cut(h, prism(circle(-48.2, 62.0, 3.7, 40), 'x', -9, 9)); path = smooth2([(-55.4, 60.2), (-57.0, 65.0), (-55.0, 69.6), (-50.4, 70.4), (-46.6, 69.2)], 24)
+    d = np.r_[0, np.cumsum([math.dist(p, q) for p, q in zip(path, path[1:])])]; g = [cyl(-9, 9, 0.62, 'x', (0, np.interp(t, d, [p[0] for p in path]), np.interp(t, d, [p[1] for p in path])), 14) for t in np.arange(0.8, d[-1], 1.7)]
     h = cut(round_edges(h, 0.8, 3, 40), join(g)); m.add('hammer', h, 'steel_dark', wear=0.9, brush='x', dens=1.4, label='hammer')
-    for s in (-1, 1): m.add('hammer', pin((s * 4.2, -33.5, 34.5), (s, 0, 0), 2.6, 0.5), 'steel', tp=False)
+    for s in (-1, 1): m.add('hammer', pin((s * 3.9, -33.5, 34.5), (s, 0, 0), 2.6, 0.5), 'steel', tp=False)
     # safety and decocker, both sides: hub, arm, thumb shelf
     for s in (-1, 1):
         hub = orient(lathe([(0.25, 0), (0.25, 5.1), (2.9, 5.1), (2.9, 0)], 56, axis='z', r=0.45), (FW - 0.2, -23, 35.5), (1, 0, 0)); arm = round_edges(prism(rnd([(-24, 39.6), (-22, 31.4), (-12, 33.4), (-3.6, 34.6), (1.6, 36.8), (1.2, 40.8), (-12, 41.0)], [3, 4, 6, 5, 2, 1.4, 4]), 'x', FW + 0.15, FW + 1.9), 0.4, 3)
@@ -195,7 +207,7 @@ def controls(m):
     pad = cut(pad, join([prism([(-(F + 4.4), y - 0.75), (-(F + 4.4), y + 0.75), (-(F + 3.0), y)], 'z', 30, 48) for y in [10.8 + i * 1.95 for i in range(6)]])); m.add('catch', join([c, pad]), 'nitride', wear=1.0, dens=1.3, label='slide_stop'); m.add('catch', pin((-(F + 1.65), 46, 37), (-1, 0, 0), 2.2, 0.4), 'steel_dark', brush='rx', wear=1.2, dens=1.2)
     m.add('body', orient(lathe([(-0.4, 0), (-0.4, 3.2), (1.0, 3.2), (1.0, 0)], 40, axis='z', r=0.35), (F, 46, 37), (1, 0, 0)), 'steel_dark', brush='rx', dens=1.2, label='stop_pin')
     # magazine release: knurled button through the frame
-    m.add('release', knurl((-(FW - 1), 20.5, 16.5), (-1, 0, 0), 5.0, 4.2, 1.25, 0.4, 0.7), 'nitride', wear=1.3, dens=1.4, label='release_button'); m.add('release', orient(lathe([(-1, 0), (-1, 3.4), (1.2, 3.4), (1.2, 2.3), (0.7, 1.9), (0.7, 0)], 40, axis='z', r=0.2), (FW - 0.6, 20.5, 16.5), (1, 0, 0)), 'steel_dark', brush='rx', label='release_end')
+    m.add('release', knurl((-(FW - 1), 20.5, 16.5), (-1, 0, 0), 5.0, 4.2, 1.25, 0.4, 0.7), 'nitride', wear=1.1, dens=1.4, label='release_button').pattern('checker', circle(20.5, 16.5, 3.5, 24), 'x', 1.2, 0.35, border=0.5, side=-1); m.add('release', orient(lathe([(-1, 0), (-1, 3.4), (1.2, 3.4), (1.2, 2.3), (0.7, 1.9), (0.7, 0)], 40, axis='z', r=0.2), (FW - 0.6, 20.5, 16.5), (1, 0, 0)), 'steel_dark', brush='rx', label='release_end')
 # ---------------------------------------------------------------- magazine
 def shell_groove(q):
     """Finger line round the floor plate."""
