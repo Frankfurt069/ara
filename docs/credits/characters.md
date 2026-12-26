@@ -11,3 +11,6 @@ The makehuman-assets repository (skins, clothes) was not reachable from the buil
 ## New soldiers (26 Dec, tools/characters/soldier)
 Body shape, skeleton, weights and helper surface for the cloth: MakeHuman / MPFB data as above (CC0 1.0). Skin round the eyes and eye picture: painted for ARA from the same CC0 sources (tools/characters/body).
 Cloth simulation, pockets, boots, gloves, balaclava, vest, pouches, armour, helmet, headset, cap, hat, scarf, respirator, camouflage and all textures: own work, no scans or foreign models.
+
+## Operators (26 Dec, common body)
+Heads, hands, shirt, trousers and boots start from the Microsoft Rocketbox avatars, https://github.com/microsoft/Microsoft-Rocketbox, MIT License, Copyright (c) 2020 Microsoft (Military_Male_03, _04, _05, Police_Male_02, _07, Sports_Male_01, Delivery_Male_01, Male_Adult_06). Reshaped to the ARA skeleton; flags, badges, names and camouflage are not used.
