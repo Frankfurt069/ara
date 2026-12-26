@@ -36,7 +36,7 @@ export function createScene(ui, models) {
     distance = Math.max(long / (2 * t * aspect * frame.w * (short ? 0.62 : 0.97)), model.size.y / (2 * t * frame.h * (short ? 0.62 : 0.86))) + model.size.x / 2;
   }
   function update(dt) {
-    if (!model) { reveal = damp(reveal, 1, 5, dt); step(dt); return; }
+    if (!model) { reveal = damp(reveal, 1, 5, dt); step(dt); return; } model.update?.(dt);
     idle += dt; if (!drag.on && !focus && idle > 3.5 && !calm()) goal.yaw += dt * 0.16 * (1 + 2.4 * Math.sin(goal.yaw) ** 2) * Math.min(1, (idle - 3.5) / 2); // passes the narrow end views faster
     if (idle > 5 && !focus) goal.pitch = damp(goal.pitch, HOME.pitch, 0.8, dt);
     const k = calm() ? 60 : drag.on ? 22 : 7; pose.yaw = damp(pose.yaw, goal.yaw, k, dt); pose.pitch = damp(pose.pitch, goal.pitch, k, dt); pose.zoom = damp(pose.zoom, goal.zoom, calm() ? 60 : 6, dt); appear = Math.min(1, appear + dt / 0.55);
@@ -53,7 +53,7 @@ export function createScene(ui, models) {
   const drag = { on: false };
   return {
     scene, camera, prepare, setWeapon,
-    equip(list) { equipped = list; model?.equip(list); },
+    equip(list) { equipped = list; const m = model; if (!m) return; const done = m.equip(list); fit(); done?.then?.(() => { if (model === m) fit(); }); },
     show(element) { if (!stage) stage = ui.stage.show({ element, scene, camera, update, exposure: 1.05 }); idle = 0; },
     hide() { stage?.stop(); stage = null; drag.on = false; focus = null; goal.zoom = 1; },
     setFrame(f) { frame = f; fit(); }, turn(dx, dy) { idle = 0; focus = null; goal.yaw += dx; goal.pitch = Math.min(1.1, Math.max(-0.9, goal.pitch + dy)); }, hold(on) { drag.on = on; idle = 0; },

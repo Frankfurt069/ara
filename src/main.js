@@ -37,7 +37,8 @@ let last = performance.now();
 renderer.setAnimationLoop((now) => {
   const ms = now - last; last = now; const dt = Math.min(ms / 1000, 0.05);
   ctx.dt = dt; if (ctx.state === 'playing') ctx.time += dt; ctx.frameMs = ms; renderer.info.reset();
+  dyn.update(ms, dt); // before drawing: a new size empties the canvas, after drawing that would be a black flash
   for (const [name, sys] of active) { try { sys.update(dt, ctx.time); } catch (e) { if (!sys.__err) { sys.__err = 1; console.error(`[update ${name}]`, e); ctx.errors.push({ name, message: String(e?.stack || e) }); } } }
   if (!ctx.render?.update) renderer.render(ctx.scene, ctx.camera);
-  dyn.update(ms, dt); ctx.input.endFrame(); renderer.recorder?.tick(ctx.state === 'playing');
+  ctx.input.endFrame(); renderer.recorder?.tick(ctx.state === 'playing');
 });

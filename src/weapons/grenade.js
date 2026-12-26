@@ -62,8 +62,8 @@ export async function create(w, ctx) {
     g.root.position.copy(g.pos); g.root.userData.busy = true; g.root.visible = true; if (kind === 'smoke') fling('smoke', g.pos, g.vel); sound('weapon.throw_cloth'); emit('grenade:throw', { kind, pos: g.pos, fuse: g.fuse, lob }); return g;
   }
   /** The lever springs off and lands somewhere. */
-  function fling(kind, pos, vel) {
-    let s = null; for (const x of scraps) if (x.kind === kind && (!s || !x.live || x.age > s.age)) s = x; const q = look().quat; s.pos.copy(pos); s.vel.set(-0.8 - Math.random(), 1.9 + Math.random() * 0.8, -0.5).applyQuaternion(q); if (vel) s.vel.addScaledVector(vel, 0.35); s.spin.set(14, 9 * (Math.random() - 0.5), 20); s.rot.copy(q); s.live = true; s.ground = s.rest = false; s.hits = 0; s.age = 0; s.rnd = Math.random; s.root.userData.busy = true; s.root.visible = true;
+  function fling(kind, pos, vel, lift = 1) {
+    let s = null; for (const x of scraps) if (x.kind === kind && (!s || !x.live || x.age > s.age)) s = x; const q = look().quat; s.pos.copy(pos); s.vel.set(-0.8 - Math.random(), (1.9 + Math.random() * 0.8) * lift, -0.5).applyQuaternion(q); if (vel) s.vel.addScaledVector(vel, 0.35); s.spin.set(14, 9 * (Math.random() - 0.5), 20); s.rot.copy(q); s.live = true; s.ground = s.rest = false; s.hits = 0; s.age = 0; s.rnd = Math.random; s.root.userData.busy = true; s.root.visible = true;
   }
   const heard = (b, speed, surface, roll = false) => { if (b.pos.distanceToSquared(ctx.camera.position) < 2500) emit('grenade:bounce', { pos: b.pos.clone(), speed, surface, roll }); }, tinkle = (b, speed, surface) => { if (speed > 0.8) sound(surface === 'dirt' || surface === 'salt' ? 'casing.dirt' : 'casing.metal', { pos: b.pos.clone(), volume: Math.min(0.7, speed / 5), rate: 0.8 }); };
   // Grenades bounce off soldiers too.
@@ -150,7 +150,8 @@ void main(){
     hold.position.copy(pos); hold.quaternion.copy(quat); hold.visible = cook || s < RELEASE; for (const k of KINDS) view[k].root.visible = k === kind;
     const leverAt = kind === 'smoke' ? Infinity : LEVER; a.pull(clamp((whole - PIN + 0.07) / 0.07, 0, 1)); a.release(clamp((whole - leverAt + 0.05) / 0.05, 0, 1)); w.grenadeRing = cook ? clamp((s - 0.1) / 0.08, 0, 1) * (1 - clamp((s - PIN - 0.1) / 0.1, 0, 1)) : 0; loosen(loose.pin, a.pinHome, whole - PIN, PIN, 'pin'); loosen(loose.lever, a.leverHome, whole - leverAt, LEVER, 'lever');
     if (cook && s >= PIN && !pinned) { pinned = true; emit('grenade:pin', { kind }); }
-    if (cook && s >= LEVER && kind === 'frag' && !popped) { popped = true; sound(ctx.audio?.has?.('grenade.lever') ? 'grenade.lever' : 'casing.metal', { volume: 0.45, rate: 1.25 }); if (ctx.state === 'playing') { rig.toWorld(hold, start); start.y -= 0.3; fling('frag', start, ctx.player?.vel); } }
+    if (cook && s >= LEVER && kind === 'frag' && !popped) { popped = true; sound(ctx.audio?.has?.('grenade.lever') ? 'grenade.lever' : 'casing.metal', { volume: 0.45, rate: 1.25 }); }
+    if (popped === true && whole > LEVER + 0.4) { popped = 2; if (ctx.state === 'playing') { look(); fling('frag', start.set(-0.75, -0.55, -0.45).applyQuaternion(eye.quat).add(eye.pos), ctx.player?.vel, 0.2); } } // out of the picture of the hand, on into the level
     // Left hand: from the weapon to the grenade and back.
     const share = handShare(act, s), h = rig.hands.l, mount = h.parent; if (share <= 0) return; h.userData.pose = 'grenade'; h.userData.share = share; h.userData.grip = kind; h.userData.open = cook ? 0 : clamp((s - RELEASE + 0.02) / 0.06, 0, 1);
     hp.copy(palms[kind]).applyQuaternion(quat).add(pos); hq.copy(quat).multiply(wrists[kind]); rig.view.updateWorldMatrix(true, false); mount.updateWorldMatrix(true, false); M.compose(hp, hq, one).premultiply(rig.view.matrixWorld).premultiply(inv.copy(mount.matrixWorld).invert()).decompose(hp, hq, hs); h.position.lerp(hp, share); h.quaternion.slerp(hq, share);

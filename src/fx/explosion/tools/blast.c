@@ -1,7 +1,7 @@
 // Gas solver and six-way renderer for the picture sheet of the frag explosion. No outside source.
 //   gcc -O3 -march=native -ffast-math -fopenmp blast.c -o blast -lm
 //   blast sim <ground|air|puff> <seed> <grid> <frames> <seconds> <dir> <limit s>   simulates, writes one volume per frame; stops at the limit, call again to go on
-//   blast draw <dir> <first> <last> [turn 0..3]                                     volume -> f_NNNN_<turn>.raw (2*grid square, 11 floats: +X +Y +Z -X -Y -Z cover heat u v soot)
+//   blast draw <dir> <first> <last> [turn 0..3] [edge]                                   volume -> f_NNNN_<turn>.raw (512 square, 11 floats: +X +Y +Z -X -Y -Z cover heat u v soot)
 // Metres and seconds; x right, y up, z towards the viewer. Staggered velocities, MacCormack advection, red-black SOR.
 #include <math.h>
 #include <stdio.h>
@@ -47,8 +47,15 @@ static void advect(const f32 *a, f32 *out, f32 dt, f32 dx, f32 dy, f32 dz, int e
   PAR F(z) F(y) F(x) { f32 v[3], m[3], X = x + dx, Y = y + dy, Z = z + dz; vel(X, Y, Z, v); vel(X - .5f * s * v[0], Y - .5f * s * v[1], Z - .5f * s * v[2], m); t3[id(x, y, z)] = tri(a, x - s * m[0], y - s * m[1], z - s * m[2]); }
   PAR F(z) F(y) F(x) {
     f32 v[3], m[3], b[3], X = x + dx, Y = y + dy, Z = z + dz, lo, hi; vel(X, Y, Z, v); vel(X - .5f * s * v[0], Y - .5f * s * v[1], Z - .5f * s * v[2], m); vel(X + .5f * s * v[0], Y + .5f * s * v[1], Z + .5f * s * v[2], b);
-    size_t i = id(x, y, z); f32 back = tri(t3, x + s * b[0], y + s * b[1], z + s * b[2]), r = t3[i] + .5f * (a[i] - back), px = x - s * m[0], py = y - s * m[1], pz = z - s * m[2]; bounds(a, px, py, pz, &lo, &hi); out[i] = r < lo || r > hi ? t3[i] : r;
+    size_t i = id(x, y, z); if (v[0] * v[0] + v[1] * v[1] + v[2] * v[2] < .16f && f[SOOT][i] + f[DUST][i] < 1e-4f) { out[i] = t3[i]; continue; } f32 back = tri(t3, x + s * b[0], y + s * b[1], z + s * b[2]), r = t3[i] + .5f * (a[i] - back), px = x - s * m[0], py = y - s * m[1], pz = z - s * m[2]; bounds(a, px, py, pz, &lo, &hi); out[i] = r < lo || r > hi ? t3[i] : r;
   }
+}
+static void carry(f32 **a, f32 **out, f32 dt) { // soot, dust, heat (sharp) and the three coordinates along one common path
+  const f32 s = dt / h; static f32 *q[3]; if (!q[0]) for (int k = 0; k < 3; k++) q[k] = field();
+  PAR F(z) F(y) F(x) { f32 v[3], m[3]; size_t i = id(x, y, z); vel(x, y, z, v); vel(x - .5f * s * v[0], y - .5f * s * v[1], z - .5f * s * v[2], m); f32 X = x - s * m[0], Y = y - s * m[1], Z = z - s * m[2]; for (int k = 0; k < 3; k++) { q[k][i] = tri(a[k], X, Y, Z); out[k + 3][i] = tri(a[k + 3], X, Y, Z); } }
+  PAR F(z) F(y) F(x) { size_t i = id(x, y, z); if (q[0][i] + q[1][i] + q[2][i] + a[0][i] + a[1][i] < 1e-5f) { for (int k = 0; k < 3; k++) out[k][i] = q[k][i]; continue; }
+    f32 v[3], m[3], b[3]; vel(x, y, z, v); vel(x - .5f * s * v[0], y - .5f * s * v[1], z - .5f * s * v[2], m); vel(x + .5f * s * v[0], y + .5f * s * v[1], z + .5f * s * v[2], b);
+    for (int k = 0; k < 3; k++) { f32 lo, hi, r = q[k][i] + .5f * (a[k][i] - tri(q[k], x + s * b[0], y + s * b[1], z + s * b[2])); bounds(a[k], x - s * m[0], y - s * m[1], z - s * m[2], &lo, &hi); out[k][i] = r < lo || r > hi ? q[k][i] : r; } }
 }
 static void swap(int a, f32 **b) { f32 *c = f[a]; f[a] = *b; *b = c; }
 static void project(f32 dt, f32 *div) {
@@ -102,17 +109,17 @@ static int sim(char **a) {
     PAR for (int z = 0; z < n - 1; z++) F(y) for (int x = 0; x < n - 1; x++) { size_t i = id(x, y, z); f32 d = (y < n - 1 ? f[U][i + 1] - f[U][i] + f[V][i + n] - f[V][i] + f[W][i + (size_t)n * n] - f[W][i] : 0) / h; div[i] = (d - div[i]) * h * h; }
     project(dt, div);
     if (dt > 1e-6f) { f32 *a, *b, *c; a = t1; b = t2; c = div; advect(f[U], a, dt, -.5f, 0, 0, 1); advect(f[V], b, dt, 0, -.5f, 0, 1); advect(f[W], c, dt, 0, 0, -.5f, 1); /* scalars move with the field that moved the velocities */
-      f32 *old[3] = { f[U], f[V], f[W] }; f32 *tmp = field(); for (int q = SOOT; q < NF; q++) { advect(f[q], tmp, dt, 0, 0, 0, q <= HEAT); swap(q, &tmp); } free(tmp); f[U] = a; f[V] = b; f[W] = c; t1 = old[0]; t2 = old[1]; div = old[2]; }
+      f32 *old[3] = { f[U], f[V], f[W] }; static f32 *to[6]; if (!to[0]) for (int q = 0; q < 6; q++) to[q] = field(); carry(f + SOOT, to, dt); for (int q = 0; q < 6; q++) swap(SOOT + q, to + q); f[U] = a; f[V] = b; f[W] = c; t1 = old[0]; t2 = old[1]; div = old[2]; }
     st.t += dt; st.step++; if (hit) { dump(dir, "v", st.frame); printf("frame %d t %.4f step %d vmax %.1f  %.0f s\n", st.frame, st.t, st.step, vm, now() - t0); fflush(stdout); st.frame++; }
     if (now() - t0 > limit) break;
   }
   st.rs = rs; st.nc = nc; memcpy(st.cp, cp, sizeof cp); dump(dir, "state", -1); printf(st.frame >= frames ? "finished\n" : "more\n"); return 0;
 }
-// ---- drawing: twice the grid, fine structure from noise in coordinates that moved with the gas
+// ---- drawing: sharper than the grid, fine structure from noise in coordinates that moved with the gas
 static f32 cube(const f32 *a, f32 x, f32 y, f32 z) { return tri(a, x, y, z); }
 static int draw(char **a, int argc) {
   const char *dir = a[0]; int first = atoi(a[1]), last = atoi(a[2]), turn = argc > 3 ? atoi(a[3]) : 0, frames; double T; char p[512]; snprintf(p, 512, "%s/meta", dir); FILE *o = fopen(p, "r"); if (!o || fscanf(o, "%d %d %d %d %d %lf", &n, &ground, &puff, &seed, &frames, &T) != 6) return 4; fclose(o); setsize();
-  f32 *g[9], *den = field(), *sum[6]; for (int i = 0; i < 9; i++) g[i] = field(); for (int i = 0; i < 6; i++) sum[i] = field(); unsigned short *b = malloc(N * 2); int m = 2 * n; f32 *img = malloc((size_t)m * m * 11 * 4);
+  f32 *g[9], *den = field(), *sum[6]; for (int i = 0; i < 9; i++) g[i] = field(); for (int i = 0; i < 6; i++) sum[i] = field(); unsigned short *b = malloc(N * 2); int m = argc > 4 ? atoi(a[4]) : 512; f32 *img = malloc((size_t)m * m * 11 * 4);
   for (int fr = first; fr <= last; fr++) {
     snprintf(p, 512, "%s/v_%04d", dir, fr); if (!(o = fopen(p, "rb"))) { printf("missing %s\n", p); return 5; } for (int k = 0; k < 9; k++) { f32 r[2]; if (fread(r, 4, 2, o) != 2 || fread(b, 2, N, o) != N) return 4; f32 s = (r[1] - r[0]) / 65535; f32 *q = g[k], a0 = r[0]; _Pragma("omp parallel for schedule(dynamic, 65536)") for (size_t i = 0; i < N; i++) q[i] = b[i] * s + a0; } fclose(o);
     const f32 sg = puff ? 7.f : 6.5f, fq = puff ? 9.f : 6.f; double k0 = (double)fr / (frames - 1), k1 = (double)(fr + 1) / (frames - 1), gap = puff ? T / (frames - 1) : T * (k1 * k1 - k0 * k0);

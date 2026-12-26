@@ -40,7 +40,7 @@ export async function create(fx, ctx) {
     c.wind = 0.25 + 0.75 * engine.openness(pos); c.mesh.visible = false; ctx.events?.emit('smoke', { pos: V.set(pos.x, pos.y + r * 0.15, pos.z).clone(), radius: r * 0.88, seconds: TIMES.thin + 2.5 }); return c;
   }
   function advance(c, dt) {
-    const f = c.field, u = c.uniforms, wind = shared.uWind.value; if (!f.alive) return; f.advance(dt, wind.x * c.wind, wind.z * c.wind, 70); if (!f.alive) { c.mesh.visible = false; return; } c.grid.needsUpdate = true;
+    const f = c.field, u = c.uniforms, wind = shared.uWind.value; if (!f.alive) return; if (f.advance(dt, wind.x * c.wind, wind.z * c.wind, 70)) c.grid.needsUpdate = true; if (!f.alive) { c.mesh.visible = false; return; }
     const t = f.time, swell = Math.min(1, t / TIMES.swell), wane = 1 - f.strength; u.uPuff.value = 1 / (0.42 + 0.58 * (1 - (1 - swell) ** 2) + 0.012 * t); // billows grow together with the cloud
     const stir = dt * (0.55 + 1.6 * (1 - swell)); u.uFlow.value.x -= wind.x * c.wind * 0.034 * stir; u.uFlow.value.y -= 0.042 * stir; u.uFlow.value.z -= wind.z * c.wind * 0.034 * stir; u.uFlow2.value.x -= wind.x * c.wind * 0.06 * stir; u.uFlow2.value.y -= 0.115 * stir; u.uFlow2.value.z -= wind.z * c.wind * 0.075 * stir;
     u.uThin.value = wane * wane * (3 - 2 * wane); u.uDense.value = 3.6 * (1 - 0.72 * wane);

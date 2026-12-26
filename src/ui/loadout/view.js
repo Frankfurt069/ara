@@ -7,21 +7,22 @@ import { createSheet } from './sheet.js';
 const LINES = {
   falk7: 'Ruhig auf mittlere Entfernung, ohne echte Schwäche.', wespe9: 'Schnell im Anschlag und stark auf kurze Entfernung.', brecher12: 'Aus der Nähe reicht oft ein Schuss. Danach musst du durchladen.',
   lanze338: 'Ein Körpertreffer genügt. Braucht Ruhe und Abstand.', amboss6: 'Viel Munition und viel Wirkung, dafür schwer und langsam.', dorn45: 'Schneller gezogen, als die Hauptwaffe nachgeladen ist.',
+  keiler762: 'Schwere Treffer auf jede Entfernung, dafür kräftiger Rückstoß.', natter57: 'Sehr hohe Feuerrate und schnell in der Hand.', marder308: 'Zwei Treffer genügen. Jeder Schuss will gezielt sein.', hammer44: 'Sechs schwere Schüsse, danach langes Nachladen.',
 };
 export function createView(ui, kit) {
   const { h, textSlot, flagSlot } = ui.dom, { button, hint } = ui.components, { icon } = ui.icons, { ctx } = ui;
-  let scene = null, models = null, pictures = null, specs = null, root = null, space = null, viewed = null, open = false, late = null, preview = null, startButton = null, title, kind, line, wait, strip, note;
-  const rack = new Map(), marks = new Map(), options = new Map(), point = { x: 0, y: 0 };
+  let scene = null, models = null, pictures = null, specs = null, root = null, space = null, viewed = null, open = false, late = null, preview = null, startButton = null, title, kind, line, wait, strip, row, note, slot = 'optic';
+  const rack = new Map(), marks = new Map(), options = new Map(), tabs = new Map(), point = { x: 0, y: 0 };
 
   function mount(el) {
     models = createModels(ctx); scene = createScene(ui, models); pictures = createSilhouettes(ctx, models); specs = createSheet(ui, sheet(ALL[0]).rows);
     const heading = (id, text) => h('h2', { class: 'rack__head', id }, text), list = (id, ids) => h('div', { class: 'rack__list', role: 'group', 'aria-labelledby': id }, ids.map(gun));
     title = h('h1', { class: 'lo__name' }); kind = h('p', { class: 'lo__kind' }); line = h('p', { class: 'lead' }); wait = h('p', { class: 'lo__wait', role: 'status', hidden: true }, 'Waffe wird geladen');
-    space = h('div', { class: 'lo__space' }); strip = h('div', { class: 'parts' }); note = h('p', { class: 'lo__note', hidden: true }, 'Änderungen gelten ab dem nächsten Einsatz.');
+    space = h('div', { class: 'lo__space' }); strip = h('div', { class: 'slots', role: 'tablist', 'aria-label': 'Plätze für Aufsätze' }); row = h('div', { class: 'parts__row', role: 'tabpanel', id: 'lo-parts' }); note = h('p', { class: 'lo__note', hidden: true }, 'Änderungen gelten ab dem nächsten Einsatz.');
     startButton = button('Einsatz starten', () => ui.flow.start(), { kind: 'main', iconName: 'forward' });
     root = h('div', { class: 'lo' }, h('div', { class: 'lo__area' }), h('div', { class: 'lo__marks', 'aria-hidden': 'true' }),
       h('aside', { class: 'rack', 'aria-label': 'Waffen' }, h('p', { class: 'title' }, 'Ausrüstung'), heading('rack-1', 'Primärwaffe'), list('rack-1', PRIMARY), heading('rack-2', 'Sekundärwaffe'), list('rack-2', SECONDARY)),
-      h('header', { class: 'lo__head' }, title, kind, line), space, wait, specs.el, h('div', { class: 'lo__strip' }, strip),
+      h('header', { class: 'lo__head' }, title, kind, line), space, wait, specs.el, h('div', { class: 'lo__strip' }, strip, row),
       h('footer', { class: 'lo__foot' }, hint('Esc', 'Zurück', () => ui.back()), hint('Maus', 'Ziehen zum Drehen, Rad für die Nähe'), hint(turnKeys(), 'Drehen'), h('span', { class: 'lo__fill' }), note, startButton));
     el.append(root); pointer(root.firstChild); addEventListener('resize', () => { if (open) requestAnimationFrame(measure); });
   }
@@ -39,19 +40,22 @@ export function createView(ui, kit) {
   function values() { const list = kit.parts(viewed); specs.show(sheet(viewed, list), list.length ? sheet(viewed) : null, list.length ? 'Wirkung der Aufsätze' : ''); }
   function state() {
     const c = kit.carried, list = kit.parts(viewed); for (const [id, r] of rack) { const on = id === c.primary || id === c.secondary; r.viewed(id === viewed); r.carried(on); r.b.setAttribute('aria-pressed', String(on)); r.b.toggleAttribute('data-first', id === viewed); }
-    for (const [a, b] of options) b.setAttribute('aria-pressed', String(list.includes(a))); for (const [k, m] of marks) { const a = list.find((x) => attachment(x).kind === k); m.on(!!a); m.text(a ? attachment(a).name : m.label); m.part = a; }
+    for (const [a, b] of options) b.setAttribute('aria-pressed', String(list.includes(a))); for (const [k, m] of marks) { const a = list.find((x) => attachment(x).kind === k); m.on(!!a); m.text(a ? attachment(a).name : m.label); m.part = a; const t = tabs.get(k); if (t) { t.on(!!a); t.text(a ? attachment(a).name : 'Frei'); } }
   }
   function choose(id) { kit.carry(id); if (id !== viewed) { view(id); document.activeElement?.blur?.(); rack.get(id).b.focus({ preventScroll: true }); } preview = null; state(); values(); }
   function view(id) {
     viewed = id; title.textContent = ui.names.weaponName(id); kind.textContent = ui.names.weaponKind(id); line.textContent = LINES[id] ?? '';
-    marks.clear(); options.clear(); const layer = root.children[1], place = []; layer.replaceChildren();
-    for (const g of groups(id)) {
+    marks.clear(); tabs.clear(); const layer = root.children[1], list = groups(id); layer.replaceChildren();
+    for (const g of list) {
       const text = h('span', { class: 'mark-label' }), el = h('div', { class: 'anchor' }, h('i'), text); layer.append(el); marks.set(g.kind, { el, label: g.label, text: textSlot(text), on: flagSlot(el, 'is-on'), near: flagSlot(el, 'is-near'), seen: flagSlot(el, 'is-seen'), part: null, x: NaN, y: NaN });
-      place.push(h('div', { class: 'parts__group', role: 'group', 'aria-label': g.label, style: { 'flex-grow': g.options.length } }, h('h2', { class: 'parts__head' }, g.label), h('div', { class: 'parts__row' }, g.options.map((a) => option(id, g.kind, a)))));
+const now = h('span', { class: 'slot__now' }), t = h('button', { type: 'button', role: 'tab', class: 'slot', 'aria-controls': 'lo-parts', 'data-sfx': 'click', onclick: () => { pick(id, g.kind); state(); } }, h('span', { class: 'slot__name' }, g.label), now);
+      tabs.set(g.kind, { el: t, text: textSlot(now), on: flagSlot(t, 'is-on'), options: g.options }); t.addEventListener('pointerenter', () => marks.get(g.kind)?.near(true)); t.addEventListener('pointerleave', () => marks.get(g.kind)?.near(false));
     }
-    strip.replaceChildren(...place); clearTimeout(late); late = setTimeout(() => { wait.hidden = false; }, 500); const mine = id;
+    strip.replaceChildren(...[...tabs.values()].map((t) => t.el)); pick(id, tabs.has(slot) ? slot : list[0]?.kind); clearTimeout(late); late = setTimeout(() => { wait.hidden = false; }, 500); const mine = id;
     scene.setWeapon(id, kit.parts(id)).catch((e) => { console.error('[loadout]', e); ui.notice('Das Modell konnte nicht geladen werden.', 'warn'); }).then(() => { if (viewed === mine) { clearTimeout(late); wait.hidden = true; } }); requestAnimationFrame(measure);
   }
+  /** Shows the attachments of one place. Only one place is open at a time, so every card has room for its text. */
+  function pick(id, kindId) { if (!kindId) { row.replaceChildren(); return; } slot = kindId; options.clear(); for (const [k, t] of tabs) t.el.setAttribute('aria-selected', String(k === kindId)); row.replaceChildren(...tabs.get(kindId).options.map((a) => option(id, kindId, a))); row.setAttribute('aria-label', attachment(tabs.get(kindId).options[0]) ? marks.get(kindId).label : ''); }
   function option(id, kindId, a) {
     const all = effects(id, a), pick = [all.find((e) => e.good), all.find((e) => !e.good)].filter(Boolean);
     const b = h('button', { type: 'button', class: 'part', 'data-sfx': 'click', title: all.map((e) => e.text).join('\n'), onclick: () => { scene.equip(kit.toggle(id, a)); state(); values(); } }, h('span', { class: 'part__name' }, attachment(a).name, icon('check')), pick.map((e) => h('span', { class: `part__effect ${e.good ? 'is-good' : 'is-bad'}` }, e.text)));

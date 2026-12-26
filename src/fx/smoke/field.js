@@ -30,7 +30,7 @@ export class SmokeField {
     m[0] = pos.x - NX * c / 2; m[2] = pos.z - NZ * c / 2; m[1] = floorY > pos.y - 1.5 ? floorY - 4 * c : pos.y - 8 * c; // cell sides lie on the floor
     const l = Math.hypot(sun.x, sun.y, sun.z) || 1; this.sun.x = sun.x / l; this.sun.y = sun.y / l; this.sun.z = sun.z / l;
     this.reach.fill(NEVER); for (const a of [this.density, this.hole, this.open, this.state, this.wall, this.data]) a.fill(0); this.probeSun.fill(-1); this.probeSky.fill(-1);
-    this.count = this.skins = this.heapN = this.asked = this.probed = 0; this.slice = this.turn = 0; this.first = true;
+    this.count = this.skins = this.heapN = this.asked = this.probed = 0; this.slice = this.turn = 0; this.first = true; this.torn = this.rest = false; this.owed = 0;
     this.full = Math.round(2 / 3 * Math.PI * 0.94 * 0.94 * 0.72 * radius ** 3 / c ** 3); this.most = Math.min(COUNT, Math.round(this.full * 1.35));
     for (let i = 0; i <= 256; i++) { this.fade[i] = Math.exp(-0.62 * i / 255); this.fadeSky[i] = Math.exp(-0.5 * i / 255); } // per metre, softened by light that is scattered on
     const x = NX >> 1, z = NZ >> 1, y = Math.max(0, Math.min(NY - 1, Math.floor((pos.y - m[1]) / c + 0.15))); this.px = pos.x; this.py = pos.y; this.pz = pos.z; this.from = x + y * NX + z * NXY; this.push(this.from, 0);
@@ -92,7 +92,7 @@ export class SmokeField {
     for (let s = from; s <= to; s += c) {
       const px = (a.x + dir.x * s - m[0]) / c - 0.5, py = (a.y + dir.y * s - m[1]) / c - 0.5, pz = (a.z + dir.z * s - m[2]) / c - 0.5, X = Math.round(px), Y = Math.round(py), Z = Math.round(pz);
       for (let z = Math.max(0, Z - n); z <= Math.min(NZ - 1, Z + n); z++) for (let y = Math.max(0, Y - n); y <= Math.min(NY - 1, Y + n); y++) for (let x = Math.max(0, X - n); x <= Math.min(NX - 1, X + n); x++) {
-        const dx = x - px, dy = y - py, dz = z - pz, l = dx * dir.x + dy * dir.y + dz * dir.z, r = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - l * l)) * c, h = strength * clamp((wide - r) / (wide - width * 0.62)), i = x + y * NX + z * NXY; if (h > this.hole[i]) { this.hole[i] = h; hit ||= this.density[i] > 0.05; }
+        const dx = x - px, dy = y - py, dz = z - pz, l = dx * dir.x + dy * dir.y + dz * dir.z, r = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - l * l)) * c, h = strength * clamp((wide - r) / (wide - width * 0.62)), i = x + y * NX + z * NXY; if (h > this.hole[i]) { this.hole[i] = h; this.torn = true; hit ||= this.density[i] > 0.05; }
       }
     }
     return hit;
@@ -102,7 +102,7 @@ export class SmokeField {
     const c = this.cell, m = this.min; let hit = false;
     for (let n = 0; n < this.count; n++) {
       const i = this.order[n], x = m[0] + (i % NX + 0.5) * c, y = m[1] + (Math.floor(i / NX) % NY + 0.5) * c, z = m[2] + (Math.floor(i / NXY) + 0.5) * c, d = Math.hypot(x - p.x, (y - p.y) * 1.15, z - p.z), r = radius * (0.72 + 0.56 * lumps(x * 0.9 + 7, y * 0.9, z * 0.9)); if (d > r) continue;
-      const h = strength * Math.min(1, (r - d) / (radius * 0.45)); if (h > this.hole[i]) { this.hole[i] = h; hit = true; }
+      const h = strength * Math.min(1, (r - d) / (radius * 0.45)); if (h > this.hole[i]) { this.hole[i] = h; hit = this.torn = true; }
     } return hit;
   }
   /** Metres of thick smoke between two points. */
@@ -115,12 +115,13 @@ export class SmokeField {
   get strength() { return 1 - clamp((this.time - TIMES.thin) / (TIMES.end - TIMES.thin)); }
 
   // ---- once per frame
-  advance(dt, windX = 0, windZ = 0, budget = 60) {
-    this.time += dt; const t = this.time; if (t >= TIMES.end) { this.alive = false; return; }
-    this.flow(this.first ? 260 : budget); this.first = false;
+  /** Returns true when `data` changed. A cloud that has grown is worked out every second frame. */
+  advance(step, windX = 0, windZ = 0, budget = 60) {
+    this.time += step; this.owed += step; const t = this.time; if (t >= TIMES.end) { this.alive = false; return false; }
+    this.flow(this.first ? 260 : budget); this.first = false; if (t > 3 && !this.torn && this.owed < 0.03 && (this.rest = !this.rest)) return false; const dt = this.owed; this.owed = 0; this.torn = false;
     for (let n = 0; n < 14 && this.probed < this.asked; n++) { const i = this.queue[this.probed++], b = (i % NX >> 1) + BX * ((Math.floor(i / NX) % NY >> 1) + BY * (Math.floor(i / NXY) >> 1)), c = this.cell, m = this.min; this.o.x = m[0] + (i % NX + 0.5) * c; this.o.y = m[1] + (Math.floor(i / NX) % NY + 0.5) * c; this.o.z = m[2] + (Math.floor(i / NXY) + 0.5) * c; this.probeSun[b] = this.probe(this.sun, 60); this.probeSky[b] = this.probe(UP, 25) ? 1 : 0.3; }
     // How far the front has come. The cloud's radius grows quickly at first, then slows down and keeps creeping a little.
-    const s = clamp(t / TIMES.swell), grown = (1 - (1 - s) ** 2.2) * 0.95 + 0.05 * clamp(t / 9), want = Math.max(1, Math.round(this.full * grown ** 3)), { order, reach, density: D, hole, open, cap, cell: c } = this; if (!this.count) return;
+    const s = clamp(t / TIMES.swell), grown = (1 - (1 - s) ** 2.2) * 0.95 + 0.05 * clamp(t / 9), want = Math.max(1, Math.round(this.full * grown ** 3)), { order, reach, density: D, hole, open, cap, cell: c } = this; if (!this.count) return false;
     const front = reach[order[Math.min(want, this.count) - 1]], edge = Math.min(SPREAD, 0.35 + front * 0.4), away = clamp((t - 2) / 14) * 2.2, ox = windX * away, oz = windZ * away, k = 1 - Math.exp(-dt * 7), heal = dt * 0.8, tear = 1 - Math.exp(-dt * 26), close = 1 - Math.exp(-dt * 5);
     const lo = this.lo, hi = this.hi; let x0 = NX, y0 = NY, z0 = NZ, x1 = -1, y1 = -1, z1 = -1;
     for (let n = 0; n < this.count; n++) {
@@ -130,15 +131,26 @@ export class SmokeField {
     }
     for (let n = 0; n < this.skins; n++) { const i = this.skinTo[n], j = this.skinFrom[n]; D[i] = D[j]; open[i] = open[j]; }
     const m = this.min; lo[0] = m[0] + (x0 - 1) * c; lo[1] = m[1] + (y0 - 1) * c; lo[2] = m[2] + (z0 - 1) * c; hi[0] = m[0] + (x1 + 2) * c; hi[1] = m[1] + (y1 + 2) * c; hi[2] = m[2] + (z1 + 2) * c; if (x1 < 0) for (let a = 0; a < 3; a++) hi[a] = lo[a] = this.from && m[a];
-    this.write();
+    this.write(); return true;
   }
   write() {
     const { data, density: D, open, sunIn, sunOut, skyOut, sky } = this, thin = this.strength;
     for (let i = 0, j = 0; i < COUNT; i++, j += 4) data[j] = D[i] > 0 ? D[i] * (1 - open[i]) * 255 : 0;
-    this.light(this.sun.x, this.sun.y, this.sun.z, sunIn, this.fade, 0.4 + 0.6 * thin); const q = this.turn++ & 3; this.light(SKY[q][0], 0.77, SKY[q][1], sky[q], this.fadeSky, 0.4 + 0.6 * thin); this.outside();
+    this.beam(this.sun, sunIn, 0.4 + 0.6 * thin); const q = this.turn++ & 3; this.light(SKY[q][0], 0.77, SKY[q][1], sky[q], this.fadeSky, 0.4 + 0.6 * thin); this.outside();
     const [a, b, c, d] = sky; for (let i = 0, j = 0; i < COUNT; i++, j += 4) { data[j + 1] = sunIn[i] * 255; data[j + 2] = (a[i] + b[i] + c[i] + d[i]) * skyOut[i] * 63.75; data[j + 3] = sunOut[i] * 255; }
   }
-  /** Light that is left in every cell, swept once through the grid along (x, y, z). */
+  /** Sunlight left in every cell: layer by layer away from the sun, four samples of the layer before. Keeps the shape of the shadow. */
+  beam(sun, out, amount) {
+    const { data } = this, S = [sun.x, sun.y, sun.z], A = Math.abs(S[0]) >= Math.abs(S[1]) && Math.abs(S[0]) >= Math.abs(S[2]) ? 0 : Math.abs(S[1]) >= Math.abs(S[2]) ? 1 : 2, B = A === 0 ? 1 : 0, C = A === 2 ? 1 : 2;
+    const main = Math.abs(S[A]), fb = Math.abs(S[B]) / main, fc = Math.abs(S[C]) / main, da = S[A] > 0 ? 1 : -1, db = S[B] > 0 ? 1 : -1, dc = S[C] > 0 ? 1 : -1, nA = SIZE[A], nB = SIZE[B], nC = SIZE[C], sa = STEP[A], sb = STEP[B], sc = STEP[C], w0 = (1 - fb) * (1 - fc), w1 = fb * (1 - fc), w2 = (1 - fb) * fc, w3 = fb * fc;
+    for (let i = 0; i < 256; i++) TABLE[i] = Math.pow(this.fade[i], this.cell / main * amount);
+    for (let n = 0; n < nA; n++) { const a = da > 0 ? nA - 1 - n : n;
+      for (let c = 0; c < nC; c++) { const c2 = c + dc >= 0 && c + dc < nC;
+        for (let b = 0; b < nB; b++) { const i = a * sa + b * sb + c * sc; if (!n) { out[i] = 1; continue; } const b2 = b + db >= 0 && b + db < nB, p = i + da * sa, q = p + db * sb, r = p + dc * sc, t = q + dc * sc;
+          out[i] = w0 * out[p] * TABLE[data[p * 4]] + (b2 ? w1 * out[q] * TABLE[data[q * 4]] : w1) + (c2 ? w2 * out[r] * TABLE[data[r * 4]] : w2) + (b2 && c2 ? w3 * out[t] * TABLE[data[t * 4]] : w3); }
+      } }
+  }
+  /** Light from one side of the sky, swept once through the grid along (x, y, z); spreads on its way, as sky light does. */
   light(x, y, z, out, fade, amount) {
     const { data } = this, sum = Math.abs(x) + Math.abs(y) + Math.abs(z), wx = Math.abs(x) / sum, wy = Math.abs(y) / sum, wz = Math.abs(z) / sum, h = Math.ceil(this.cell / sum * 64), ax = x > 0 ? 1 : -1, ay = y > 0 ? 1 : -1, az = z > 0 ? 1 : -1;
     for (let i = 0; i < 256; i++) TABLE[i] = Math.pow(fade[i], h / 64 * amount);

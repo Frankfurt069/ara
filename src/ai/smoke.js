@@ -169,6 +169,7 @@ export function createSmoke(ai) {
 
   /** Pinned: the player sees at least one of them for a while and nobody gets closer. */
   function consider() {
+    if (ctx.fx && typeof ctx.fx.smoke !== 'function') return; // no smoke that nobody can see
     const men = ai.enemies.filter((e) => fighting(e) && e.mind.known && ai.time - e.mind.lastSeenAt < 3);
     if (!men.length) { hardSince = -1; return; }
     if (hardSince < 0) hardSince = ai.time;

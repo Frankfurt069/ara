@@ -52,7 +52,7 @@ export function effects(id, a) {
   const base = sheet(id), next = sheet(id, [a]), out = compare(base, next).map((c, i) => (c.same ? null : { text: `${METRICS[i].label}\u00a0${c.change > 0 ? '+' : '−'}${Math.abs(c.change) || 1}${METRICS[i].id === 'control' ? '' : '\u00a0%'}`, good: c.better })).filter(Boolean);
   if (next.mag !== base.mag) out.unshift({ text: `${next.mag} statt ${base.mag} Schuss`, good: next.mag > base.mag });
   if (next.reserve !== base.reserve) out.push({ text: `Reserve ${next.reserve} statt ${base.reserve}`, good: next.reserve > base.reserve });
-  if (next.stats.sprintOut !== base.stats.sprintOut) out.push({ text: 'Langsamer schussbereit nach dem Sprint', good: next.stats.sprintOut < base.stats.sprintOut });
+  if (next.stats.sprintOut !== base.stats.sprintOut) out.push({ text: `${next.stats.sprintOut < base.stats.sprintOut ? 'Schneller' : 'Langsamer'} schussbereit nach dem Sprint`, good: next.stats.sprintOut < base.stats.sprintOut });
   if (next.suppressed) out.unshift({ text: 'Leiser Schuss, kein Mündungsfeuer', good: true });
   return out.sort((x, y) => y.good - x.good);
 }

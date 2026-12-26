@@ -85,3 +85,6 @@ The person asked for: working frag and smoke grenades with their own models and 
 - Heavy commands (browser, Blender, vite build, texture baking) run only through tools/test/heavy.sh <command>; it hands out 3 slots for the whole machine.
 - public/ stays under 600 MB, one file under 40 MB, first load on "high" under 200 MB; everything else loads when it is needed.
 - Sounds: the built game reads only public/audio/manifest.json. New lists <name>.json must be known to tools/audio/build.py merge (its part list) and to PARTS in src/audio/engine/manifest.js.
+- Loadout screen, state of 26 Dec 00:50 UTC: places are tabs (one open at a time), the 3D view uses buildWeapon(view 'menu'), so finished models and mounted parts appear by themselves. Keep this structure; check it with node tools/test/loadout-layout.mjs <outDir> 2000x1106 (no overlap, proper names, parts mounted).
+- Nothing may change the canvas or target size after drawing in the same frame (that showed black frames). dyn.update runs before the systems in main.js.
+- Every weapon step ends with a painted, announced GLB that shows up in the game. The person must see the new model as soon as the shape is right; later steps improve it.

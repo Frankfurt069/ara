@@ -41,6 +41,8 @@ void main(){
   float pixel = 2. / (uProj[1][1] * uRes.y);
   float t = start, last = 0., inside = 0., empty = 0., through = 1., depth = 0., weight = 0.; vec3 light = vec3(0.), sunward = uSun * .3;
   float c = dot(rd, uSun), phase = .84 + .5 * pow(max(c, 0.), 4.) + .16 * max(-c, 0.); // brighter around the sun
+  // With the camera in the smoke: a little clearer right in front of the eye and more contrast, so that the billows stay visible.
+  vec3 eye = (ro - uGridLo) / uGridSize, in0 = step(vec3(0.), eye) * step(eye, vec3(1.)); float deep = smoothstep(.2, .7, textureLod(uGrid, eye, 0.).r) * in0.x * in0.y * in0.z;
   for (int i = 0; i < STEPS; i++) {
     if (t < end && through > .008) {
       vec3 p = ro + rd * t; vec4 g = textureLod(uGrid, (p - uGridLo) / uGridSize, 0.);
@@ -57,7 +59,8 @@ void main(){
           #endif
           float crease = (.5 + .5 * smoothstep(.05, .9, small)) * (.62 + .38 * smoothstep(.1, .8, big)), low = smoothstep(-.4, 2.8, p.y - uPot.y), sun = g.g * g.a * mix(1.12, .06, ahead) * (.7 + .3 * crease);
           vec3 lit = uSunColor * sun * phase + (uSky * (.08 + .92 * g.b) * (.45 + .55 * low) + uGround * (.1 + .4 * g.a * g.g)) * crease * mix(1.08, .5, ahead);
-          float a = 1. - exp(-thick * (.16 + 1.7 * smoothstep(.22, .85, small * .5 + big * .5)) * uDense * ds);
+          float a = 1. - exp(-thick * (.42 + 1.45 * smoothstep(.22, .85, small * .5 + big * .5)) * uDense * mix(1., .1 + .9 * smoothstep(.3, 2., t), deep) * ds);
+          lit *= mix(1., .25 + 1.35 * smoothstep(.2, .85, small * .55 + big * .45), deep);
           light += lit * (through * a); depth += t * through * a; weight += through * a; through *= 1. - a;
         }
         empty = g.r > .1 ? 0. : empty + 1.; if (empty > 3.) { inside = 0.; last = g.r; } t += near;
@@ -86,7 +89,7 @@ void main(){
       #ifdef SHADOWS
         if (uHasShadow > .5) { vec4 m = uShadowMatrix * vec4(p, 1.); m.xyz /= m.w; lit = m.x > 0. && m.x < 1. && m.y > 0. && m.y < 1. && m.z < 1. ? texture(uShadowMap, vec3(m.xy, m.z + uShadowBias)) : 1.; }
       #endif
-      shade = (1. - g.g) * .74 * lit;
+      shade = (1. - g.g * g.g * sqrt(g.g)) * .74 * lit;
     }
   }
   float shown = 1. - through, haze = exp(-uFogDensity * uFogDensity * depth * depth); light = mix(uFogColor * shown, light, haze);

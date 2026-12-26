@@ -59,8 +59,8 @@ def slide(m):
     o = slide_solid(); plate_ = slide_solid(-15.8, 24.3); ext = slide_solid(-6, 32)
     # lower flank set back, running up to the nose; nose drawn in so that it finds the holster
     low = rnd([(YR - 3, SB - 2), (YR - 3, 48.6), (90, 48.6), (99, 57.4), (YF + 3, 57.4), (YF + 3, SB - 2)], [0, 0, 5, 5, 0, 0], 4)
-    o = cut(o, join([prism(low, 'x', *((12.75, 20) if s > 0 else (-20, -12.75))) for s in (1, -1)]))
-    o = cut(o, join([prism([(s * 10.9, YF + 1), (s * 12.8, YF - 8), (s * 20, YF - 8), (s * 20, YF + 1)], 'z', SB - 5, TOP + 5) for s in (-1, 1)]), prism([(YF - 9, SB - 0.02), (YF + 1, SB + 1.4), (YF + 1, SB - 5), (YF - 9, SB - 5)], 'x', -20, 20), prism([(YF - 6, TOP + 0.02), (YF + 1, TOP - 2.0), (YF + 1, TOP + 5), (YF - 6, TOP + 5)], 'x', -20, 20))
+    o = cut(o, join([prism(low, 'x', *((12.75, 20) if s > 0 else (-20, -12.75))) for s in (1, -1)]), join([prism([(s * 12.75, YF - 11.3), (s * (12.75 - 0.211 * 14.3), YF + 3), (s * 20, YF + 3), (s * 20, YF - 11.3)], 'z', SB - 5, 57.4) for s in (1, -1)]))
+    o = cut(o, join([prism([(s * 10.9, YF + 1), (s * 13.64, YF - 12), (s * 20, YF - 12), (s * 20, YF + 1)], 'z', SB - 5, TOP + 5) for s in (-1, 1)]), prism([(YF - 9, SB - 0.02), (YF + 1, SB + 1.4), (YF + 1, SB - 5), (YF - 9, SB - 5)], 'x', -20, 20), prism([(YF - 6, TOP + 0.02), (YF + 1, TOP - 2.0), (YF + 1, TOP + 5), (YF - 6, TOP + 5)], 'x', -20, 20))
     o = round_edges(o, 0.5, 3, 25)
     # inside: barrel, room above the locking block, channel for spring, frame and magazine lips
     o = cut(o, cyl(BY, YF + 5, 7.85, 'y', (0, 0, Z), 64), box((0, (BY + 118) / 2, 67), (15.4, 118 - BY, 10)), box((0, (BY + 137) / 2, 50), (17.0, 137 - BY, 22)), box((0, 8, 47), (15.8, 41, 16)), cyl(130, YF + 5, 4.75, 'y', (0, 0, 48.9), 48))
@@ -74,7 +74,7 @@ def slide(m):
     o = cut(o, prism(rnd([(1.5, 57.6), (29, 57.6), (29, 62.9), (1.5, 62.9)], [0.8, 0, 0, 0.8]), 'x', 11.2, 20)); o = cut(o, box((0, -29, TOP), (30, 11, 3.4))); o = cut(o, box((0, 139.5, TOP), (30, 7.2, 3.0)))   # extractor, sight seats
     o = cut(o, prism(rnd([(-6.4, 57.2), (6.4, 57.2), (6.4, 70), (4.6, 72), (-4.6, 72), (-6.4, 70)], 1.2), 'y', YR - 3, YR + 1.2))                                                                # seat of the firing pin plate
     s = m.add('bolt', o, 'nitride', wear=0.7, brush='y', label='slide')
-    p = cut(plate_, box((0, 4.25, TOP - 13.35), (40, 60, 20))); p = round_edges(p, 0.35, 2, 32); p = cut(p, join([cyl(TOP - 1.25, TOP + 3, 2.75, 'z', (s_ * 4.4, 4.25, 0), 40) for s_ in (-1, 1)])); m.add('std_optic', p, 'nitride', wear=0.6, brush='x', label='optic_cover')
+    p = cut(plate_, box((0, 4.25, TOP - 23.35), (40, 60, 40))); p = round_edges(p, 0.35, 2, 32); p = cut(p, join([cyl(TOP - 1.25, TOP + 3, 2.75, 'z', (s_ * 4.4, 4.25, 0), 40) for s_ in (-1, 1)])); m.add('std_optic', p, 'nitride', wear=0.6, brush='x', label='optic_cover')
     for s_ in (-1, 1): m.add('std_optic', screw((s_ * 4.4, 4.25, TOP - 1.35), (0, 0, 1), 2.45, 1.15, 'torx', turned=10 + 25 * s_), 'steel_dark', wear=1.0, dens=1.3, twin='platescrew')
     e = cut(ext, prism([(1.75, 57.85), (28.6, 57.85), (28.6, 62.65), (1.75, 62.65)], 'x', 11.6, 20), op='INTERSECT'); m.add('bolt', round_edges(e, 0.35, 2), 'steel_dark', wear=1.0, brush='y', dens=1.2, label='extractor')
     m.add('bolt', pin((13.4, 11, 60.2), (1, 0, 0), 1.15, 0.2, False), 'steel', dens=1.2)
@@ -106,10 +106,10 @@ def dot(m, x, y, z, r, core):
 # ---------------------------------------------------------------- barrel, cap
 def barrel(m):
     
-    o = lathe([(BY + 1.2, 6.25), (BY + 1.2, 7.3), (152, 7.3), (152, 5.9)], 72, (0, 0, Z), closed=True)
+    o = lathe([(BY + 1.2, 6.25), (BY + 1.2, 7.3), (152, 7.3), (152, 5.9)], 72, (0, 0, Z), closed=True, r=[0.2, 0.5, 0.1, 0])
     hood = prism(rnd([(-7.2, 63), (7.2, 63), (7.2, TOP - 1.2), (6.7, TOP - 0.45), (-6.7, TOP - 0.45), (-7.2, TOP - 1.2)], [0, 0, 0.5, 0.5, 0.5, 0.5], 2), 'y', BY + 1.2, 71.6)
-    o = union(o, hood, prism(rnd([(33, 47.5), (45, 46.2), (59, 47.5), (62, 57), (32, 57)], 1.5), 'x', -5.2, 5.2)); o = cut(o, cyl(BY - 2, BY + 26, 6.12, 'y', (0, 0, Z), 64), cyl(BY + 10, 160, 5.72, 'y', (0, 0, Z), 64), prism([(BY - 1, 52), (BY + 6.5, 57.5), (BY - 1, 57.5)], 'x', -4.5, 4.5), prism(rnd([(BY, TOP - 2.4), (BY + 2.6, TOP - 2.4), (BY + 2.6, TOP + 2), (BY, TOP + 2)], 0.3), 'x', -1.4, 1.4))
-    b = m.add('std_barrel', round_edges(o, 0.35, 2, 34), 'steel', wear=0.7, brush='ry', dens=0.8, label='barrel')
+    hood = bevel(hood, 0.4, 2); o = union(o, hood, prism(rnd([(33, 47.5), (45, 46.2), (59, 47.5), (62, 57), (32, 57)], 1.5), 'x', -5.2, 5.2)); o = cut(o, cyl(BY - 2, BY + 26, 6.12, 'y', (0, 0, Z), 64), cyl(BY + 10, 160, 5.72, 'y', (0, 0, Z), 64), prism([(BY - 1, 52), (BY + 6.5, 57.5), (BY - 1, 57.5)], 'x', -4.5, 4.5), prism(rnd([(BY, TOP - 2.4), (BY + 2.6, TOP - 2.4), (BY + 2.6, TOP + 2), (BY, TOP + 2)], 0.3), 'x', -1.4, 1.4))
+    b = m.add('std_barrel', o, 'steel', wear=0.7, brush='ry', dens=0.8, label='barrel')
     m.add('std_barrel', thread(150.6, 162.4, 7.25, 1.5875, at=(0, 0, Z)), 'steel_dark', wear=0.8, dens=1.0, label='muzzle_thread')
     # crown with the start of the rifling
     m.add('std_barrel', lathe([(161.6, 0), (161.6, 6.35), (164.4, 6.35), (164.4, 6.1), (163.7, 5.75), (120, 5.75), (120, 0)], 72, (0, 0, Z), r=[0, 0, 0.5, 0.25, 0.1, 0, 0]), 'steel', brush='ry', dens=1.0, label='crown')
@@ -138,7 +138,7 @@ def frame(m):
     # magazine well, room for hammer, trigger and spring
     well = lambda z0, z1, hx, a, b, r: shear(prism(rect(0, WELL + (a + b) / 2, 2 * hx, b - a, r), 'z', z0, z1))
     o = cut(o, well(-70, 31, 11.5, -18.6, 18.6, 3.5), well(28, 50, 8.0, -18.6, 18.6, 2), shear(loft([[(x * k, WELL + (y - WELL) * k2, z) for x, y in rect(0, WELL, 23, 37.2, 3.5)] for z, k, k2 in ((-64, 1.10, 1.09), (-61.9, 1.075, 1.065), (-57.5, 1.0, 1.0), (-56, 0.98, 0.98))], strip=False)))
-    o = cut(o, box((0, -32, 38), (10.6, 40, 24)), box((0, 49, 38), (8.6, 24, 16)), cyl(60, 141, 7.6, 'y', (0, 0, 48.9), 48)); o = cut(o, join([bevel(box((0, y, 31), (40, 5.2, 5.0)), 0.3, 1) for y in (102.5, 112.5, 122.5)]))
+    o = cut(o, box((0, -27.5, 38), (10.6, 31, 24)), box((0, 49, 38), (8.6, 24, 16)), cyl(60, 141, 7.6, 'y', (0, 0, 48.9), 48)); o = cut(o, join([bevel(box((0, y, 31), (40, 5.2, 5.0)), 0.3, 1) for y in (102.5, 112.5, 122.5)]))
     f = m.add('body', o, 'anodised_grey', wear=0.7, label='frame')
     for s in (-1, 1): f.pattern('checker', rnd([(-8.4, -58), (8.4, -58), (8.4, -2), (-8.4, -2)], 2), 'y', 1.35, 0.32, border=0.8, side=1) if s > 0 else f.pattern('checker', rnd([(-8.4, -58), (8.4, -58), (8.4, 12), (-8.4, 12)], 2), 'y', 1.35, 0.32, border=0.8, side=-1)
     # guide rod, stays with the frame
@@ -151,7 +151,8 @@ def frame(m):
             m.add('body', pin((s * (FW - (0.55 if y > 6 else 0) - 0.05), y, z), (s, 0, 0), r, 0.42, r > 1.8), 'steel_dark', wear=1.2, brush='rx', dens=1.2)
     m.add('body', rollpin((-(FW - 0.1), -40.5, -55.4), (-1, 0, 0), 1.3, 0.15), 'steel_dark'); m.add('body', rollpin((FW - 0.1, -40.5, -55.4), (1, 0, 0), 1.3, 0.15), 'steel_dark')
     # takedown lever, left
-    t = union(orient(cyl(0, 2.6, 4.4, 'z', n=48), (-(FW - 0.8), 73.5, 37.2), (-1, 0, 0)), prism(rnd([(72.0, 40.2), (72.0, 34.6), (76, 33.8), (86.2, 34.6), (87.4, 36.4), (86.2, 38.6), (77, 40.6)], 1.2), 'x', -(FW + 1.5), -(FW - 0.8))); t = cut(t, join([box((-(FW + 1.7), 80.4 + i * 1.8, 36.5), (1.2, 0.8, 12)) for i in range(3)])); m.add('body', round_edges(t, 0.3, 2), 'nitride', wear=1.1, brush='rx', label='takedown')
+    t = [orient(lathe([(0, 0), (0, 4.5), (3.0, 4.5), (3.0, 3.4), (2.6, 3.0), (2.6, 0)], 48, axis='z', r=0.35), (-(FW - 0.8), 73.5, 37.2), (-1, 0, 0)), round_edges(prism(rnd([(72.0, 40.4), (72.0, 34.2), (76, 33.6), (86.2, 34.4), (87.4, 36.4), (86.2, 38.6), (77, 40.8)], 1.2), 'x', -(FW + 1.3), -(FW - 0.45)), 0.4, 3)]
+    t[1] = cut(t[1], join([prism([(-(FW + 1.8), y - 0.6), (-(FW + 1.8), y + 0.6), (-(FW + 0.6), y)], 'z', 30, 48) for y in (80.4, 82.2, 84.0)])); m.add('body', join(t), 'nitride', wear=1.0, dens=1.2, label='takedown')
     m.mark(marks.text('ARA DORN  STAHLWERK SALZKUESTE', 1.7), (FW - 0.55, 27, 38.2), (1, 0, 0), kind='laser', on=f)
     for s in (-1, 1): m.mark(marks.symbol('one', 3.0), (s * FW, -33.4, 29.4), (s, 0, 0), kind='engrave', depth=0.14, color=(.55, .03, .015), on=f)
 def grips(m):
@@ -177,7 +178,7 @@ def grid(o, step=3.0):
     bm.to_mesh(o.data); bm.free(); return o
 # ---------------------------------------------------------------- controls
 def controls(m):
-    path = smooth2([(51.6, 40), (52.2, 35.5), (50.0, 29.5), (47.6, 23.5), (48.6, 17.0), (52.4, 11.6)], 7); t = prism(band(path, [6.4 - 2.6 * i / (len(path) - 1) for i in range(len(path))]), 'x', -3.7, 3.7); m.add('trigger', round_edges(t, 1.5, 4, 40), 'nitride', wear=0.9, brush='z', dens=1.2, label='trigger')
+    path = smooth2([(51.6, 40), (52.2, 35.5), (50.0, 29.5), (47.6, 23.5), (48.6, 17.0), (52.4, 11.6)], 7); t = prism(rnd(band(path, [6.4 - 2.4 * i / (len(path) - 1) for i in range(len(path))]), 1.9, 5), 'x', -3.7, 3.7); m.add('trigger', bevel(t, 1.3, 4, 40, only=side_edges(3.7, lambda y, z: True), warn=False), 'nitride', wear=0.9, brush='z', dens=1.2, label='trigger')
     # hammer: ring above a slim neck, thumb side with cross grooves
     H = rnd([(-28.6, 30), (-37.6, 29.6), (-40.8, 38), (-44.6, 48.5), (-49.6, 54.4), (-54.6, 59.2), (-57.0, 65.0), (-54.8, 69.8), (-49.6, 70.4), (-44.6, 68.4), (-40.55, 67.4), (-40.55, 55.8), (-37.6, 49), (-30.2, 38)], [4, 4, 14, 8, 8, 6, 5, 3, 5, 6, 0.8, 1.2, 8, 6], 6); h = prism(H, 'x', -4.3, 4.3); h = cut(h, prism(circle(-48.2, 62.0, 3.7, 40), 'x', -9, 9)); path = smooth2([(-55.4, 60.2), (-57.0, 65.0), (-55.0, 69.6), (-50.4, 70.4), (-46.6, 69.2)], 24)
     d = np.r_[0, np.cumsum([math.dist(p, q) for p, q in zip(path, path[1:])])]; g = [cyl(-9, 9, 0.55, 'x', (0, np.interp(t, d, [p[0] for p in path]), np.interp(t, d, [p[1] for p in path])), 14) for t in np.arange(0.8, d[-1], 1.55)]
@@ -185,12 +186,13 @@ def controls(m):
     for s in (-1, 1): m.add('hammer', pin((s * 4.2, -33.5, 34.5), (s, 0, 0), 2.6, 0.5), 'steel', tp=False)
     # safety and decocker, both sides: hub, arm, thumb shelf
     for s in (-1, 1):
-        a = union(orient(cyl(-0.6, 2.7, 5.0, 'z', n=56), (FW, -23, 35.5), (1, 0, 0)), prism(rnd([(-24, 39.4), (-22, 32.0), (-12, 33.6), (-3.6, 34.8), (1.6, 37.0), (1.2, 40.6), (-12, 40.9)], [3, 4, 6, 5, 2, 1.2, 4]), 'x', FW - 0.02 + 0.3, FW + 2.2), prism(rnd([(-15.4, 36.4), (1.6, 37.0), (1.2, 40.6), (-15.4, 40.7)], [2, 1.4, 1.2, 2]), 'x', FW + 1, FW + (5.4 if s < 0 else 4.4)))
-        a = round_edges(a, 0.4, 2, 33); a = cut(a, join([prism([(y - 0.6, 41.4), (y + 0.6, 41.4), (y, 39.95)], 'x', FW + 0.6, FW + 9) for y in [-13.4 + i * 1.75 for i in range(8)]])) ; a = a if s > 0 else mirror_x(a); m.add('safety', a, 'nitride', wear=1.1, brush=None, dens=1.3, label='safety_' + 'lr'[s > 0])
+        hub = orient(lathe([(0.25, 0), (0.25, 5.1), (2.9, 5.1), (2.9, 0)], 56, axis='z', r=0.45), (FW - 0.2, -23, 35.5), (1, 0, 0)); arm = round_edges(prism(rnd([(-24, 39.6), (-22, 31.4), (-12, 33.4), (-3.6, 34.6), (1.6, 36.8), (1.2, 40.8), (-12, 41.0)], [3, 4, 6, 5, 2, 1.4, 4]), 'x', FW + 0.15, FW + 1.9), 0.4, 3)
+        shelf = prism(rnd([(-15.4, 36.0), (-6, 36.0), (2.0, 37.0), (1.6, 41.0), (-15.4, 41.0)], [2, 3, 1.6, 1.4, 2]), 'x', FW + 1, FW + (5.4 if s < 0 else 4.4)); shelf = round_edges(shelf, 0.7, 3); shelf = cut(shelf, join([prism([(y - 0.62, 41.6), (y + 0.62, 41.6), (y, 40.2)], 'x', FW + 2.0, FW + 9) for y in [-13.2 + i * 1.75 for i in range(8)]]))
+        a = join([hub, arm, shelf]); a = a if s > 0 else mirror_x(a); m.add('safety', a, 'nitride', wear=1.0, dens=1.3, label='safety_' + 'lr'[s > 0])
         m.add('safety', pin((s * (FW + 2.65), -23, 35.5), (s, 0, 0), 2.3, 0.45), 'steel_dark', brush='rx', wear=1.3, dens=1.2)
     # slide stop: long flat spring-steel lever with a fluted pad
-    F = FW - 0.55; c = union(prism(rnd([(8.6, 41.6), (8.6, 37.6), (13, 36.6), (40, 35.4), (43, 33.8), (49, 33.8), (50.8, 37), (49, 40.4), (34, 41.0), (24, 41.6)], [1.2, 1.4, 4, 5, 3, 3, 3, 3, 6, 3]), 'x', -(F + 1.7), -(F + 0.02) + 0.3), prism(rnd([(8.6, 41.6), (8.6, 37.6), (13, 36.6), (22, 37.6), (22, 41.6)], [1.2, 1.4, 2, 2, 1]), 'x', -(F + 3.6), -(F + 1)))
-    c = cut(c, join([box((-(F + 3.8), 10.6 + i * 1.9, 39), (1.5, 0.85, 12)) for i in range(6)])); m.add('catch', round_edges(c, 0.35, 2), 'nitride', wear=1.1, dens=1.3, label='slide_stop'); m.add('catch', pin((-(F + 1.65), 46, 37), (-1, 0, 0), 2.2, 0.4), 'steel_dark', brush='rx', wear=1.2, dens=1.2)
+    F = FW - 0.55; c = round_edges(prism(rnd([(8.6, 41.6), (8.6, 37.6), (13, 36.6), (40, 35.4), (43, 33.6), (49, 33.6), (50.8, 37), (49, 40.4), (34, 41.0), (24, 41.6)], [1.2, 1.4, 4, 5, 3, 3, 3, 3, 6, 3]), 'x', -(F + 1.75), -(F + 0.1)), 0.4, 3); pad = round_edges(prism(rnd([(8.4, 41.8), (8.4, 37.4), (13, 36.4), (21.6, 36.9), (22.6, 41.8)], [1.2, 1.4, 2, 2, 1]), 'x', -(F + 3.9), -(F + 0.8)), 0.6, 3)
+    pad = cut(pad, join([prism([(-(F + 4.4), y - 0.75), (-(F + 4.4), y + 0.75), (-(F + 3.0), y)], 'z', 30, 48) for y in [10.8 + i * 1.95 for i in range(6)]])); m.add('catch', join([c, pad]), 'nitride', wear=1.0, dens=1.3, label='slide_stop'); m.add('catch', pin((-(F + 1.65), 46, 37), (-1, 0, 0), 2.2, 0.4), 'steel_dark', brush='rx', wear=1.2, dens=1.2)
     m.add('body', orient(lathe([(-0.4, 0), (-0.4, 3.2), (1.0, 3.2), (1.0, 0)], 40, axis='z', r=0.35), (F, 46, 37), (1, 0, 0)), 'steel_dark', brush='rx', dens=1.2, label='stop_pin')
     # magazine release: knurled button through the frame
     m.add('release', knurl((-(FW - 1), 20.5, 16.5), (-1, 0, 0), 5.0, 4.2, 1.25, 0.4, 0.7), 'nitride', wear=1.3, dens=1.4, label='release_button'); m.add('release', orient(lathe([(-1, 0), (-1, 3.4), (1.2, 3.4), (1.2, 2.3), (0.7, 1.9), (0.7, 0)], 40, axis='z', r=0.2), (FW - 0.6, 20.5, 16.5), (1, 0, 0)), 'steel_dark', brush='rx', label='release_end')
