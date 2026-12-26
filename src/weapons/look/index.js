@@ -40,7 +40,7 @@ export function finishObject(ctx, root, o = {}) {
 export function createLook(ctx, rig) {
   const g = game(ctx), shadows = createShadows(ctx, rig, g.level), probes = createProbes(ctx, g.level), { scene, camera } = rig;
   const look = {
-    get level() { return g.level; }, probes, shadows,
+    get level() { return g.level; }, get surfaces() { return g.made; }, probes, shadows,
     light(dt) {
       shadows.update(dt); probes.update(dt, ctx.camera.position); const t = probes.texture; if (!t) return; if (scene.environment !== t) scene.environment = t;
       if (!probes.count) return; // the sky only: strength and direction stay as syncLight has set them

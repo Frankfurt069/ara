@@ -4,13 +4,13 @@ import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 def raster(px, res):
     """px: (n, 3, 2) corner positions in pixels, row 0 at the top. Returns triangle number per texel (-1 = none) and two barycentric weights."""
-    tid = np.full(res * res, -1, 'i4'); B = np.zeros((res * res, 2), 'f4'); lo = np.maximum(np.ceil(px.min(1) - 0.5).astype('i8'), 0); hi = np.minimum(np.floor(px.max(1) - 0.5).astype('i8'), res - 1); w = hi - lo + 1; ok = (w > 0).all(1); n = np.where(ok, w[:, 0] * w[:, 1], 0); order = np.flatnonzero(n); double = 0; twice = []
+    tid = np.full(res * res, -1, 'i4'); B = np.zeros((res * res, 2), 'f4'); lo = np.maximum(np.ceil(px.min(1) - 0.5).astype('i8'), 0); hi = np.minimum(np.floor(px.max(1) - 0.5).astype('i8'), res - 1); w = hi - lo + 1; ok = (w > 0).all(1); n = np.where(ok, w[:, 0] * w[:, 1], 0); order = np.flatnonzero(n); twice = []
     d = (px[:, 1, 0] - px[:, 0, 0]) * (px[:, 2, 1] - px[:, 0, 1]) - (px[:, 1, 1] - px[:, 0, 1]) * (px[:, 2, 0] - px[:, 0, 0]); cum = np.cumsum(n[order]); parts = np.split(order, np.flatnonzero(np.diff(cum // 3_000_000)) + 1)
     def go(ix):
         k = n[ix]; t = np.repeat(ix, k); o = np.arange(len(t)) - np.repeat(np.cumsum(k) - k, k); W = w[t, 0]; x, y = lo[t, 0] + o % W, lo[t, 1] + o // W; X, Y = x + 0.5, y + 0.5; a, b, c = px[t, 0], px[t, 1], px[t, 2]; D = d[t]; D = np.where(np.abs(D) < 1e-12, 1e-12, D)
         u = ((b[:, 0] - X) * (c[:, 1] - Y) - (b[:, 1] - Y) * (c[:, 0] - X)) / D; v = ((c[:, 0] - X) * (a[:, 1] - Y) - (c[:, 1] - Y) * (a[:, 0] - X)) / D; m = (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6); return (y[m] * res + x[m]), t[m], np.stack([u[m], v[m]], 1).astype('f4')
     with ThreadPoolExecutor(3) as ex:
-        for i, t, b in ex.map(go, parts): k = tid[i] >= 0; double += int(k.sum()); twice.append(t[k]); tid[i] = t; B[i] = b
+        for i, t, b in ex.map(go, parts): k = tid[i] >= 0; k |= np.bincount(i, minlength=1)[i] > 1 if len(i) else k; twice.append(t[k]); tid[i] = t; B[i] = b
     return tid, B, np.concatenate(twice) if twice else np.zeros(0, int)
 def tangents(P, N, UV):
     """Corner tangents (xyz, w) as glTF wants them: +Y of the normal map points up in the picture. Averaged over corners that share position, normal and UV."""
@@ -27,7 +27,7 @@ def _cycles(o, nodes, res, spp):
     for i, (dist, inside) in enumerate(nodes): a = N('ShaderNodeAmbientOcclusion'); a.samples = 1; a.inside = inside; a.inputs['Distance'].default_value = dist; L(a.outputs['AO'], cb.inputs[i])
     o.data.materials.clear(); o.data.materials.append(m); nt.nodes.active = ti; ti.select = True
     for x in bpy.data.objects: x.select_set(x == o)
-    bpy.context.view_layer.objects.active = o; S.render.bake.margin = 0; bpy.ops.object.bake(type='EMIT', margin=0, use_clear=False); a = np.empty(res * res * 4, 'f'); im.pixels.foreach_get(a); a = a.reshape(res, res, 4)[::-1].copy(); bpy.data.images.remove(im); return a
+    bpy.context.view_layer.objects.active = o; S.render.bake.margin = 0; bpy.ops.object.bake(type='EMIT', margin=0, use_clear=False); a = np.empty(res * res * 4, 'f'); im.pixels.foreach_get(a); a = a.reshape(res, res, 4)[::-1].copy(); bpy.data.images.remove(im); bpy.data.objects.remove(o); return a
 def _fill(a, mask, sigma=0.95):
     """Blur inside the islands only and carry values over their borders."""
     from scipy.ndimage import gaussian_filter, distance_transform_edt

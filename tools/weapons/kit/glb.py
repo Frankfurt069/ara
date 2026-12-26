@@ -52,6 +52,7 @@ def _unit(a): return a / (np.linalg.norm(a, axis=1, keepdims=True) + 1e-12)
 def run(m, opt):
     d, j = m.load(); T = tangents(d['P'], d['N'], d['UV']); jobs = []; limit = {'weapon': 5600, 'attachment': 760, 'test': 5600}[j['kind']]
     for n, f in j['files'].items():
+        if not any(p['file'] == n for p in j['pieces']): continue
         raw = f'{m.work}/raw/{n}.glb'; t = write(raw, j, n, d, T); jobs.append([raw, f'{j["out"]}/{n}.glb', 0])
         if f['tp']: r2 = f'{m.work}/raw/{n}.tp.glb'; t2 = write(r2, j, n, d, T, True); jobs.append([r2, f'{j["out"]}/{n}.tp.glb', int(opt.get('tp', 0)) or (limit if n == j['id'] else 760)])
     here = os.path.dirname(os.path.abspath(__file__)); r = subprocess.run(['node', f'{here}/pack.mjs', json.dumps(jobs)]); r.returncode and sys.exit(r.returncode)

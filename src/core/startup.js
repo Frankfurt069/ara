@@ -40,7 +40,7 @@ export class Climb {
     const { r, o } = this, run = r.run, now = o.now(); if (o.locked) { this.passenger = true; return this; }
     if (run?.open && run.tab !== o.tab && now - run.beat < ALIVE) { this.passenger = true; return this; } // ARA is open in another tab, which looks after the record
     if (o.hand) this.#ownQuality();
-    if (r.bad) this.#undo(2); else if (run?.open) this.#unclean(run); else if (run && !run.ready) this.#left(); else r.early = 0;
+    if (r.bad) this.#broken(); else if (run?.open) this.#unclean(run); else if (run && !run.ready) this.#left(); else r.early = 0;
     if (r.build !== o.build) { r.build = o.build; r.lost = {}; r.slow = []; r.stable = false; r.room = false; } // a new version may try everything again, after it has shown a calm run
     r.run = { tab: o.tab, beat: now, open: true, ready: false };
     if (!this.moved) { if (r.isSlow) this.#slower(); else if (r.stable) this.#up(); }
@@ -67,7 +67,7 @@ export class Climb {
     else { r.lost[id(was)] = (r.lost[id(was)] ?? 0) + 1; if (r.level < TOP) r.level++; else if (!this.o.hand && !this.o.locked) r.quality = ORDER[Math.max(0, at(r.quality) - 1)]; }
     this.moved = true; this.#save(true); return { was, now: this.config, undone: !!step };
   }
-  /** The picture had to be simplified by itself (a pass failed, compressed textures do not work): the next start takes the step back. */
+  /** The picture had to be simplified by itself (a pass failed, compressed textures do not work): the next start takes the step back or gets one level simpler. */
   fault() { if (this.passenger || this.r.bad) return; this.r.bad = true; this.r.stable = false; this.#save(); }
   ready() { if (this.passenger) return; this.r.run.ready = true; this.#save(); }
   /** Lets other tabs and the next start know that this page lives. A hidden page may be thrown away by the browser, which is no fault. */
@@ -89,6 +89,8 @@ export class Climb {
     if (this.#save()) { this.told = { from, to }; return true; } r.steps.pop(); r.level = from.level; r.quality = from.quality; return false; // no marker, no step
   }
   #undo(count) { const { r } = this, s = r.steps.pop(); if (!s) return false; r.lost[id(s.to)] = (r.lost[id(s.to)] ?? 0) + count; r.level = s.from.level; r.quality = s.from.quality; r.stable = false; r.early = 0; this.moved = true; return true; }
+  // Without a step to blame, one start level less removes the passes that failed (1: scene in the menu, 2: all of them).
+  #broken() { const { r } = this; if (this.#undo(2) || r.level > 1) return; r.lost[id(this.config)] = 2; r.level++; r.stable = false; this.moved = true; }
   // The page ended without a word: the tab crashed, perhaps for want of memory. Could also be a power cut, so a step gets a second chance later.
   #unclean(run) { if (this.#undo(1)) return; const { r } = this; r.stable = false; if (run.ready) return; if (++r.early >= 2 && r.level < TOP) { r.level++; r.early = 0; this.moved = true; } }
   // Closed or reloaded while loading. Once is impatience, twice means that this step does not come up here.

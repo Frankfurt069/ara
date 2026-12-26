@@ -39,7 +39,7 @@ Without BC7 textures, or with under 4 GB of memory, `medium` is the limit. "Time
 | Context lost without one | start level one simpler; it climbs back; blocked after two losses. At level 3 the quality drops instead |
 | Tab crashed without a word | step taken back, one more try later, then blocked |
 | Closed twice while loading | step taken back and blocked |
-| Picture pass fails, compressed textures do not work | next start takes the step back |
+| Picture pass fails, compressed textures do not work | next start takes the step back, without a step it gets one level simpler (down to 2) |
 | Under 35 fps for 40 s at the lowest resolution, because of the card | next start one quality lower, which then stays |
 | Chrome refuses 3D after a loss | countdown, a tiny canvas tests every 5 s, then restart. F5 is faster |
 

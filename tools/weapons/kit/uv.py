@@ -59,6 +59,15 @@ def project(P, chart, n, a):
     k = chart.max() + 1; m = np.stack([np.bincount(chart, a * n[:, i], k) for i in range(3)], 1); m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-20; ref = np.where((np.abs(m[:, 1]) < 0.9)[:, None], [[0, 1, 0]], [[1, 0, 0]]).astype('f8'); U = ref - m * (ref * m).sum(1, keepdims=True); U /= np.linalg.norm(U, axis=1, keepdims=True); W = np.cross(m, U)
     return np.stack([(P * U[chart][:, None]).sum(2), (P * W[chart][:, None]).sum(2)], 2)
 def _same_uv(vi, uv): _, inv = np.unique(np.column_stack([vi.ravel(), np.round(uv.reshape(-1, 2), 3)]), axis=0, return_inverse=True); return inv.reshape(-1, 3)
+def _overlap(w, ck, k):
+    """Share of texels covered twice, per chart, at 2 px per mm."""
+    from .bake import raster
+    out = np.zeros(k)
+    ids = np.unique(ck); lo = np.full((k, 2), 1e9); np.minimum.at(lo, np.repeat(ck, 3), w.reshape(-1, 2)); hi = np.full((k, 2), -1e9); np.maximum.at(hi, np.repeat(ck, 3), w.reshape(-1, 2)); ext = (hi - lo) * 2 + 4; order = ids[np.argsort(-ext[ids, 1])]; pos = np.zeros((k, 2)); x = y = row = 0; W = int(max(2048, ext[ids, 0].max() + 2))
+    for c in order:
+        if x + ext[c, 0] > W: x = 0; y += row; row = 0
+        pos[c] = x, y; x += ext[c, 0]; row = max(row, ext[c, 1])
+    H = int(max(W, y + row + 2)); _, _, tw = raster((w - lo[ck][:, None]) * 2 + pos[ck][:, None], H); s = np.abs(signed(w)) * 4; tot = np.bincount(ck, s, k); return np.bincount(ck[tw], minlength=k) / 2 / np.maximum(tot, 1)
 def signed(uv): d, e = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]; return 0.5 * (d[:, 0] * e[:, 1] - d[:, 1] * e[:, 0])
 def run(m):
     d, j = m.load(False); P, piece = d['P'], d['piece']; pcs = j['pieces']; bpy.ops.wm.read_factory_settings(use_empty=True); special = np.array([p['mat'] in SPECIAL for p in pcs])[piece]; t0 = time.time()
@@ -72,7 +81,9 @@ def run(m):
     if len(r):
         fi, tr = _split(vi[r], chart[r]); o = _mesh(Q[r].reshape(-1, 3)[fi], tr); w = _edit(o, lambda: bpy.ops.uv.unwrap(method='ANGLE_BASED', fill_holes=True, margin=0.0));
         ck = chart[r]; k = chart.max() + 1; sa = signed(w); s3 = np.bincount(ck, a[r], k); s2 = np.bincount(ck, np.abs(sa), k); flip = np.bincount(ck, np.minimum(sa, 0), k) < -0.5 * s2; w *= np.sqrt(s3 / np.maximum(s2, 1e-12))[ck][:, None, None]; w[flip[ck], :, 0] *= -1
-        sa = signed(w); bad = (sa < a[r] * 0.25) | (sa > a[r] * 4) | ~np.isfinite(w).all((1, 2)); share = np.bincount(ck, a[r] * bad, k) / np.maximum(s3, 1e-12); good = share[ck] < 0.12; print(f'unrolled: {int((share > 0.12).sum())} charts fell back to flat projection'); uv[r[good]] = _straight(w, Q[r], ck)[good]
+        sa = signed(w); bad = (sa < a[r] * 0.25) | (sa > a[r] * 4) | ~np.isfinite(w).all((1, 2)); share = np.bincount(ck, a[r] * bad, k) / np.maximum(s3, 1e-12); w = _straight(w, Q[r], ck); lap = _overlap(w, ck, k); fail = (share > 0.12) | (lap > 0.01); good = ~fail[ck]; uv[r[good]] = w[good]; g = r[~good]
+        if len(g):                                                                  # strips that do not unroll cleanly: flat pieces instead
+            c2, _, n2, _, v2 = charts(Q[g], piece[ix][g] * 1, d['fid'][ix][g], np.zeros(len(g), int)); uv[g] = project(Q[g], c2, n2, a[g]); chart[g] = c2 + chart.max() + 1; vi[g] = v2 + vi.max() + 1; print(f'{int(fail.sum())} strips did not unroll cleanly, split into {c2.max() + 1} flat charts'); _, chart = np.unique(chart, return_inverse=True)
     dens = np.array([p['dens'] for p in pcs])[piece[ix]]; dc = np.zeros(chart.max() + 1); dc[chart] = dens; uv *= dc[chart][:, None, None]; area = np.bincount(chart, np.abs(signed(uv)), chart.max() + 1).sum(); s = math.sqrt(0.6 / area); print(f'packing {chart.max() + 1} charts', flush=True)
     fi, tr = _split(_same_uv(vi, uv), chart); flat = uv.reshape(-1, 2)[fi] * s; o = _mesh(np.column_stack([flat, np.zeros(len(flat))]), tr, flat); pad = 5 / m.size
     w = _edit(o, lambda: bpy.ops.uv.pack_islands(rotate=True, rotate_method='CARDINAL', scale=True, margin_method='FRACTION', margin=pad, shape_method='CONCAVE')); lo, hi = w.min((0, 1)), w.max((0, 1)); w = (w - lo) / max(hi - lo) * (1 - 2 * pad) + pad
