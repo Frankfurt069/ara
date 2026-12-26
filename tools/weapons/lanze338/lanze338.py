@@ -1,4 +1,4 @@
-"""Lanze 338: heavy bolt-action precision rifle. Three-lug bolt with a 60 degree throw, steel receiver in an aluminium chassis, free-floating fluted barrel,
+"""Lanze 338: heavy bolt-action precision rifle. Three-lug bolt with a 54 degree throw, steel receiver in an aluminium chassis, free-floating fluted barrel,
 three-chamber brake, folding stock with adjustable cheek rest and butt. Run: tools/weapons/kit/run.sh tools/weapons/lanze338/lanze338.py [steps]"""
 import sys; sys.path[:0] = ['/home/user/ara/tools/weapons', '/home/user/ara/tools/weapons/lanze338']
 from kit import *

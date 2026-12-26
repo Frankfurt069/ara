@@ -1,5 +1,6 @@
 // Effort, pain and breath, for the player (flat) and for enemies (positioned). Files and ids: tools/audio/voices.py.
 // Everybody has one mouth: a stronger sound cuts a weaker one off, a weaker one waits. Each enemy keeps one of three voices (a, b, c) and his own pitch for life.
+import { createSpeech } from '../voices/speech.js';
 const WEAK = 1, PUSH = 2, PAIN = 3, AGONY = 4, DEATH = 5; // what may cut off what
 const LOW = 35, WELL = 55, HEAVY = 34, PUFFED = 5.5; // health, health, damage, seconds of sprint
 
@@ -7,7 +8,7 @@ export default (audio, ctx) => {
   const { events } = ctx, now = () => audio.ac.currentTime, chance = (p) => Math.random() < p;
   const id = (...names) => audio.pick(...names) ?? null, own = (n, ...or) => id(`voice.player.${n}`, ...or.map((o) => `voice.player.${o}`));
   const ME = { hurt: own('hurt'), heavy: own('hurt_heavy', 'hurt'), effort: own('effort'), melee: own('melee', 'effort'), land: own('land', 'effort'), death: own('death'), recover: own('recover'), pant: own('pant'), breath: own('breath') };
-  const THEM = ['a', 'b', 'c'].map((w) => { const f = (n, m = n) => id(`voice.enemy.${w}.${n}`, `voice.enemy.${n}`, `voice.enemy.${w}.${m}`, `voice.enemy.${m}`); return { hurt: f('hurt'), heavy: f('hurt_heavy', 'hurt'), death: f('death'), effort: f('effort'), choke: f('choke', 'death') }; });
+  const THEM = ['a', 'b', 'c'].map((w) => { const f = (n, m = n) => id(`voice.enemy.${w}.${n}`, `voice.enemy.${n}`, `voice.enemy.${w}.${m}`, `voice.enemy.${m}`); return { letter: w, hurt: f('hurt'), heavy: f('hurt_heavy', 'hurt'), death: f('death'), effort: f('effort'), choke: f('choke', 'death') }; });
 
   // ---------- one mouth ----------
   const mouth = () => ({ token: 0, rank: 0, until: 0 }), opts = { volume: 1, rate: 1, pos: null, follow: null, key: null }, loud = { volume: 1 };
@@ -43,16 +44,18 @@ export default (audio, ctx) => {
   }
   const nobody = mouth(); nobody.voice = THEM[0]; nobody.rate = 1;
   function they(e, name, rank, busy, volume = 1) { // e: the event
-    const who = e?.enemy, p = who ? person(who) : nobody, live = who?.eye ?? who?.pos ?? who?.root?.position ?? null, at = live ?? e?.point ?? e?.pos; if (!at) return;
-    opts.follow = live; opts.pos = live ? null : at; opts.key = who ?? null; opts.volume = volume; opts.rate = p.rate; say(p, p.voice[name], rank, busy); opts.key = opts.follow = opts.pos = null;
+    const who = e?.enemy, p = who ? person(who) : nobody, live = who?.eye ?? who?.pos ?? who?.root?.position ?? null, at = live ?? e?.point ?? e?.pos; if (!at) return false;
+    opts.follow = live; opts.pos = live ? null : at; opts.key = who ?? null; opts.volume = volume; opts.rate = p.rate; const id = p.voice[name] ?? `voice.enemy.${p.voice.letter}.${name}`, said = audio.has(id) && say(p, id, rank, busy); opts.key = opts.follow = opts.pos = null; return !!said;
   }
   events.on('hit', (e) => { if (e?.killed) return; const heavy = (e?.damage ?? 0) >= HEAVY || e?.part === 'head'; if (heavy) they(e, 'heavy', AGONY, 0.8); else if (chance(0.8)) they(e, 'hurt', PAIN, 0.5); });
   events.on('kill', (e) => { if (!e?.enemy && !e?.point) return; if (e.headshot) they(e, 'choke', DEATH, 9); else they(e, 'death', DEATH, 9); });
   events.on('enemy:throw', (e) => they(e, 'effort', PUSH, 0.5));
   events.on('enemy:evade', (e) => { if (chance(0.45)) they(e, 'effort', WEAK, 0.5, 0.8); });
 
-  return { update(dt) {
-    const p = ctx.player, playing = ctx.state === 'playing' && !!p?.alive; if (!(dt > 0)) return;
+  const speech = createSpeech({ audio, ctx, they, me }); // sentences: enemies, player, control room
+
+  return { speech, update(dt) {
+    speech.update(dt); const p = ctx.player, playing = ctx.state === 'playing' && !!p?.alive; if (!(dt > 0)) return;
     if (!playing) { if (breath && ctx.state !== 'paused') hush(0.5); return; }
     worst = Math.min(worst, p.health);
     // laboured breathing below LOW, quieter as he gets better, silent while he cries out

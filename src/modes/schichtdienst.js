@@ -1,7 +1,8 @@
-// "Schichtdienst": hold the salt works shift after shift. prep -> wave -> break -> wave ... until no replacement is left.
+// "Schichtdienst": hold the map shift after shift. prep -> wave -> break -> wave ... until no replacement is left.
 import { wavePlan, pickKit, levelFor, activeLimit } from './waves.js';
+import { fill } from './words.js';
 
-export const info = { id: 'wellen', order: 10, name: 'Schichtdienst', text: 'Halte das Salzwerk Schicht für Schicht. Jede bringt mehr und bessere Gegner.', needsEnemies: true, spawnsEnemies: true };
+export const info = { id: 'wellen', order: 10, name: 'Schichtdienst', text: 'Halte {the} Schicht für Schicht. Jede bringt mehr und bessere Gegner.', needsEnemies: true, spawnsEnemies: true };
 
 const PREP = 6, BREAK = 12, RESPAWN = 4, LAST_LOOK = 2.5;
 const LIVES = 2, MAX_LIVES = 3, LIFE_EVERY = 5;
@@ -10,7 +11,7 @@ const KIND_TEXT = { normal: '', akkord: 'Viele leichte Gegner im Laufschritt.', 
 const resultTitle = (n) => (n ? `${n} ${n === 1 ? 'Schicht' : 'Schichten'} überstanden` : 'Dienstschluss in der ersten Schicht');
 
 export function create(match) {
-  const { ctx, hud, squad, stats } = match, limit = activeLimit(ctx.settings?.quality);
+  const { ctx, hud, squad, stats } = match, limit = Math.min(activeLimit(ctx.settings?.quality), ctx.world?.layout?.play?.most ?? Infinity); // a small map holds fewer soldiers at once
   const baseLevel = () => ctx.settings?.difficulty ?? 'soldat';
   let plan = null, sent = 0, spawnIn = 0, urgeIn = 0, quiet = 0, failures = 0, damageBefore = 0, supplyAt = KILLS_PER_SUPPLY, cleared = 0, lost = false;
   const setLevel = () => ctx.ai?.setDifficulty?.(levelFor(baseLevel(), Math.max(1, hud.round)));
@@ -23,7 +24,7 @@ export function create(match) {
     hud.hint = cleared ? 'Nächste Schicht sofort beginnen' : '';
   }
   function beginWave() {
-    hud.objective = 'Halte das Salzwerk'; hud.hint = ''; spawnIn = 0; urgeIn = URGE; quiet = failures = 0; damageBefore = stats.damageTaken;
+    hud.objective = fill('Halte {the}', ctx.world?.info); hud.hint = ''; spawnIn = 0; urgeIn = URGE; quiet = failures = 0; damageBefore = stats.damageTaken;
     match.setPhase('wave');
     ctx.events.emit('round:start', { round: plan.round, name: plan.name, kind: plan.kind, enemies: plan.total });
     match.announce(`Schicht ${plan.round}: ${plan.name}`, KIND_TEXT[plan.kind], plan.kind === 'normal' ? 'info' : 'warn');

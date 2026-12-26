@@ -114,6 +114,17 @@ def bell(k, about, to, length, tail, ch=2): x = raw(k, ch); x = fades(cut(trim(x
 def thump(k): return fades(decay(cut(trim(raw(k, 2)), 0, 0.9), 0.9, 0.05), 0.0005, 0.3)
 def tick():
     return room(mix((highpass(hit("key1", 0, 0.12, tail=0.12), 170), 0), (tuned(hit("drum1soft", 0, 0.3, tail=0.2), "drum1soft", 1447, D(6)), -9), (highpass(hit("torch1", 0, 0.05, tail=0.04), 1500), -8)), 0.3, -20)
+def count():
+    """The last three seconds on the screen. It falls on the same moment as `tick`, so it only gives that tick a floor: a soft drum and a low D."""
+    drum = norm(lowpass(fades(decay(cut(trim(raw("bassB")), 0, 0.4), 0.34, 0.03), 0.0005, 0.12), 700)); low = tuned(hit("drum1soft", 0, 0.4, tail=0.3), "drum1soft", 1050, D(5)); return room(mix((drum, 0), (lowpass(low, 2400), -9), (highpass(hit("key2", 0, 0.08, tail=0.07), 200), -10)), 0.35, -22, 61)
+def announce():
+    """A plate slides in below the compass: switch, a short brush of salt, one soft D. Quiet, the bell of the round may still ring."""
+    a = highpass(hit("torch2", 0, 0.06, tail=0.06), 700); d = tuned(hit("drum1soft", 0, 0.7, tail=0.55), "drum1soft", 1447, D(6)); f = tuned(hit("drum1soft", 0, 0.6, tail=0.45), "drum1soft", 1447, A(6))
+    return room(mix((a, -3), (highpass(hit("key4", 0, 0.1, tail=0.1), 200), -4), (grit(70, 12, 0.11, 4200), -14, 0.02), (d, -7, 0.03), (f, -11, 0.12)), 0.7, -18, 62)
+def warn():
+    """The same plate with bad news: two dull strokes on low steel, a semitone apart."""
+    s = lambda to: lowpass(highpass(tuned(hit("drum2", 0, 0.6, tail=0.4), "drum2", 1059, to), 120), 3200); k = highpass(hit("key3", 0, 0.1, tail=0.1), 150)
+    return room(mix((k, -2), (s(D(5) * 2 ** (1 / 12)), -2), (k, -5, 0.17), (s(D(5)), -1, 0.17), (norm(lowpass(cut(thump("bassA"), 0, 0.5), 500)), -7, 0.17)), 0.7, -17, 63)
 def swell(length, seed_gain=0):
     """The rising end of a drum roll, stopped by the stroke that follows."""
     x = raw("swell", 2); e = np.convolve(mono(x) ** 2, np.ones(4800) / 4800, "same"); t = int(e.argmax()) / SR; return norm(fades(highpass(cut(x, t - length, length), 38), length * 0.8, 0.03))
@@ -160,6 +171,9 @@ LIST = {
     "kill": ([lambda i=i: kill(i) for i in range(4)], "ui_big", dict(FEED, gain=9, gainVar=0.5, rate=[0.99, 1.01], max=2, minGap=0.05, priority=94)),
     "kill_head": ([lambda i=i: kill(i, True) for i in range(2)], "ui_big", dict(FEED, gain=9, rate=[0.995, 1.005], max=2, minGap=0.05, priority=95)),
     "tick": ([tick], "ui", dict(FEED, gain=2, max=2)),
+    "count": ([count], "ui", dict(FEED, gain=0, max=2)),
+    "announce": ([announce], "ui", dict(FEED, gain=-1, max=1, minGap=0.2)),
+    "warn": ([warn], "ui", dict(FEED, gain=1, max=1, minGap=0.2)),
     "round_start": ([round_start], "ui_big", dict(FEED, gain=4, max=1, minGap=1, priority=96)),
     "round_alarm": ([round_alarm], "ui_big", dict(FEED, gain=4, max=1, minGap=1, priority=96)),
     "round_end": ([round_end], "ui_big", dict(FEED, gain=3, max=1, minGap=1, priority=96)),

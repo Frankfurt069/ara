@@ -8,7 +8,7 @@ import { createReporter } from './report.js';
 const files = import.meta.glob(['./tdm.js', './training.js', './progress.js']);
 
 export async function create(ctx) {
-  const report = createReporter(ctx), registry = await createRegistry(files, report);
+  const report = createReporter(ctx), registry = await createRegistry(files, report, ctx.world?.info);
   const mode = createFlow(ctx, registry, report);
   ctx.debug = createDebug(ctx, mode);
   mode.progress = await loadProgress(files['./progress.js'], mode, ctx, report);

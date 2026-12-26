@@ -1,7 +1,7 @@
 // DORN 45, full-size .45 pistol. Model: tools/weapons/dorn45/dorn45.py. Nodes besides the usual ones: std_barrel, std_muzzle (thread cap), std_optic (cover plate), hammer, safety, catch, release.
 // Parts that are coupled in the real mechanism follow the slide here, whoever moves it (recoil, reload, anim.js):
 // the barrel unlocks and drops at the rear, the hammer is pushed back and stays cocked. An anim.js that turns the hammer itself is left alone.
-const UNLOCK = 0.003, DROP = 0.036, BACK = 0.004, COCK = 0.95;
+const UNLOCK = 0.003, DROP = 0.036, BACK = 0.004, COCK = 0.62;
 export default {
   model: true, third: true, sets: { main: 4096 },
   create(weapon) {

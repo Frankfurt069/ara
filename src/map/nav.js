@@ -1,14 +1,15 @@
 import * as THREE from 'three';
 // Walkable cells in several storeys, sampled from the real collision, so stairs, the bridge and the upper office work.
-const CELL = 0.5, STEP = 0.46, TOP = 8, BODY = { radius: 0.32, height: 1.5 };
+const CELL = 0.5, STEP = 0.46, BODY = { radius: 0.32, height: 1.5 };
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
 
-export function createNav(collision, bounds, origin) {
+/** top: where the search for floors starts; bottom: the lowest floor, below zero for a map with a pit. */
+export function createNav(collision, bounds, origin, { top = 8, bottom = 0 } = {}) {
   const W = Math.round((bounds.x1 - bounds.x0) / CELL), H = Math.round((bounds.z1 - bounds.z0) / CELL), first = new Int32Array(W * H + 1), probe = new THREE.Vector3(), xs = [], ys = [], zs = [];
   for (let c = 0; c < W * H; c++) {
-    first[c] = xs.length; const x = bounds.x0 + (c % W + 0.5) * CELL, z = bounds.z0 + (Math.floor(c / W) + 0.5) * CELL; let y = TOP;
-    for (let layer = 0; layer < 12 && y > -1; layer++) {
-      const hit = collision.floor(probe.set(x, y, z), y + 1); if (!hit) break; const floor = hit.point.y; y = floor - 0.05;
+    first[c] = xs.length; const x = bounds.x0 + (c % W + 0.5) * CELL, z = bounds.z0 + (Math.floor(c / W) + 0.5) * CELL; let y = top;
+    for (let layer = 0; layer < 12 && y > bottom - 1; layer++) {
+      const hit = collision.floor(probe.set(x, y, z), y - bottom + 1); if (!hit) break; const floor = hit.point.y; y = floor - 0.05;
       if (!hit.back && hit.normal.y > 0.72 && collision.fits(probe.set(x, floor + 0.3, z), BODY) && !collision.buried(probe.set(x, floor + 0.02, z))) { xs.push(x); ys.push(floor); zs.push(z); }
     }
   }

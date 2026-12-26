@@ -20,7 +20,7 @@ function floatJoints(gltf) {
 }
 export async function create(ctx) {
   const { renderer, settings, params } = ctx;
-  const forced = params?.get('quality'); if (TIERS[forced]) { settings.quality = forced; ctx.dynres?.refresh(); } // ?quality=ultra for tests
+  const forced = params?.get('quality'); if (TIERS[forced] && !ctx.mobile) { settings.quality = forced; ctx.dynres?.refresh(); } // ?quality=ultra for tests
   ctx.tier = tierOf(settings);
   const library = new TextureLibrary(renderer, BASE, ctx.tier, await TextureManifest.load(BASE + 'textures/manifest.json')), cache = new Map(), hooks = new Hooks(ctx);
   const once = (key, make) => { if (!cache.has(key)) { const v = make(); cache.set(key, v); v?.catch?.(() => cache.delete(key)); } return cache.get(key); };
@@ -35,5 +35,5 @@ export async function create(ctx) {
     settled: (timeout) => library.settled(timeout), get progress() { return library.progress; },
     setTier(tier) { library.setTier(tier); hooks.call('materials', 'setTier', tier); },
   };
-  await hooks.load('materials', assets); return assets;
+  if (ctx.mobile) hooks.impl.materials = (await import('../mobile/surface.js')).create(ctx, assets); else await hooks.load('materials', assets); return assets;
 }

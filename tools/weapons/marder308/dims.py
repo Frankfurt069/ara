@@ -46,6 +46,10 @@ def merge_short(o, length, ang=35, only=None):
             used |= set(e.verts); q = max(e.verts, key=lambda v: sum(x.calc_face_angle(0) > lim for x in v.link_edges if len(x.link_faces) == 2)).co.copy()
             for v in e.verts: v.co = q
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-4); bm.to_mesh(o.data); bm.free()
+def cup(at, axis, r=6.4, ri=4.8, depth=5.5, n=24):
+    """Push-button sling socket, sunk into a hole of its host."""
+    from kit import orient, lathe
+    return orient(lathe([(-depth, 0), (-depth, ri), (-2.2, ri), (-1.8, ri + .45), (-1.2, ri + .45), (-.8, ri), (.4, ri), (.75, ri + .35), (.75, r - .35), (.3, r), (-1.2, r)], n, axis='z'), at, axis)
 def bevel_at(o, w, region, seg=2, ang=35):
     """Bevel only the edges whose middle lies in region(x, y, z): for openings cut after the outside is finished."""
     return bevel(o, w, seg, ang, only=lambda e: region(*((e.verts[0].co + e.verts[1].co) / 2)))

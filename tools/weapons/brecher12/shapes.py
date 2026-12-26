@@ -20,3 +20,9 @@ def profile(rows, n):
     k = len(rows[0]); cols = [[v[1] for v in smooth2([(i, r[c]) for i, r in enumerate(rows)], n)] for c in range(k)]; return list(zip(*cols))
 def bpy_del(o):
     import bpy; bpy.data.objects.remove(o)
+def bevel(o, *a, **k):
+    """The kit's bevel; a warning names the line that asked for it."""
+    import io, sys, contextlib; s = io.StringIO()
+    with contextlib.redirect_stdout(s): o = geo.bevel(o, *a, **k)
+    if s.getvalue(): f = sys._getframe(1); print(f'{f.f_code.co_filename.split("/")[-1]}:{f.f_lineno} {s.getvalue().strip()[:70]}', flush=True)
+    return o

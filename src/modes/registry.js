@@ -1,14 +1,15 @@
 // The list of modes: the built-in ones plus the files of the specialists that exist and load.
 import * as schichtdienst from './schichtdienst.js';
 import * as frei from './frei.js';
+import { fill } from './words.js';
 
 export const DEFAULT_MODE = 'wellen';
 
-export async function createRegistry(files, report) {
+export async function createRegistry(files, report, map) {
   const modes = new Map();
   const add = (name, module) => {
     if (!module?.info?.id || typeof module.create !== 'function') throw new Error(`${name} must export info { id, name, text } and create(match)`);
-    modes.set(module.info.id, module);
+    module.info.text = fill(module.info.text, map); modes.set(module.info.id, module);
   };
   add('schichtdienst', schichtdienst); add('frei', frei);
   for (const [path, load] of Object.entries(files)) {

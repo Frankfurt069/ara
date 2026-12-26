@@ -7,6 +7,7 @@ import { defaultSlots, sceneSlots } from './render/defaultPasses.js';
 // ctx.render: owns the picture. Specialist files are listed in hooks.js, picture passes in render/pipeline.js, numbers in tiers.js.
 const WAIT_FOR_TEXTURES = 60000;
 export async function create(ctx) {
+  if (ctx.mobile) return (await import('../mobile/render.js')).create(ctx); // phones draw straight to the screen
   const { renderer, scene, camera, settings, events } = ctx, hooks = new Hooks(ctx), pipeline = new Pipeline(renderer), gpu = new GpuTimer(renderer, ctx.safeLevel > 0);
   renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoft no longer exists in three
   ctx.tier = tierOf(settings); let basics = null, broken = ctx.safeLevel > 1 ? 2 : 0;

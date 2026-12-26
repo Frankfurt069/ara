@@ -1,23 +1,35 @@
 import './style.css';
 import { createScene } from './scene.js';
 import { registerSources } from './sources.js';
+import { nameLoading, place } from './place.js';
+import { DEFAULT_MAP, playableMaps, reloadForMap, takeReturn } from '../../map/maps/index.js';
 // Main menu: navigation on the salt slab, the soldier with the chosen weapon next to it, the current loadout under him.
-// ui.modules.menu = { scene } ; settings.menu = { mode, best: { <mode>: { score, round, time } } }
+// ui.modules.menu = { scene } ; settings.map = id of the map ; settings.menu = { mode, best: { <mode> or <mode>@<map>: { score, round, time } } }
 export function create(ui) {
   const { ctx } = ui, { h } = ui.dom, { weaponName, weaponKind, number, clock } = ui.names, { icon, wordmark, addIcons } = ui.icons, scene = createScene(ui);
   addIcons({ shrink: 'M9 3v6H3M21 9h-6V3M3 15h6v6M15 21v-6h6' });
   const store = () => (ctx.settings.menu ??= { mode: null, best: {} });
   const modes = () => (ctx.mode?.list?.length ? ctx.mode.list : Object.entries(ui.names.MODES).map(([id, m]) => ({ id, ...m }))), chosen = () => modes().find((m) => m.id === store().mode) ?? modes()[0];
-  registerSources(ui);
+  // Records belong to a mode on a map. The first map keeps the plain name, so that older records stay.
+  const record = (mode) => (place.id === DEFAULT_MAP ? mode : `${mode}@${place.id}`), url = (path) => `${import.meta.env?.BASE_URL ?? './'}${path}`;
+  registerSources(ui); nameLoading();
 
   const item = (label, onclick, props = {}) => h('button', { type: 'button', class: 'nav__item', 'data-sfx': 'click', onclick, ...props }, label);
-  let el, home, picker, start, modeName, modeText, best, change, full, kit, slab, view = 'home';
-  const line = () => { const m = chosen(), b = store().best?.[m?.id]; modeName.textContent = m?.name ?? ''; modeText.textContent = m?.text ?? ''; change.hidden = modes().length < 2;
+  let el, home, picker, start, mapRow, back = takeReturn(), leaving = false, modeName, modeText, best, change, full, kit, slab, view = 'home';
+  const line = () => { const m = chosen(), b = store().best?.[record(m?.id)]; modeName.textContent = m?.name ?? ''; modeText.textContent = m?.text ?? ''; change.hidden = modes().length < 2;
     best.hidden = !b; if (b) best.replaceChildren(h('span', {}, 'Bestleistung'), h('b', { class: 'num' }, `${number(b.score)} Punkte`), b.round ? h('span', {}, `Schicht ${b.round}`) : h('span', {}, clock(b.time))); };
   const weapons = () => { const l = ui.prefs.loadout; kit.replaceChildren(...[l.primary, l.secondary].map((id, i) => h('span', { class: `kit__gun${i ? '' : ' kit__gun--main'}` }, h('span', { class: 'kit__name' }, weaponName(id)), h('span', { class: 'kit__kind' }, weaponKind(id))))); scene.setWeapon(l.primary); };
-  const swap = (to, focus = true) => { view = to; home.hidden = to !== 'home'; picker.hidden = to !== 'modes'; if (to === 'modes') fillPicker(); if (focus) (to === 'home' ? start : picker.querySelector('[aria-pressed="true"]') ?? picker.querySelector('button'))?.focus(); };
+  const swap = (to, focus = true) => { view = to; home.hidden = to !== 'home'; picker.hidden = to === 'home'; if (to === 'modes') fillPicker(); if (to === 'maps') fillMaps(); slab.scrollTop = 0; if (focus) (to === 'home' ? start : picker.querySelector('[aria-pressed="true"]') ?? picker.querySelector('button'))?.focus(); };
   const pick = (m) => { ui.prefs.commit((s) => { s.menu = { ...store(), mode: m.id }; }); line(); swap('home'); };
   const fillPicker = () => picker.replaceChildren(h('h2', { class: 'menu__heading' }, 'Modus wählen'), h('div', { class: 'modes' }, modes().map((m) => h('button', { type: 'button', class: 'mode', 'data-sfx': 'click', 'aria-pressed': String(m.id === chosen().id), onclick: () => pick(m) }, h('span', { class: 'mode__name' }, m.name), h('span', { class: 'mode__text' }, m.text)))), ui.components.hint('Esc', 'Zurück', () => ui.back()));
+  /** The page is loaded again with the other map; the menu then opens at the same place. */
+  const choose = (m, card) => {
+    if (leaving) return; if (m === place) { swap('home'); mapRow.focus(); return; }
+    leaving = true; card.classList.add('is-busy'); card.querySelector('.site__line').textContent = `${m.name} wird geladen.`; ui.prefs.commit((s) => { s.map = m.id; }); setTimeout(() => reloadForMap(m.id, { view: 'home', focus: 'map' }), 60);
+  };
+  const photo = (m) => h('img', { class: 'site__photo', src: url(m.picture), alt: '', width: 960, height: 400, decoding: 'async', draggable: 'false', onerror: (e) => e.target.remove() });
+  const fillMaps = () => picker.replaceChildren(h('h2', { class: 'menu__heading' }, 'Karte wählen'), h('div', { class: 'sites' }, playableMaps().map((m) => h('button', { type: 'button', class: 'site', 'data-sfx': 'click', 'aria-pressed': String(m === place), onclick: (e) => choose(m, e.currentTarget) },
+    h('span', { class: 'site__frame' }, photo(m), m === place && h('span', { class: 'site__here' }, 'Gewählt')), h('span', { class: 'site__head' }, h('span', { class: 'mode__name' }, m.name), h('span', { class: 'site__size' }, m.size)), h('span', { class: 'mode__text site__line' }, m.line)))), ui.components.hint('Esc', 'Zurück', () => ui.back()));
   const frame = () => { if (!slab?.offsetWidth) return; const w = slab.offsetWidth / innerWidth; scene.setFrame(w > 0.7 ? 0.5 : w + (1 - w) * 0.47); };
   const isFull = () => { full.lastChild.textContent = document.fullscreenElement ? 'Vollbild verlassen' : 'Vollbild'; full.firstChild.replaceWith(icon(document.fullscreenElement ? 'shrink' : 'expand')); };
 
@@ -26,7 +38,9 @@ export function create(ui) {
       el = root; el.classList.add('menu');
       start = item(['Einsatz starten'], () => ui.flow.start({ mode: chosen()?.id }), { class: 'nav__item nav__item--lead', 'data-first': true });
       modeName = h('b'); modeText = h('span'); best = h('p', { class: 'menu__best', hidden: true }); change = item('Modus wechseln', () => swap('modes'), { hidden: true });
-      home = h('div', { class: 'menu__home' }, h('nav', { class: 'nav', 'aria-label': 'Hauptmenü' }, start, h('div', { class: 'menu__mode' }, h('p', {}, modeName, ' ', modeText), best), change, item('Ausrüstung', () => ui.open('loadout')), item('Einstellungen', () => ui.open('settings'))));
+      // The chosen map as a strip of its picture; pressing it opens the choice. With one map only there is nothing to choose.
+      mapRow = h('button', { type: 'button', class: 'here', 'data-sfx': 'click', hidden: playableMaps().length < 2, onclick: () => swap('maps') }, h('span', { class: 'here__frame' }, photo(place)), h('span', { class: 'here__name' }, place.name), h('span', { class: 'here__do' }, 'Karte wechseln'));
+      home = h('div', { class: 'menu__home' }, h('nav', { class: 'nav', 'aria-label': 'Hauptmenü' }, start, mapRow, h('div', { class: 'menu__mode' }, h('p', {}, modeName, ' ', modeText), best), change, item('Ausrüstung', () => ui.open('loadout')), item('Einstellungen', () => ui.open('settings'))));
       picker = h('div', { class: 'menu__picker', hidden: true });
       full = h('button', { type: 'button', class: 'menu__small', 'data-sfx': 'click', onclick: () => ui.flow.fullscreen() }, icon('expand'), h('span', {}, 'Vollbild'));
       slab = h('div', { class: 'slab on-salt menu__slab' }, wordmark(), h('div', { class: 'spacer' }), home, picker,
@@ -34,8 +48,9 @@ export function create(ui) {
       kit = h('button', { type: 'button', class: 'kit plate', 'data-sfx': 'click', 'aria-label': 'Ausrüstung ändern', onclick: () => ui.open('loadout') });
       el.append(h('div', { class: 'menu__shade' }), slab, kit); document.addEventListener('fullscreenchange', isFull); new ResizeObserver(frame).observe(slab); addEventListener('resize', frame);
     },
-    enter(params, from) { scene.show(); scene.setCover(false); line(); weapons(); isFull(); frame(); if (from !== 'loadout' && from !== 'settings' && from !== 'sources') swap('home', false); },
-    back() { if (view !== 'modes') return false; swap('home'); ui.sound('back'); return true; },
+    enter(params, from) { scene.show(); scene.setCover(false); line(); weapons(); isFull(); frame(); if (from !== 'loadout' && from !== 'settings' && from !== 'sources') swap(back?.view ?? 'home', false);
+      if (back) { const to = back.focus === 'map' && !mapRow.hidden ? mapRow : start; back = null; requestAnimationFrame(() => to.focus()); } },
+    back() { if (view === 'home') return false; const from = view; swap('home'); if (from === 'maps') mapRow.focus(); ui.sound('back'); return true; },
   });
 
   // The scene is built before the loading screen goes, so its shaders are ready when the menu appears.
@@ -43,8 +58,8 @@ export function create(ui) {
   ctx.events.on('state', ({ state }) => { if (state !== 'menu') scene.hide(); });
   ctx.events.on('settings:changed', () => { if (kit && ctx.state === 'menu') weapons(); });
   ctx.events.on('mode:end', ({ result: r } = {}) => {
-    if (!r?.mode || !(r.score > 0)) return; const old = store().best?.[r.mode]; if (old && old.score >= r.score) return;
-    ui.prefs.commit((s) => { s.menu = { ...store(), best: { ...store().best, [r.mode]: { score: r.score, round: r.roundsCleared ?? 0, time: r.time ?? 0 } } }; });
+    if (!r?.mode || !(r.score > 0)) return; const key = record(r.mode), old = store().best?.[key]; if (old && old.score >= r.score) return;
+    ui.prefs.commit((s) => { s.menu = { ...store(), best: { ...store().best, [key]: { score: r.score, round: r.roundsCleared ?? 0, time: r.time ?? 0 } } }; });
   });
   ui.router.onChange((name) => { if (ctx.state === 'menu') scene.setCover(!!name && name !== 'menu'); });
   return { scene };

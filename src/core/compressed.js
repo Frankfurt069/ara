@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { TextureManifest, keyOf } from './assets/textureManifest.js';
+import { isPhone } from '../mobile/detect.js';
 // Compressed textures (KTX2, made by tools/compress/build.mjs). They stay compressed on the graphics card: 1 byte per pixel instead of 4.
 //   ktx2Loader(renderer)                    the one KTX2Loader of the game; also for GLTFLoader.setKTX2Loader
 //   withCompressed(manifest)                adds the compressed files to a TextureManifest, for the TextureLibrary
@@ -35,7 +36,7 @@ export function ktx2Loader(renderer) {
 }
 
 /** key -> [[file, longest edge, 1 when stored flipped]]. Empty when the files are not there, so everything falls back to WebP. */
-const list = () => (files ??= TextureManifest.load(DIR + 'manifest.json').then((m) => m.files ?? {}));
+const list = () => (files ??= isPhone ? Promise.resolve({}) /* phones have their own small files, see src/mobile/files.js */ : TextureManifest.load(DIR + 'manifest.json').then((m) => m.files ?? {}));
 
 export async function withCompressed(manifest) {
   const add = await list(), all = { ...manifest.files };

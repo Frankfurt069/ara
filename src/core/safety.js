@@ -3,6 +3,7 @@ import { trace } from './trace.js';
 import { Climb, classify } from './startup.js';
 import { saveSettings, setAutoQuality, storedSettings } from './settings.js';
 import { keyOf } from './assets/textureManifest.js';
+import { isPhone } from '../mobile/detect.js';
 const CRASH = 'ara.gpuLost', START = 'ara.start.v2', PAUSE = 130000, CALM = 20, MENU = 35, PACKED = 'textures-gpu/';
 // Storage can be blocked. Then the notes travel in the name of the window, which survives a reload: enough for a simpler restart, too little for the climb.
 const carried = () => { try { return JSON.parse(window.name) ?? {}; } catch { return {}; } };
@@ -20,9 +21,9 @@ export function firstQuality(settings, name) {
   if (saved.quality && !saved.qualityBy && read('ara.safety.v1') && !(lostBefore ? ['low', 'medium'] : [card.group === 'software' ? 'low' : 'medium']).includes(saved.quality)) { hand = saved.quality; settings.qualityBy = 'hand'; }
   let tab; try { tab = sessionStorage.getItem('ara.tab'); if (!tab) sessionStorage.setItem('ara.tab', (tab = String(Math.random()).slice(2))); } catch { tab = 'one'; }
   const wanted = query.get('quality'), forced = ['low', 'medium', 'high', 'ultra'].includes(wanted) ? wanted : null;
-  climb = new Climb({ get: read, set: write }, { gpu: name, memory: navigator.deviceMemory, packed: bc7, tab, now: Date.now, hand, locked: !!forced || query.get('safe') !== null || query.get('climb') === '0',
+  climb = new Climb({ get: read, set: write }, { gpu: name, memory: navigator.deviceMemory, packed: bc7, tab, now: Date.now, hand, locked: isPhone || !!forced || query.get('safe') !== null || query.get('climb') === '0',
     build: document.querySelector('script[type=module][src]')?.src.split(/[/?]/).findLast((x) => x.endsWith('.js')) ?? 'dev', old: { level: s.level ?? (losses > 0 ? 1 : 0), quality: lostBefore ? saved.quality ?? 'low' : undefined } }).begin();
-  if (forced) setAutoQuality(settings, forced, true); else if (!hand) setAutoQuality(settings, climb.quality); else settings.quality = hand;
+  if (isPhone) setAutoQuality(settings, 'low', true); else if (forced) setAutoQuality(settings, forced, true); else if (!hand) setAutoQuality(settings, climb.quality); else settings.quality = hand;
 }
 function panel(title, text, detail, button) {
   document.getElementById('ara-safety')?.remove(); const box = document.createElement('div'); box.id = 'ara-safety'; box.setAttribute('role', 'alertdialog');
@@ -37,7 +38,7 @@ export function createRenderer(THREE, canvas) {
   let reason = ''; const note = (e) => { reason = e.statusMessage || reason; }; canvas.addEventListener('webglcontextcreationerror', note);
   try {
     for (const powerPreference of ['high-performance', 'default', 'low-power']) {
-      const options = { alpha: true, depth: true, stencil: false, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference, failIfMajorPerformanceCaveat: false };
+      const options = { alpha: true, depth: true, stencil: false, antialias: isPhone, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference, failIfMajorPerformanceCaveat: false };
       const context = canvas.getContext('webgl2', options); if (context && !context.isContextLost()) { bc7 = !!context.getExtension('EXT_texture_compression_bptc'); const recorder = trace(context), renderer = new THREE.WebGLRenderer({ canvas, context, ...options }); renderer.recorder = recorder; return renderer; }
     }
   } catch (e) { reason ||= e.message; } finally { canvas.removeEventListener('webglcontextcreationerror', note); }
@@ -53,14 +54,15 @@ export function noGraphics(reason) {
 }
 // Start levels: 0 everything   1 no soldier scene in the menu, no GPU timer   2 direct picture without post-processing   3 also without shadows
 // startup.js climbs them one step per start. A loss takes back the last step; without one the next start is one level simpler. Neither needs a click.
-export function startLevel() { const forced = query.get('safe'); return forced !== null ? Math.max(0, Math.min(3, +forced || 0)) : climb?.level ?? 0; }
+export function startLevel() { const forced = query.get('safe'); if (forced !== null) return Math.max(0, Math.min(3, +forced || 0)); if (isPhone) return Date.now() - (older().at ?? 0) < 600000 ? 3 : 2; /* phones never climb: the simple picture, without shadows for ten minutes after a loss */ return climb?.level ?? 0; }
 export function guard(ctx, name) {
   ctx.climb = climb; const { events, canvas } = ctx; packedTextures(ctx); watch(ctx);
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault(); ctx.renderer.setAnimationLoop(null); if (ctx.graphicsLost) return; ctx.graphicsLost = true; const now = Date.now(), again = now - (older().at ?? 0) < PAUSE, step = climb.lost(), text = (c) => `${c.quality}/${c.level}`; write(START, JSON.stringify({ level: step.now.level, at: now }));
     const detail = `${name} | Stufe ${ctx.settings.quality}, Start ${ctx.safeLevel} | ${text(step.was)} → ${text(step.now)}${step.undone ? ', letzter Schritt zurück' : ''} | ${canvas.width}×${canvas.height} | ${ctx.state}, ${ctx.time.toFixed(1)} s | ${ctx.renderer.recorder?.report() ?? ''} | ${/(?:Chrome|Firefox|Version)\/[\d.]+/.exec(navigator.userAgent)?.[0] ?? ''}`;
     const form = step.undone ? 'wieder mit der Darstellung, die vorher gut lief' : 'in einer einfacheren Darstellung';
-    if (again) panel('Bitte drück F5', `Die Grafik ist noch einmal ausgefallen. Mit F5 startet ARA ${form}.`, detail);
+    if (again && isPhone) panel('ARA braucht einen Neustart', 'Die Grafik ist noch einmal ausgefallen. Schließ andere Apps und Tabs, dann starte ARA neu.', detail, 'Neu starten');
+    else if (again) panel('Bitte drück F5', `Die Grafik ist noch einmal ausgefallen. Mit F5 startet ARA ${form}.`, detail);
     else { panel('ARA startet neu', `Die Grafik ist kurz ausgefallen. ARA startet gleich von selbst, ${form}.`, detail); setTimeout(() => location.reload(), 4000); }
   });
   events.on('settings:changed', (s) => { if (s?.qualityBy === 'hand') climb.picked(s.quality); });

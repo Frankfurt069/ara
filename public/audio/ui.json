@@ -155,6 +155,35 @@
     "ui/tick_1.ogg"
    ]
   },
+  "ui.count": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 0,
+   "max": 2,
+   "files": [
+    "ui/count_1.ogg"
+   ]
+  },
+  "ui.announce": {
+   "bus": "ui",
+   "load": "match",
+   "gain": -1,
+   "max": 1,
+   "minGap": 0.2,
+   "files": [
+    "ui/announce_1.ogg"
+   ]
+  },
+  "ui.warn": {
+   "bus": "ui",
+   "load": "match",
+   "gain": 1,
+   "max": 1,
+   "minGap": 0.2,
+   "files": [
+    "ui/warn_1.ogg"
+   ]
+  },
   "ui.round_start": {
    "bus": "ui",
    "load": "match",

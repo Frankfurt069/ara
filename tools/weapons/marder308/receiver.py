@@ -20,21 +20,21 @@ def upper(m):
     u = m.add('body', o, 'anodised_grey', wear=0.75, dens=1.15, label='upper'); m.add('body', inn, 'anodised_grey', wear=.4, dens=.3, tp=False, label='upper_in'); ur = m.add('body', rt, 'anodised_grey', wear=.8, dens=.9, label='upper_r')
     m.add('body', rail(-36, 182.6, TOP, 5.2, first=slot(-9)), 'anodised_grey', wear=0.95, dens=1.35, label='rail')
     # front ring round the barrel nut
-    g = lathe([(168.5, 17), (170.5, R + .9), (182.8, R + .9), (182.8, 17)], 72, (0, 0, B), closed=True, r=.5); g = cut(g, box((0, 176, 115), (22, 40, 24)), box((0, 176, 60), (60, 40, 9.6))); m.add('body', g, 'anodised_grey', wear=.9, label='front_ring')
+    g = lathe([(168.5, 17), (170.5, R + .9), (182.8, R + .9), (182.8, 17)], 64, (0, 0, B), closed=True, r=.5, rn=2); g = cut(g, box((0, 176, 115), (22, 40, 24)), box((0, 176, 60), (60, 40, 9.6))); m.add('body', g, 'anodised_grey', wear=.9, label='front_ring')
     # barrel extension with the lug recesses, feed ramps
-    e = lathe([(163.5, 11.6), (163.5, 15.2), (186, 15.2), (186, 6), (172, 6), (171, 11.6)], 48, (0, 0, B), closed=True); e = cut(e, join([box((11.2 * math.cos(TAU * i / 8 + .39), 166, B + 11.2 * math.sin(TAU * i / 8 + .39)), (4, 7, 4)) for i in range(8)])); m.add('body', bevel(e, 0.25, 1), 'steel', wear=0.8, dens=0.8, brush='ry', label='extension')
+    e = lathe([(163.5, 11.6), (163.5, 15.2), (186, 15.2), (186, 6), (172, 6), (171, 11.6)], 36, (0, 0, B), closed=True); e = cut(e, join([box((11.2 * math.cos(TAU * i / 8 + .39), 166, B + 11.2 * math.sin(TAU * i / 8 + .39)), (4, 7, 4)) for i in range(8)])); m.add('body', bevel(e, 0.25, 1), 'steel', wear=0.8, dens=0.8, brush='ry', label='extension')
     m.add('body', join([bevel(prism([(157, 66.5), (166, 66.5), (166, 74.5), (164, 74.5)], 'x', s * 5.6 - 4, s * 5.6 + 4), .5, 2) for s in (-1, 1)]), 'steel', dens=0.6, tp=False, label='ramp')
     # case deflector: a wedge with a hollowed back
     d = prism(rnd([(16, 62), (16, 88), (21, 88), (26, 84.4), (26.4, 80.6)], [0, 0, 2, 2.4, 3], 5), 'z', 77.6, 97.4); d = cut(d, turn(box((24, 70, 105), (40, 90, 16)), 'X', 13, (22, 86, 96)), turn(box((29, 76, 73), (30, 60, 10)), 'Y', 28, (18, 76, 78.6))); m.add('body', bevel(d, 1.1, 3), 'anodised_grey', wear=1.2, label='deflector')
     # forward assist
     a_ = Vector((0.74, -0.67, 0.0)).normalized(); at = Vector((14.8, 49, 87.5))
-    m.add('body', orient(lathe([(-14, 0), (-14, 9.4), (5.2, 9.4), (5.2, 7), (2.4, 7), (2.4, 0)], 40, axis='z', r=0.8), at, a_), 'anodised_grey', wear=1.0, label='assist_house'); m.add('body', orient(cyl(1, 8.6, 4.6, 'z', n=40), at, a_), 'steel', brush='ry', label='assist_rod')
-    k = lathe([(0, 0), (0, 7.6), (6.4, 7.6), (6.4, 5.6), (5.6, 4.8), (5.6, 3.4), (6.4, 2.6), (6.4, 0)], 72, axis='z', r=[0, .7, .7, .2, .2, .2, .2, 0], wob=lambda i, n, al: -.55 * (i % 4 in (0, 3)) if .9 < al < 5.6 else 0); m.add('body', orient(k, at + a_ * 7.6, a_), 'phosphate', wear=1.3, dens=1.3, label='assist_knob')
-    m.add('body', rollpin((10.6, 44, 100.6), (.62, 0, .78), 1.4, .15), 'steel', twin='roll14', label='assist_pin')
+    m.add('body', orient(lathe([(-14, 0), (-14, 9.4), (5.2, 9.4), (5.2, 7), (2.4, 7), (2.4, 0)], 32, axis='z', r=0.8, rn=2), at, a_), 'anodised_grey', wear=1.0, label='assist_house'); m.add('body', orient(cyl(1, 8.6, 4.6, 'z', n=40), at, a_), 'steel', brush='ry', label='assist_rod')
+    k = lathe([(0, 0), (0, 7.6), (6.4, 7.6), (6.4, 5.6), (5.6, 4.8), (5.6, 3.4), (6.4, 2.6), (6.4, 0)], 60, axis='z', rn=2, r=[0, .7, .7, .2, .2, .2, .2, 0], wob=lambda i, n, al: -.55 * (i % 4 in (0, 3)) if .9 < al < 5.6 else 0); m.add('body', orient(k, at + a_ * 7.6, a_), 'phosphate', wear=1.3, dens=1.3, label='assist_knob')
+    m.add('body', rollpin((10.6, 44, 100.6), (.62, 0, .78), 1.4, .15, 14), 'steel', twin='roll14', label='assist_pin')
     # hinge of the cover: rod, bosses, spring
     m.add('body', rod([(19.8, y, 72.2) for y in (84.5, 125, 167)], 1.35, 20), 'steel', brush='ry', label='cover_rod')
     for y, w in ((86.8, 3.6), (164.6, 3.4)): m.add('body', bevel(union(cyl(y - w / 2, y + w / 2, 2.7, 'y', (19.8, 0, 72.2), 28), box((17.6, y, 72.4), (4.4, w, 4.8))), 0.35, 2), 'anodised_grey', wear=1.2, label='cover_boss')
-    m.add('body', spring((19.8, 110, 72.2), (19.8, 134, 72.2), 2.1, 0.38, 14, 5, 10), 'steel', dens=.8, tp=False, label='cover_spring')
+    m.add('body', spring((19.8, 110, 72.2), (19.8, 134, 72.2), 2.1, 0.38, 12, 5, 8), 'steel', dens=.8, tp=False, label='cover_spring')
     m.mark(marks.text('KAL. 7.62x51', 3.2), (-18.0, 28, 88.0), (-1, 0, 0), kind='laser', on=u); m.mark(marks.text('SALZWERK  NR 3-000817', 2.1), (-18.0, 28, 81.6), (-1, 0, 0), kind='laser', on=u)
     m.mark(marks.code(6.5, seed=308), (-18.0, 78, 85), (-1, 0, 0), kind='laser', on=u); m.mark(marks.stripe(34, .5), (-18.0, 112, 87.6), (-1, 0, 0), kind='laser', on=u); m.mark(marks.text('SELBSTLADER', 2.1), (-18.0, 111, 82.6), (-1, 0, 0), kind='laser', on=u)
     for i, k_ in enumerate(range(-8, 12, 4)): m.mark(marks.text(f'T{i + 1}', 2.5, .12), (0, slot(k_) + P / 2, TOP), (0, 0, 1), (0, 1, 0), kind='laser')
@@ -47,7 +47,7 @@ def cover(m):
     m.add('dustcover', join([bevel(cyl(y - 5, y + 5, 2.3, 'y', (x, 0, z), 20), .3, 2) for y in (99, 148)]), 'phosphate', wear=1.2, label='cover_eyes'); m.add('dustcover', bevel(prism(rect(150, 60.6, 9, 4.6, 1.8), 'x', x + 1, x + 4.2), .7, 3), 'steel', wear=1.2, label='cover_catch')
 def bolt(m):
     m.node('bolt', (0, 60, B), 'body')
-    c = lathe([(-24, 0), (-24, 14.4), (30, 14.4), (31, 13.8), (76, 13.8), (77, 14.4), (148, 14.4), (148, 11), (140, 11), (140, 0)], 64, (0, 0, B), r=[0, .8, .4, .4, .4, .4, .8, .2, 0, 0])
+    c = lathe([(-24, 0), (-24, 14.4), (30, 14.4), (31, 13.8), (76, 13.8), (77, 14.4), (148, 14.4), (148, 11), (140, 11), (140, 0)], 56, (0, 0, B), rn=2, r=[0, .8, .4, .4, .4, .4, .8, .2, 0, 0])
     c = cut(c, prism(slant(108, 92, 34, 5.6, 0, 2.6), 'x', 10.6, 24), join([box((14.4, 66 + i * 4.2, 82), (2.2, 1.8, 12)) for i in range(7)]), box((0, 108, 69.5), (34, 100, 6)), prism(rnd([(92, 88), (124, 88), (124, 106), (92, 106)], 3), 'x', -3.8, 3.8)); bevel(c, .3, 2)
     bk = part(c, lambda c, n: c.y < 60 or n.y > .9 or c.x < -6); m.add('bolt', bk, 'steel', brush='ry', dens=.35, tp=False, label='carrier_back'); m.add('bolt', c, 'steel', wear=.8, brush='ry', dens=1.05, label='carrier'); m.add('bolt', cyl(86, 98, 3.6, 'z', (0, 114, 0), 32, .4), 'steel_dark', label='campin', tp=False)
     m.add('bolt', bevel(union(box((0, 80, 100), (11.4, 38, 8)), cyl(84, 102, 4.6, 'y', (0, 0, 102.4), 32)), .6, 2), 'steel_dark', wear=1.2, dens=.7, tp=False, label='gaskey')
@@ -61,5 +61,5 @@ def charge(m):
     # latch: swept-back wing, thicker at the end, grooves on top and in front
     w = prism(rnd([(8.6, -47), (15, -41.4), (25, -41.2), (33, -46.6), (33.8, -56), (29.4, -62.6), (20.6, -62.6), (13.2, -57)], [2, 3, 5, 3, 4, 3, 4, 3], 5), 'z', z0 + .6, z1 - .6); w = cut(w, prism([(8, 95), (40, 95), (40, 105.4), (28, 104.2), (20, 101.5), (8, 101.5)], 'y', -80, -30)); bevel(w, .7, 3)
     w = cut(w, join([box((19.6 + i * 2.9, -54.5, z1 - .2), (1.2, 12.5, 2.2)) for i in range(5)]), join([box((21 + i * 2.6, -63, 106), (1.2, 2.2, 12)) for i in range(4)])); m.both('charge', w, 'anodised', wear=1.3, dens=1.4, label='latch')
-    for s in (-1, 1): m.add('charge', pin((s * 12.4, -48.6, z1 - .7), (0, 0, 1), 2.3, 1.0, n=28), 'steel', wear=1.2, dens=1.3, twin='latchpin', brush='rz', label='latchpin')
+    for s in (-1, 1): m.add('charge', pin((s * 12.4, -48.6, z1 - .7), (0, 0, 1), 2.3, 1.0, n=20), 'steel', wear=1.2, dens=1.3, twin='latchpin', brush='rz', label='latchpin')
     m.mark(marks.crystal(6.6), (0, -51.2, z1 - 1.1), (0, 0, 1), (0, 1, 0), kind='laser', on=hb)

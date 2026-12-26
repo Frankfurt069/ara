@@ -1,0 +1,620 @@
+{
+ "part": "voices",
+ "sounds": {
+  "voice.player.hurt": {
+   "bus": "voice",
+   "reverb": 0.12,
+   "gain": -3,
+   "gainVar": 1,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "max": 1,
+   "minGap": 0.3,
+   "files": [
+    "voices/player_hurt_1.ogg",
+    "voices/player_hurt_2.ogg",
+    "voices/player_hurt_3.ogg",
+    "voices/player_hurt_4.ogg",
+    "voices/player_hurt_5.ogg",
+    "voices/player_hurt_6.ogg",
+    "voices/player_hurt_7.ogg",
+    "voices/player_hurt_8.ogg",
+    "voices/player_hurt_9.ogg"
+   ]
+  },
+  "voice.player.hurt_heavy": {
+   "bus": "voice",
+   "reverb": 0.12,
+   "gain": 0,
+   "gainVar": 1,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "max": 1,
+   "minGap": 0.4,
+   "files": [
+    "voices/player_hurt_heavy_1.ogg",
+    "voices/player_hurt_heavy_2.ogg",
+    "voices/player_hurt_heavy_3.ogg",
+    "voices/player_hurt_heavy_4.ogg",
+    "voices/player_hurt_heavy_5.ogg",
+    "voices/player_hurt_heavy_6.ogg"
+   ]
+  },
+  "voice.player.effort": {
+   "bus": "voice",
+   "reverb": 0.12,
+   "gain": -10,
+   "gainVar": 2,
+   "rate": [
+    0.96,
+    1.04
+   ],
+   "max": 1,
+   "minGap": 0.35,
+   "files": [
+    "voices/player_effort_1.ogg",
+    "voices/player_effort_2.ogg",
+    "voices/player_effort_3.ogg",
+    "voices/player_effort_4.ogg",
+    "voices/player_effort_5.ogg",
+    "voices/player_effort_6.ogg",
+    "voices/player_effort_7.ogg",
+    "voices/player_effort_8.ogg"
+   ]
+  },
+  "voice.player.melee": {
+   "bus": "voice",
+   "reverb": 0.12,
+   "gain": -6,
+   "gainVar": 1,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "max": 1,
+   "files": [
+    "voices/player_melee_1.ogg",
+    "voices/player_melee_2.ogg",
+    "voices/player_melee_3.ogg",
+    "voices/player_melee_4.ogg"
+   ]
+  },
+  "voice.player.land": {
+   "bus": "voice",
+   "reverb": 0.12,
+   "gain": -7,
+   "gainVar": 1,
+   "rate": [
+    0.96,
+    1.03
+   ],
+   "max": 1,
+   "minGap": 0.3,
+   "files": [
+    "voices/player_land_1.ogg",
+    "voices/player_land_2.ogg",
+    "voices/player_land_3.ogg",
+    "voices/player_land_4.ogg"
+   ]
+  },
+  "voice.player.death": {
+   "bus": "voice",
+   "reverb": 0.12,
+   "gain": 1,
+   "priority": 99,
+   "max": 1,
+   "files": [
+    "voices/player_death_1.ogg",
+    "voices/player_death_2.ogg",
+    "voices/player_death_3.ogg",
+    "voices/player_death_4.ogg",
+    "voices/player_death_5.ogg"
+   ]
+  },
+  "voice.player.recover": {
+   "bus": "voice",
+   "reverb": 0.12,
+   "gain": -13,
+   "max": 1,
+   "minGap": 6,
+   "files": [
+    "voices/player_recover_1.ogg",
+    "voices/player_recover_2.ogg",
+    "voices/player_recover_3.ogg"
+   ]
+  },
+  "voice.player.pant": {
+   "bus": "voice",
+   "reverb": 0.12,
+   "gain": -15,
+   "gainVar": 1,
+   "rate": [
+    0.95,
+    1.05
+   ],
+   "max": 1,
+   "minGap": 3,
+   "files": [
+    "voices/player_pant_1.ogg",
+    "voices/player_pant_2.ogg",
+    "voices/player_pant_3.ogg"
+   ]
+  },
+  "voice.player.breath": {
+   "bus": "voice",
+   "reverb": 0.12,
+   "gain": -11,
+   "loop": true,
+   "files": [
+    "voices/player_breath.ogg"
+   ]
+  },
+  "voice.enemy.a.hurt": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 0,
+   "max": 3,
+   "files": [
+    "voices/enemy_a_hurt_1.ogg",
+    "voices/enemy_a_hurt_2.ogg",
+    "voices/enemy_a_hurt_3.ogg",
+    "voices/enemy_a_hurt_4.ogg",
+    "voices/enemy_a_hurt_5.ogg"
+   ]
+  },
+  "voice.enemy.b.hurt": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 0,
+   "max": 3,
+   "files": [
+    "voices/enemy_b_hurt_1.ogg",
+    "voices/enemy_b_hurt_2.ogg",
+    "voices/enemy_b_hurt_3.ogg",
+    "voices/enemy_b_hurt_4.ogg",
+    "voices/enemy_b_hurt_5.ogg"
+   ]
+  },
+  "voice.enemy.c.hurt": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 0,
+   "max": 3,
+   "files": [
+    "voices/enemy_c_hurt_1.ogg",
+    "voices/enemy_c_hurt_2.ogg",
+    "voices/enemy_c_hurt_3.ogg",
+    "voices/enemy_c_hurt_4.ogg",
+    "voices/enemy_c_hurt_5.ogg"
+   ]
+  },
+  "voice.enemy.hurt": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 0,
+   "max": 3,
+   "files": [
+    "voices/enemy_a_hurt_1.ogg",
+    "voices/enemy_a_hurt_2.ogg",
+    "voices/enemy_a_hurt_3.ogg",
+    "voices/enemy_a_hurt_4.ogg",
+    "voices/enemy_a_hurt_5.ogg",
+    "voices/enemy_b_hurt_1.ogg",
+    "voices/enemy_b_hurt_2.ogg",
+    "voices/enemy_b_hurt_3.ogg",
+    "voices/enemy_b_hurt_4.ogg",
+    "voices/enemy_b_hurt_5.ogg",
+    "voices/enemy_c_hurt_1.ogg",
+    "voices/enemy_c_hurt_2.ogg",
+    "voices/enemy_c_hurt_3.ogg",
+    "voices/enemy_c_hurt_4.ogg",
+    "voices/enemy_c_hurt_5.ogg"
+   ]
+  },
+  "voice.enemy.a.hurt_heavy": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 2,
+   "max": 3,
+   "files": [
+    "voices/enemy_a_hurt_heavy_1.ogg",
+    "voices/enemy_a_hurt_heavy_2.ogg",
+    "voices/enemy_a_hurt_heavy_3.ogg"
+   ]
+  },
+  "voice.enemy.b.hurt_heavy": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 2,
+   "max": 3,
+   "files": [
+    "voices/enemy_b_hurt_heavy_1.ogg",
+    "voices/enemy_b_hurt_heavy_2.ogg",
+    "voices/enemy_b_hurt_heavy_3.ogg"
+   ]
+  },
+  "voice.enemy.c.hurt_heavy": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 2,
+   "max": 3,
+   "files": [
+    "voices/enemy_c_hurt_heavy_1.ogg",
+    "voices/enemy_c_hurt_heavy_2.ogg",
+    "voices/enemy_c_hurt_heavy_3.ogg"
+   ]
+  },
+  "voice.enemy.hurt_heavy": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 2,
+   "max": 3,
+   "files": [
+    "voices/enemy_a_hurt_heavy_1.ogg",
+    "voices/enemy_a_hurt_heavy_2.ogg",
+    "voices/enemy_a_hurt_heavy_3.ogg",
+    "voices/enemy_b_hurt_heavy_1.ogg",
+    "voices/enemy_b_hurt_heavy_2.ogg",
+    "voices/enemy_b_hurt_heavy_3.ogg",
+    "voices/enemy_c_hurt_heavy_1.ogg",
+    "voices/enemy_c_hurt_heavy_2.ogg",
+    "voices/enemy_c_hurt_heavy_3.ogg"
+   ]
+  },
+  "voice.enemy.a.death": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 2,
+   "max": 4,
+   "files": [
+    "voices/enemy_a_death_1.ogg",
+    "voices/enemy_a_death_2.ogg",
+    "voices/enemy_a_death_3.ogg",
+    "voices/enemy_a_death_4.ogg",
+    "voices/enemy_a_death_5.ogg"
+   ]
+  },
+  "voice.enemy.b.death": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 2,
+   "max": 4,
+   "files": [
+    "voices/enemy_b_death_1.ogg",
+    "voices/enemy_b_death_2.ogg",
+    "voices/enemy_b_death_3.ogg",
+    "voices/enemy_b_death_4.ogg",
+    "voices/enemy_b_death_5.ogg"
+   ]
+  },
+  "voice.enemy.c.death": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 2,
+   "max": 4,
+   "files": [
+    "voices/enemy_c_death_1.ogg",
+    "voices/enemy_c_death_2.ogg",
+    "voices/enemy_c_death_3.ogg",
+    "voices/enemy_c_death_4.ogg",
+    "voices/enemy_c_death_5.ogg"
+   ]
+  },
+  "voice.enemy.death": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": 2,
+   "max": 4,
+   "files": [
+    "voices/enemy_a_death_1.ogg",
+    "voices/enemy_a_death_2.ogg",
+    "voices/enemy_a_death_3.ogg",
+    "voices/enemy_a_death_4.ogg",
+    "voices/enemy_a_death_5.ogg",
+    "voices/enemy_b_death_1.ogg",
+    "voices/enemy_b_death_2.ogg",
+    "voices/enemy_b_death_3.ogg",
+    "voices/enemy_b_death_4.ogg",
+    "voices/enemy_b_death_5.ogg",
+    "voices/enemy_c_death_1.ogg",
+    "voices/enemy_c_death_2.ogg",
+    "voices/enemy_c_death_3.ogg",
+    "voices/enemy_c_death_4.ogg",
+    "voices/enemy_c_death_5.ogg"
+   ]
+  },
+  "voice.enemy.a.effort": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": -5,
+   "max": 2,
+   "files": [
+    "voices/enemy_a_effort_1.ogg",
+    "voices/enemy_a_effort_2.ogg",
+    "voices/enemy_a_effort_3.ogg"
+   ]
+  },
+  "voice.enemy.b.effort": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": -5,
+   "max": 2,
+   "files": [
+    "voices/enemy_b_effort_1.ogg",
+    "voices/enemy_b_effort_2.ogg",
+    "voices/enemy_b_effort_3.ogg"
+   ]
+  },
+  "voice.enemy.c.effort": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": -5,
+   "max": 2,
+   "files": [
+    "voices/enemy_c_effort_1.ogg",
+    "voices/enemy_c_effort_2.ogg",
+    "voices/enemy_c_effort_3.ogg"
+   ]
+  },
+  "voice.enemy.effort": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": -5,
+   "max": 2,
+   "files": [
+    "voices/enemy_a_effort_1.ogg",
+    "voices/enemy_a_effort_2.ogg",
+    "voices/enemy_a_effort_3.ogg",
+    "voices/enemy_b_effort_1.ogg",
+    "voices/enemy_b_effort_2.ogg",
+    "voices/enemy_b_effort_3.ogg",
+    "voices/enemy_c_effort_1.ogg",
+    "voices/enemy_c_effort_2.ogg",
+    "voices/enemy_c_effort_3.ogg"
+   ]
+  },
+  "voice.enemy.a.choke": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": -3,
+   "max": 2,
+   "files": [
+    "voices/enemy_a_choke_1.ogg",
+    "voices/enemy_a_choke_2.ogg"
+   ]
+  },
+  "voice.enemy.b.choke": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": -3,
+   "max": 2,
+   "files": [
+    "voices/enemy_b_choke_1.ogg",
+    "voices/enemy_b_choke_2.ogg"
+   ]
+  },
+  "voice.enemy.c.choke": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": -3,
+   "max": 2,
+   "files": [
+    "voices/enemy_c_choke_1.ogg",
+    "voices/enemy_c_choke_2.ogg"
+   ]
+  },
+  "voice.enemy.choke": {
+   "bus": "voice",
+   "near": 2.5,
+   "far": 70,
+   "reverb": 0.45,
+   "gainVar": 1.5,
+   "rate": [
+    0.97,
+    1.03
+   ],
+   "gain": -3,
+   "max": 2,
+   "files": [
+    "voices/enemy_a_choke_1.ogg",
+    "voices/enemy_a_choke_2.ogg",
+    "voices/enemy_b_choke_1.ogg",
+    "voices/enemy_b_choke_2.ogg",
+    "voices/enemy_c_choke_1.ogg",
+    "voices/enemy_c_choke_2.ogg"
+   ]
+  },
+  "voice.radio.start": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_start_1.ogg"
+   ]
+  },
+  "voice.radio.round": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_round_1.ogg"
+   ]
+  },
+  "voice.radio.akkord": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_akkord_1.ogg"
+   ]
+  },
+  "voice.radio.schwerlast": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_schwerlast_1.ogg"
+   ]
+  },
+  "voice.radio.last": {
+   "bus": "voice",
+   "reverb": 0,
+   "load": "idle",
+   "gain": -4,
+   "priority": 97,
+   "max": 1,
+   "files": [
+    "voices/hq_last_1.ogg"
+   ]
+  }
+ }
+}

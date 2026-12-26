@@ -16,7 +16,7 @@ def build(m):
     bipod.build(m)
 class Gun(Model):
     def add(s, node, obj, mat, **k):
-        n = whole(obj); n and print(f'{k.get("label")}: {n} faces cut again'); return super().add(node, obj, mat, **k)
+        n, w = whole(obj); w and print(f'{k.get("label")}: {w} faces filled wrongly'); return super().add(node, obj, mat, **k)
     def _buried(s, d):
         """Insides that were split off with part() count with their outside, otherwise that would no longer be a closed body."""
         pc = d['piece'].copy(); inner = [p for p in s.pieces if '_inside' in p.label]; mats = [p.mat for p in inner]

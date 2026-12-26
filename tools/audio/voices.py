@@ -2,6 +2,7 @@
 
   $PY tools/audio/voices.py raw      raw vowels from the neural voice into WORK/raw (needs onnxruntime, slow, only when a raw is missing)
   $PY tools/audio/voices.py [name]   render all sounds, or only the ids that contain name, then write the json
+  $PY tools/audio/voices.py calls [name]  shape the spoken calls (callouts.py) into finished files, then write the json; needs pyworld
   $PY tools/audio/voices.py cast [name]  draw new takes and let the classifier choose (needs WORK/judge.py), writes voices_takes.json
 
 Nobody was recorded or copied. Kokoro-82M (Apache-2.0) speaks bare vowels with voices that are mixtures of three of its synthetic speakers; from these only the
@@ -198,26 +199,75 @@ def polish(x, who, kind):
     if who == "player": x = peak(x, 220, 1, .8); x = peak(x, 3000, -1.5, .8)
     x = peak(x.astype(np.float32), 5200, 2, .7); y = np.abs(x); last = np.flatnonzero(y > y.max() * .004)[-1]; return fades(x[: last + 1], .002, .06)
 
-def build(only=""):
+def build(only="", calls=None):
     done = json.loads(TAKES.read_text()); kinds = {id: (kind, who) for id, kind, who, _, _ in CAST}; files = {}
     for id, takes in done.items():
         kind, who = kinds[id]; name = id.replace(".", "_"); files[id] = [f"voices/{name}_{n + 1}.ogg" for n in range(len(takes))]
-        if only in id:
+        if calls is None and only in id:
             for n, (src, seed, _) in enumerate(takes): save(files[id][n], saturate(polish(KINDS[kind](who, src, seed), who, kind), 3), "voice")
             print(id, len(takes), flush=True)
-    if only in "player.breath": save("voices/player_breath.ogg", level(breath_loop(), "voice"), fade=False)
+    if calls is None and only in "player.breath": save("voices/player_breath.ogg", level(breath_loop(), "voice"), fade=False)
     p = Part("voices"); own = dict(bus="voice", reverb=.12); f = files; en = dict(bus="voice", near=2.5, far=70, reverb=.45, gainVar=1.5, rate=[.97, 1.03])
     p.sound("voice.player.hurt", **own, gain=-3, gainVar=1, rate=[.97, 1.03], max=1, minGap=.3, files=f["player.hurt"]).sound("voice.player.hurt_heavy", **own, gain=0, gainVar=1, rate=[.97, 1.03], max=1, minGap=.4, files=f["player.hurt_heavy"])
     p.sound("voice.player.effort", **own, gain=-10, gainVar=2, rate=[.96, 1.04], max=1, minGap=.35, files=f["player.effort"]).sound("voice.player.melee", **own, gain=-6, gainVar=1, rate=[.97, 1.03], max=1, files=f["player.melee"])
-    p.sound("voice.player.land", **own, gain=-7, gainVar=1, rate=[.96, 1.03], max=1, minGap=.3, files=f["player.land"]).sound("voice.player.death", **own, gain=1, priority=99, max=1, files=f["player.death"])
+    p.sound("voice.player.land", **own, gain=-7, gainVar=1, rate=[.96, 1.03], max=1, minGap=.3, files=f["player.land"]).sound("voice.player.death", **own, gain=2, priority=99, max=1, files=f["player.death"])
     p.sound("voice.player.recover", **own, gain=-13, max=1, minGap=6, files=f["player.recover"]).sound("voice.player.pant", **own, gain=-15, gainVar=1, rate=[.95, 1.05], max=1, minGap=3, files=f["player.pant"]).sound("voice.player.breath", **own, gain=-11, loop=True, files=["voices/player_breath.ogg"])
-    for what, gain, most in (("hurt", 0, 3), ("hurt_heavy", 2, 3), ("death", 2, 4), ("effort", -5, 2), ("choke", -3, 2)):
+    for what, gain, most in (("hurt", 0, 3), ("hurt_heavy", 2, 3), ("death", 2, 4), ("effort", -1, 2), ("choke", 0, 2)):
         for w in "abc": p.sound(f"voice.enemy.{w}.{what}", **en, gain=gain, max=most, files=f[f"enemy_{w}.{what}"])
         p.sound(f"voice.enemy.{what}", **en, gain=gain, max=most, files=[x for w in "abc" for x in f[f"enemy_{w}.{what}"]])
+    calls_into(p, calls)
     p.write()
+
+# ---------- spoken calls ----------
+KEYS = RAW.parent / "work/audio-ui/src"  # CC0 switch recordings, see audio-ui.md
+def spoken(name): return np.load(WORK.parent / f"night/voices/raw/{name}.npy")
+def full(x24): # 24 to 48 kHz; the top octave is empty in the raw voice, breath in the rhythm of the words fills it
+    x = signal.resample_poly(x24, 2, 1).astype(np.float32); x = highpass(x / np.abs(x).max(), 95); e = np.sqrt(signal.oaconvolve(highpass(x, 3000) ** 2, np.ones(240) / 240, "same").clip(0)).astype(np.float32)
+    return x + highpass(noise(len(x) / SR + .01, 0, 3)[: len(x)], 10500, 3) * e * .5
+def even(x, amount=.3):
+    a = np.abs(x); e = signal.sosfiltfilt(signal.butter(1, 9, "low", fs=SR, output="sos"), a).clip(1e-4); return (x * ((e / e.max()) ** -amount).clip(0, 2.2)).astype(np.float32)
+def ends(x, pre=.004): # no silence in front, no dead air behind
+    x = trim(x, -34, pre); e = np.sqrt(signal.oaconvolve(x ** 2, np.ones(480) / 480, "same").clip(0)); return fades(x[: min(len(x), int(np.flatnonzero(e > e.max() * .012)[-1]) + 1200)], .002, .05)
+def call(who, kind, name): # shouted across a yard
+    from callouts import shout
+    calm = kind in ("lost", "inposition", "covering", "kill", "last"); lift = dict(a=1.42, b=1.3, c=1.38, player=1.24)[who] * (.9 if calm else 1); seed = sum(map(ord, name))
+    x = full(shout(spoken(name), lift, 1.2 if calm else 1.35, dict(a=1.04, b=1.07, c=1.05, player=1.04)[who], 6 if calm else 9, 1.06, seed)); x = ends(saturate(even(x), 9)); x = peak(x, 1800, 2, .8)
+    return peak(highpass(x, 130 if who != "player" else 100), 220, 1.5, .8) if who == "player" else highpass(x, 150)
+def radio(x, seed=0, lo=330, hi=3600, drive=12, hiss=-31):
+    """Through a hand-held set: key click, open carrier, narrow and overdriven speech, then the squelch shuts."""
+    r = np.random.default_rng(seed); x = bandpass(even(x, .4), lo, hi, 4); x = saturate(x / np.abs(x).max(), drive); x = bandpass(x, lo, hi, 3); x = peak(x / np.abs(x).max(), 1700, 4, .9); x = x / np.abs(x).max(); lead, tail = .11, .075; n = len(x) + int((lead + tail) * SR)
+    key = load(KEYS / f"torch{1 + seed % 2}.wav", mono=True); key = trim(key, -16)[: int(.05 * SR)]; key = bandpass(key / np.abs(key).max(), 500, hi, 2); key = fades(key / np.abs(key).max(), .0005, .02)
+    bed = bandpass(noise(n / SR + .01, .3, seed + 1)[:n], lo * .9, hi * 1.1, 3); bed = bed / np.sqrt((bed ** 2).mean()); slow = .75 + .25 * np.interp(np.arange(n), np.linspace(0, n, 12), r.random(12)); bed = bed * slow * 10 ** (hiss / 20)
+    shut = bandpass(noise(.2, 0, seed + 2), 700, hi * 1.25, 2); shut = shut[: int(.055 * SR)] / np.abs(shut).max(); shut = fades(shut, .001, .02)
+    return mix((bed.astype(np.float32), 0), (x, -1, lead), (key, -10), (shut, -13, n / SR - .06), (key, -16, n / SR - .012)).astype(np.float32)
+def control(name, seed): # the control room: calm, close to the microphone
+    x = full(spoken(name)); q = np.abs(x) < 10 ** (-46 / 20); return radio(ends(even(x, .3)), seed, 290, 4300, 7, -37)
+
+def calls_into(p, only):
+    """only = None lists what is there; a text renders the calls that contain it."""
+    from callouts import HQ, PLAYER, ENEMY, TAKES as SAID
+    said = json.loads(SAID.read_text()) if SAID.exists() else {}; good = lambda n: n in said and said[n]["ok"] >= .6 and (WORK.parent / f"night/voices/raw/{n}.npy").exists()
+    def make(rel, n, fn):
+        if only is not None and good(n) and only in rel: save(rel, fn(), "voice"); print(rel, flush=True)
+        return rel if (OUT / rel).exists() else None
+    keep = lambda l: [f for f in l if f]; own = dict(bus="voice", reverb=.1, max=1, load="idle"); en = dict(bus="voice", near=3, far=80, reverb=.5, gainVar=1, rate=[.98, 1.02], load="idle")
+    for kind, lines in PLAYER.items():
+        f = keep([make(f"voices/player_call_{kind}_{i + 1}.ogg", f"player_{kind}_{i + 1}", lambda i=i: call("player", kind, f"player_{kind}_{i + 1}")) for i in range(len(lines))])
+        if f: p.sound(f"voice.player.call.{kind}", **own, gain=-8, files=f)
+    for kind, lines in ENEMY.items():
+        for w in "abc":
+            f = keep([make(f"voices/call_{w}_{kind}_{i + 1}.ogg", f"{w}_{kind}_{i + 1}", lambda i=i: call(w, kind, f"{w}_{kind}_{i + 1}")) for i in range(len(lines))])
+            if f: p.sound(f"voice.enemy.{w}.call.{kind}", **en, gain=1, max=2, files=f)
+    for kind in ("contact", "update", "mandown"): # what crackles out of the set on another soldier's chest
+        f = keep([make(f"voices/radio_{kind}_{w}.ogg", f"{w}_{kind}_{i}", lambda: radio(call(w, kind, f"{w}_{kind}_{i}"), ord(w) + i, 420, 3000, 16, -27)) for w, i in (("a", 1), ("b", 2), ("c", 1))])
+        if f: p.sound(f"voice.enemy.radio.{kind}", bus="voice", near=1.5, far=26, reverb=.3, load="idle", gain=-6, max=1, minGap=2, files=f)
+    for n, (kind, lines) in enumerate(HQ.items()):
+        f = keep([make(f"voices/hq_{kind}_{i + 1}.ogg", f"hq_{kind}_{i + 1}", lambda i=i: control(f"hq_{kind}_{i + 1}", n * 5 + i)) for i in range(len(lines))])
+        if f: p.sound(f"voice.radio.{kind}", bus="voice", reverb=0, load="idle", gain=-4, priority=97, max=1, files=f)
 
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["raw"]: raw()
     elif a[:1] == ["cast"]: cast(*a[1:2])
+    elif a[:1] == ["calls"]: build(calls=a[1] if len(a) > 1 else "")
     else: build(*a[:1])

@@ -1,8 +1,8 @@
-import { drawChart, AREA } from './chart.js';
+import { drawChart, areaOf } from './chart.js';
 // The surroundings, always turned so that up is where you look. Enemies show where they fired, not where they are.
 // One small canvas: two pictures of the plan plus a few marks per frame, nothing is allocated while playing.
-const SIZE = 13.5, RANGE = 46, AHEAD = 0.64; // rem; metres across; height of the player inside the frame
-const SHOTS = 14, RINGS = 6, LOST = 6, HOLD = 1.1, FADE = 1.2, STOREY = 2.2;
+const SIZE = 13.5, AHEAD = 0.64; // rem; height of the player inside the frame
+const SHOTS = 14, RINGS = 6, LOST = 6, HOLD = 1.1, FADE = 1.2, MAP = { range: 46, storey: 2.2 }; // look.minimap of a map may change metres across and the height that counts as another storey
 const pool = (n) => Array.from({ length: n }, () => ({ t: Infinity, x: 0, y: 0, z: 0, r: 0, enemy: null, fuse: 0 }));
 const oldest = (list) => { let best = list[0]; for (const m of list) if (m.t > best.t) best = m; return best; };
 
@@ -20,11 +20,11 @@ export const minimapWidget = () => ({
   },
   /** Sizes and colours. Runs only after a change of window or settings. */
   layout() {
-    const css = getComputedStyle(this.ui.root), rem = parseFloat(getComputedStyle(document.documentElement).fontSize), px = Math.round(SIZE * rem * devicePixelRatio), color = (n) => css.getPropertyValue(n).trim(), L = this.ui.ctx.world?.layout; this.stale = false;
-    if (this.canvas.width !== px) this.canvas.width = this.canvas.height = px; this.px = px; this.u = px / SIZE; this.k = px / RANGE; this.cx = px / 2; this.cy = px * AHEAD; this.foe = color('--foe'); this.good = color('--good'); this.salt = color('--salt'); this.ink = color('--ink');
+    const css = getComputedStyle(this.ui.root), rem = parseFloat(getComputedStyle(document.documentElement).fontSize), px = Math.round(SIZE * rem * devicePixelRatio), color = (n) => css.getPropertyValue(n).trim(), { layout: L, look } = this.ui.ctx.world ?? {}; this.stale = false;
+    if (this.canvas.width !== px) this.canvas.width = this.canvas.height = px; this.px = px; this.u = px / SIZE; this.range = look?.minimap?.range ?? MAP.range; this.storey = look?.minimap?.storey ?? MAP.storey; this.k = px / this.range; this.cx = px / 2; this.cy = px * AHEAD; this.foe = color('--foe'); this.good = color('--good'); this.salt = color('--salt'); this.ink = color('--ink');
     this.back = this.ui.prefs.ui.contrast ? '#000' : 'rgb(9 22 24 / .9)'; this.calm = this.ui.prefs.ui.reducedMotion; this.font = `800 ${Math.round(0.8 * this.u)}px Archivo, sans-serif`;
     const beam = (this.beam = this.g.createRadialGradient(0, 0, 0, 0, 0, 24 * this.k)); beam.addColorStop(0, 'rgb(234 240 238 / .34)'); beam.addColorStop(1, 'rgb(234 240 238 / 0)');
-    const scale = Math.min(24, Math.ceil(this.k * 1.4)); if (L?.bounds && this.chart?.scale !== scale) { try { this.chart = drawChart(L, scale); } catch (e) { this.chart = null; console.warn('[minimap] no plan', e); } }
+    const scale = Math.min(24, Math.ceil(this.k * 1.4)); if (L?.bounds && this.chart?.scale !== scale) { try { this.chart = drawChart(L, scale, areaOf(L, look)); } catch (e) { this.chart = null; console.warn('[minimap] no plan', e); } }
   },
   /** World position to this.sx, this.sy. Points outside stay on the edge; returns true for these. */
   at(x, z, rim) {
@@ -37,20 +37,20 @@ export const minimapWidget = () => ({
   enemy(x, y, z, alpha, ping) {
     const g = this.g, u = this.u, far = this.at(x, z, 0.6), dy = y - this.y, r = (far ? 0.3 : 0.5) * u; g.globalAlpha = alpha;
     if (ping < 1 && !far && !this.calm) { g.globalAlpha = alpha * (1 - ping) * 0.8; g.strokeStyle = this.foe; g.lineWidth = 0.11 * u; this.grain((0.5 + ping * 1.3) * u); g.stroke(); g.globalAlpha = alpha; }
-    this.grain(r); g.lineWidth = 0.22 * u; g.strokeStyle = this.ink; g.stroke(); g.fillStyle = this.foe; g.fill(); if (far || Math.abs(dy) < STOREY) return;
+    this.grain(r); g.lineWidth = 0.22 * u; g.strokeStyle = this.ink; g.stroke(); g.fillStyle = this.foe; g.fill(); if (far || Math.abs(dy) < this.storey) return;
     const s = dy > 0 ? -1 : 1, y0 = this.sy + s * 0.78 * u; g.beginPath(); g.moveTo(this.sx - 0.36 * u, y0); g.lineTo(this.sx, y0 + s * 0.34 * u); g.lineTo(this.sx + 0.36 * u, y0); g.strokeStyle = this.ink; g.lineWidth = 0.34 * u; g.stroke(); g.strokeStyle = this.foe; g.lineWidth = 0.17 * u; g.stroke();
   },
   update(dt) {
     const { ctx } = this.ui, p = ctx.player, g = this.g; if (!p?.pos) return; if (this.stale) this.layout(); else if (!this.chart && ctx.world?.layout) this.layout();
     const fov = ctx.camera?.fov ?? 60, yaw = p.yaw ?? 0, l = this.last, foes = ctx.ai?.enemies, hud = ctx.mode?.hud, few = !!foes && hud?.phase === 'wave' && hud.enemiesLeft > 0 && hud.enemiesLeft <= 2;
     let live = few; for (const list of [this.shots, this.rings, this.lost, this.bombs]) for (let i = 0; i < list.length; i++) if (list[i].t < 9) { list[i].t += dt; live = true; }
-    const target = p.pos.y > STOREY ? 1 : 0, wasUp = this.up; this.up = this.calm ? target : Math.min(1, Math.max(0, this.up + Math.sign(target - this.up) * Math.min(Math.abs(target - this.up), dt * 5)));
+    const target = p.pos.y > this.storey ? 1 : 0, wasUp = this.up; this.up = this.calm ? target : Math.min(1, Math.max(0, this.up + Math.sign(target - this.up) * Math.min(Math.abs(target - this.up), dt * 5)));
     if (!live && !this.busy && l.x === p.pos.x && l.z === p.pos.z && l.yaw === yaw && l.fov === fov && l.px === this.px && wasUp === this.up && l.chart === this.chart) return; // nothing moved
     this.busy = live; l.x = p.pos.x; l.z = p.pos.z; l.yaw = yaw; l.fov = fov; l.px = this.px; l.chart = this.chart;
     this.x = p.pos.x; this.y = p.pos.y; this.z = p.pos.z; this.cos = Math.cos(yaw); this.sin = Math.sin(yaw); const { px, u, k, cx, cy } = this;
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, px, px); g.fillStyle = this.back; g.fillRect(0, 0, px, px);
     const c = this.chart; if (c) {
-      const s = k / c.scale; g.setTransform(this.cos * s, this.sin * s, -this.sin * s, this.cos * s, cx + (this.cos * (AREA.x - this.x) - this.sin * (AREA.z - this.z)) * k, cy + (this.sin * (AREA.x - this.x) + this.cos * (AREA.z - this.z)) * k);
+      const s = k / c.scale, AREA = c.area; g.setTransform(this.cos * s, this.sin * s, -this.sin * s, this.cos * s, cx + (this.cos * (AREA.x - this.x) - this.sin * (AREA.z - this.z)) * k, cy + (this.sin * (AREA.x - this.x) + this.cos * (AREA.z - this.z)) * k);
       g.globalAlpha = 1 - 0.58 * this.up; g.drawImage(c.ground, 0, 0); if (this.up > 0) { g.globalAlpha = this.up; g.drawImage(c.upper, 0, 0); }
     }
     // What you see, as wide as the camera really looks.

@@ -31,7 +31,7 @@ export function createSquad(match, report) {
     },
     /** Someone who has got stuck far away starts again from a fresh place. */
     relocate(enemy) {
-      const place = match.spawns.enemy(match.time, { ideal: 20 });
+      const place = match.spawns.enemy(match.time, { ideal: Math.min(20, match.ctx.world?.layout?.play?.ideal ?? 20) });
       if (!place || !enemy?.pos?.copy) return false;
       ctx.ai?.nav?.cancel?.(enemy); enemy.pos.copy(place.pos); enemy.home?.copy?.(place.pos); enemy.vel?.set?.(0, 0, 0); ctx.ai?.go?.(enemy, 'patrol'); return true;
     },

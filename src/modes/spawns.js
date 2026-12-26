@@ -8,6 +8,9 @@ export function createSpawns(ctx, random) {
   const from = new THREE.Vector3(), dir = new THREE.Vector3(), reachable = new Map(), usedAt = new Map();
   const list = (kind) => ctx.world?.spawns?.[kind] ?? [];
 
+  /** Distances of a new opponent to the player, in metres; every map has its own in layout.play. */
+  const play = () => ({ near: 15, ideal: 32, ...ctx.world?.layout?.play });
+
   function sees(a, b) {
     if (typeof ctx.world?.raycast !== 'function') return false;
     from.set(a.x, a.y + 1.5, a.z); dir.set(b.x, b.y + 1.5, b.z).sub(from);
@@ -28,7 +31,7 @@ export function createSpawns(ctx, random) {
   return {
     sees,
     /** Place for an opponent, or null when nothing fits at the moment. now: clock of the match. */
-    enemy(now, { near = 15, ideal = 32, points = list('enemy') } = {}) {
+    enemy(now, { near = play().near, ideal = play().ideal, points = list('enemy') } = {}) {
       const target = ctx.player?.pos ?? FALLBACK.pos;
       let best = null, bestScore = -Infinity;
       for (const point of points) {

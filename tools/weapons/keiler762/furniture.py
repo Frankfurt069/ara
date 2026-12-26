@@ -37,21 +37,21 @@ def magazine(m, length=246.0, node='std_magazine'):
     if 'magazine' not in m.files[m._file]['nodes']: m.node('magazine', MAG, 'body')
     m.node(node, MAG, 'magazine'); half = [(0, -33.2), (8.4, -33.2), (8.8, -26.4), (12.9, -25.0), (12.9, 21.4), (11.0, 23.2), (11.0, 31.4), (9.6, 33.0), (0, 33.0)]; out = flat(half, [0, 1.6, 1.0, 1.4, 1.2, 1.0, 1.8, 1.4, 0], 3)
     ring = lambda s, k=1, g=0: [(x * k, *loc(s, u + (g if u > 0 else -g))) for x, u in out]; n = 30; o = loft([ring(0)] + [ring(s) for s in linspace(38, length, n)]); o = cut(o, prism(rnd([(YM - 27, 60), (YM + 27, 60), (YM + 27, 80), (YM - 27, 80)], 2), 'x', -9.4, 9.4), prism(rnd([(YM + 16, 80), (YM + 20, 64), (YM + 40, 64), (YM + 40, 80)], 2), 'x', -30, 30))
-    o = bevel(o, .4, 2, 45); o, q = part(o, lambda c, n: c.z > 34); m.add(node, q, 'blued', wear=1.2, dens=.5, brush='z', label='magtop'); b = m.add(node, o, 'blued', wear=1.35, dens=.8, label='magbody'); b.pattern
+    o = bevel(o, .4, 2, 45); o, q = part(o, lambda c, n: c.z > 34); m.add(node, q, 'phosphate', wear=1.2, dens=.5, brush='z', label='magtop'); b = m.add(node, o, 'phosphate', wear=1.45, dens=.8, label='magbody'); b.pattern
     # pressed ribs across the sides, long bead along the front edge
     def bar(s, u0, u1, h, sx):
         pts = [loc(s, u0, -h / 2), loc(s, u1, -h / 2), loc(s, u1, h / 2), loc(s, u0, h / 2)]; return prism(rnd(pts, h * .48, 6), 'x', sx * 11.6, sx * 14.2)
     ribs = [s for s in linspace(74, length - 20, 9)]
-    for sx in (-1, 1): m.add(node, bevel(join([bar(s, -20.5, 17.0, 6.6, sx) for s in ribs]), 1.15, 3, 45), 'blued', wear=1.6, dens=1.0, label='magribs')
-    sp = [m.add(node, bevel(prism(band([loc(s, u) for s in linspace(58, length - 6, 26)], 1.7), 'x', sx * 10.2, sx * (11.75 if u > 0 else 9.4)), .5, 2, 45), 'blued', wear=1.5, dens=.9, label='magbead') for sx in (-1, 1) for u in (27.2,)]
+    for sx in (-1, 1): m.add(node, bevel(join([bar(s, -20.5, 17.0, 6.6, sx) for s in ribs]), 1.15, 3, 45), 'phosphate', wear=1.6, dens=1.0, label='magribs')
+    sp = [m.add(node, bevel(prism(band([loc(s, u) for s in linspace(58, length - 6, 26)], 1.7), 'x', sx * 10.2, sx * (11.75 if u > 0 else 9.4)), .5, 2, 45), 'phosphate', wear=1.5, dens=.9, label='magbead') for sx in (-1, 1) for u in (27.2,)]
     for sx in (-1, 1):                                                                      # spot welds of the two halves on the spine
-        for s in linspace(66, length - 16, 8): y, z = loc(s, -29.8); m.add(node, orient(lathe([(-.3, 1.9), (.1, 1.7), (.25, 1.2), (.05, .6), (0, 0)], 12, axis='z'), (sx * 8.55, y, z), (sx, 0, 0)), 'blued', wear=1.2, twin='spot', tp=False)
+        for s in linspace(66, length - 16, 8): y, z = loc(s, -29.8); m.add(node, orient(lathe([(-.3, 1.9), (.1, 1.7), (.25, 1.2), (.05, .6), (0, 0)], 12, axis='z'), (sx * 8.55, y, z), (sx, 0, 0)), 'phosphate', wear=1.2, twin='spot', tp=False)
     # locking lug at the back, floor plate with button
     y, z = loc(46, -33); m.add(node, bevel(prism(rnd([(y + 3, z + 7), (y - 4.6, z + 7), (y - 5.4, z + 2), (y - 3.6, z - 3), (y + 3, z - 7)], [0, 1, 1.4, 3, 0]), 'x', -5.4, 5.4), .5, 2), 'steel_dark', wear=1.6, dens=1.1, label='maglug')
-    fo = flat([(0, -34.8), (9.8, -34.8), (14.3, -27.4), (14.3, 24.2), (11.6, 34.6), (0, 34.6)], [0, 3, 3, 4, 3, 0], 5); rg = lambda s, k: [(x * k, *loc(s, u * k)) for x, u in fo]; f = loft([rg(length - 3.4, .985), rg(length - 2.8, 1), rg(length + 1.0, 1), rg(length + 2.2, .975)]); fl = m.add(node, bevel(f, .4, 2, 40), 'blued', wear=1.5, dens=1.0, label='floor')
+    fo = flat([(0, -34.8), (9.8, -34.8), (14.3, -27.4), (14.3, 24.2), (11.6, 34.6), (0, 34.6)], [0, 3, 3, 4, 3, 0], 5); rg = lambda s, k: [(x * k, *loc(s, u * k)) for x, u in fo]; f = loft([rg(length - 3.4, .985), rg(length - 2.8, 1), rg(length + 1.0, 1), rg(length + 2.2, .975)]); fl = m.add(node, bevel(f, .4, 2, 40), 'phosphate', wear=1.5, dens=1.0, label='floor')
     y, z, a = at(length + 2); d = (0, math.sin(a), -math.cos(a)); m.add(node, orient(lathe([(-1, 0), (-1, 4), (.5, 4), (1.2, 3.2), (1.2, 0)], 32, axis='z', r=.3), (0, y, z), d), 'steel_dark', brush='rz', tp=False, wear=1.4, label='floorbutton'); y, z = loc(length + 2.2, 19); m.mark(marks.crystal(8), (0, y, z), d, (0, 1, 0), depth=.2, on=fl)
     # lips and the two uppermost rounds
-    for sx in (-1, 1): m.add(node, bevel(prism(rnd([(sx * 11.0, 62), (sx * 11.0, 72.5), (sx * 9.2, 75.6), (sx * 5.0, 77.2), (sx * 4.7, 75.9), (sx * 8.2, 74.2), (sx * 9.5, 71.8), (sx * 9.5, 62)], [0, 2, 2, .3, .3, 1.5, 1.5, 0], 4), 'y', YM - 27.6, YM + 14), .3, 2, 45), 'blued', wear=1.7, dens=1.0, label='lips')
+    for sx in (-1, 1): m.add(node, bevel(prism(rnd([(sx * 11.0, 62), (sx * 11.0, 72.5), (sx * 9.2, 75.6), (sx * 5.0, 77.2), (sx * 4.7, 75.9), (sx * 8.2, 74.2), (sx * 9.5, 71.8), (sx * 9.5, 62)], [0, 2, 2, .3, .3, 1.5, 1.5, 0], 4), 'y', YM - 27.6, YM + 14), .3, 2, 45), 'phosphate', wear=1.7, dens=1.0, label='lips')
     for i, (x, z) in enumerate(((3.4, 71.6), (-4.6, 63.2))):
         ca, bu, pr = cartridge('762x39', (x, YM - 27, z), (0, 1, .035), 18)
         for q, mt in ((ca, 'brass'), (bu, 'copper'), (pr, 'brass')): m.add(node, q, mt, brush='ry', tp=False, dens=.8, twin=f'round{mt}{q is pr}', label='round')

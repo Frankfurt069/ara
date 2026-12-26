@@ -1,0 +1,9 @@
+{
+  "name": "ARA", "short_name": "ARA", "description": "ARA, Ego-Shooter im Browser", "lang": "de",
+  "start_url": "./", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape",
+  "background_color": "#0a1719", "theme_color": "#0a1719",
+  "icons": [
+    { "src": "mobile/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "mobile/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

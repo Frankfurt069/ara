@@ -1,0 +1,38 @@
+/* Only loaded on phones. Everything hangs on :root[data-phone], so it wins over the computer styles. Units: px for thumbs, rem for the game's own panels. */
+:root[data-phone] {
+  font-size: calc(clamp(7.5px, min(100vw / 96, 100vh / 45), 14px) * var(--ui-scale, 1));
+  --t-xs: max(10.5px, .8125rem); --t-s: max(11.5px, .9375rem); --t-m: max(13px, 1.125rem); --t-l: max(16px, 1.5rem); --t-xl: max(22px, 2.5rem);
+  --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+  --safe-x: max(14px, var(--sl), var(--sr)); --safe-y: max(10px, var(--st), var(--sb));
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
+}
+:root[data-phone] body { position: fixed; inset: 0; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:root[data-phone] #game { touch-action: none; }
+
+/* Touch layer: above the HUD, below every menu */
+.touch { position: absolute; inset: 0; pointer-events: auto; touch-action: none; color: #f2f6f4; } .ara .touch[hidden] { display: none; }
+.touch__hurt { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .25s; background: radial-gradient(ellipse at center, transparent 48%, rgb(120 14 4 / .62) 100%); }
+.tb { --s: 50px; position: absolute; right: calc(var(--x) + var(--sr) * .8); bottom: calc(var(--y) + var(--sb) * .6); width: var(--s); height: var(--s); margin: 0 calc(var(--s) / -2) calc(var(--s) / -2) 0; display: grid; place-items: center; border-radius: 50%; background: rgb(8 20 22 / .34); box-shadow: inset 0 0 0 1.5px rgb(234 240 238 / .5); opacity: .86; transition: background .08s, transform .08s; }
+.tb svg { width: 56%; height: 56%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: miter; filter: drop-shadow(0 0 2px rgb(4 12 13 / .8)); pointer-events: none; }
+.tb::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; } /* the thumb may miss a little */
+.tb.is-on { background: rgb(85 203 189 / .45); transform: scale(.94); opacity: 1; } .tb.is-lit { background: rgb(18 117 111 / .8); } .tb.is-empty { opacity: .35; }
+.tb.is-call { background: rgb(179 67 26 / .75); } .ara .tb[hidden] { display: none; }
+.tb i { position: absolute; right: 1px; top: -2px; min-width: 17px; height: 17px; padding: 0 3px; box-sizing: border-box; background: #0a1719; font: 700 11px/17px var(--sans); text-align: center; pointer-events: none; }
+.tb--fire { --s: 86px; --x: 104px; --y: 98px; background: rgb(8 20 22 / .42); box-shadow: inset 0 0 0 2px rgb(234 240 238 / .75), inset 0 0 0 6px rgb(8 20 22 / .25); }
+.tb--ads { --s: 62px; --x: 112px; --y: 188px; } .tb--jump { --x: 38px; --y: 154px; } .tb--crouch { --x: 36px; --y: 86px; } .tb--reload { --x: 182px; --y: 56px; }
+.tb--frag { --x: 184px; --y: 134px; } .tb--smoke { --s: 46px; --x: 238px; --y: 94px; } .tb--melee { --s: 46px; --x: 40px; --y: 222px; }
+.tb--fire2 { --s: 58px; right: auto; left: calc(40px + var(--sl) * .8); margin: 0 0 -29px -8px; --y: 232px; } .tb--plate { --s: 46px; right: auto; left: calc(122px + var(--sl) * .8); margin: 0 0 -23px 0; --y: 250px; }
+.tb--pause { --s: 40px; border-radius: 0; right: calc(30px + var(--sr) * .8); top: calc(10px + var(--st)); bottom: auto; margin: 0 -20px 0 0; }
+.tb--swap { --s: 40px; --x: 240px; --y: 34px; border-radius: 0; }
+.stick { position: absolute; left: calc(118px + var(--sl) * .8); top: calc(100% - 108px - var(--sb) * .6); width: 0; height: 0; opacity: .55; pointer-events: none; } .stick.is-on { opacity: 1; }
+.stick__ring, .stick__knob { position: absolute; border-radius: 50%; } .stick__ring { inset: -56px; background: rgb(8 20 22 / .26); box-shadow: inset 0 0 0 1.5px rgb(234 240 238 / .45); }
+.stick__knob { inset: -24px; background: rgb(234 240 238 / .55); box-shadow: 0 0 0 5px rgb(234 240 238 / .16); } .stick__run { position: absolute; left: -13px; top: -92px; width: 26px; height: 26px; opacity: 0; } .stick__run svg { width: 100%; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.stick.is-on .stick__run { opacity: .6; } .stick.is-run .stick__run { opacity: 1; color: var(--teal-lit); } .stick.is-run .stick__knob { background: rgb(85 203 189 / .8); }
+
+/* Landscape hint */
+.turn { position: fixed; inset: 0; z-index: 9000; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; text-align: center; background: #0a1719; color: #eaf0ee; font: 450 16px/1.4 Archivo, system-ui, sans-serif; touch-action: none; } .turn[hidden] { display: none; }
+.turn b { font-size: 24px; font-weight: 760; } .turn span { color: #b9c8c5; } .turn svg { width: 120px; fill: none; stroke: currentColor; stroke-width: 3; } .turn__lying { stroke: #55cbbd; }
+
+/* HUD: the lower corners belong to the thumbs, so life and ammunition move to the middle */
+:root[data-phone] .hud__frame { gap: 4px; }
+:root[data-phone] .hud__slot { gap: 4px; }

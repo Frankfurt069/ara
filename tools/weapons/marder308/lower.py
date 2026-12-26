@@ -16,15 +16,15 @@ def frame(m):
     bevel_at(w, .45, lambda x, y, z: z < 17 and abs(x) < 18.2 and 90.6 < y < 180); inn = part(w, lambda c, n: (abs(c.x) < 12.6 and 96 < c.y < 174) or c.z > 64.6); wl = m.add('body', w, 'anodised_grey', wear=0.85, label='well'); m.add('body', inn, 'anodised_grey', wear=1.0, dens=.35, tp=False, label='well_in')
     # fence round the magazine release, bosses of the bolt catch
     f = cut(prism(rect(104, 42, 23, 18, 5.5), 'x', 13, 18.4), prism(rect(104, 42, 15.4, 11, 4), 'x', 0, 30)); m.add('body', bevel(f, .8, 3), 'anodised_grey', wear=1.1, label='fence')
-    m.add('body', join([bevel(cyl(y - 2.8, y + 2.8, 3.6, 'y', (-15.6, 0, 55.4), 28), .5, 2) for y in (76.4, 89.6)]), 'anodised_grey', wear=1.1, label='catch_boss'); m.add('body', rod([(-15.6, 73, 55.4), (-15.6, 93, 55.4)], 1.4, 20), 'steel', brush='ry', label='catch_rod')
+    m.add('body', join([bevel(cyl(y - 2.8, y + 2.8, 3.6, 'y', (-15.6, 0, 55.4), 22), .5, 2) for y in (76.4, 89.6)]), 'anodised_grey', wear=1.1, label='catch_boss'); m.add('body', rod([(-15.6, 73, 55.4), (-15.6, 93, 55.4)], 1.4, 20), 'steel', brush='ry', label='catch_rod')
     # trigger guard: wide, squared bow, one piece with the receiver
     g = band(smooth2([(95.6, 27), (94, 12), (88.6, 1.6), (76, -2.6), (56, -3.0), (43, .6), (34.6, 10), (30.4, 23), (29, 35)], 5), 3.3); m.add('body', bevel(prism(g, 'x', -6.6, 6.6), 1.0, 3, 50), 'anodised_grey', wear=1.1, label='guard')
     for y, z, h in ((-25, 56, W), (178, 56.6, 16.4)):
         for s in (-1, 1):
-            k = orient(lathe([(-1, 0), (-1, 4.5), (.7, 4.5), (1.5, 3.8), (1.5, 2.7), (.8, 2.2), (.8, 0)], 32, axis='z', r=.18, rn=2), (s * h, y, z), (s, 0, 0)); m.add('body', k, 'steel_dark', wear=1.1, brush='rx', twin='takedown', dens=1.2, label='takedown')
+            k = orient(lathe([(-1, 0), (-1, 4.5), (.7, 4.5), (1.5, 3.8), (1.5, 2.7), (.8, 2.2), (.8, 0)], 28, axis='z'), (s * h, y, z), (s, 0, 0)); m.add('body', k, 'steel_dark', wear=1.1, brush='rx', twin='takedown', dens=1.2, label='takedown')
     for y, z in ((52, 45), (67.5, 52)):
-        for s in (-1, 1): m.add('body', screw((s * W, y, z), (s, 0, 0), 2.7, .7, 'hex', 'button', 28), 'steel_dark', twin='pin2', brush='rx', dens=1.2, label='trigger_pin')
-    for s in (-1, 1): m.add('body', qd((s * 17.8, -43.4, 70.5), (s, 0, 0), 6.2, 4.7, 5.0, 26), 'steel_dark', twin='qd', dens=1.1, label='qd')
+        for s in (-1, 1): m.add('body', pin((s * W, y, z), (s, 0, 0), 2.6, .5, n=22), 'steel_dark', twin='pin2', brush='rx', dens=1.2, label='trigger_pin')
+    for s in (-1, 1): m.add('body', cup((s * 17.8, -43.4, 70.5), (s, 0, 0), 6.2, 4.7, 5.0), 'steel_dark', twin='qd', dens=1.1, label='qd')
     # end plate stays when the stock is changed
     e = prism(rnd([(-16, 60), (-18.6, 72), (-18.6, 94), (-14, 101.6), (14, 101.6), (18.6, 94), (18.6, 72), (16, 60)], [4, 5, 5, 4, 4, 5, 5, 4]), 'y', PLATE, TOWER[0] + .5); m.add('body', bevel(e, .7, 2), 'phosphate', wear=1.2, label='endplate')
     # marks
@@ -37,9 +37,9 @@ def controls(m):
     m.node('safety', (0, 20, 50), 'body', moves=True)
     for s in (-1, 1):
         ln = 17 if s < 0 else 13.4; M_ = Matrix(((0, 0, s, s * W), (0, 1, 0, 20), (1, 0, 0, 50), (0, 0, 0, 1))); up_ = lambda o: (move(o, M_), o.data.flip_normals() if M_.to_3x3().determinant() < 0 else None)[0]     # drawn with the lever along +v, thickness away from the gun
-        m.add('safety', up_(lathe([(-1, 0), (-1, 7), (2.4, 7), (3.4, 6), (3.4, 0)], 40, axis='z', r=.4)), 'phosphate', wear=1.3, dens=1.3, brush='rx', label='selhub')
+        m.add('safety', up_(lathe([(-1, 0), (-1, 7), (2.4, 7), (3.4, 6), (3.4, 0)], 32, axis='z', r=.4, rn=2)), 'phosphate', wear=1.3, dens=1.3, brush='rx', label='selhub')
         lv = loft([[(u * k, v, z) for u, v in rnd([(-4.6, -4), (-3.4, 6), (-3.0, ln - 5), (-4.2, ln - 1), (-2.4, ln + 1), (2.4, ln + 1), (4.2, ln - 1), (3.0, ln - 5), (3.4, 6), (4.6, -4)], 1.3, 3)] for z, k in ((.6, 1), (3.2, 1), (5.2, .82))]); lv = cut(lv, turn(box((0, 4, 8.6), (30, 60, 6)), 'X', 6, (0, 6, 5))); bevel(lv, .5, 2)
-        lv = cut(lv, join([box((0, ln - 1.4 - i * 2.2, 5.9), (14, 1.0, 2.2)) for i in range(4)])); m.add('safety', up_(lv), 'phosphate', wear=1.4, dens=1.35, label='selector'); m.add('safety', screw((s * (W + 4.2), 20, 50), (s, 0, 0), 2.4, .5, 'torx', 'button', 30), 'steel', twin='selscrew', dens=1.2, tp=False, label='selscrew')
+        lv = cut(lv, join([box((0, ln - 1.4 - i * 2.2, 5.9), (14, 1.0, 2.2)) for i in range(4)])); m.add('safety', up_(lv), 'phosphate', wear=1.4, dens=1.35, label='selector'); m.add('safety', screw((s * (W + 4.2), 20, 50), (s, 0, 0), 2.4, .5, 'torx', 'button', 22), 'steel', twin='selscrew', dens=1.2, tp=False, label='selscrew')
     # bolt catch: tall paddle with a round lower lobe
     m.node('catch', (-15.6, 83, 55.4), 'body', moves=True)
     p = loft([[(x, y, z) for y, x in rnd([(83 - w, x0), (83 + w, x0), (83 + w, x1), (83 - w, x1)], 1.0, 3)] for z, w, x0, x1 in ((39.6, 4.6, -20.0, -16.4), (41, 6.6, -20.6, -15.8), (45, 7.0, -20.0, -15.4), (49, 4.8, -18.8, -14.8), (55.4, 3.5, -19.4, -13.6), (60, 3.6, -19.6, -14.6), (64, 6.2, -21.0, -16.6), (75, 7.6, -22.4, -18.6), (76.6, 6.6, -22.2, -19))]); bevel(p, .45, 2, 30)

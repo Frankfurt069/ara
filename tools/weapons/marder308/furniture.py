@@ -2,33 +2,32 @@
 from kit import *
 from dims import *
 def grip_(m):
-    S = [((0, 4.5, 37), 26.0, 58, 2), ((0, 6.0, 29.5), 26.8, 50, -4), ((0, 6.2, 20), 28.0, 43, -10), ((0, 4.2, 6), 30.2, 39.6, -14), ((0, .2, -11), 31.8, 39.6, -15), ((0, -4.8, -30), 30.6, 38.4, -15), ((0, -10.0, -50), 30.0, 39.2, -14), ((0, -13.6, -65), 32.4, 43.6, -9), ((0, -14.6, -73), 34.0, 46.4, -4), ((0, -14.8, -78), 34.0, 46.6, -2)]
-    g = m.add('body', grip(S, 56), 'polymer', color=BLK, wear=1.0, dens=.85, label='grip')
-    side = [(-5, 18), (8, 20), (20, 12), (17, -10), (11.5, -32), (6, -56), (-12, -61), (-29, -58), (-24, -36), (-17, -14), (-10, 6)]
+    S = [((0, 4.5, 37), 26.0, 58, 2), ((0, 6.0, 29.5), 26.8, 50, -4), ((0, 6.2, 20), 28.0, 43, -10), ((0, 4.2, 6), 30.2, 39.6, -14), ((0, .2, -11), 31.8, 39.6, -15), ((0, -4.8, -30), 30.6, 38.4, -15), ((0, -10.0, -50), 30.0, 39.2, -14), ((0, -14.2, -64), 31.6, 43.0, -10), ((0, -16.4, -73), 34.0, 48.2, -5), ((0, -16.8, -78), 34.2, 49.0, -3)]
+    g = m.add('body', grip(S, 48), 'polymer', color=BLK, wear=1.0, dens=.85, label='grip')
+    side = [(-3, 17), (8, 19), (16.4, 11), (10.6, -9), (5.6, -28), (1.2, -47), (0, -60), (-13, -62), (-22.4, -60), (-17, -46), (-12, -28), (-7.4, -8), (-5, 6)]
     for s in (-1, 1): g.pattern('checker', rnd(side, 4), 'x', pitch=2.0, depth=.36, border=1.1, side=s)
-    big = [((0, c[1] - .8, c[2]), w + 1.1, d + 1.6, t) for (c, w, d, t) in S]; line = [(-70, 26), (-18, 26), (-13.6, 8), (-17, -12), (-23, -32), (-28, -50), (-31.5, -63), (-70, -63)]
-    b = bevel(cut(grip(big, 56), prism(rnd(line, [0, 3, 14, 20, 20, 10, 3, 0]), 'x', -30, 30), op='INTERSECT'), .6, 3, 40); b = m.add('body', b, 'rubber', color=BLK, wear=.7, label='backstrap'); b.pattern('ribs', None, 'x', pitch=2.8, depth=.32, angle=90)
-    # finger rest in front, palm shelf: a slim collar that is screwed to the foot of the grip
-    c = prism(superellipse(0, -14.6, 38.4, 51.0, 2.5, 56), 'z', -71.5, -64.6); c = turn(c, 'X', 4, (0, -14, -66)); m.add('body', bevel(c, 1.6, 3, 40), 'polymer', color=BLK, wear=1.3, dens=.9, label='palm_shelf')
-    for s in (-1, 1): m.add('body', screw((s * 18.9, -13.5, -68), (s, 0, 0), 2.4, .6, 'torx', 'button', 24), 'steel_dark', tp=False, twin='shelfscrew', label='shelf_screw')
-    m.add('body', bevel(prism(superellipse(0, -15.0, 31.4, 44, 2.6, 48), 'z', -82, -76.6), .9, 2), 'rubber', color=BLK, wear=.8, label='grip_floor'); m.mark(marks.crystal(10), (0, -15, -82), (0, 0, -1), (0, 1, 0), kind='emboss', depth=.35)
+    big = [((0, c[1] - .8, c[2]), w + 1.1, d + 1.6, t) for (c, w, d, t) in S]; line = [(-70, 13), (-7, 13), (-7.4, 4), (-10.4, -10), (-15, -30), (-20, -48), (-26, -63), (-70, -63)]
+    b = bevel(cut(grip(big, 48), prism(rnd(line, [0, 5, 10, 20, 20, 12, 3, 0]), 'x', -30, 30), op='INTERSECT'), .6, 3, 40); b = m.add('body', b, 'rubber', color=BLK, wear=.7, label='backstrap'); b.pattern('ribs', None, 'x', pitch=2.8, depth=.32, angle=90)
+    front = [((0, c[1] + .7, c[2]), w + .9, d + 1.4, t) for (c, w, d, t) in S]; line = [(70, 7), (19, 7), (13.4, -8), (8.6, -26), (4.0, -46), (3.0, -58), (70, -58)]
+    b = bevel(cut(grip(front, 48), prism(rnd(line, [0, 7, 20, 20, 16, 4, 0]), 'x', -30, 30), op='INTERSECT'), .6, 3, 40); b = m.add('body', b, 'rubber', color=BLK, wear=.8, label='frontstrap'); b.pattern('ribs', None, 'x', pitch=4.2, depth=.42, angle=90)
+    m.add('body', bevel(prism(superellipse(0, -17.0, 31.6, 46.4, 2.6, 40), 'z', -82, -76.6), .9, 2), 'rubber', color=BLK, wear=.8, label='grip_floor'); m.mark(marks.crystal(10), (0, -17, -82), (0, 0, -1), (0, 1, 0), kind='emboss', depth=.35)
 def stock(m):
     m.node('std_stock', (0, PLATE, B), 'body'); P0 = PLATE
     # buffer tube inside an aluminium sleeve with windows, clamped behind the end plate
     m.add('std_stock', lathe([(-140, 0), (-140, TUBE_R), (P0 + .6, TUBE_R), (P0 + .6, 0)], 72, (0, 0, B)), 'steel_dark', brush='ry', dens=.6, tp=False, label='buffer_tube')
-    s_ = lathe([(P0 + .2, 14.4), (P0 + .2, 17.2), (P0 - 1, 18.2), (P0 - 13, 18.2), (P0 - 15, 17.6), (-126, 17.6), (-126, 14.4)], 84, (0, 0, B), closed=True, r=[0, .4, .5, .4, .4, 0, 0]); T = lambda o, a: move(turn(o, 'Y', a), (0, 0, B))
+    s_ = lathe([(P0 + .2, 14.4), (P0 + .2, 17.2), (P0 - 1, 18.2), (P0 - 13, 18.2), (P0 - 15, 17.6), (-126, 17.6), (-126, 14.4)], 72, (0, 0, B), closed=True, r=[0, .4, .5, .4, .4, 0, 0]); T = lambda o, a: move(turn(o, 'Y', a), (0, 0, B))
     s_ = cut(s_, join([T(prism(rnd([(-3.6, -119), (3.6, -119), (3.6, -80), (-3.6, -76)], 3, 5), 'z', 13, 24), a) for a in (-90, -45, 45, 90)]), join([T(box((0, P0 - 7, 18.8), (4.2, 9.0, 2.6)), a) for a in range(0, 360, 30)]))
     m.add('std_stock', bevel_at(s_, .45, lambda x, y, z: math.hypot(x, z - B) > 15.6), 'anodised_grey', wear=1.1, dens=1.1, brush='ry', label='sleeve')
     # body: beam over the tube, toe with a straight rest for a sand bag, hook for the off hand
     y0, y1 = -116, -290
-    sec = lambda w, zt, zb, y, k=1: [(u, y, v) for u, v in rnd([(-w * .60, zt), (w * .60, zt), (w, zt - 10), (w, B - 9), (w * .58, zb), (-w * .58, zb), (-w, B - 9), (-w, zt - 10)], [5, 5, 6, 8, 4, 4, 8, 6], 4)]
+    sec = lambda w, zt, zb, y, k=1: [(u, y, v) for u, v in rnd([(-w * .60, zt), (w * .60, zt), (w, zt - 10), (w, B - 9), (w * .58, zb), (-w * .58, zb), (-w, B - 9), (-w, zt - 10)], [5, 5, 6, 8, 4, 4, 8, 6], 3)]
     o = loft([sec(19.2, 103.6, 63.6, y0), sec(20.6, 105, 61.6, y0 - 7), sec(21.0, 105.4, 61, -180), sec(21.0, 105.4, 61, y1)])
     toe = prism(rnd([(-128, 72), (-290, 72), (-290, -15), (-216, -15), (-212, -11), (-212, -5.6), (-216, -2), (-237, 4), (-240, 9), (-233, 28), (-208, 50), (-176, 58), (-128, 60)], [0, 0, 3, 3, 3, 3, 4, 5, 5, 16, 26, 20, 0], 6), 'x', -12.6, 12.6); toe = cut(toe, prism(rnd([(-222, 57), (-277, 57), (-277, 10), (-252, 10), (-246, 28)], [9, 5, 5, 4, 14], 6), 'x', -30, 30)); o = union(o, toe)
     o = cut(o, cyl(-119, -100, TUBE_R + 3.6, 'y', (0, 0, B), 64)); bevel(o, 1.0, 3)
     o = cut(o, join([prism(rnd([(-282, 87.5), (-282, 79), (-262, 74), (-168, 74), (-160, 79), (-160, 87.5)], [2, 3, 5, 5, 3, 2], 4), 'x', s * 19.4, s * 30) for s in (-1, 1)]), join([box((s * 13.4, -222 - i * 10, -13), (3.2, 4.6, 9)) for s in (-1, 1) for i in range(6)])); bevel_at(o, .5, lambda x, y, z: (abs(x) > 18.6 and 72 < z < 89) or z < -7)
     o = cut(o, *[cyl(min(s * 14.6, s * 30), max(s * 14.6, s * 30), 5.5, 'x', (0, -142, 81), 28) for s in (-1, 1)]); k = m.add('std_stock', o, 'polymer', color=BLK, wear=.85, dens=.55, label='stock')
     for s in (-1, 1):
-        m.add('std_stock', qd((s * 20.9, -142, 81), (s, 0, 0), 6.6, 4.8, 4.8, 26), 'steel_dark', twin='qds', label='qd_stock'); m.add('std_stock', screw((s * 20.0, -126.5, 72.5), (s, 0, 0), 3.0, 1.6, 'torx', 'button', 30), 'steel_dark', twin='stockscrew', wear=1.2, label='stock_screw')
+        m.add('std_stock', cup((s * 20.9, -142, 81), (s, 0, 0), 6.6, 4.8, 4.8), 'steel_dark', twin='qds', label='qd_stock'); m.add('std_stock', screw((s * 20.0, -126.5, 72.5), (s, 0, 0), 3.0, 1.6, 'torx', 'button', 24), 'steel_dark', twin='stockscrew', wear=1.2, label='stock_screw')
         m.add('std_stock', bevel(prism(rnd([(-276, 77.4), (-262, 76.2), (-262, 85.2), (-276, 85.2)], 1.4), 'x', s * 18, s * 20.3), .4, 2), 'anodised_grey', wear=1.0, tp=False, label='inlay')
         m.mark(marks.crystal(6.4), (s * 20.3, -269, 80.8), (s, 0, 0), kind='laser')
     # cheek rest: shell on two posts, wheel on the right, scale on the left
@@ -39,11 +38,11 @@ def stock(m):
     ch = m.add('std_stock', bevel(c, .8, 3, 40), 'polymer', color=BLK, wear=.9, dens=.75, label='cheek_rest')
     pad = loft([sec2(y, q, z + 1.7) for y, q, z in ((c1 - 7, .80, 119.0), (c1 - 10, .84, 120.4), (-220, .84, 121.4), (c0 + 10, .84, 121), (c0 + 7, .80, 119.6))]); pad = cut(pad, box((0, -220, 95), (80, 200, 30))); pd = m.add('std_stock', bevel(pad, .7, 2, 40), 'rubber', color=(.030, .030, .031), wear=.7, dens=.7, label='cheek_pad'); pd.pattern('stipple', None, 'z', pitch=1.8, depth=.25, side=1)
     for y in (-190, -250): m.add('std_stock', cyl(98, 114, 4.8, 'z', (0, y, 0), 36, .4), 'steel', brush='rz', dens=.6, tp=False, label='post')
-    m.add('std_stock', knurl((20.2, -220, 88), (1, 0, 0), 10.4, 6.6, 1.7, .55, 1.0, 'straight'), 'anodised_grey', wear=1.5, dens=1.1, label='cheek_wheel'); m.add('std_stock', screw((26.7, -220, 88), (1, 0, 0), 3.4, .5, 'hex', n=30), 'steel_dark', tp=False, label='wheel_screw')
+    m.add('std_stock', knurl((20.2, -220, 88), (1, 0, 0), 10.4, 6.6, 2.2, .6, 1.0, 'straight'), 'anodised_grey', wear=1.5, dens=1.1, label='cheek_wheel'); m.add('std_stock', screw((26.7, -220, 88), (1, 0, 0), 3.4, .5, 'hex', n=22), 'steel_dark', tp=False, label='wheel_screw')
     sc = m.add('std_stock', bevel(prism(rnd([(-229, 76), (-211, 76), (-211, 97.6), (-229, 97.6)], 2), 'x', -21.6, -18.6), .45, 2), 'anodised', wear=1.0, tp=False, label='scale'); m.mark(marks.ticks(9, 2.0, 5.4, 3.2, 4), (-21.6, -217.4, 87), (-1, 0, 0), (0, 1, 0), kind='print', color=CREAM, on=sc); m.mark(marks.text('+', 3), (-21.6, -225, 94), (-1, 0, 0), kind='print', color=CREAM, on=sc)
     # length wheel between two rods, butt plate, ribbed pad
     for z in (93, 8): m.add('std_stock', cyl(-304, -284, 5.4, 'y', (0, 0, z), 40, .3), 'steel', brush='ry', dens=.7, tp=False, label='rod')
-    m.add('std_stock', knurl((0, -297.6, 45), (0, 1, 0), 14.4, 6.2, 1.8, .6, .9, 'straight'), 'anodised_grey', wear=1.4, label='length_wheel'); m.add('std_stock', cyl(-304, -284, 4.4, 'y', (0, 0, 45), 36), 'steel_dark', brush='ry', tp=False, label='length_screw')
+    m.add('std_stock', knurl((0, -297.6, 45), (0, 1, 0), 14.4, 6.2, 2.8, .7, .9, 'straight'), 'anodised_grey', wear=1.4, label='length_wheel'); m.add('std_stock', cyl(-304, -284, 4.4, 'y', (0, 0, 45), 36), 'steel_dark', brush='ry', tp=False, label='length_screw')
     pl = lambda a, b, w, zt, zb, r: prism(rnd([(-w * .74, zb), (w * .74, zb), (w, zb + 30), (w, zt - 15), (w * .72, zt), (-w * .72, zt), (-w, zt - 15), (-w, zb + 30)], [r, r, 40, 10, 6, 6, 10, 40], 6), 'y', a, b)
     m.add('std_stock', bevel(pl(-304.6, -298.4, 19.6, 108.6, -20, 7), .8, 2), 'anodised', wear=1.2, dens=.6, label='butt_plate')
     p = pl(-326, -304, 21.4, 111, -22.5, 8); p = cut(p, prism(rnd([(-340, -40), (-340, 125), (-314, 125), (-316.4, 107), (-320.6, 74), (-320.6, 14), (-323, -12), (-316, -26), (-310, -40)], [0, 0, 6, 30, 60, 60, 6, 8, 0], 8), 'x', -40, 40)); bevel(p, 1.8, 2, 40); p = cut(p, join([box((0, -324.2, z), (60, 9.4, 2.4)) for z in range(-8, 104, 8)])); bevel_at(p, .3, lambda x, y, z: y < -317 and -10 < z < 104, 1); m.add('std_stock', p, 'rubber', color=BLK, wear=.6, dens=.5, label='butt_pad')
@@ -55,16 +54,16 @@ def magazine(m):
     o = loft([ring(70), ring(zb)]); o = cut(o, prism([(x, y) for x, y in rect(0, 134, 20.6, 71.4, 2)], 'z', 30, 90), box((0, 168, 72), (13, 16, 13)))
     bevel(o, .45, 2); hole = [(-9, 104), (-34, 104), (-59, 104)]
     # pressed relief: grooves along the back edge, steps in front, all as real geometry
-    o = cut(o, join([prism(slant(131.5, z, 52, 5.2, 0, 2.5, 5), 'x', s * 10.75, s * 20) for z in (-4, -17, -30, -43, -56, -69) for s in (-1, 1)]), join([cyl(min(s * 9.6, s * 20), max(s * 9.6, s * 20), 2.4, 'x', (0, 104.6, z), 22) for z in (-10.5, -36.5, -62.5) for s in (-1, 1)]))
-    bevel_at(o, .4, lambda x, y, z: abs(x) > 10.6 and z < 5 and 100 < y < 160); inn = part(o, lambda c, n: abs(c.x) < 10.4 and a + 1 < c.y < b - 1 and c.z > 28)
+    o = cut(o, join([loft([[(s * x, u, v) for u, v in slant(131.5, z, 52 + k, 5.0 + k, 0, 2.4 + k / 2, 3)] for x, k in ((10.7, 0), (11.2, .2), (11.8, 1.6))], strip=False) for z in (-4, -17, -30, -43, -56, -69) for s in (-1, 1)]), join([cyl(min(s * 9.6, s * 20), max(s * 9.6, s * 20), 2.4, 'x', (0, 104.6, z), 18) for z in (-10.5, -36.5, -62.5) for s in (-1, 1)]))
+    inn = part(o, lambda c, n: abs(c.x) < 10.4 and a + 1 < c.y < b - 1 and c.z > 28)
     m.add('std_magazine', inn, 'steel_dark', wear=1.0, dens=.35, tp=False, label='mag_in'); q = m.add('std_magazine', o, 'phosphate', wear=1.35, dens=.85, label='mag_body')
     for n, z in ((10, -10.5), (15, -36.5), (20, -62.5)):
         for s in (-1, 1): m.add('std_magazine', cyl(min(s * 8, s * 10.4), max(s * 8, s * 10.4), 2.3, 'x', (0, 104.6, z), 18), 'brass', tp=False, twin='count', dens=.8, label='count'); m.mark(marks.text(str(n), 3.0, .12), (s * h, 112, z + 6.8), (s, 0, 0), kind='print', color=(.50, .48, .42), on=q)
     # welded seam at the back, stop ledge at the well
     m.add('std_magazine', bevel(prism(rnd([(a - 2.2, 8), (a + 1, 11), (a + 1, -72), (a - 2.2, -68)], 1), 'x', -4.2, 4.2), .6, 2), 'phosphate', wear=1.5, dens=.7, label='mag_spine')
-    f = loft([[(u, v, z) for u, v in rect(0, 134.8 + d, w, l, 5, 5)] for z, w, l, d in ((-78, 26.6, 79, 0), (-80, 28.4, 81.4, 0), (-89, 29.4, 84.4, .6), (-94, 28.6, 83.4, .6), (-96, 26, 80.6, .6))]); f = cut(f, join([box((s * 15.2, 106 + i * 4.6, -88), (3, 1.8, 13)) for i in range(4) for s in (-1, 1)] + [box((s * 15.2, 164 - i * 4.6, -88), (3, 1.8, 13)) for i in range(4) for s in (-1, 1)])); bevel(f, .5, 2, 30); fp = m.add('std_magazine', f, 'polymer', color=BLK, wear=1.4, dens=.75, label='floorplate'); m.mark(marks.crystal(11), (0, 135.4, -96), (0, 0, -1), (0, 1, 0), kind='emboss', depth=.4, on=fp); m.mark(marks.text('7.62 x 20', 3.2, .11), (-14.6, 135, -86.6), (-1, 0, 0), kind='emboss', depth=.3, on=fp, reach=3)
+    f = loft([[(u, v, z) for u, v in rect(0, 134.8 + d, w, l, 5, 3)] for z, w, l, d in ((-78, 26.6, 79, 0), (-80, 28.4, 81.4, 0), (-89, 29.4, 84.4, .6), (-94, 28.6, 83.4, .6), (-96, 26, 80.6, .6))]); f = cut(f, join([box((s * 15.2, 106 + i * 4.6, -88), (3, 1.8, 13)) for i in range(4) for s in (-1, 1)] + [box((s * 15.2, 164 - i * 4.6, -88), (3, 1.8, 13)) for i in range(4) for s in (-1, 1)])); bevel(f, .5, 2, 30); fp = m.add('std_magazine', f, 'polymer', color=BLK, wear=1.4, dens=.75, label='floorplate'); m.mark(marks.crystal(11), (0, 135.4, -96), (0, 0, -1), (0, 1, 0), kind='emboss', depth=.4, on=fp); m.mark(marks.text('7.62 x 20', 3.2, .11), (-14.6, 135, -86.6), (-1, 0, 0), kind='emboss', depth=.3, on=fp, reach=3)
     # feed lips, two rounds, follower
     lips = [prism(rnd([(s * 11.3, 62), (s * 11.3, 73.4), (s * 6.4, 76.2), (s * 5.7, 74.8), (s * 9.7, 72.4), (s * 9.7, 62)], [0, 3, .4, .4, 2.4, 0]), 'y', 101, 150) for s in (-1, 1)]; m.add('std_magazine', bevel(join(lips), .3, 2), 'steel_dark', wear=1.7, label='lips')
     for i in range(2):
-        for q, mt in zip(cartridge('762x51', ((3.4 if i else -3.4), 99.8, 69.2 - i * 8.6), (0, .9996, .02), 22), ('brass', 'copper', 'brass')): m.add('std_magazine', q, mt, tp=False, dens=.75, brush='ry', twin=f'mr{i}{mt}' if mt == 'copper' else None, label='round')
+        for q, mt in zip(cartridge('762x51', ((3.4 if i else -3.4), 99.8, 69.2 - i * 8.6), (0, .9996, .02), 18), ('brass', 'copper', 'brass')): m.add('std_magazine', q, mt, tp=False, dens=.75, brush='ry', twin=f'mr{i}{mt}' if mt == 'copper' else None, label='round')
     m.add('std_magazine', bevel(box((0, 135, 46), (19.4, 68, 12), 3), .8, 2), 'polymer', color=(.05, .06, .05), tp=False, dens=.4, label='follower')

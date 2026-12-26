@@ -84,7 +84,7 @@ def tris(o):
     """Triangulate now, so that turned copies keep the same triangles (needed for twin)."""
     import bmesh
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='FIXED', ngon_method='BEAUTY'); bm.to_mesh(o.data); bm.free(); return o
-def rivet(at, axis, r=2.4, h=.9, n=14):
+def rivet(at, axis, r=2.4, h=.9, n=12):
     """Pressed rivet head."""
     from kit import orient, lathe
     return orient(lathe([(-.6, r), (.05, r), (h * .45, r * .9), (h * .8, r * .62), (h, 0)], n, axis='z'), at, axis)
@@ -96,30 +96,28 @@ def cup(at, axis, r=6.4, ri=4.8, depth=5, n=24):
     """Push-button sling socket."""
     from kit import orient, lathe
     return orient(lathe([(-depth, 0), (-depth, ri), (-2.2, ri), (-1.8, ri + .45), (-1.2, ri + .45), (-.8, ri), (.4, ri), (.75, ri + .35), (.75, r - .35), (.3, r), (-1.2, r)], n, axis='z'), at, axis)
+def light(fn, *a, **k):
+    """A ready part of the kit with a single step in its bevels: rails and gears nobody sees from close by."""
+    import sys; q = sys.modules[fn.__module__]; old = q.bevel; q.bevel = lambda o, w=.6, seg=2, *r, **s: old(o, w, 1, *r, **s)
+    try: return fn(*a, **k)
+    finally: q.bevel = old
 def whole(o):
-    """Flat faces with several openings are sometimes filled wrongly when they are cut into triangles. Finds them by their area and cuts them another way."""
+    """Flat faces with several openings are sometimes filled wrongly when they are cut into triangles (black or missing areas). Finds them by their area and
+    orientation and cuts them with another method. Returns (faces repaired, faces left wrong)."""
     import bmesh; from mathutils import Vector; from mathutils.geometry import delaunay_2d_cdt
-    bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); bad = []
-    for f in bm.faces:
-        if len(f.verts) < 12: continue
-        b2 = bmesh.new(); V = [b2.verts.new(v.co) for v in f.verts]; g = b2.faces.new(V); a = g.calc_area(); r = bmesh.ops.triangulate(b2, faces=[g], ngon_method='BEAUTY'); s = sum(q.calc_area() for q in b2.faces); b2.normal_update(); turned = any(q.normal.dot(f.normal) < .5 for q in b2.faces if q.calc_area() > 1e-3); b2.free()
-        if abs(s - a) > a * 1e-3 + .01 or turned: bad.append(f)
-    if bad:
-        lay = bm.faces.layers.int.get('hint')
-        for f in bad:
-            n = f.normal.copy(); u = n.orthogonal().normalized(); w = n.cross(u); vs = []; loop = []
-            for v in f.verts:
-                if v not in vs: vs.append(v)
-                loop.append(vs.index(v))
-            P = [(v.co.dot(u), v.co.dot(w)) for v in vs]
-            _, _, F, ov, _, _ = delaunay_2d_cdt([Vector(p) for p in P], [], [loop], 1, 1e-5, True); h = f[lay] if lay else 0; bmesh.ops.delete(bm, geom=[f], context='FACES_ONLY')
-            for t in F:
-                q = [vs[ov[i][0]] for i in t if ov[i]]
-                if len(set(q)) == 3:
-                    try: g = bm.faces.new(q)
-                    except ValueError: continue
-                    if lay: g[lay] = h
-                    g.normal_update()
-                    if g.normal.dot(n) < 0: g.normal_flip()
-        bm.to_mesh(o.data)
-    bm.free(); return len(bad)
+    def ok(f, how):
+        b = bmesh.new(); g = b.faces.new([b.verts.new(v.co) for v in f.verts]); g.normal_update(); a = g.calc_area(); bmesh.ops.triangulate(b, faces=[g], ngon_method=how); b.normal_update(); s = sum(q.calc_area() for q in b.faces); t = any(q.normal.dot(f.normal) < .5 for q in b.faces if q.calc_area() > 1e-3); b.free(); return abs(s - a) < a * 1e-3 + .01 and not t
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); bad = [f for f in bm.faces if len(f.verts) > 8 and not ok(f, 'BEAUTY')]; clip = [f for f in bad if ok(f, 'EAR_CLIP')]; rest = [f for f in bad if f not in clip]; lay = bm.faces.layers.int.get('hint'); left = 0
+    for f in rest:
+        n = f.normal.copy(); u = n.orthogonal().normalized(); w = n.cross(u); vs = list(f.verts); P = [Vector((v.co.dot(u), v.co.dot(w))) for v in vs]; _, _, F, ov, _, _ = delaunay_2d_cdt(P, [], [list(range(len(P)))], 1, 1e-6, True); T = [[ov[i][0] if ov[i] else None for i in t] for t in F]
+        ar = sum(abs((P[t[1]] - P[t[0]]).cross(P[t[2]] - P[t[0]])) / 2 for t in T if None not in t)
+        if any(None in t or len(set(t)) < 3 for t in T) or abs(ar - f.calc_area()) > ar * 1e-3 + .01: left += 1; continue
+        h = f[lay] if lay else 0; bmesh.ops.delete(bm, geom=[f], context='FACES_ONLY')
+        for t in T:
+            try: g = bm.faces.new([vs[i] for i in t])
+            except ValueError: continue
+            if lay: g[lay] = h
+            g.normal_update(); g.normal.dot(n) < 0 and g.normal_flip()
+    if clip: bmesh.ops.triangulate(bm, faces=[f for f in clip if f.is_valid], ngon_method='EAR_CLIP')
+    if bad: bm.to_mesh(o.data)
+    bm.free(); return len(bad) - left, left

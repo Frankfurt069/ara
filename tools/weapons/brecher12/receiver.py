@@ -56,7 +56,7 @@ def carrier(m):
         for z0, z1 in ((49.2, 60.4), (65.6, 76.8)): clips.append(bevel(prism(band(arc_, th), 'z', z0, z1), 0.4, 1, 40))
     m.add('body', bar, 'rubber', color=(.028, .029, .030), dens=0.6, label='clipbar'); m.add('body', join(clips), 'rubber', color=(.028, .029, .030), dens=0.75, wear=1.3, label='clips')
     for i, y in enumerate(ys):
-        zt = 92.2 - (0.9, 0.2, 0.0, 0.6, 0.1, 1.1)[i]; hull, head, prim = shotshell((0, 0, 0), (0, 0, -1), 64, 30); A = Matrix.Translation((cx, y, zt)) @ rot('Z', (0, 12, -9, 5, -14, 8)[i]); h = [move(q, A) for q in (hull, head, prim)]
+        zt = 92.2 - (0.9, 0.2, 0.0, 0.6, 0.1, 1.1)[i]; hull, head, prim = shotshell((0, 0, 0), (0, 0, -1), 64, 28); A = Matrix.Translation((cx, y, zt)) @ rot('Z', (0, 12, -9, 5, -14, 8)[i]); h = [move(q, A) for q in (hull, head, prim)]
         p = m.add('body', h[0], 'polymer', color=HULL, rough=-0.24, wear=0.7, dirt=.5, dens=1.0, twin='hull', label=f'hull{i}'); q = m.add('body', h[1], 'brass', brush='rz', dens=1.15, wear=1.1, twin='brass', label=f'brass{i}'); m.add('body', h[2], 'copper', brush='rz', dens=1.1, twin='primer', tp=False)
         if i == 0:
             m.mark(marks.text('ARA 12/70', 4.2, 0.1), (cx - 10.15, y, zt - 37), (-1, 0, 0), (0, 1, 0), kind='print', color=(.62, .58, .50), wrap=10.15, on=p)

@@ -1,5 +1,5 @@
 // Free roam: no goal, no end. Used by tests (?mode=frei, ?noai=1) and when the AI system is missing.
-export const info = { id: 'frei', order: 90, name: 'Rundgang', text: 'Sieh dir das Salzwerk in Ruhe an.', hidden: true, spawnsEnemies: false };
+export const info = { id: 'frei', order: 90, name: 'Rundgang', text: 'Sieh dir {the} in Ruhe an.', hidden: true, spawnsEnemies: false };
 
 export function create(match) {
   return {

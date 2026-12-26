@@ -1,0 +1,86 @@
+{
+"hq_start_1": {
+"text": "Hier Leitstelle. Die Schicht beginnt gleich. Stellung beziehen.",
+"ok": 0.972,
+"tries": 5,
+"heard": "Hier Leitstelle, die Schicht beginnt gleich, Stellung betzieren.",
+"way": 4
+},
+"hq_round_1": {
+"text": "Sie kommen. Stellung halten!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Sie kommen Stellung Halten.",
+"way": 0
+},
+"hq_akkord_1": {
+"text": "Achtung! Viele Gegner im Laufschritt.",
+"ok": 1.0,
+"tries": 1,
+"heard": "Achtung viele Gegner im Laufschritt.",
+"way": 0
+},
+"hq_schwerlast_1": {
+"text": "Achtung! Gepanzerte Gegner.",
+"ok": 1.0,
+"tries": 1,
+"heard": "Achtung gepanzerte Gegner!",
+"way": 0
+},
+"hq_last_1": {
+"text": "Nur noch ein Gegner.",
+"ok": 0.97,
+"tries": 1,
+"heard": "Nu er noch ein Gegner.",
+"way": 0
+},
+"hq_clear_1": {
+"text": "Schicht überstanden. Nachschub ist da.",
+"ok": 1.0,
+"tries": 1,
+"heard": "Schicht überstanden, nachschub ist da.",
+"way": 0
+},
+"hq_flawless_1": {
+"text": "Kein Kratzer. Gute Arbeit.",
+"ok": 0.927,
+"tries": 1,
+"heard": "Kein Katze, Guter Arbeit.",
+"way": 0
+},
+"hq_respawn_1": {
+"text": "Ablösung ist da. Weitermachen.",
+"ok": 0.885,
+"tries": 1,
+"heard": "Applausung ist da, weiter machen.",
+"way": 0
+},
+"hq_lastlife_1": {
+"text": "Das ist die letzte Ablösung.",
+"ok": 0.894,
+"tries": 2,
+"heard": "Das ist die letzte Applosung.",
+"way": 1
+},
+"hq_down_1": {
+"text": "Wir haben ihn verloren. Ablösung schicken.",
+"ok": 0.877,
+"tries": 1,
+"heard": "Wir haben ihn verlochen, Applausung schicken.",
+"way": 0
+},
+"hq_over_1": {
+"text": "Dienstschluss. Gute Arbeit.",
+"ok": 0.857,
+"tries": 5,
+"heard": "Dienstlos Gute Arbeit",
+"way": 4
+},
+"hq_won_1": {
+"text": "Auftrag erfüllt.",
+"ok": 0.552,
+"tries": 2,
+"heard": "Auf Talk Airfield.",
+"way": 0
+}
+}

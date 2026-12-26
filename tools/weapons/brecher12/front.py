@@ -4,7 +4,7 @@ from shapes import *
 from dims import *
 BLU = dict(mat='blued'); PH = dict(mat='phosphate'); A = (0, 0, B)
 def barrel(m):
-    N = 'std_barrel'; o = lathe([(197, 9.6), (197, 13.2), (212.3, 13.2), (212.3, 14.9), (213, 15.4), (219.6, 15.4), (220.4, 14.6), (220.4, 13.4), (252, 13.2), (300, 12.0), (350, 11.2), (430, 11.0), (654, 11.0), (655.5, 12.5), (667.2, 12.5), (668, 11.8), (668, 9.6)], 72, A, r=[0, 0, 0, .2, .3, .3, .3, .4, 20, 20, 20, 0, .5, .5, .4, .2, 0], rn=2)
+    N = 'std_barrel'; o = lathe([(197, 9.6), (197, 13.2), (212.3, 13.2), (212.3, 14.9), (213, 15.4), (219.6, 15.4), (220.4, 14.6), (220.4, 13.4), (252, 13.2), (300, 12.0), (350, 11.2), (430, 11.0), (654, 11.0), (655.5, 12.5), (667.2, 12.5), (668, 11.8), (668, 9.6)], 72, A, r=[0, 0, 0, .2, .3, .3, .3, .4, 0, 0, 0, 0, .5, .5, .4, .2, 0], rn=1)
     m.add(N, o, wear=1.25, brush='ry', dens=0.9, label='barrel', **BLU)
     m.add(N, thread(666.6, 683.4, 11.4, 1.6, n=30, at=A), 'steel', wear=0.9, dens=1.1, tp=False, label='thread'); m.add(N, lathe([(640, 0), (640, 9.25), (685.0, 9.25), (686.2, 10.2), (686.2, 10.3), (685.4, 10.9), (682.6, 10.9), (682.6, 0)], 64, A, r=[0, 0, .4, 0, 0, .3, 0, 0], rn=2), 'steel', brush='ry', wear=1, dens=.8, label='crown')
 def muzzle(m):
@@ -12,7 +12,7 @@ def muzzle(m):
     N = 'std_muzzle'; a, b = SHOULDER + 0.3, MUZZLE; o = lathe([(a, 11.5), (a, 14.2), (a + .8, 15.0), (a + 3.2, 15.0), (a + 3.8, 14.2), (a + 14.2, 14.2), (a + 14.8, 15.0), (b - 1.2, 15.0), (b, 14.0), (b, 11.6), (b - 1.0, 10.6), (a + 19, 10.6), (a + 19, 11.5)], 72, A, closed=True, r=[0, .3, .3, .3, .3, .3, .3, .5, .4, .4, .4, 0, 0], rn=2)
     teeth = join([turn(prism([(x, y) for y, x in rnd([(b - 6.4, 3.25), (b - 6.4, -3.25), (b + 3, -3.25), (b + 3, 3.25)], [2.4, 2.4, 0, 0], 4)], 'z', B + 6, B + 24), 'Y', 45 * i, A) for i in range(8)])
     ports = join([turn(turn(prism(rect(0, a + 25.4, 5.0, 11.5, 2.45, 4), 'z', B + 6, B + 24), 'Z', 22, (0, a + 25.4, 0)), 'Y', 60 * i + 30, A) for i in range(6)])
-    o = bevel(cut(o, teeth, ports), 0.4, 2, 40); o, i = split(o, inward(0, B, 12)); m.add(N, i, 'steel_dark', dens=.4, wear=.6, dirt=1.6, tp=False, label='breacher_inside'); m.add(N, o, 'steel_dark', wear=1.55, brush='ry', dens=1.15, label='breacher')
+    o = bevel(cut(o, teeth, ports), 0.4, 2, 40, only=lambda e: all(math.hypot(v.co.x, v.co.z - B) > 13 for v in e.verts)); o, i = split(o, inward(0, B, 12)); m.add(N, i, 'steel_dark', dens=.4, wear=.6, dirt=1.6, tp=False, label='breacher_inside'); m.add(N, o, 'steel_dark', wear=1.55, brush='ry', dens=1.15, label='breacher')
     m.add(N, orient(knurl((0, 0, 0), (0, 0, 1), 15.3, 9.2, 2.0, .6, .6, 'diamond', bore=12.5), (0, a + 4.4, B), (0, 1, 0)), 'steel_dark', wear=1.5, dens=1.0, label='breacher_knurl')
 def shield(m):
     # the outline's points are chosen so that no facet edge runs along the edge of a slot
@@ -44,7 +44,7 @@ def yoke(m):
     for y in slots_y(578, 630)[::4]: m.add('body', screw((25.5, y, 59), (1, 0, 0), 2.5, 1.2, 'torx', 'flat'), 'steel', twin='sidescrew', tp=False, dens=1.2)
     # sling loop on the left of the tube ring
     m.add('body', orient(lathe([(-.8, 0), (-.8, 4.4), (2.2, 4.4), (2.8, 3.8), (2.8, 0)], 32, axis='z', r=.3), (-16.4, 604, 40), (-1, 0, -.18)), 'steel_dark', brush=None, wear=1.3, tp=False, label='loop_base')
-    L = [(-21.4, 604 + 13 * u, 39 - 17 * v) for u, v in rnd([(-1, 0), (1, 0), (1, 1), (-1, 1)], .22, 6)]; m.add('body', rod(L, 1.5, 12, closed=True), 'steel_dark', wear=1.5, dens=1.0, label='sling_loop'); m.add('body', bevel(prism(rect(604, 39, 9, 6.6, 2.6), 'x', -23.6, -18.6), .5, 2), 'steel_dark', wear=1.3, tp=False, label='loop_eye')
+    L = [(-21.4, 604 + 13 * u, 39 - 17 * v) for u, v in rnd([(-1, 0), (1, 0), (1, 1), (-1, 1)], .22, 6)]; m.add('body', rod(L, 1.5, 10, closed=True), 'steel_dark', wear=1.5, dens=1.0, label='sling_loop'); m.add('body', bevel(prism(rect(604, 39, 9, 6.6, 2.6), 'x', -23.6, -18.6), .5, 2), 'steel_dark', wear=1.3, tp=False, label='loop_eye')
     # front sight: ramp, blade with a brass bead, two guards
     c = (y0 + y1) / 2; N = 'sight'; base = prism(rnd([(c - 13, 93.4), (c - 13, 97.6), (c - 11, 99.2), (c + 11, 99.2), (c + 13, 97.6), (c + 13, 93.4)], .8), 'x', -7.6, 7.6); m.add(N, bevel(base, .5, 2), 'nitride', wear=1.3, dens=1.4, label='front_base')
     w = [prism(rnd([(c - 11.5, 97), (c - 8, 108), (c - 3.6, SIGHT + 4.2), (c + 3, SIGHT + 4.2), (c + 7, 108), (c + 10.5, 97)], [0, 6, 2.5, 2.5, 6, 0]), 'x', s * 5.4, s * 7.5) for s in (-1, 1)]; w = join([bend(bevel(q, .5, 2, 40), lambda x, y, z: (x + math.copysign(max(0, z - 100) ** 1.5 * .035, x), y, z)) for q in w]); m.add(N, w, 'nitride', wear=1.45, dens=1.4, label='front_guards')
