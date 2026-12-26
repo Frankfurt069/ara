@@ -1,0 +1,1 @@
+import { build } from 'vite'; await build({ root: '/home/user/ara', logLevel: 'error', build: { outDir: process.argv[2], emptyOutDir: true, copyPublicDir: false, reportCompressedSize: false } }); console.log('built');
