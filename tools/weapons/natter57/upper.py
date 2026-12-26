@@ -20,7 +20,7 @@ def body(m):
     r = rail(72, 134.5, 0, 3.8, first=slot(2)); m.add('body', move(turn(r, 'Y', 90), (34.4, 0, 97.4)), 'anodised', wear=.9, dens=.9, label='siderail')
     for y in (slot(2), slot(6)): m.add('body', screw((31.6, y, 97.4), (1, 0, 0), 2.4, .8, 'torx', 'button', 28), 'steel_dark', twin='rs', tp=False)
     for y, z in ((-14, 77.5), (24, 109.4), (128, 78)):
-        for s in (-1, 1): m.add('body', screw((s * 27.8, y, z), (s, 0, 0), 2.9 if z < 100 else 1.9, 1.0, 'torx', 'button', 30), 'steel_dark', twin='us' if z < 100 else 'us2', wear=1.2, dens=1.2, tp=False, label='upperscrew')
+        for s in (-1, 1): m.add('body', screw((s * 27.8, y, z), (s, 0, 0), 2.9 if z < 100 else 1.9, 1.0, 'torx', 'button', 24), 'steel_dark', twin='us' if z < 100 else 'us2', wear=1.2, dens=1.2, tp=False, label='upperscrew')
     # nose: ring nut, guide rod ends, barrel lock
     a = (0, 0, B); m.add('body', bevel(cut(orient(gear((0, 0, 0), (0, 0, 1), 14.2, 7.5, 14, 1.5, .4), (0, 135.5, B), (0, 1, 0)), cyl(130, 150, 9.6, 'y', a, 48)), .3, 1, warn=False), 'phosphate', brush='ry', wear=1.1, dens=.9, label='barrelnut')
     m.add('body', prism([(x, z) for x, z in rnd([(-22, 56), (22, 56), (23.4, 66), (23.4, 84), (-23.4, 84), (-23.4, 66)], 1)], 'y', 124, 135.6), 'phosphate', dens=.6, label='noseplate')
@@ -43,5 +43,5 @@ def barrel(m):
 def hider(m):
     """Birdcage of its own: six slanted slots, closed underneath, stepped ring behind."""
     m.node('std_muzzle', (0, SHOULDER, B), 'body'); a = (0, 0, B)
-    o = lathe([(186.2, 0), (186.2, 10.2), (187.4, 11), (196, 11), (197.4, 10), (199, 10), (200.4, 11.2), (227.4, 11.2), (MUZZLE, 9.6), (MUZZLE, 6.6), (228, 6), (226.6, 7.4), (204, 7.4), (202, 5), (202, 0)], 48, a, r=[0, .4, .5, .5, .3, .3, .5, 1, .5, .3, .2, .2, .4, 0, 0]); o = cut(o, join([turn(move(prism(stad(0, 0, 4.2, 19, 4.5, 5), 'z', 3, 16), (0, 214, B)), 'Y', g, a) for g in (0, 52, 104, 256, 308)]), join([box((s * 14.0, 191.6, B), (8, 7, 30)) for s in (-1, 1)]))
+    o = lathe([(186.2, 0), (186.2, 10.2), (187.4, 11), (196, 11), (197.4, 10), (199, 10), (200.4, 11.2), (227.4, 11.2), (MUZZLE, 9.6), (MUZZLE, 6.6), (228, 6), (226.6, 7.4), (204, 7.4), (202, 5), (202, 0)], 44, a, r=[0, .4, .5, .5, .3, .3, .5, 1, .5, .3, .2, .2, .4, 0, 0]); o = cut(o, join([turn(move(prism(stad(0, 0, 4.2, 19, 4.5, 5), 'z', 3, 16), (0, 214, B)), 'Y', g, a) for g in (0, 52, 104, 256, 308)]), join([box((s * 14.0, 191.6, B), (8, 7, 30)) for s in (-1, 1)]))
     m.add('std_muzzle', bevel(o, .4, 2), 'nitride', wear=1.0, dens=1.1, brush='ry', dirt=1.4, label='flashhider')

@@ -635,6 +635,747 @@
     "voices/player_call_hit_1.ogg"
    ]
   },
+  "voice.enemy.a.call.contact": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_contact_1.ogg",
+    "voices/call_a_contact_2.ogg",
+    "voices/call_a_contact_3.ogg"
+   ]
+  },
+  "voice.enemy.b.call.contact": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_contact_1.ogg",
+    "voices/call_b_contact_2.ogg",
+    "voices/call_b_contact_3.ogg"
+   ]
+  },
+  "voice.enemy.c.call.contact": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_contact_1.ogg",
+    "voices/call_c_contact_2.ogg",
+    "voices/call_c_contact_3.ogg"
+   ]
+  },
+  "voice.enemy.a.call.update": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_update_1.ogg",
+    "voices/call_a_update_2.ogg"
+   ]
+  },
+  "voice.enemy.b.call.update": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_update_1.ogg",
+    "voices/call_b_update_2.ogg"
+   ]
+  },
+  "voice.enemy.c.call.update": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_update_1.ogg",
+    "voices/call_c_update_2.ogg"
+   ]
+  },
+  "voice.enemy.a.call.lost": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_lost_1.ogg",
+    "voices/call_a_lost_2.ogg"
+   ]
+  },
+  "voice.enemy.b.call.lost": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_lost_1.ogg",
+    "voices/call_b_lost_2.ogg"
+   ]
+  },
+  "voice.enemy.c.call.lost": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_lost_1.ogg",
+    "voices/call_c_lost_2.ogg"
+   ]
+  },
+  "voice.enemy.a.call.mandown": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_mandown_1.ogg",
+    "voices/call_a_mandown_2.ogg"
+   ]
+  },
+  "voice.enemy.b.call.mandown": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_mandown_1.ogg",
+    "voices/call_b_mandown_2.ogg"
+   ]
+  },
+  "voice.enemy.c.call.mandown": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_mandown_1.ogg",
+    "voices/call_c_mandown_2.ogg"
+   ]
+  },
+  "voice.enemy.a.call.covering": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_covering_1.ogg"
+   ]
+  },
+  "voice.enemy.b.call.covering": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_covering_1.ogg"
+   ]
+  },
+  "voice.enemy.c.call.covering": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_covering_1.ogg"
+   ]
+  },
+  "voice.enemy.a.call.flanking": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_flanking_1.ogg",
+    "voices/call_a_flanking_2.ogg"
+   ]
+  },
+  "voice.enemy.b.call.flanking": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_flanking_1.ogg",
+    "voices/call_b_flanking_2.ogg"
+   ]
+  },
+  "voice.enemy.c.call.flanking": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_flanking_1.ogg",
+    "voices/call_c_flanking_2.ogg"
+   ]
+  },
+  "voice.enemy.a.call.inposition": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_inposition_1.ogg",
+    "voices/call_a_inposition_2.ogg"
+   ]
+  },
+  "voice.enemy.b.call.inposition": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_inposition_1.ogg",
+    "voices/call_b_inposition_2.ogg"
+   ]
+  },
+  "voice.enemy.c.call.inposition": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_inposition_1.ogg",
+    "voices/call_c_inposition_2.ogg"
+   ]
+  },
+  "voice.enemy.a.call.pushing": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_pushing_1.ogg",
+    "voices/call_a_pushing_2.ogg"
+   ]
+  },
+  "voice.enemy.b.call.pushing": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_pushing_1.ogg",
+    "voices/call_b_pushing_2.ogg"
+   ]
+  },
+  "voice.enemy.c.call.pushing": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_pushing_1.ogg",
+    "voices/call_c_pushing_2.ogg"
+   ]
+  },
+  "voice.enemy.a.call.shaken": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_shaken_1.ogg",
+    "voices/call_a_shaken_2.ogg"
+   ]
+  },
+  "voice.enemy.b.call.shaken": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_shaken_1.ogg",
+    "voices/call_b_shaken_2.ogg"
+   ]
+  },
+  "voice.enemy.c.call.shaken": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_shaken_1.ogg",
+    "voices/call_c_shaken_2.ogg"
+   ]
+  },
+  "voice.enemy.a.call.smoke": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_smoke_1.ogg"
+   ]
+  },
+  "voice.enemy.b.call.smoke": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_smoke_1.ogg"
+   ]
+  },
+  "voice.enemy.c.call.smoke": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_smoke_1.ogg"
+   ]
+  },
+  "voice.enemy.a.call.flush": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_flush_1.ogg"
+   ]
+  },
+  "voice.enemy.b.call.flush": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_flush_1.ogg"
+   ]
+  },
+  "voice.enemy.c.call.flush": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_flush_1.ogg"
+   ]
+  },
+  "voice.enemy.a.call.grenade": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_grenade_1.ogg",
+    "voices/call_a_grenade_2.ogg"
+   ]
+  },
+  "voice.enemy.b.call.grenade": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_grenade_1.ogg",
+    "voices/call_b_grenade_2.ogg"
+   ]
+  },
+  "voice.enemy.c.call.grenade": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_grenade_1.ogg",
+    "voices/call_c_grenade_2.ogg"
+   ]
+  },
+  "voice.enemy.a.call.reload": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_reload_1.ogg",
+    "voices/call_a_reload_2.ogg"
+   ]
+  },
+  "voice.enemy.b.call.reload": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_b_reload_1.ogg",
+    "voices/call_b_reload_2.ogg"
+   ]
+  },
+  "voice.enemy.c.call.reload": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_c_reload_1.ogg",
+    "voices/call_c_reload_2.ogg"
+   ]
+  },
+  "voice.enemy.radio.contact": {
+   "bus": "voice",
+   "near": 1.5,
+   "far": 26,
+   "reverb": 0.3,
+   "load": "idle",
+   "gain": -6,
+   "max": 1,
+   "minGap": 2,
+   "files": [
+    "voices/radio_contact_a.ogg",
+    "voices/radio_contact_b.ogg",
+    "voices/radio_contact_c.ogg"
+   ]
+  },
+  "voice.enemy.radio.update": {
+   "bus": "voice",
+   "near": 1.5,
+   "far": 26,
+   "reverb": 0.3,
+   "load": "idle",
+   "gain": -6,
+   "max": 1,
+   "minGap": 2,
+   "files": [
+    "voices/radio_update_a.ogg",
+    "voices/radio_update_b.ogg",
+    "voices/radio_update_c.ogg"
+   ]
+  },
+  "voice.enemy.radio.mandown": {
+   "bus": "voice",
+   "near": 1.5,
+   "far": 26,
+   "reverb": 0.3,
+   "load": "idle",
+   "gain": -6,
+   "max": 1,
+   "minGap": 2,
+   "files": [
+    "voices/radio_mandown_a.ogg",
+    "voices/radio_mandown_b.ogg",
+    "voices/radio_mandown_c.ogg"
+   ]
+  },
   "voice.radio.start": {
    "bus": "voice",
    "reverb": 0,

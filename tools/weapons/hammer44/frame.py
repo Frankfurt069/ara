@@ -5,14 +5,15 @@ GUARD = [(12, 6), (15.0, 2.0), (22, -1.2), (34, -2.2), (47, -2.0), (58, 0.4), (6
 def profile(): return BACK + [(-14, -50), (-6, -34), (4, -14), (9, -4)] + smooth2(GUARD, 5) + [(FRONT, 36), (FRONT, TOP)]
 def crane_outline(g=0.0):
     """Section (x, z) of the crane arm; g makes it larger for the recess in the frame. Its top follows a circle round the hinge, so that it can swing out."""
-    hub, neck, L = 4.3 + g, 6.6 + g, 40 if g else W; far = math.hypot(PX, A - PZ) + neck; a = 78 if g else 96
-    p = arc(PX, PZ, hub, 300, 182, 10) + ([(-L, PZ - .15)] if g else []); e = arc(PX, PZ, far, 112 if g else 97.3, 80, 8); return p + [(-L, e[0][1])] * (1 if g else 0) + e + arc(0, A, neck, 78, -22, 16)
+    hub, neck, L = 4.3 + g, 6.3 + g, 40 if g else W; far = math.hypot(PX, A - PZ) + neck; a = 78 if g else 96
+    p = arc(PX, PZ, hub, 300, 222 if g else 182, 10) + ([(-L, PZ - 3.4)] if g else []); e = arc(PX, PZ, far, 112 if g else 97.3, 80, 8); return p + [(-L, e[0][1])] * (1 if g else 0) + e + arc(0, A, neck, 78, -22, 16)
 def frame(m):
-    o = prism(profile(), 'x', -W, W); o = bevel(o, 3.4, 5, 0.5, only=lambda e: all(-36.5 < v.co.y < -3.4 and v.co.z > 37 and abs(abs(v.co.x) - W) < 0.01 for v in e.verts) and e.verts[0].co.x * e.verts[1].co.x > 0, warn=False)
+    o = prism(profile(), 'x', -W, W); o = bevel(o, 3.0, 5, 0.5, only=lambda e: all((v.co.y < -3.4 and v.co.z > 37 or v.co.z > TOP - .01) and abs(abs(v.co.x) - W) < 0.01 for v in e.verts) and e.verts[0].co.x * e.verts[1].co.x > 0, warn=False)
     shield = lathe([(8, 0), (8, 6.0), (9.6, 10.2), (12.6, 14.0), (15.4, 19.2), (17.6, 21.4), (SHIELD, 21.4), (SHIELD, 0)], 96, (0, 0, A), r=[0, 1, 4, 9, 3.0, 2.4, 0, 0], rn=6)
     o = union(o, shield)
     win = prism(rnd([(SHIELD, 47), (WIN, 47), (WIN, UNDER), (SHIELD, UNDER)], [0, 0, 2.6, 1.6]), 'x', -40, 40)
     o = cut(o, win, cyl(SHIELD, WIN, CR + 0.75, 'y', (0, 0, A), 96))
+    o = cut(o, prism([(-20, PZ - 0.6), (-9.4, PZ - 0.6)] + arc(PX, PZ, 4.65, 180, 72, 14) + [(PX + 1.6, 60), (-20, 60)], 'y', SHIELD + 0.02, WIN - 0.02))   # lip rounded about the hinge: the cylinder rolls over it
     # recess for the crane, open to the left; seat of the barrel
     o = cut(o, prism(crane_outline(0.18), 'y', WIN - 1.5, FRONT + 3)); o = cut(o, cyl(WIN - 2, FRONT + 2, 8.6, 'y', (0, 0, B), 64), cyl(38, WIN + 4, 3.05, 'y', (PX, 0, PZ), 40))
     # slot of the hammer, seat of the rear sight, room for the trigger
@@ -25,8 +26,6 @@ def frame(m):
     o = cut(o, join([loft([[(s * x, y, z) for _, y, z in ring(0, k)] for x, k in ((4.5, 5.4), (4.9, 3.6), (5.8, 1.9), (7.2, 0.7), (9.0, 0.05), (30, 0))], strip=False) for s in (1, -1)]))
     tang = rnd([(-60, 37.4), (-36, 37.4), (-22, 43.6), (-6, 43.0), (7, 34.5), (13.4, 22), (13.4, -70), (-60, -70)], [0, 12, 12, 12, 10, 0, 0, 0], 6)
     o = cut(o, join([prism(tang, 'x', *((6.2, 40) if s > 0 else (-40, -6.2))) for s in (1, -1)]))
-    # sides of the front drawn in towards the lug, corners of the strap broken, rear edge of the cheeks rounded
-    o = cut(o, join([prism([(s * 9.3, TOP - 4.4), (s * 6.6, TOP + 0.02), (s * 20, TOP + 0.02), (s * 20, TOP - 4.4)], 'y', -20, FRONT + 5) for s in (1, -1)]))
     o = bevel(o, 1.3, 3, 40, only=lambda e: all(v.co.y > FRONT - 0.05 and v.co.z < 52 for v in e.verts) and e.verts[0].co.x * e.verts[1].co.x > 0, warn=False)
     guard_ = lambda e: all(abs(abs(v.co.x) - 4.5) < 0.06 and v.co.z < 26 and v.co.y > 14 for v in e.verts) and any(abs(f.normal.x) < 0.3 for f in e.link_faces)
     o = bevel(o, 1.35, 4, 40, only=guard_, warn=False); o = tidy(o, 0.45, 2, 33, warn=False)
@@ -41,13 +40,13 @@ def frame(m):
     m.add('body', bevel(box((4.4, 40, 42.4), (3.0, 6.5, 3.6)), 0.5, 2), 'steel_dark', tp=False, label='cyl_stop')
     # side plate on the right with its screws, hinge pins, crane screw
     seam = smooth2([(-33.4, 46.5), (-25, 57), (-14, 66.5), (-2, 71.5), (8, 69), (13, 60), (18, 50), (28, 45), (36, 40), (37, 33), (28, 30.8), (18, 29.6)], 6); y0, z0 = -40, 25
-    m.mark(marks.lines([[(y - y0, z - z0) for y, z in seam]], 85, 52, 0.17), (W, y0 + 42.5, z0 + 26), (1, 0, 0), kind='engrave', depth=0.22, on=f, reach=0.6)
+    m.mark(marks.lines([[(y - y0, z - z0) for y, z in seam]], 85, 52, 0.17), (W, y0 + 42.5, z0 + 26), (1, 0, 0), kind='engrave', depth=0.22, on=f, color=INK, reach=0.6)
     for y, z in ((-25.5, 50.5), (9.6, 62.0), (30.0, 34.6)): m.add('body', screw((W - 0.02, y, z), (1, 0, 0), 2.5, 0.35, 'slot', 'cap', turned=int(y * 37) % 180), 'steel_dark', wear=1.1, brush='rx', dens=1.2, tp=False)
     m.add('body', screw((W - 0.02, 68.5, 37.6), (1, 0, 0), 2.6, 0.4, 'slot', 'cap', turned=70), 'steel_dark', wear=1.1, brush='rx', dens=1.2, tp=False)
     for s in (-1, 1): m.add('body', pin((s * W, HAM[0], HAM[1]), (s, 0, 0), 2.1, 0.25, False), 'steel_dark', brush='rx', wear=1.2)
     m.add('body', pin((-W, TRIG[0], TRIG[1]), (-1, 0, 0), 1.7, 0.25, False), 'steel_dark', brush='rx', wear=1.2)
-    m.mark(marks.text('H44-01977', 2.3), (W, 51, 36.0), (1, 0, 0), kind='engrave', depth=0.16, on=f); m.mark(marks.crystal(9.5, 0.04), (W, 3.4, 58.8), (1, 0, 0), kind='engrave', depth=0.2, on=f)
-    m.mark(marks.text('ARA WERK SALZKUESTE', 1.6), (-W, 49, 36.0), (-1, 0, 0), kind='engrave', depth=0.14, on=f)
+    m.mark(marks.text('H44-01977', 2.3), (W, 51, 36.0), (1, 0, 0), kind='engrave', depth=0.16, on=f, color=INK); m.mark(marks.crystal(9.5, 0.04), (W, 3.4, 58.8), (1, 0, 0), kind='engrave', depth=0.2, on=f, color=INK)
+    m.mark(marks.text('ARA WERK SALZKUESTE', 1.6), (-W, 49, 36.0), (-1, 0, 0), kind='engrave', depth=0.14, on=f, color=INK)
     return f
 def crane(m):
     o = prism(crane_outline(), 'y', WIN - 0.9, FRONT - 0.25); o = bevel(o, 0.45, 2, 40)

@@ -3,7 +3,7 @@ import sys; sys.path.insert(0, "/home/user/ara/tools/arms")
 import pickle, time
 from texel import *
 C = lambda r, g, b: np.array([r, g, b], 'f4')
-OLIVE, KNIT, HIDE, SUEDE, RUBBER_, HEM_, WEB, TEAL = C(.375, .355, .285), C(.20, .195, .175), C(.30, .235, .175), C(.185, .165, .145), C(.098, .10, .102), C(.165, .16, .145), C(.215, .21, .185), C(.12, .30, .30)
+OLIVE, KNIT, HIDE, SUEDE, RUBBER_, HEM_, WEB, TEAL = C(.345, .325, .262), C(.20, .195, .175), C(.30, .235, .175), C(.185, .165, .145), C(.098, .10, .102), C(.165, .16, .145), C(.215, .21, .185), C(.085, .215, .22)
 class Coat:
     """Result of one texel list."""
     def __init__(s, n): s.h = np.zeros(n, 'f4'); s.c = np.zeros((n, 3), 'f4'); s.r = np.full(n, .85, 'f4'); s.m = np.zeros(n, 'f4')
@@ -19,7 +19,7 @@ def seams(p, fl):
     palm = all_(~back & ~on) ; S.seam(-q['pl'], palm, rows=(1.7,), step=2.6, depth=0); S.seam(-q['he'], palm, rows=(2.2,), step=2.6, depth=0)
     fin = F1 & all_(back & (q['t'] > fl.web[q['F']] - 6) & (np.cos(q['th']) > .1)); S.seam(q['t'] - fl.web[q['F']] - 1.4, fin & (q['F'][T[:, 0]] > 0), rows=(-1.7,), step=2.4, depth=.9, tone=1)
     k = F1 & all_(back & on & (np.cos(q['th']) > .2)) & (q['F'][T[:, 0]] > 0); S.seam(np.abs(q['t'] - q['L'][:, 0]) - 4.6, k, rows=(), depth=.7)
-    k = F1 & all_(back & on & (q['cap'] < 0)); S.seam(np.abs(q['th']) - 1.16, k & (np.cos(q['th'][T]).min(1) > .05), rows=(), depth=.8)
+    k = F1 & all_(back & on & (q['cap'] < 0)) & (q['F'][T[:, 0]] > 0); S.seam(np.abs(q['th']) - 1.16, k & (np.cos(q['th'][T]).min(1) > .05), rows=(), depth=.8)
     return S.done()
 def glove(p, fl, S, P, N, side, seed, open_):
     n = len(P); o = Coat(n); q = fl.regions(P, N, side); t, th, F, on, back = q['t'], q['th'], q['F'], q['on'], q['back']; thumb = F == 0; o.h = fl.macro(P, N, side, 0, True).astype('f4'); y = P[:, 1]
@@ -27,7 +27,7 @@ def glove(p, fl, S, P, N, side, seed, open_):
     # stable cloth directions: along the finger on fingers, straight on the hand
     u = np.where(on & back, q['s'], P[:, 0]); v = np.where(on & back, t, P[:, 1]); hw, idw = weave(u, v, .74, 'twill'); o.h += .085 * hw + .02 * fine; o.c[:] = OLIVE * (.80 + .20 * hw + .16 * (idw - .5) + .22 * (mott - .5))[:, None]; o.r[:] = .93 - .05 * hw
     # knit mesh on the finger sides and over the joints
-    flex = back & on & (~thumb) & (np.abs(t - q['L'][:, 0]) < 4.6); sidem = back & on & (np.abs(th) > 1.16); km = (sidem | flex | (y < -8)) & (S_lea := ~((q['cap'] > 0) & on)); a, b = q['s'] / 1.15, t / 1.0; a, b = np.where(y < -8, P[:, 0] / 1.15, a), np.where(y < -8, P[:, 1] / 1.0, b); r = np.floor(b) % 2 * .5; fx, fy = (a + r) % 1 - .5, b % 1 - .5; hole = ss(.17, .33, np.hypot(fx, fy * .95)); k = km.astype('f4'); o.h += k * (-.085 * hw - .13 * (1 - hole)); o.put(k, KNIT * (.45 + .55 * hole + .2 * (mott - .5))[:, None], .93)
+    flex = back & on & (~thumb) & (np.abs(t - q['L'][:, 0]) < 4.6); sidem = back & on & ~thumb & (np.abs(th) > 1.16); km = (sidem | flex | (y < -8)) & (S_lea := ~((q['cap'] > 0) & on)); a, b = q['s'] / 1.15, t / 1.0; a, b = np.where(y < -8, P[:, 0] / 1.15, a), np.where(y < -8, P[:, 1] / 1.0, b); r = np.floor(b) % 2 * .5; fx, fy = (a + r) % 1 - .5, b % 1 - .5; hole = ss(.17, .33, np.hypot(fx, fy * .95)); k = km.astype('f4'); o.h += k * (-.085 * hw - .13 * (1 - hole)); o.put(k, KNIT * (.45 + .55 * hole + .2 * (mott - .5))[:, None], .93)
     # leather palm and finger tips
     lea = ((side <= 0) & (y > -8)) | ((q['cap'] > 0) & on); sc = SCAN['hide']; hh = triplanar(sc['h'], P, N, 210)[:, 0]; cc = triplanar(sc['c'], P, N, 210); lum = cc.mean(1) / sc['m']; pore = triplanar(sc['h2'], P, N, 95)[:, 0]; k = lea.astype('f4'); o.h += k * (-.085 * hw + 1.0 * (hh - .5) + .32 * (pore - .5)); rub = ss(.45, .9, fbm(P, 13, 3, seed + 50) + .25 * (hh - .5)); o.put(k, HIDE * (.35 + .65 * lum)[:, None] * (1 + .30 * rub)[:, None], .70 - .14 * rub + .25 * (.5 - hh))
     # second layer: suede with raised grip dots
@@ -71,23 +71,41 @@ def save(name, img, out):
             while b.shape[0] > e or (k == 'orm' and e == 4096 and b.shape[0] > 2048): b = (b[::2, ::2] + b[1::2, ::2] + b[::2, 1::2] + b[1::2, 1::2]) / 4
             if k == 'normal': m = b * 2 - 1; m /= np.linalg.norm(m, axis=2, keepdims=True) + 1e-6; b = m * .5 + .5
             os.makedirs(f'{out}/{d}', exist_ok=True); f = f'{out}/{d}/{k}.webp'; Image.fromarray((np.clip(b, 0, 1) * 255 + .5 + r[:b.shape[0], :b.shape[1]] * .7).clip(0, 255).astype('u1')).save(f, quality=q, method=4); print(f, os.path.getsize(f) // 1024, 'KB')
+def forked(f, jobs, n=4):
+    if len(jobs) < 2: return [f(j) for j in jobs]
+    import multiprocessing as mp
+    global _job; _job = f
+    with mp.get_context('fork').Pool(n) as pool: return pool.map(_run, jobs, 1)
+def _run(j): return _job(j)
+def join(name, res):
+    img = {}; d = None
+    for i in (0, 1):
+        f, q = np.load(f'{WORK}/{name}-{i}.npz'), pickle.load(open(f'{WORK}/{name}-{i}.pkl', 'rb'))
+        if not i: img = {k: f[k] for k in ('color', 'normal', 'orm', 'on')}; d = q; continue
+        for k in ('color', 'normal', 'orm'): img[k][f['on']] = f[k][f['on']]
+        img['on'] |= f['on']
+        for a, b in zip(d['atlas'], q['atlas']): a.update({'tan': b['tan']} if 'tan' in b and 'tan' not in a else {})
+    img = {k: v if k == 'on' else v.astype('f4') for k, v in img.items()}; save(name, img, OUT + f'/tex/{name}'); pickle.dump(d, open(f'{WORK}/{name}-done.pkl', 'wb'))
 def main(name, res, only=None):
     t0 = time.time(); d = pickle.load(open(f'{WORK}/{name}-uv.pkl', 'rb')); pcs = d['pieces']; fl = Fields(Rig(Source())); img = dict(color=np.zeros((res, res, 3), 'f4'), normal=np.zeros((res, res, 3), 'f4'), orm=np.zeros((res, res, 3), 'f4'), on=np.zeros((res, res), bool)); img['normal'][:] = [.5, .5, 1]; px = d['px'] * res / 4096
     h2 = scan('brown_leather', 'height'); hd = scan('fabric_leather_02', 'height'); r01 = lambda a: np.clip((a - np.percentile(a, 1)) / (np.percentile(a, 99) - np.percentile(a, 1)), 0, 1); c = scan('fabric_leather_02'); SCAN['hide'] = dict(h=r01(hd), c=c, m=c.mean(), h2=r01(h2)); S = None
     for p in pcs: p['N'] = vnormals(p['P'], p['T']) if 'N' not in p else p['N']
     allP, allN = np.vstack([p['P'] for p in pcs if p.get('occ', 1)]), np.vstack([p['N'] for p in pcs if p.get('occ', 1)])
     for e in d['atlas']:
-        p = pcs[e['piece']]; src, T, uv = e['src'], e['T'], e['uv']; seed = 100 * (e['side'] + 1); A = lambda x: x[src]; on, t, B = raster(uv[T] * res, res)
+        p = pcs[e['piece']]
+        if p.get('glass') or (only is not None and e['side'] != only): continue
+        src, T, uv = e['src'], e['T'], e['uv']; seed = 100 * (e['side'] + 1); A = lambda x: x[src]; on, t, B = raster(uv[T] * res, res)
         if not len(on): continue
         mix = lambda a: np.einsum('ij,ijk->ik', B, a[T[t]].astype('f4')); y, x = on // res, on % res; box = (y.min(), x.min(), np.ptp(y) + 1, np.ptp(x) + 1); P, N = A(p['P']), A(p['N']); tan = tangents(P, N, uv, T); e['tan'] = tan
         if 'ao' not in p: k = np.unique(allP, axis=0, return_index=True)[1]; p['ao'] = np.concatenate([openness(P_, N_) if 0 else occl(allP, allN, P_, N_) for P_, N_ in zip(np.array_split(p['P'], 8), np.array_split(p['N'], 8))])
         base, bn = (A(p['B']), A(p['M'])) if 'B' in p else (P, N); Ns = norm(mix(bn)); kind = p['name']; ao = mix(A(p['ao'])[:, None])[:, 0]; Pm = mix(P)
         if kind == 'glove':
-            S = S or seams(p, fl); P0, N0 = mix(A(p['P0'])), norm(mix(A(p['N0']))); parts = [glove(p, fl, S, P0[k], N0[k], mix_[k], seed, None) for mix_ in [mix(A(p['side'])[:, None])[:, 0]] for k in np.array_split(np.arange(len(on)), len(on) // 700000 + 1)]; o = Coat(0); cat = lambda k: np.concatenate([getattr(q, k) for q in parts]); o.h, o.c, o.r, o.m, o.dirt, o.worn, o.grime = map(cat, ('h', 'c', 'r', 'm', 'dirt', 'worn', 'grime')); Q = P0
-        else: o = PAINT[kind](p, mix(A(p['st'])) if 'st' in p else None, {k: mix(A(p[k])[:, None])[:, 0] for k in ('edge', 'ins', 'cell') if k in p}, seed, Pm); Q = Pm
+            S = S or seams(p, fl); P0, N0 = mix(A(p['P0'])), norm(mix(A(p['N0']))); parts = forked(lambda k, sd=mix(A(p['side'])[:, None])[:, 0]: glove(p, fl, S, P0[k], N0[k], sd[k], seed, None), np.array_split(np.arange(len(on)), len(on) // 500000 + 1)); o = Coat(0); cat = lambda k: np.concatenate([getattr(q, k) for q in parts]); o.h, o.c, o.r, o.m, o.dirt, o.worn, o.grime = map(cat, ('h', 'c', 'r', 'm', 'dirt', 'worn', 'grime')); Q = P0
+        else: o = PAINT[kind](p, mix(A(p['st'])) if 'st' in p else None, {k: mix(A(p[k])[:, None])[:, 0] for k in ('edge', 'ins', 'cell', 'mat', 'le') if k in p}, seed, Pm); Q = Pm
         a, b, c = uv[T[:, 0]], uv[T[:, 1]], uv[T[:, 2]]; e1, e2 = base[T[:, 1]] - base[T[:, 0]], base[T[:, 2]] - base[T[:, 0]]; d1, d2 = (b - a) * res, (c - a) * res; det = d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]; det = np.where(np.abs(det) < 1e-9, 1e-9, det)[:, None]; pu, pv = (e1 * d2[:, 1:] - e2 * d1[:, 1:]) / det, (e2 * d1[:, :1] - e1 * d2[:, :1]) / det; nf = norm(np.cross(e1, e2)); nf = np.where(dot(nf, bn[T[:, 0]])[:, None] < 0, -nf, nf)
         G = np.concatenate([slope(o.h, on, t, pu, pv, nf, res, box)]); L = np.linalg.norm(G, axis=1, keepdims=True); G *= np.minimum(1, 2.2 / np.maximum(L, 1e-6)); target = norm(Ns - G); ln = norm(mix(N)); lt = mix(tan[:, :3]); lt = norm(lt - ln * dot(lt, ln)[:, None]); lb = np.cross(ln, lt) * tan[T[t, 0], 3:4]; q = np.stack([dot(target, lt), dot(target, lb), np.maximum(dot(target, ln), .08)], 1); q = norm(q)
         o = finish(o, on, res, box, px, Q, None, ao, seed); img['color'][y, x] = o.c; img['normal'][y, x] = q * .5 + .5; img['orm'][y, x] = np.stack([o.ao, np.clip(o.r, .05, 1), o.m], 1); img['on'][y, x] = True; print(kind, e['side'], len(on), f'{time.time() - t0:.0f} s', flush=True)
+    if only is not None: np.savez(f'{WORK}/{name}-{only}.npz', on=img['on'], **{k: img[k].astype('f2') for k in ('color', 'normal', 'orm')}); pickle.dump(d, open(f'{WORK}/{name}-{only}.pkl', 'wb')); return print(f'side {only} {time.time() - t0:.0f} s')
     save(name, img, OUT + f'/tex/{name}' if res == 4096 else f'{WORK}/quick/tex/{name}'); pickle.dump(d, open(f'{WORK}/{name}-done.pkl', 'wb')); print(f'done {time.time() - t0:.0f} s')
 def occl(AP, AN, P, N, step=1.8, R=15):
     global _oc
@@ -97,6 +115,5 @@ def occl(AP, AN, P, N, step=1.8, R=15):
 OUT = '/home/user/ara/public/models/arms'
 PAINT = dict(guard=guard, strap=strap)
 if __name__ == '__main__': 
-    try: import extra; PAINT.update(extra.PAINT)
-    except ImportError: pass
-    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 4096)
+    import more; PAINT.update(more.make(sys.modules['__main__']))
+    a = sys.argv[1:]; join(a[0], int(a[1])) if a[2:] == ['join'] else main(a[0], int(a[1]) if len(a) > 1 else 4096, int(a[2]) if len(a) > 2 else None)

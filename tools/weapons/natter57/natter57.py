@@ -21,5 +21,9 @@ def light(write):
             if tp and p['node'] == 'std_barrel': p['node'] = 'body'
         return write(path, {**j, 'pieces': pc}, name, d, T, tp)
     return go
+def even(load):
+    """The chassis is cut into four pieces for the texture; they share one place in the grain, or the cuts would show."""
+    def go(m, j): D = load(m, j); k = [p['i'] for p in j['pieces'] if p['label'].startswith('chassis_') and p['label'] != 'chassis_in']; D['off'][k] = D['off'][k[0]]; return D
+    return go
 if __name__ == '__main__':
-    from kit import glb; glb.write = light(glb.write); M.run(build)
+    from kit import glb, paint; paint.load = even(paint.load); glb.write = light(glb.write); M.run(build)

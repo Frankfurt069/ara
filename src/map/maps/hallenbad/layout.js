@@ -1,79 +1,113 @@
-// HALLENBAD as plain data: a closed-down indoor pool. The hall is almost mirrored west to east, so both ends are equally good.
-// Three lanes: changing rooms (north, with the gallery above), the hall with the empty basin, the plant corridor (south).
-import { makeLayout, wall, row, door, item } from '../shared/data.js';
+// HALLENBAD as plain data: a closed-down indoor pool. Why it is built this way: rooms.js. What stands in it: furniture.js.
+// Three lanes side by side: changing rooms and showers (north, gallery on top), hall with the empty basin (middle), plant corridor (south).
+// The entrance (west) and the supervisor (east) join all three. The hall is nearly mirrored, so both ends are equally good.
+import { makeLayout, wall, row, door } from '../shared/data.js';
+import { kinds, props, GALLERY } from './furniture.js';
+import { rooms, fixtures, leaks, pipes } from './rooms.js';
 
-const bounds = { x0: -18.5, x1: 18.5, z0: -12.5, z1: 12.5 }, GALLERY = 3.4, BASIN = -1.5, TOP = 8;
+const bounds = { x0: -18.5, x1: 18.5, z0: -12.5, z1: 12.5 };
+const TOP = 8, TOWER = 6.6, LOW = 3.6;                       // undersides of the roofs: hall, stair towers, annexes
+const EX = 13, NZ = -8, SZ = 8;                              // walls of the hall
+const BX = 8.35, BZ = 4, SHALLOW = -1.05, DEEP = -1.8;       // basin, 16.7 x 8 m, floor falls evenly to the east
+const FRAME = 4.2;                                           // from one concrete frame to the next, windows between them
+const basinY = (x) => SHALLOW + (DEEP - SHALLOW) * (x + BX) / (2 * BX);
 const zones = [
-  ['Galerie', -18, 18, -12, -7.8, 2.4], ['Umkleiden', -18, 18, -12, -8], ['Technikgang', -18, 18, 8, 12], ['Kassenhalle', -18, -13, -8, 8], ['Duschen', 13, 18, -8, 8], ['Becken', -9, 9, -4.5, 4.5, -9, -0.4],
+  ['Galerie', -18, 18, -12, NZ + 0.2, 2.6], ['Umkleiden', -18, 18, -12, NZ], ['Technikgang', -18, 18, SZ, 12], ['Kassenhalle', -18, -EX, NZ, SZ],
+  ['Duschen', EX, 16.1, NZ, 0.4], ['Aufsicht', EX, 18, NZ, SZ], ['Becken', -BX, BX, -BZ, BZ, -9, -0.35],
 ];
-/** The same wall on the other side of the hall. */
-const mirror = (w) => ({ ...w, ...(w.axis === 'z' ? { at: -w.at } : { from: -w.to, to: -w.from, openings: w.openings.map(([a, b, ...o]) => [-b, -a, ...o]).reverse() }) });
-const both = (w) => [w, mirror(w)];
+const thin = { t: 0.12 }, inner = { t: 0.3 }, upper = (y, more) => ({ y, upper: true, ...more });
+/** n windows between the frames, half on each side of the middle */
+const high = (n, bottom, top, width = 3.2) => row(-(n - 1) / 2 * FRAME - width / 2, n, FRAME, width, bottom, top);
 
 const halle = {
   // No floorY: the areas of the ground, basin included, are the floor.
-  footprint: [-18, 18, -12, 12], height: TOP, floorMat: 'concrete', upperY: GALLERY,
+  footprint: [-18, 18, -12, 12], height: TOP, floorMat: 'tileWhite', upperY: GALLERY,
   walls: [
-    wall('concrete', 'x', -12, -18, 18, TOP, row(-15.6, 8, 4.1, 2.4, 5, 7.2)), wall('concrete', 'x', 12, -18, 18, 3.4, row(-14, 4, 8.4, 1.8, 2.2, 2.9)),
-    wall('brick', 'z', -18, -12, 12, TOP, row(-6, 3, 4.4, 2.6, 4.6, 7)), wall('brick', 'z', 18, -12, 12, TOP, row(-6, 3, 4.4, 2.6, 4.6, 7)),
+    // North: strip windows for the changing rooms, large ones behind the seats of the gallery, towers lower than the hall.
+    wall('concrete', 'x', -12, -18, 18, GALLERY, high(8, 2.35, 2.95, 2.6)), wall('concrete', 'x', -12, -EX, EX, TOP - GALLERY, high(6, 1.7, 3.9), upper(GALLERY)),
+    ...[[-18, -EX], [EX, 18]].map(([a, b]) => wall('concrete', 'x', -12, a, b, TOWER - GALLERY, [], upper(GALLERY))),
+    wall('concrete', 'x', 12, -18, 18, LOW, high(8, 2.35, 2.95, 2)),
+    ...[-18, 18].flatMap((x) => [wall('concrete', 'z', x, -12, 12, LOW), wall('concrete', 'z', x, -12, -0.7, TOWER - LOW, [[-9.8, -7.4, 0.5, 2.3, 'window'], [-5.6, -3.2, 0.5, 2.3, 'window']], upper(LOW))]),
+    // South faces of the two stair towers, above the flat roofs
+    ...[[-18, -EX], [EX, 18]].map(([a, b]) => wall('concrete', 'x', -0.7, a, b, TOWER - LOW, [[a + 1.1, b - 1.1, 0.7, 2.4, 'window']], upper(LOW, { t: 0.3 }))),
   ],
   partitions: [
-    // Hall to changing rooms and to the plant corridor; the high windows sit above the corridor roof and let the sun in.
-    wall('plasterTeal', 'x', -8, -18, 18, 3.1, [door(-15.3, 1.6), door(-6.4, 1.6), door(4.8, 1.6), door(13.7, 1.6)], { t: 0.3 }),
-    wall('plasterTeal', 'x', 8, -18, 18, 3.6, [door(-16, 1.6), door(-7.4, 1.6), door(5.8, 1.6), door(14.4, 1.6)], { t: 0.3 }), wall('plasterTeal', 'x', 8, -18, 18, TOP - 3.6, row(-16.4, 8, 4.2, 3.2, 0.5, 3.8), { t: 0.3, y: 3.6, upper: true }),
-    // Ends of the hall. The openings are staggered, so nobody looks through both ends.
-    wall('plaster', 'z', -13, -7.85, 7.85, 3.3, [door(-6.6, 2, 2.6), door(1.4, 2.4, 2.6)], { t: 0.3 }), wall('plaster', 'z', 13, -7.85, 7.85, 3.3, [door(-3.8, 2.4, 2.6), door(4.6, 2, 2.6)], { t: 0.3 }),
-    // Changing rooms: cabins with a passage that swings from side to side.
-    ...both(wall('plaster', 'z', -9.6, -11.8, -8.15, 2.6, [door(-10.9, 1.4, 2.6)], { t: 0.15 })), wall('plaster', 'z', 0, -11.8, -8.15, 2.6, [door(-11.6, 1.4, 2.6)], { t: 0.15 }),
+    // Hall to changing rooms, hall to plant corridor. Above the south annex the big windows that let the sun in.
+    wall('tileWhite', 'x', NZ, -18, 18, 3.1, [door(-15.3, 1.6), door(-6.4, 1.6), door(4.8, 1.6), door(13.7, 1.6)], inner),
+    wall('tileWhite', 'x', SZ, -18, 18, LOW, [door(-16, 1.6), door(-7.4, 1.6), door(5.8, 1.6), door(15.9, 1.6)], inner), wall('plaster', 'x', SZ, -EX, EX, TOP - LOW, high(6, 0.65, 3.8), upper(LOW, inner)),
+    // Ends of the hall: two doors west, a door, a window and a door east, none opposite another. Daylight from above the annexes.
+    wall('tileWhite', 'z', -EX, -7.85, 7.85, 3.4, [door(-6.8, 2, 2.5), door(3.6, 2.2, 2.5)], inner), wall('tileWhite', 'z', EX, -7.85, 7.85, 3.4, [door(-4, 2.2, 2.5), [0.9, 3.1, 1, 2.4, 'window'], door(5.7, 1.8, 2.5)], inner),
+    ...[-EX, EX].map((x) => wall('plaster', 'z', x, -7.85, 7.85, TOP - 3.4, [[3.1, 6.9, 1, 3.6, 'window']], upper(3.4, inner))),
+    // Gallery: a fire door at each end, away from the railing, so nobody shoots along all of it or from the stairs into the hall.
+    ...[-EX, EX].map((x) => wall('plaster', 'z', x, -11.8, -7.85, TOP - GALLERY, [[-11.5, -9.8, 0, 2.5, 'door']], upper(GALLERY, inner))),
+    // Changing rooms: fire walls, the way swings from side to side.
+    wall('tileWhite', 'z', -9.6, -11.8, -8.15, 3.1, [door(-10.9, 1.4)], { t: 0.15 }), wall('tileWhite', 'z', 0, -11.8, -8.15, 3.1, [door(-11.6, 1.4)], { t: 0.15 }), wall('tileWhite', 'z', 9.6, -11.8, -8.15, 3.1, [door(-10.9, 1.4)], { t: 0.15 }),
+    // Showers: three stalls, the closed escape stairs behind them, a door to the supervisor.
+    ...[-6.4, -5, -3.6].map((z) => wall('tileTeal', 'x', z, 14.9, 16.04, 2, [], thin)), wall('tileTeal', 'z', 16.1, -7.85, 0.4, TOWER, [], thin), wall('tileTeal', 'x', 0.4, EX + 0.15, 16.16, 3.4, [door(14.4, 1.5)], { t: 0.15 }), wall('plaster', 'x', -7.9, EX + 0.15, 16.1, TOWER - GALLERY, [], upper(GALLERY, thin)), wall('plaster', 'x', -7.92, -16.25, -EX - 0.15, 1.05, [], upper(GALLERY, thin)),
+    // Screens beside the doors of the changing rooms, so that nobody looks in from the deck.
+    ...[-4.4, 4.4].map((x) => wall('tileTeal', 'z', x, -7.85, -6.1, 2.1, [], { t: 0.14 })),
+    // The same beside the doors of the plant corridor; pole, ring and stretcher hang on them.
+    ...[-5.35, 5.35].map((x) => wall('tileTeal', 'z', x, 6.1, 7.85, 2.1, [], { t: 0.14 })),
+    // Entrance: cupboard for the cleaners under the stairs.
+    wall('plaster', 'z', -16.25, -7.85, -5.1, 1.9, [], thin), wall('plaster', 'x', -5.1, -17.8, -16.2, 1.9, [], thin),
+    // Plant: store and workshop, filters and pumps, heat and chlorine.
+    wall('concreteDark', 'z', -9.2, 8.15, 11.8, LOW, [door(10.2, 1.4)], { t: 0.2 }), wall('concreteDark', 'z', 9.2, 8.15, 11.8, LOW, [door(8.4, 1.4)], { t: 0.2 }),
   ],
-  slabs: [{ x0: -17.8, x1: 17.8, z0: -11.8, z1: -7.85, mat: 'concrete' }],
-  stairs: [-1, 1].map((s) => ({ x: s * 17, z: -1.1, dir: [0, -1], width: 1.4, height: GALLERY, run: 6.75, mat: 'steel' })),
-  rails: [['x', -7.9, -16.2, 16.2, GALLERY]],
-  roofs: [{ x0: -18.3, x1: 18.3, z0: -12.3, z1: 8.3, y: TOP, mat: 'concreteDark' }, { x0: -18.3, x1: 18.3, z0: 8.15, z1: 12.3, y: 3.4, mat: 'concreteDark' }],
+  slabs: [
+    { x0: -17.8, x1: 17.8, z0: -11.8, z1: -7.85, mat: 'concrete' },
+    // Two rows of seat steps on each side of the booth. High enough to be cover, too high to walk up.
+    ...[-1, 1].flatMap((s) => [[-10.9, -10, 0.5], [-11.8, -10.9, 1]].map(([z0, z1, t]) => ({ x0: s < 0 ? -10.8 : 2.8, x1: s < 0 ? -2.8 : 10.8, z0, z1, y: GALLERY + t, t, mat: 'concrete' }))),
+    // Ceiling of the showers
+    { x0: EX + 0.15, x1: 16.04, z0: -7.85, z1: 0.4, y: 3, t: 0.2, mat: 'tileWhite' },
+  ],
+  stairs: [
+    ...[-17, 17].map((x) => ({ x, z: -1.1, dir: [0, -1], width: 1.4, height: GALLERY, run: 6.75, mat: 'concrete' })),
+    // Basin: broad steps in the shallow end; a timber ramp for barrows and a steel stair of the builders in the deep corners.
+    { x: -6.2, z: 0, dir: [-1, 0], width: 7.96, run: BX - 6.2, y: basinY(-6.2), height: -basinY(-6.2), mat: 'tileWhite', kind: 'steps' },
+    { x: 4.15, z: -3.25, dir: [1, 0], width: 1.4, run: BX - 4.15, y: basinY(4.15), height: -basinY(4.15), mat: 'wood', kind: 'ramp' },
+    { x: 4.15, z: 3.25, dir: [1, 0], width: 1.4, run: BX - 4.15, y: basinY(4.15), height: -basinY(4.15), mat: 'steel', kind: 'scaffoldStairs' },
+  ],
+  rails: [['x', -7.9, -12.85, 12.85, GALLERY]],
+  roofs: [
+    { x0: -13.2, x1: 13.2, z0: -12.3, z1: 8.3, y: TOP, mat: 'concreteDark' }, ...[-1, 1].map((s) => ({ x0: s < 0 ? -18.3 : 13.2, x1: s < 0 ? -13.2 : 18.3, z0: -12.3, z1: -0.55, y: TOWER, mat: 'concreteDark' })),
+    ...[-1, 1].map((s) => ({ x0: s < 0 ? -18.3 : 12.85, x1: s < 0 ? -12.85 : 18.3, z0: -0.85, z1: 12.3, y: LOW, mat: 'concreteDark' })), { x0: -12.85, x1: 12.85, z0: 7.86, z1: 12.3, y: LOW, mat: 'concreteDark' },
+  ],
+  // Reinforced frames that carry the roof of the hall: posts in both long walls and a beam. Half sunk, they stop nobody.
+  frames: [-2, -1, 0, 1, 2].map((i) => ({ x: i * FRAME, z0: -11.8, z1: SZ - 0.15, y: TOP, width: 0.4, depth: 0.8, post: 0.35 })),
 };
-// Four ways out of the basin, one near every corner.
-const steps = [-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ x: sx * 6, z: sz * 3.2, dir: [sx, 0], width: 2, height: -BASIN, run: 3, mat: 'concrete', y: BASIN }))); halle.stairs.push(...steps);
-
-const kinds = {
-  startblock: [0.9, 0.75, 0.9, 'concrete'], tiles: [1.2, 1.1, 1, 'plaster'], bench: [3, 0.5, 0.5, 'wood'], reel: [3.4, 1.25, 1.1, 'paintWhite'], tower: [1.8, 2.6, 1.8, 'paintTeal'], lockers: [2.4, 1.9, 0.6, 'paintTeal'], slab: [2.6, 1.2, 0.5, 'concrete'],
-  pump: [1.6, 1.1, 1, 'paintOchre'], filter: [1.7, 2.4, 1.7, 'paintGrey', 'round'], desk: [3.2, 1.1, 0.9, 'wood'], crate: [1, 1, 1, 'wood'], column: [0.6, 8, 0.6, 'concrete'], barrow: [1.4, 1, 0.8, 'rust'],
-};
-const make = Object.fromEntries(Object.keys(kinds).map((k) => [k, item('props', k)])), { tiles, reel, tower, lockers, slab, pump, filter, desk, crate, column, barrow, bench } = make;
-/** Twice the same, turned half around the middle of the pool. */
-const pair = (p) => [p, { ...p, x: -p.x, z: -p.z, rot: p.rot }], twin = (p) => [p, { ...p, x: -p.x, rot: -p.rot }];
-const props = [
-  // In the basin: broken slabs in the middle, pallets of tiles along the lane
-  slab(0, 0, 1.3), slab(-0.9, -3.1, 0.15), slab(0.9, 3.1, 0.15), ...pair(tiles(-4.4, -0.6, 0.2)), ...pair(crate(-7.6, 0.4, 0.4)),
-  // Around it
-  ...pair(tower(-3.4, -6.2, 0)), ...pair(reel(4.4, -5.6, 0.12)), ...pair(tiles(-10.8, -5.4, 0.1)), ...pair(barrow(-10.6, -1.6, 0.7)), ...pair(bench(-7.6, -7.2, 0)), ...pair(tiles(10.6, -6.4, 0.4)),
-  // Ends
-  desk(-15.9, 2.2, 1.57), crate(-14, 6.7, 0.1), crate(-16.8, 5.4, 0.1), ...twin(tiles(-14.4, -4.2, 0.1)), slab(15.4, 3.6, 1.57), slab(15.2, 0.2, 1.57), crate(16.6, 6.6, 0.4),
-  // Changing rooms, plant corridor, gallery
-  ...twin(lockers(-12.4, -11.3, 0)), ...twin(lockers(-7.4, -11.3, 0)), ...twin(lockers(-3.2, -8.8, 0)), filter(-12, 10.7), pump(-8.6, 9.1, 0), filter(-3.4, 9.3), pump(0.4, 11, 0), filter(3.6, 9.3), pump(9.2, 11.1, 0), filter(12.6, 9.3),
-  ...twin(crate(-11, -10.4, 0.2, { y: GALLERY })), ...twin(tiles(-5, -8.9, 0, { y: GALLERY })), tiles(0, -11, 0, { y: GALLERY }),
-];
 
 export const layout = makeLayout({
-  id: 'hallenbad', name: 'HALLENBAD', zone: 'Schwimmhalle', bounds, zones, buildings: { halle }, kinds, props, bottom: BASIN, safe: [-15.5, 1, 0], play: { near: 10, ideal: 18, most: 8 },
+  id: 'hallenbad', name: 'HALLENBAD', zone: 'Schwimmhalle', bounds, zones, buildings: { halle }, kinds, props, bottom: DEEP, safe: [-15.5, 1, 1.9], play: { near: 10, ideal: 18, most: 8 },
+  rooms, fixtures, leaks, pipes,
+  basin: { x0: -BX, x1: BX, z0: -BZ, z1: BZ, shallow: SHALLOW, deep: DEEP, lanes: [-3, -1, 1, 3], rim: 0.3 },
   ground: { areas: [
-    { x0: -18.5, x1: 18.5, z0: -12.5, z1: -4.5, y: 0, mat: 'concrete', kind: 'land' }, { x0: -18.5, x1: 18.5, z0: 4.5, z1: 12.5, y: 0, mat: 'concrete', kind: 'land' }, { x0: -18.5, x1: -9, z0: -4.5, z1: 4.5, y: 0, mat: 'concrete', kind: 'land' }, { x0: 9, x1: 18.5, z0: -4.5, z1: 4.5, y: 0, mat: 'concrete', kind: 'land' },
-    { x0: -9, x1: 9, z0: -4.5, z1: 4.5, y: BASIN, mat: 'plasterTeal', kind: 'basin' },
+    { x0: -EX, x1: EX, z0: NZ, z1: -BZ, y: 0, mat: 'tileWhite', kind: 'land' }, { x0: -EX, x1: EX, z0: BZ, z1: SZ, y: 0, mat: 'tileWhite', kind: 'land' }, { x0: -EX, x1: -BX, z0: -BZ, z1: BZ, y: 0, mat: 'tileWhite', kind: 'land' }, { x0: BX, x1: EX, z0: -BZ, z1: BZ, y: 0, mat: 'tileWhite', kind: 'land' },
+    { x0: -BX, x1: BX, z0: -BZ, z1: BZ, y: SHALLOW, y2: DEEP, axis: 'x', mat: 'tilePool', kind: 'basin' },
+    { x0: -18.5, x1: -EX, z0: NZ, z1: SZ, y: 0, mat: 'tileBrown', kind: 'land' }, { x0: EX, x1: 18.5, z0: NZ, z1: 0.4, y: 0, mat: 'tileTeal', kind: 'land' }, { x0: EX, x1: 18.5, z0: 0.4, z1: SZ, y: 0, mat: 'tileWhite', kind: 'land' },
+    { x0: -18.5, x1: 18.5, z0: -12.5, z1: NZ, y: 0, mat: 'tileWhite', kind: 'land' }, { x0: -18.5, x1: 18.5, z0: SZ, z1: 12.5, y: 0, mat: 'concreteDark', kind: 'land' },
   ] },
-  lamps: [...[-15.5, 15.5].map((x) => ({ kind: 'ceiling', x, y: 7.6, z: 0, intensity: 30, color: 0xe6f0e2 })), ...[-8, 8].map((x) => ({ kind: 'ceiling', x, y: 3, z: -10, intensity: 9, color: 0xe6f0e2 })), ...[-10, 0, 10].map((x) => ({ kind: 'ceiling', x, y: 3.1, z: 10, intensity: 9, color: 0xffcf96 }))],
-  clips: [[0, 3.4, 12, 37, 6, 0.6]],
+  // Cold tubes that still get power, and one warm light: the battery lamp above the emergency exit in the east.
+  lamps: [
+    { kind: 'emergency', x: 17.4, y: 2.5, z: 3.7, intensity: 26, color: 0xff9a3c, range: 9 }, { kind: 'ceiling', x: -15.4, y: 3.3, z: 2.2, intensity: 10, color: 0xdceff0, range: 10 }, { kind: 'ceiling', x: -7, y: 2.9, z: -10, intensity: 8, color: 0xdceff0, range: 10 }, { kind: 'ceiling', x: 5.6, y: 2.9, z: -10, intensity: 8, color: 0xdceff0, range: 10 },
+    { kind: 'ceiling', x: 14.4, y: 2.7, z: -5.2, intensity: 6, color: 0xcdeeea, range: 8 }, { kind: 'ceiling', x: -13, y: 3.4, z: 10, intensity: 8, color: 0xd6e6f2, range: 10 }, { kind: 'ceiling', x: -1.4, y: 3.4, z: 9.2, intensity: 9, color: 0xd6e6f2, range: 10 }, { kind: 'ceiling', x: 13.4, y: 3.4, z: 10.4, intensity: 8, color: 0xd6e6f2, range: 10 },
+  ],
+  // Flat roofs; the hollow below the upper ends of ramp and stair, so that nobody gets stuck under them.
+  clips: [[0, LOW, 12, 37, 6, 0.6], ...[-3.25, 3.25].flatMap((z) => [[7.25, DEEP - 0.1, z, 2.2, 0.85, 1.3], [7.85, DEEP - 0.1, z, 1, 1.3, 1.3]])],
   lanes: {
-    umkleiden: [[-14.5, -5.4], [-14.5, -10], [-9.6, -10.2], [-5.2, -10.2], [-1, -10.8], [1, -10.8], [5.2, -10.2], [9.6, -10.2], [14.5, -10], [14.5, -5.4]],
-    halle: [[-14.6, -1], [-14, 2.6], [-12.2, 2.9], [-10.4, 3.9], [-9.4, 3.2], [-5.4, 3.2], [-2.2, 2], [1.4, 1.95], [5.4, -3.2], [9.4, -3.2], [10.4, -3.9], [12.2, -2.9], [14.6, -2.6]],
-    technik: [[-15.2, 5], [-15.2, 9], [-10.8, 9], [-10.1, 10.6], [-2.2, 11], [-1, 9.6], [1.5, 9.6], [2.4, 10.9], [5, 10.9], [7.6, 9.8], [10.3, 9.8], [11.2, 10.9], [15.2, 10.8], [15.2, 5.6]],
+    umkleiden: [[-14.5, -5], [-14.5, -9.9], [-9.6, -10.2], [-8, -9.7], [-5.6, -9.7], [-1, -10.8], [1, -10.8], [4.6, -10], [6, -9.9], [9.6, -10.2], [14.5, -9.6], [14.5, -7.4], [13.9, -6.8], [13.9, -2.9], [12.2, -2.9]],
+    halle: [[-15.2, 3.4], [-14.6, 4.2], [-12.4, 4.2], [-9.4, 3], [-8, 0.8], [-5.8, 0.5], [-4.4, 0.5], [-2.5, 0.7], [-1.8, 2.05], [2, 2.05], [3.2, 0.5], [3.3, -2.9], [4.1, -3.25], [8.6, -3.25], [9.6, -3.2], [12.2, -3], [14, -3]],
+    technik: [[-15.2, 7.2], [-15.2, 9.6], [-11.5, 10], [-10.4, 10.9], [-8.2, 10.9], [-6.4, 9.1], [1.6, 9.1], [2.8, 10.2], [5.4, 10.2], [7.6, 9.2], [9.9, 9.1], [10.6, 10.5], [13, 10.4], [15.9, 9.6], [16.7, 8.8], [16.7, 6.6]],
   },
-  goals: { basin: [-2.6, BASIN, 1.4], gallery: [2, GALLERY, -10], galleryWest: [-17, GALLERY, -9.6], changing: [-4, 0, -10.4], plant: [7.6, 0, 10], showers: [16.4, 0, 1.4] },
-  surfaces: [['deck', -11.4, 2, 0, 'concrete'], ['basin', -6, 1, 1.6, 'concrete'], ['gallery', 2.4, 6, -9.8, 'concrete'], ['filter', -12, 3.2, 10.9, 'metal']],
+  goals: { basin: [-2.4, basinY(-2.4), 0.6], deepEnd: [7.4, basinY(7.4), 0], gallery: [3, GALLERY, -9.2], galleryWest: [-17, GALLERY, -9.6], galleryEast: [15, GALLERY, -9.4], changing: [-4, 0, -10.4], plant: [7.6, 0, 10], showers: [14, 0, -4.8], supervisor: [16.6, 0, 1.4], ticket: [-15.6, 0, 0.4] },
+  surfaces: [['deck', -11.4, 2, 3.4, 'concrete'], ['basin', -4.8, 1, 0, 'concrete'], ['gallery', 3.4, 6, -9.3, 'concrete'], ['filter', -1.6, 3.2, 10.9, 'metal'], ['ramp', 6, 1, -3.25, 'wood']],
   spawns: {
-    player: [[-16.6, 7, 0], [16.6, 2, 1.57], [-16.6, -10.6, -1.57], [16.8, 9.4, 1.57]],
-    enemy: [[16.8, -10.8], [15.4, 7], [14.4, 1.6], [-16.8, 10.8], [-8.6, -8.9], [2.2, -10.9], [7.2, -9.4], [-7, 9.4], [6.8, 11.2], [-13.2, -9.6, 0, GALLERY], [13.2, -9.6, 0, GALLERY], [2.6, -9.6, 0, GALLERY]],
+    player: [[-17, 7.1, -0.35], [16.6, 1.5, 2.6], [-16.2, -11, -1.57], [16.8, 9.1, 1.57]],
+    enemy: [[16.4, -11], [16.9, 6.2], [14, -6.9], [14.4, 9], [8, 10.9], [-7.9, 8.9], [-10.2, 8.9], [-8.5, -8.9], [0.8, -9.8], [8.4, -9.2], [-15.7, -11.2, 0, GALLERY], [15.7, -11.2, 0, GALLERY], [2, -11, 0, GALLERY], [-3, -9.1, 0, GALLERY]],
   },
   rules: { sight: 30, share: 0.01, cover: 5, meet: [2, 7] },
   views: {
-    hall: [[-12.2, 1.7, -7], [8, 0.4, 4]], basin: [[-8.4, 0.2, 3.9], [6, -0.6, -2.6]], gallery: [[-14, 5.1, -9.4], [8, 0, 2]], changing: [[-16.6, 1.7, -9.6], [0, 1.3, -10.4]], plant: [[-17, 1.7, 10], [4, 1.3, 10.2]], foyer: [[-13.6, 1.7, -7], [-17, 1.4, 6]], over: [[0, 34, 26], [0, 0, 1]],
+    hall: [[-12.2, 1.7, -7], [8, 0.4, 4]], deck: [[11.9, 1.7, 7], [-8, 0.6, -3.5]], basin: [[-5.7, 0.55, 3], [7, -0.9, -2]], deep: [[7.4, -0.15, 0.9], [-6, 0.1, -1.6]], gallery: [[-12.2, 5.1, -8.6], [9, 0, 3]],
+    changing: [[-16.4, 1.7, -9.4], [0, 1.3, -10.4]], cabins: [[0.5, 1.7, -11], [10, 1.2, -9.6]], showers: [[13.6, 1.7, -7.3], [15, 1, 0]], supervisor: [[13.8, 1.7, 7.2], [17.4, 1.5, 1.6]], foyer: [[-17.3, 1.7, 7.3], [-15, 1.3, -4]], stairs: [[-13.6, 1.7, -7.2], [-17.4, 1.8, 0]],
+    plant: [[-8.8, 1.7, 8.7], [4, 1.2, 10.4]], heat: [[9.7, 1.7, 8.7], [17, 1.1, 10.8]], over: [[0, 34, 26], [0, 0, 1]],
   },
 });

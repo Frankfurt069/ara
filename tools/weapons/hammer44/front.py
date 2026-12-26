@@ -22,7 +22,7 @@ def barrel(m, node='std_barrel', end=SHOULDER, name='HAMMER 44'):
     o = cut(o, join([prism([(x - 0.42, TOP + 0.3), (x + 0.42, TOP + 0.3), (x, TOP - 0.42)], 'y', y0 + 2.5, end - 32) for x in [(i - 3) * 1.25 for i in range(7)]]))
     b = m.add(node, o, STEEL_, wear=0.8, brush='y', rough=0.05, dens=1.05, label='shroud')
     # lining: forcing cone behind the frame wall, tube, thread and crown in front
-    m.add(node, lathe([(CY1 + 0.25, 6.6), (CY1 + 0.25, 7.3), (WIN + 1.5, 7.3), (WIN + 1.5, 8.3), (end - 0.3, 8.3), (end - 0.3, 7.25), (end + 11.0, 7.25), (end + 11.6, 6.6), (end + 11.0, 5.5), (CY1 + 6, 5.45)], 72, (0, 0, B), closed=True, r=[.2, .4, 0, 0, 0, 0, .3, .3, .3, 0]), 'steel_dark', brush='ry', dens=0.7, label='barrel_tube')
+    m.add(node, lathe([(CY1 + 0.25, 6.6), (CY1 + 0.25, 7.3), (FRONT + 0.6, 7.3), (FRONT + 0.6, 8.3), (end - 0.3, 8.3), (end - 0.3, 7.25), (end + 11.0, 7.25), (end + 11.6, 6.6), (end + 11.0, 5.5), (CY1 + 6, 5.45)], 72, (0, 0, B), closed=True, r=[.2, .4, 0, 0, 0, 0, .3, .3, .3, 0]), 'steel_dark', brush='ry', dens=0.7, label='barrel_tube')
     t = thread(end - 0.4, end + 10.2, 8.0, 1.3, at=(0, 0, B)); bm = bmesh.new(); bm.from_mesh(t.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 8], context='FACES'); bm.to_mesh(t.data); bm.free(); m.add(node, t, 'steel_dark', dens=0.8, tp=False, label='muzzle_thread')
     lands = []
     for k in range(6): c = 2 * PI * k / 6; path = [(5.5 * math.cos(c + t_ * 0.22), end + 10.2 - t_ * 8, B + 5.5 * math.sin(c + t_ * 0.22)) for t_ in range(6)]; lands.append(sweep(rect(0, 0, 2.5, 0.5, 0.12, 1), path, up=(math.cos(c), 0, math.sin(c))))
@@ -30,7 +30,7 @@ def barrel(m, node='std_barrel', end=SHOULDER, name='HAMMER 44'):
     m.add(node, lathe([(133.2, 0), (133.2, 2.3), (135.2, 2.3), (136.6, 1.3), (136.6, 0)], 28, (0, 0, A)), 'steel_dark', tp=False, label='rod_detent')
     front_sight(m, node, end)
     L = m.mark
-    L(marks.text(name, 5.2, 0.105, 0.5), (-9.0, y0 + 46, 76.8), (-1, 0, 0), kind='engrave', depth=0.26, on=b); L(marks.text('.44 MAGNUM', 3.0, 0.1), (9.0, y0 + 30, 77.6), (1, 0, 0), kind='engrave', depth=0.2, on=b); L(marks.text('ARA STAHLWERK   SECHS SCHUSS', 1.5), (9.0, y0 + 30, 73.6), (1, 0, 0), kind='engrave', depth=0.12, on=b); L(marks.crystal(7.6, 0.045), (-9.0, y0 + 88, 76.8), (-1, 0, 0), kind='engrave', depth=0.24, on=b)
+    L(marks.text(name, 5.2, 0.105, 0.5), (-9.0, y0 + 46, 76.8), (-1, 0, 0), kind='engrave', depth=0.26, on=b, color=INK); L(marks.text('.44 MAGNUM', 3.0, 0.1), (9.0, y0 + 30, 77.6), (1, 0, 0), kind='engrave', depth=0.2, on=b, color=INK); L(marks.text('ARA STAHLWERK   SECHS SCHUSS', 1.5), (9.0, y0 + 30, 73.6), (1, 0, 0), kind='engrave', depth=0.12, on=b, color=INK); L(marks.crystal(7.6, 0.045), (-9.0, y0 + 88, 76.8), (-1, 0, 0), kind='engrave', depth=0.24, on=b, color=INK)
 def front_sight(m, node, end):
     """Ramp pinned on the rib, blade with a red insert."""
     a, e = end - 31, end - 5; base = prism(rnd([(a, TOP - 0.4), (a, TOP + 0.6), (a + 5, TOP + 1.9), (e - 1, TOP + 1.9), (e, TOP - 0.4)], [0, .3, 1, .8, 0]), 'x', -3.4, 3.4); m.add(node, tidy(base, 0.35, 2), DARK, wear=0.8, dens=1.4, label='sight_base')

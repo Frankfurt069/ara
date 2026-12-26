@@ -45,7 +45,7 @@ export function createRenderer(THREE, canvas) {
   noGraphics(reason); throw new Error(`WebGL 2 is not available: ${reason}`);
 }
 export function noGraphics(reason) {
-  const blocked = /block/i.test(String(reason)), box = panel('Dein Browser macht gerade eine Grafikpause', blocked ? '' : 'Drück die Taste F5. Meist geht es dann sofort weiter. Wenn nicht, warte zwei Minuten und drück noch einmal F5.', `Meldung des Browsers: ${String(reason || 'keine').slice(0, 240)}`); if (!blocked) return;
+  const blocked = /block/i.test(String(reason)), box = panel('Dein Browser macht gerade eine Grafikpause', blocked ? '' : isPhone ? 'Schließ andere Tabs und Apps und lade die Seite neu. Auf einem iPhone braucht ARA mindestens iOS 16.' : 'Drück die Taste F5. Meist geht es dann sofort weiter. Wenn nicht, warte zwei Minuten und drück noch einmal F5.', `Meldung des Browsers: ${String(reason || 'keine').slice(0, 240)}`); if (!blocked) return;
   // After a loss Chrome refuses 3D for about two minutes. F5 lifts that at once; otherwise a tiny canvas finds out when it is over.
   const end = Date.now() + PAUSE; let n = 0; const tick = () => {
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); box.querySelector('p').textContent = `ARA startet in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} von selbst neu. Schneller geht es mit der Taste F5.`;

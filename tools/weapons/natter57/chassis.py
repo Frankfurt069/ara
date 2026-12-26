@@ -10,7 +10,7 @@ def shell(m):
     o = cut(o, *sides(lambda s: prism([(s * 23.7, 57), (s * 18.2, 31), (s * 15, -40), (s * 60, -40), (s * 60, 57)], 'y', -320, 200)))
     o = cut(o, *sides(lambda s: prism([(s * 23.7, 96), (s * 14, 107), (s * 60, 112), (s * 60, 96)], 'y', -320, -205)))
     o = cut(o, prism(rnd([(-213, 22), (-251, 22), (-251, -10), (-242, -12)], [5, 6, 4, 5]), 'x', -40, 40))                      # window in the heel
-    bevel(o, 1.5, 3, 25)
+    crease = lambda e: all(abs(v.co.z - 57.1) < 1.2 and abs(abs(v.co.x) - 23.5) < .6 for v in e.verts); bevel(o, 1.5, 3, 6, only=lambda e: e.calc_face_angle(0) > math.radians(25) or crease(e))
     o = cut(o, cyl(-250, -96, 14.2, 'y', (0, 0, B), 48), box((0, 48, 40), (9.4, 40, 40)), prism(rect(0, -151, 25, 41, 3), 'z', 0, 60))   # room for the bolt, trigger slot, case chute
     # bolt windows, long grooves, panel, cocking slot, sling sockets
     win = rnd([(-171, 58.5), (-117, 58.5), (-125, 74), (-179, 74)], 3.2); pan = rnd([(-101, 58.5), (-37, 58.5), (-29.5, 79), (-108.5, 79)], 3)
@@ -27,7 +27,7 @@ def shell(m):
     front, mid, back, heel = slices(o, ('y', -28.5), ('y', -112), ('z', 32)); k = [m.add('body', q, 'polymer', color=SHELL, wear=.85, dens=d, label=l) for q, d, l in ((front, .8, 'chassis_front'), (mid, .95, 'chassis_mid'), (back, 1.0, 'chassis_back'), (heel, .8, 'chassis_heel'))]; m.add('body', inn, 'polymer', color=BLK, wear=.3, dens=.18, tp=False, label='chassis_in')
     # screws that hold the two halves, in raised bosses
     for p, n in spots:
-            m.add('body', orient(tube(-1.9, -.4, 4.4, 3.4, 28, axis='z', c=.25), p, n), 'steel_dark', twin='bossring', dens=1.0, tp=False, label='bossring'); m.add('body', screw(p - n * 1.7, n, 2.75, .8, 'torx', 'button', 30), 'steel', twin='shellscrew', wear=1.2, dens=1.1, tp=False, label='shellscrew')
+            m.add('body', orient(tube(-1.9, -.4, 4.4, 3.4, 28, axis='z', c=.25), p, n), 'steel_dark', twin='bossring', dens=1.0, tp=False, label='bossring'); m.add('body', screw(p - n * 1.7, n, 2.75, .8, 'torx', 'button', 24), 'steel', twin='shellscrew', wear=1.2, dens=1.1, tp=False, label='shellscrew')
     for s in (-1, 1): m.add('body', qd((s * 22.9, -243, 66), (s, 0, 0), 7.3, 4.8, 5, 32), 'steel_dark', twin='qd', dens=1.1, wear=1.2, label='qd')
     # steel frame of the case chute
     f = cut(prism(rect(0, -151, 27.4, 43.4, 3.6), 'z', 22.6, 30), prism(rect(0, -151, 22.6, 38.6, 2.4), 'z', 0, 60)); m.add('body', bevel(f, .6, 2), 'phosphate', wear=1.2, dens=.7, label='chute')
@@ -39,11 +39,11 @@ def shell(m):
     return k
 def grip_(m):
     S = [((0, 4, 38), 26, 56, 2), ((0, 5.6, 30), 26.4, 49, -6), ((0, 5.6, 21), 27, 41.5, -12), ((0, 3.2, 7), 28.6, 37.8, -16), ((0, -.6, -8), 29.6, 38.6, -17), ((0, -5.4, -26), 29, 37.0, -17), ((0, -10.6, -44), 28.6, 37.4, -16), ((0, -15, -58), 29.8, 40.4, -12), ((0, -17.6, -66.5), 30.2, 42.8, -1)]
-    g = m.add('body', grip(S, 56), 'polymer', color=SHELL, wear=.9, dens=.9, label='grip')
+    g = m.add('body', grip(S, 48), 'polymer', color=SHELL, wear=.9, dens=.9, label='grip')
     side = [(-5.5, 20), (14, 21), (21, 11), (16, -8), (9, -30), (3, -54), (-12, -58), (-24, -55), (-20, -42), (-13, -26), (-8.5, -8), (-6, 6)]
     for s in (-1, 1): g.pattern('cubes', rnd(side, 4), 'x', pitch=2.7, depth=.34, border=1.0, side=s)
     big = [((0, c[1] - .7, c[2]), w + 1.0, d + 1.6, t) for (c, w, d, t) in S]; line = [(-70, 60), (-18, 60), (-17, 27), (-11.5, 9), (-14, -8), (-18.6, -26), (-24, -44), (-28, -56), (-31, -60), (-80, -60)]
-    b = bevel(clean(cut(grip(big, 48), prism(rnd(line, [0, 0, 14, 14, 20, 20, 20, 8, 3, 0]), 'x', -30, 30), op='INTERSECT'), .16, 1.5), .55, 3, 40); m.add('body', b, 'rubber', color=BLK, wear=.7, dens=.9, label='backstrap').pattern('ribs', None, 'x', pitch=2.8, depth=.3, angle=72)
+    b = bevel(clean(cut(grip(big, 48), prism(rnd(line, [0, 0, 14, 14, 20, 20, 20, 8, 3, 0]), 'x', -30, 30), op='INTERSECT'), .16, 1.5), .55, 3, 40); m.add('body', b, 'rubber', color=BLK, wear=.7, dens=.9, label='backstrap').pattern('ribs', None, 'y', pitch=3.0, depth=.34)
     m.add('body', bevel(prism(superellipse(0, -17.8, 29.6, 42.2, 2.5, 44), 'z', -71.2, -66.4), .8, 3), 'rubber', color=BLK, wear=.8, label='grip_floor'); m.mark(marks.crystal(10), (0, -17.8, -71.2), (0, 0, -1), (0, 1, 0), kind='emboss', depth=.35)
     # guard: reaches from the front block to the grip, deep enough for a glove
     path = smooth2([(97.5, 38), (96.4, 24), (91, 10), (79, 1.4), (63, -1.4), (47, -1.2), (34, 1.5), (22, 7)], 4); m.add('body', bevel(prism(band(path, [4.6 - 1.0 * math.sin(math.pi * i / (len(path) - 1)) for i in range(len(path))]), 'x', -7.6, 7.6), 1.1, 3, 50), 'polymer', color=SHELL, wear=1.0, dens=.9, label='guard')
@@ -84,7 +84,7 @@ def foregrip(m):
     m.node('foregrip', FOLD, 'body', moves=True)
     k = cut(prism(arc(y0, z0, 9.6, -8, 188, 20) + [(105.5, 24), (105.5, 16), (131.5, 16), (131.5, 24)], 'x', -14.2, 14.2), box((0, 118, 47), (8, 40, 8))); m.add('foregrip', bevel(k, .8, 3), 'anodised', wear=1.1, dens=.9, label='knuckle')
     S = [((0, 118.6, 21), 29, 32, 0), ((0, 119, 14), 30, 33.5, 4), ((0, 120.4, 2), 30.4, 32, 6), ((0, 122.4, -14), 30, 31, 7), ((0, 124.4, -30), 29.4, 32, 6), ((0, 126, -44), 30.4, 35, 3), ((0, 126.4, -51), 30.6, 36.4, 0)]
-    g = m.add('foregrip', grip(S, 56), 'polymer', color=SHELL, wear=.95, dens=.9, label='foregrip')
+    g = m.add('foregrip', grip(S, 48), 'polymer', color=SHELL, wear=.95, dens=.9, label='foregrip')
     for s in (-1, 1): g.pattern('cubes', rnd([(107.5, 11), (130.5, 11), (134, -8), (136, -28), (138, -40), (113, -40), (111, -26), (108.5, -8)], 4), 'x', pitch=2.7, depth=.34, border=1.0, side=s)
     ft = lambda z: 135.6 - (z - 10) * .1; m.add('foregrip', join([bevel(prism(rnd([(ft(z) - 5, z + 1.7), (ft(z) + 1.0, z + 1.3), (ft(z) + 1.0, z - 1.3), (ft(z) - 5, z - 1.7)], .7), 'x', -8, 8), .45, 2, warn=False) for z in range(-36, 10, 9)]), 'rubber', color=BLK, wear=1.0, label='fg_ribs')
     m.add('foregrip', bevel(prism(superellipse(0, 126.4, 29.6, 35.4, 2.6, 44), 'z', -55, -50.4), .8, 3), 'rubber', color=BLK, wear=.9, label='fg_floor'); m.mark(marks.crystal(10), (0, 126.4, -55), (0, 0, -1), (0, 1, 0), kind='emboss', depth=.35)

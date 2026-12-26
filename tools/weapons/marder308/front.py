@@ -40,7 +40,7 @@ def barrel(m):
     run = lambda y0, y1, r0, r1, k: [(y0 + (y1 - y0) * i / k, r0 + (r1 - r0) * i / k) for i in range(k + 1)]; ends = lambda y0, y1, r0, r1, k: [(y0 - 1, r0)] + [(y0 + d, r0) for d in (1, 3, 6)] + run(y0 + 10, y1 - 10, r0, r1, k) + [(y1 - d, r1) for d in (6, 3, 1)] + [(y1 + 1, r1)]
     prof = [(SEAT - 6, 0), (SEAT - 6, 13.6), (214, 13.6), (219, 13.0)] + ends(246, 430, 13.0, 12.2, 3) + [(446, 12.0), (449, 11.1), (484, 11.1), (486, 11.0)] + ends(552, 612, 11.0, 11.0, 2) + [(SHOULDER - 5, 11.0), (SHOULDER - 4, 10.6), (SHOULDER - 1, 10.6), (SHOULDER, 10.2), (SHOULDER, 0)]
     b = lathe(prof, 60, (0, 0, B), wob=fl); bk = part(b, lambda c, n: c.y < 532); bb = m.add('std_barrel', b, 'steel', brush='ry', color=INOX, wear=.6, rough=.12, dens=0.85, label='barrel'); m.add('std_barrel', bk, 'steel', brush='ry', color=INOX, wear=.6, rough=.12, dens=0.28, label='barrel_back')
-    m.add('std_barrel', thread(SHOULDER - 1, 656, 7.9, 1.6, n=26, at=(0, 0, B)), 'steel', dens=1.0, tp=False, label='thread')
+    m.add('std_barrel', thread(SHOULDER - 1, 656, 7.9, 1.6, n=24, at=(0, 0, B)), 'steel', dens=1.0, tp=False, label='thread')
     m.add('std_barrel', lathe([(653.4, 0), (653.4, 6.9), (656.8, 6.9), (656.8, 5.0), (655.4, 3.95), (630, 3.95), (630, 0)], 48, (0, 0, B), r=[0, 0, .8, .4, 0, 0, 0], rn=4), 'steel', brush='ry', label='crown'); m.mark(marks.text('7.62x51  1/10', 2.6), (-11.0, 624, B), (-1, 0, 0), kind='laser', wrap=11.0, on=bb)
 def hider(m):
     m.node('std_muzzle', (0, SHOULDER, B), 'body'); Y = SHOULDER

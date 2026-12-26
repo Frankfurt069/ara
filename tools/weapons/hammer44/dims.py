@@ -14,7 +14,8 @@ SHOULDER, MUZZLE = 206.0, 218.5  # thread 206..217, radius 8
 AIM = 103.0                    # top edge of the sights
 TRIG = (31.5, 37.0)            # trigger hinge (y, z)
 HAM = (1.0, 50.0)              # hammer hinge (y, z)
-STEEL_, DARK = 'steel', 'nitride'
+STEEL_, DARK = 'stainless', 'nitride'  # stainless: hammer44.py
+INK = (.022, .021, .020)       # old oil and dirt in the engravings
 def tidy(o, w, seg=2, ang=32, only=None, short=0.45, warn=True):
     """Bevel after pulling very short edges together; one tiny edge would hold back the width of all others. Keeps the part as it was if that tears it open."""
     old = o.data.copy(); lim = math.radians(ang)

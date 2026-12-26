@@ -8,6 +8,13 @@ def sdpoly(p, A):
     for i in range(len(A)):
         a, b = A[i], A[i - 1]; e = b - a; w = p - a; q = w - e * np.clip((w @ e) / (e @ e), 0, 1)[:, None]; d = np.minimum(d, (q * q).sum(1)); c = np.stack([p[:, 1] >= a[1], p[:, 1] < b[1], e[0] * w[:, 1] > e[1] * w[:, 0]]); s = np.where(c.all(0) | (~c).all(0), -s, s)
     return s * np.sqrt(d)
+_grid = {}
+def lookpoly(p, A):
+    """The same from a grid of a quarter millimetre, for millions of points."""
+    k = id(A)
+    if k not in _grid: x, y = np.meshgrid(np.arange(-90, 90.1, .25), np.arange(-90, 250.1, .25)); _grid[k] = sdpoly(np.stack([x.ravel(), y.ravel()], 1), A).reshape(x.shape).astype('f4')
+    from scipy.ndimage import map_coordinates
+    return map_coordinates(_grid[k], [(p[:, 1] + 90) * 4, (p[:, 0] + 90) * 4], order=1, mode='nearest')
 def rounded(A, r, n=5):
     """Polygon with corners cut to curves."""
     A = np.asarray(A, float); out = []
@@ -38,7 +45,7 @@ class Fields:
     def regions(s, P, N, side):
         """side > 0 is the back of the glove. Returns everything the height and the colours need."""
         F, t, th, r, d = finger(s.rig, P); L = s.L[F]; w = s.web[F]; on = t > w - 2; xy = P[:, :2]; back = side > 0; q = dict(F=F, t=t, th=th, r=r, on=on, back=back, L=L)
-        q['cap'] = s.cap(F, t, th); q['bk'] = sdpoly(xy, BACK); q['pl'] = sdpoly(xy, PALM); q['he'] = sdpoly(xy, HEEL); q['s'] = th * np.maximum(r, 6); return q
+        q['cap'] = s.cap(F, t, th); q['bk'] = lookpoly(xy, BACK); q['pl'] = lookpoly(xy, PALM); q['he'] = lookpoly(xy, HEEL); q['s'] = th * np.maximum(r, 6); return q
     def pads(s, q):
         """Raised rubber segments on the back of the fingers: signed distance, negative inside."""
         out = np.full(len(q['t']), 9.)
@@ -59,7 +66,8 @@ class Fields:
         # palm: lines of the hand, bunched material under the thumb and at the wrist
         xy = P[:, :2] + (n1 - .5)[:, None] * 5
         for A in ([(-30, 80), (-8, 74), (8, 58), (12, 34)], [(-28, 88), (-4, 90), (20, 80), (40, 78)], [(-4, 97), (14, 95), (38, 86)]):
-            d = np.full(len(P), 1e9)
+            d = np.full(len(P), 1e9); A = np.array(A, float); A = np.array([[np.interp(x, np.linspace(0, 1, len(A)), A[:, k]) for k in (0, 1)] for x in np.linspace(0, 1, 17)])
+            for _ in range(8): A[1:-1] = (A[:-2] + A[2:] + 2 * A[1:-1]) / 4
             for a, c in zip(A, A[1:]): a, c = np.array(a, float), np.array(c, float); e = c - a; g = xy - a; d = np.minimum(d, np.linalg.norm(g - e * np.clip(g @ e / (e @ e), 0, 1)[:, None], axis=1))
             h += hand * ~b * (-1.15 * np.exp(-(d / 1.25) ** 2) + .5 * np.exp(-((d - 2.6) / 1.5) ** 2))
         y = P[:, 1]; an = np.arctan2(P[:, 2] + 6, P[:, 0]); wr = np.exp(-((y - 8) / 13) ** 2) * (1 - ss(6, 14, np.where(b, 0, 0)))

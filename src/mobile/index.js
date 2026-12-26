@@ -6,12 +6,15 @@ import { isApple } from './detect.js';
 import { createFrame } from './frame.js';
 import { createTouch } from './touch.js';
 import { plainShapes } from './shapes.js';
+import { phoneOptions } from './options.js';
 
 export async function prepare() {
   const root = document.documentElement; root.dataset.phone = isApple ? 'apple' : 'android';
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* sound then follows the ring switch */ }
+  // Decoded sound is as large as its sample rate. 32 kHz saves a third of the memory, on a phone nobody hears the difference.
+  const AC = window.AudioContext; if (AC) window.AudioContext = class extends AC { constructor(o = {}) { try { super({ ...o, sampleRate: 32000 }); } catch { super(o); } } };
   for (const e of ['gesturestart', 'dblclick']) document.addEventListener(e, (x) => x.preventDefault(), { passive: false }); // no zoom by accident
-  plainShapes(); await openFiles();
+  plainShapes(); phoneOptions(); await openFiles();
 }
 /** Settings that make no sense on a phone. The quality is fixed: ctx.tier is "mobil", every other system builds its simplest form. */
 export function phoneSettings(settings) {

@@ -41,7 +41,7 @@ export function create(w, ctx) {
       blend(pose, set.wall, moves.wall * free * (1 - run)); blend(pose, BODY.slide, slide); blend(pose, set.sprint, run); blend(pose, set.tactical, tac);
       if (climb > 0) { const long = feel.carry === 'pistol' ? 0.8 : 1; blend(pose, moves.kind === 'vault' ? BODY.vault : moves.kind === 'hop' ? BODY.hop : BODY.climb, ease(climb) * long); }
       // Drawing: up quickly, then the weight has to be caught. Putting away: slow to leave the shoulder, then it falls.
-      if (m.action === 'raise') { const q = m.progress; blend(pose, set.raise, (1 - q) ** 2 * (1 + 2 * q)); if (!drawn && q > 0.55) { drawn = true; kick(0.002, -0.007 * h, -0.003, 0.03 * h, -0.02, -0.03); } }
+      if (m.action === 'raise') { const q = m.progress; blend(pose, set.raise, (1 - q) ** 2 * (1 + 0.5 * q)); if (!drawn && q > 0.55) { drawn = true; kick(0.002, -0.007 * h, -0.003, 0.03 * h, -0.02, -0.03); } }
       else if (m.action === 'lower') { const q = m.progress; blend(pose, set.lower, q * q * (1.6 - 0.6 * q)); } else if (wasAction === 'raise') drawn = false;
       wasAction = m.action;
       // Into and out of a sprint the weapon swings a little past its place.

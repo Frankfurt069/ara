@@ -7,6 +7,11 @@ from kit import paint
 def walnut(t, D, col, rough):
     """The kit's wood with the grain along the grip instead of along the bore."""
     tri = t.tri; t.tri = lambda name, *a, **k: tri(name, *a, **({**k, 'along': 'z'} if name == 'wood' else k)); paint.wood(t, D, col, rough); del t.tri
+def stainless(t, D, col, rough):
+    """Brushed stainless steel: darker and cleaner than the kit's steel, polished on edges, oily finger marks, soft grime in corners."""
+    ss = paint.ss; t.tri('grain', slope=0.45); b = paint.tools(t, D, 1.5); t.col[:] = col * (0.88 + 0.14 * t.soft + 0.08 * t.fine + 9 * b)[:, None]; t.rough[:] = rough + 0.06 * (t.blotch - 0.5); t.metal[:] = 1; paint.handling(t, 1.0)
+    st = ss(0.45, 1.0, (1 - t.cav) * 0.95 + 0.25 * t.soft + 0.15 * (t.blotch - 0.5)); t.col *= (1 - 0.6 * st[:, None] * paint.C(.85, .95, 1.05)); t.rough += 0.16 * st; pol = ss(0.12, 0.9, t.edge * t.wear); t.rough -= 0.09 * pol; t.col *= (1 + 0.28 * pol)[:, None]; hair = ss(0.35, 0.9, t.scr); t.rough += 0.10 * hair; t.col *= (1 + 0.10 * hair)[:, None]; t.bare = np.ones(len(t.p), 'f4')
+paint.MAT['stainless'] = (stainless, paint.C(.335, .328, .318), .27); paint.METALS_IRON += ('stainless',)
 paint.MAT['wood'] = (walnut, *paint.MAT['wood'][1:])
 def nodes(m):
     n = m.node; n('body'); n('crane', (PX, WIN, PZ), 'body'); n('cylinder', (0, 50, A), 'crane'); n('ejector', (0, CY0, A), 'cylinder', moves=True); n('rounds', (0, CY0, A), 'cylinder', moves=True); n('bullets', (0, CY0, A), 'rounds', moves=True)

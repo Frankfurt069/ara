@@ -11,7 +11,7 @@ def grips(m):
     half = cut(half, orient(cyl(0, 20, 4.3, 'z', n=40), (13.4, -9.5, -14.5), (1, 0, 0)), orient(cyl(0, 20, 6.4, 'z', n=56), (12.0, -10.5, 29.5), (1, 0, 0))); half = tidy(half, 0.5, 3, 42, warn=False)
     area = rnd([(-26.5, 21.5), (9.0, 21.5), (9.8, 3), (12.5, -7), (5.5, -20), (-0.5, -34), (-3.4, -47), (-39.6, -47), (-34.2, -31), (-29.0, -14), (-26.2, 2)], [3, 3, 4, 5, 8, 8, 3, 3, 14, 14, 10], 5)
     for s in (1, -1):
-        h = copy(half) if s > 0 else flipx(half); g = m.add('body', h, 'wood', color=(.62, .36, .21), wear=0.7, dirt=0.7, dens=1.0, label='grip_' + 'lr'[s > 0]); g.pattern('checker', area, 'x', 1.3, 0.42, border=1.1, side=s)
+        h = copy(half) if s > 0 else flipx(half); g = m.add('body', h, 'wood', color=(.50, .25, .13), rough=-0.09, wear=0.7, dirt=0.7, dens=1.0, label='grip_' + 'lr'[s > 0]); g.pattern('checker', area, 'x', 1.3, 0.42, border=1.1, side=s)
         x = 13.35; m.add('body', orient(lathe([(-0.2, 2.6), (-0.2, 4.25), (1.55, 4.25), (1.95, 3.9), (1.95, 3.0), (1.3, 2.6)], 40, axis='z', closed=True, r=.2), (s * x, -9.5, -14.5), (s, 0, 0)), 'steel', brush='rx', wear=1.0, dens=1.2, tp=False, label='escutcheon'); m.add('body', screw((s * (x + 0.1), -9.5, -14.5), (s, 0, 0), 2.65, 1.1, 'slot', turned=35), 'steel_dark', brush='rx', wear=1.1, dens=1.3, tp=False)
         x = 12.0; d = m.add('body', orient(lathe([(-0.4, 0), (-0.4, 6.35), (2.0, 6.35), (2.45, 5.9), (2.3, 5.2), (2.55, 0)], 56, axis='z', r=[0, 0, .2, .2, .2, 0]), (s * x, -10.5, 29.5), (s, 0, 0)), 'steel', brush='rx', wear=0.8, dens=1.5, tp=False, label='medallion'); m.mark(marks.crystal(9.4, 0.055), (s * (x + 2.5), -10.5, 29.5), (s, 0, 0), kind='engrave', depth=0.3, on=d, color=(.03, .03, .03))
     bpy.data.objects.remove(half)

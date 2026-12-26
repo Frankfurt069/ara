@@ -62,3 +62,25 @@ def part(o, test):
     for q, inside in ((o, False), (out, True)):
         bm = bmesh.new(); bm.from_mesh(q.data); bm.normal_update(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if bool(test(f.calc_center_median(), f.normal)) != inside], context='FACES'); bm.to_mesh(q.data); bm.free()
     return out
+def carve(o, *cutters):
+    """cut() without the tidying afterwards, which can close openings again when a flat face holds many of them. Use it after the bevel."""
+    from kit import geo
+    keep = geo.clean; geo.clean = lambda o, *a, **k: o
+    try: return geo.cut(o, *cutters)
+    finally: geo.clean = keep
+def unfold(o):
+    """A face with many openings can be triangulated across them. Faces where that happens are divided until every piece comes out clean."""
+    import bmesh; import numpy as np
+    from mathutils import Vector
+    for _ in range(9):
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); n = len(bm.faces); real = np.array([f.calc_area() for f in bm.faces]); t = bm.copy(); lay = t.faces.layers.int.new('src')
+        for i, f in enumerate(t.faces): f[lay] = i
+        bmesh.ops.triangulate(t, faces=t.faces, quad_method='BEAUTY', ngon_method='BEAUTY'); got = np.bincount([f[lay] for f in t.faces], [f.calc_area() for f in t.faces], n); t.free()
+        bad = [bm.faces[i] for i in np.flatnonzero((got > real * 1.003 + .4) & np.array([len(f.verts) > 4 for f in bm.faces]))]
+        if not bad: bm.free(); return o
+        for f in bad:
+            if not f.is_valid: continue
+            P = [v.co for v in f.verts]; lo = Vector([min(p[i] for p in P) for i in range(3)]); hi = Vector([max(p[i] for p in P) for i in range(3)]); a = max(range(3), key=lambda i: hi[i] - lo[i]); no = Vector((0, 0, 0)); no[a] = 1
+            bmesh.ops.bisect_plane(bm, geom=[f, *f.edges, *f.verts], dist=1e-4, plane_co=lo + (hi - lo) * .5137, plane_no=no)
+        bm.to_mesh(o.data); bm.free()
+    print(f'{o.name}: {len(bad)} folded faces remain', flush=True); return o

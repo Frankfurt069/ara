@@ -1,3 +1,4 @@
+import './core/safeNormals.js';
 import * as THREE from 'three';
 import { Events } from './core/events.js';
 import { Input } from './core/input.js';

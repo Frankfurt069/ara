@@ -3,6 +3,7 @@ import sys; sys.path.insert(0, "/home/user/ara/tools/arms")
 import json, pickle, struct, subprocess
 from fields import *
 OUT = '/home/user/ara/public/models/arms'; Y = lambda v: np.stack([v[..., 0], v[..., 2], -v[..., 1]], -1)
+NAME = dict(forearm='lowerarm', twist='lowerarm_twist_01')  # bone names of src/characters/rig.js, read by src/weapons/hands
 def quat(m):
     w, V = np.linalg.eigh(np.array([[m[0, 0] - m[1, 1] - m[2, 2], 0, 0, 0], [m[0, 1] + m[1, 0], m[1, 1] - m[0, 0] - m[2, 2], 0, 0], [m[0, 2] + m[2, 0], m[1, 2] + m[2, 1], m[2, 2] - m[0, 0] - m[1, 1], 0], [m[2, 1] - m[1, 2], m[0, 2] - m[2, 0], m[1, 0] - m[0, 1], m[0, 0] + m[1, 1] + m[2, 2]]]) / 3); return V[:, -1]
 def main():
@@ -16,7 +17,7 @@ def main():
         S = np.diag([-1., 1, 1]) if side else np.eye(3); W = {}; ids = {}
         for b in bones: o, F = bind[b]; m = np.eye(4); m[:3, :3] = S @ (M3 @ F @ M3.T) @ S; m[:3, 3] = S @ Y(np.asarray(o, float)) / 1000; W[b] = m
         for b in bones:
-            p = 'hand' if b[-2:] == '_1' else f'{b[:-1]}{int(b[-1]) - 1}' if b[-2:] in ('_2', '_3') else None; L = np.linalg.inv(W[p]) @ W[b] if p else W[b]; ids[b] = len(nodes); nodes.append(dict(name=f'{k}_{b}', translation=L[:3, 3].round(6).tolist(), rotation=quat(L[:3, :3]).tolist())); (nodes[ids[p]].setdefault('children', []) if p else root['children']).append(ids[b])
+            p = 'hand' if b[-2:] == '_1' else f'{b[:-1]}{int(b[-1]) - 1}' if b[-2:] in ('_2', '_3') else {'forearm': 'upperarm', 'twist': 'forearm', 'hand': 'forearm'}.get(b); L = np.linalg.inv(W[p]) @ W[b] if p else W[b]; ids[b] = len(nodes); nodes.append(dict(name=NAME.get(b, b.replace('_', '_0')) + '_' + k, translation=L[:3, 3].round(6).tolist(), rotation=quat(L[:3, :3]).tolist())); (nodes[ids[p]].setdefault('children', []) if p else root['children']).append(ids[b])
         ibm = np.array([np.linalg.inv(W[b]).T.ravel() for b in bones], '<f4'); skins.append(dict(name=k, joints=[ids[b] for b in bones], inverseBindMatrices=ac(ibm, 'MAT4', 5126)))
         for d, mat in ((g, 'glove'), (s, 'sleeve'), (g, 'glass')):
             A = {n: [] for n in ('P', 'N', 'X', 'U', 'J', 'W')}; TT = []; n = 0
@@ -30,7 +31,7 @@ def main():
                 TT.append(T + n); n += len(src)
             if not TT: continue
             c = {q: np.concatenate(v) for q, v in A.items()}; at = dict(POSITION=ac(c['P'].astype('<f4'), 'VEC3', 5126, 34962, True), NORMAL=ac(c['N'].astype('<f4'), 'VEC3', 5126, 34962), TEXCOORD_0=ac(c['U'].astype('<f4'), 'VEC2', 5126, 34962), JOINTS_0=ac(c['J'].astype('<u2'), 'VEC4', 5123, 34962), WEIGHTS_0=ac(c['W'].astype('<f4'), 'VEC4', 5126, 34962))
-            if mat != 'glass': at['TANGENT'] = ac(c['X'].astype('<f4'), 'VEC4', 5126, 34962)
+            if mat != 'glass': at['TANGENT'] = ac(sound(c['X'], c['N']).astype('<f4'), 'VEC4', 5126, 34962)
             t = np.vstack(TT); meshes.append(dict(name=f'{mat}_{k}', primitives=[dict(attributes=at, indices=ac(t.ravel().astype('<u4'), 'SCALAR', 5125, 34963), material=mats.index(mat))])); root['children'].append(len(nodes)); nodes.append(dict(name=f'{mat}_{k}', mesh=len(meshes) - 1, skin=side)); print(f'{mat}_{k}', len(t), 'triangles', n, 'vertices')
     j = dict(asset=dict(version='2.0', generator='ARA arms'), scene=0, scenes=[dict(nodes=[0])], nodes=nodes, meshes=meshes, skins=skins, materials=[dict(name=m, pbrMetallicRoughness=dict(baseColorFactor=[.3, .28, .24, 1], metallicFactor=0, roughnessFactor=.8)) for m in mats], accessors=acc, bufferViews=views, buffers=[dict(byteLength=off[0])]); js = json.dumps(j).encode(); js += b' ' * (-len(js) % 4); bb = b''.join(blob); raw = f'{WORK}/arms.raw.glb'; open(raw, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(bb)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(bb), 0x004E4942) + bb); os.makedirs(OUT, exist_ok=True); subprocess.run(['node', os.path.dirname(os.path.abspath(__file__)) + '/pack.mjs', raw, f'{OUT}/arms.glb', '0', f'{OUT}/arms.lo.glb', '11000'], check=True)
 main()

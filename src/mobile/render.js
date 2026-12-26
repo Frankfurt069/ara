@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GpuTimer } from '../core/gpuTimer.js';
 import { createLamps } from './lamps.js';
 import { createBlobs } from './blobs.js';
+import { joinSmall } from './shapes.js';
 // The picture on a phone: the level, then the weapon on top, straight to the screen. No extra targets, no picture effects.
 // Tone and colour of the PC picture (AgX, a little more contrast and colour) are part of every material.
 const GRADE = `vec3 CustomToneMapping( vec3 color ) { vec3 c = pow( max( AgXToneMapping( color ), vec3( 0. ) ), vec3( 1.16 ) ) * 1.1; return clamp( mix( vec3( dot( c, vec3( .2126, .7152, .0722 ) ) ), c, 1.2 ), 0., 1. ); }`;
@@ -15,12 +16,13 @@ export async function create(ctx) {
   // The sun shadow of the level is drawn once. Soldiers get a soft spot on the ground instead.
   const shadow = renderer.shadowMap, sun = ctx.world?.sun; shadow.type = THREE.PCFShadowMap; shadow.autoUpdate = false; shadow.needsUpdate = shadow.enabled;
   if (sun?.shadow) { sun.shadow.mapSize.set(tier.shadow.size, tier.shadow.size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+  try { joinSmall(ctx.world?.root); } catch (e) { console.warn('[phone] join', e); }
   const lamps = createLamps(scene), blobs = createBlobs(ctx); let slow = 0;
   const render = { tier, gpu, pipeline: null, composer: null, lamps, blobs, simple: true, update, shadows() { shadow.needsUpdate = shadow.enabled; } };
   scene.traverse((o) => { if (o.isMesh && o.userData.static) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
 
   // The dot of a sight is made for a large screen. On a small one it covers a little more, otherwise nobody sees it.
-  let look = 0; const marks = () => ctx.weapons?.viewmodelScene?.traverse((o) => { if (o.material?.name !== 'ARA reticle' || o.userData.phone) return; o.userData.phone = true; const own = o.onBeforeRender; o.onBeforeRender = function (...a) { own.apply(this, a); const e = o.material.uniforms?.uExtent; if (e && e.value < 0.012) e.value *= 2.4; }; });
+  let look = 0; const marks = () => ctx.weapons?.viewmodelScene?.traverse((o) => { if (o.material?.name !== 'ARA reticle' || o.userData.phone) return; o.userData.phone = true; const m = o.material, c = m.uniforms.uColor.value, top = Math.max(c.r, c.g, c.b); if (top > 1) c.multiplyScalar(1 / top); m.toneMapped = false; m.needsUpdate = true; const own = o.onBeforeRender; o.onBeforeRender = function (...a) { own.apply(this, a); const e = o.material.uniforms?.uExtent; if (e && e.value < 0.012) e.value *= 3.4; }; });
   function draw() {
     renderer.autoClear = true; renderer.render(scene, camera); const w = ctx.weapons;
     if (w?.viewmodelScene && w.viewmodelCamera && !w.hidden) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(w.viewmodelScene, w.viewmodelCamera); renderer.autoClear = true; }
@@ -32,7 +34,7 @@ export async function create(ctx) {
   const guests = [], ahead = new THREE.Vector3(); camera.updateMatrixWorld();
   try { for (const [i, variant] of (ctx.characters?.variants ?? []).entries()) guests.push(ctx.characters.spawn({ variant, pos: camera.localToWorld(ahead.set((i - 2) * 0.9, -1.6, -6)).clone() })); } catch (e) { console.warn('[phone] soldiers', e); }
   for (const g of guests) g.root.traverse((o) => { o.castShadow = false; });
-  lamps.update(1, camera); blobs.update(); try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 15000))]); draw(); } catch (e) { console.warn('[phone] warm', e); }
+  marks(); lamps.update(1, camera); blobs.update(); try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 15000))]); draw(); } catch (e) { console.warn('[phone] warm', e); }
   for (const g of guests) ctx.characters.release(g); progress(0.96, 1)(1);
   const spawn = ctx.characters?.spawn; if (spawn) ctx.characters.spawn = (o) => { const c = spawn(o); if (!c.root.userData.phone) { c.root.userData.phone = true; c.root.traverse((x) => { x.castShadow = false; }); } return c; };
   return render;

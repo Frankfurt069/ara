@@ -18,33 +18,33 @@ STYLES = {"a": dict(am_onyx=1, bm_george=1, am_eric=.5), "b": dict(am_puck=1, bm
 SPEED = dict(a=1.12, b=1.18, c=1.15, player=1.15, hq=1.08)
 ENEMY = {
     "contact": [("Kontakt!", "kɔntˈakt!"), ("Da vorne ist einer!", "dɑː fˈɔɐnə ɪst ˈaɪnɐ!"), ("Feind gesichtet!", "fˈaɪnt ɡəzˈɪçtət!")],
-    "update": [("Da drüben!", "dɑː dʁˈyːbən!"), ("Er ist da vorne!", "ˈeːɐ ɪst dɑː fˈɔɐnə!")],
+    "update": [("Da drüben!", "dɑː dʁˈyːbn!"), ("Er ist da vorne!", "ˈeːɐ ɪst dɑː fˈɔɐnə!")],
     "lost": [("Ich sehe ihn nicht mehr!", "ɪç zˈeːə iːn nɪçt mˈeːɐ!"), ("Ich habe ihn verloren!", "ɪç hˈɑːbə iːn fɛɐlˈoːɾən!")],
     "mandown": [("Mann am Boden!", "mˈan am bˈoːdən!"), ("Wir haben einen verloren!", "viːɐ hˈɑːbən ˈaɪnən fɛɐlˈoːɾən!")],
-    "covering": [("Ich gebe dir Deckung!", "ɪç ɡˈeːbə diːɐ dˈɛkʊŋ!"), ("Feuerschutz!", "fˈɔɪɐʃʊts!")],
+    "covering": [("Ich gebe dir Deckung!", "ɪç ɡˈeːbə diːɐ dˈɛkʊŋ!")],
     "flanking": [("Ich komme von der Seite!", "ɪç kˈɔmə fɔn deːɐ zˈaɪtə!"), ("Ich gehe hinter ihn!", "ɪç ɡˈeːə hˈɪntɐ iːn!")],
     "inposition": [("Bin in Position!", "bɪn ɪn pozitsjˈoːn!"), ("Bin bereit!", "bɪn bəʁˈaɪt!")],
     "pushing": [("Vorwärts!", "fˈoːɐvɛɐts!"), ("Los, los, los!", "lˈoːs, lˈoːs, lˈoːs!")],
-    "shaken": [("Zurück, zurück!", "tsuʁˈyːk, tsuʁˈyːk!"), ("In Deckung!", "ɪn dˈɛkʊŋ!")],
-    "smoke": [("Nebel raus!", "nˈeːbəl ʁˈaʊs!")],
-    "flush": [("Granate raus!", "ɡʁanˈɑːtə ʁˈaʊs!")],
-    "grenade": [("Granate! Weg hier!", "ɡʁanˈɑːtə! vˈɛk hˈiːɐ!"), ("Achtung, Granate!", "ˈaxtʊŋ, ɡʁanˈɑːtə!")],
-    "reload": [("Nachladen!", "nˈɑːxlɑːdən!"), ("Magazin leer!", "maɡatsˈiːn lˈeːɐ!")]}
+    "shaken": [("Zurück, zurück!", "tsuʁˈyːk, tsuʁˈyːk!"), ("In Deckung!", "ɪn dˈɛkʊŋk!")],
+    "smoke": [("Nebel raus!", "nˈeːbəl, rˈaʊs!")],
+    "flush": [("Granate raus!", "ɡranˈɑːtɛ, rˈaʊs!")],
+    "grenade": [("Vorsicht, Granate!", "fˈoːɐzɪçt, ɡɾanˈɑːtə!"), ("Achtung, Granate!", "ˈaxtʊŋ, ɡʁanˈɑːtə!")],
+    "reload": [("Nachladen!", "nˈɑːxlɑːdən!"), ("Magazin ist leer!", "maɡatsˈiːn ɪst lˈeːɾ!")]}
 PLAYER = {
-    "reload": [("Lade nach!", "lˈɑːdə nˈɑːx!"), ("Nachladen!", "nˈɑːxlɑːdən!")], "empty": [("Magazin leer!", "maɡatsˈiːn lˈeːɐ!")], "last": [("Letztes Magazin!", "lˈɛtstəs maɡatsˈiːn!")],
-    "frag": [("Granate raus!", "ɡʁanˈɑːtə ʁˈaʊs!"), ("Achtung, Granate!", "ˈaxtʊŋ, ɡʁanˈɑːtə!")], "smoke": [("Nebel raus!", "nˈeːbəl ʁˈaʊs!")],
-    "kill": [("Ziel ausgeschaltet.", "tsˈiːl ˈaʊsɡəʃaltət."), ("Einer weniger.", "ˈaɪnɐ vˈeːnɪɡɐ."), ("Ziel am Boden.", "tsˈiːl am bˈoːdən.")], "hit": [("Ich bin getroffen!", "ɪç bɪn ɡətʁˈɔfən!")]}
+    "reload": [("Ich muss nachladen!", "ɪç mʊs nˈɑːxlɑːdən!"), ("Nachladen!", "nˈɑːxlɑːdən!")], "empty": [("Magazin ist leer!", "maɡatsˈiːn ɪst lˈeːɾ!")], "last": [("Mein letztes Magazin!", "maɪn lˈɛtstəs maɡatsˈiːn!")],
+    "frag": [("Granate raus!", "ɡranˈɑːtɛ, rˈaʊs!"), ("Achtung, Granate!", "ˈaxtʊŋ, ɡʁanˈɑːtə!")], "smoke": [("Nebel kommt!", "nˈeːbəl kˈɔmt!")],
+    "kill": [("Einer am Boden.", "ˈaɪnɐ am bˈoːdən."), ("Der steht nicht mehr auf.", "deːɐ ʃtˈeːt nɪçt mˈeːɐ ˈaʊf."), ("Er liegt am Boden.", "eːɐ lˈiːkt am bˈoːdən.")], "hit": [("Ich bin getroffen!", "ɪç bɪn ɡətʁˈɔfən!")]}
 HQ = {
-    "start": [("Hier Leitstelle. Die Schicht beginnt gleich. Stellung beziehen.", "hiːɐ lˈaɪtʃtɛlə. diː ʃˈɪçt bəɡˈɪnt ɡlˈaɪç. ʃtˈɛlʊŋ bətsˈiːən."), ("Leitstelle an alle. Gleich geht es los.", "lˈaɪtʃtɛlə an ˈalə. ɡlˈaɪç ɡˈeːt ɛs lˈoːs.")],
-    "round": [("Sie kommen. Stellung halten!", "ziː kˈɔmən. ʃtˈɛlʊŋ hˈaltən!"), ("Der Feind rückt an.", "deːɐ fˈaɪnt ʁˈykt ˈan."), ("Neue Schicht, neue Gegner.", "nˈɔɪə ʃˈɪçt, nˈɔɪə ɡˈeːɡnɐ.")],
+    "start": [("Hier Leitstelle. Die Schicht beginnt gleich. Stellung beziehen.", "hiːɐ lˈaɪtʃtɛlə. diː ʃˈɪçt bəɡˈɪnt ɡlˈaɪç. ʃtˈɛlʊŋ bətsˈiːən."), ("Alle in Stellung. Sie kommen gleich.", "ˈalə ɪn ʃtˈɛlʊŋ. ziː kˈɔmən ɡlˈaɪç.")],
+    "round": [("Sie kommen. Stellung halten!", "ziː kˈɔmən. ʃtˈɛlʊŋ hˈaltən!"), ("Der Feind kommt.", "deːɐ fˈaɪnt kˈɔmt."), ("Neue Schicht, neue Gegner.", "nˈɔɪə ʃˈɪçt, nˈɔɪə ɡˈeːɡnɐ.")],
     "akkord": [("Achtung! Viele Gegner im Laufschritt.", "ˈaxtʊŋ! fˈiːlə ɡˈeːɡnɐ ɪm lˈaʊfʃʁɪt.")], "schwerlast": [("Achtung! Gepanzerte Gegner.", "ˈaxtʊŋ! ɡəpˈantsɐtə ɡˈeːɡnɐ.")],
     "last": [("Nur noch ein Gegner.", "nuːɐ nɔx ˈaɪn ɡˈeːɡnɐ."), ("Einer ist noch da.", "ˈaɪnɐ ɪst nɔx dˈɑː.")],
-    "clear": [("Schicht überstanden. Nachschub ist da.", "ʃˈɪçt yːbɐʃtˈandən. nˈɑːxʃuːp ɪst dˈɑː."), ("Bereich gesichert. Gut gemacht.", "bəʁˈaɪç ɡəzˈɪçɐt. ɡˈuːt ɡəmˈaxt.")],
+    "clear": [("Schicht überstanden. Nachschub ist da.", "ʃˈɪçt yːbɐʃtˈandən. nˈɑːxʃuːp ɪst dˈɑː."), ("Der Bereich ist sicher. Gut gemacht.", "deːɐ bərˈaɪç ɪst zˈɪçɐ. ɡˈuːt ɡəmˈaxt.")],
     "flawless": [("Kein Kratzer. Gute Arbeit.", "kaɪn kʁˈatsɐ. ɡˈuːtə ˈaʁbaɪt.")],
-    "respawn": [("Ablösung ist da. Weitermachen.", "ˈapløːzʊŋ ɪst dˈɑː. vˈaɪtɐmaxən.")], "lastlife": [("Das ist die letzte Ablösung.", "das ɪst diː lˈɛtstə ˈapløːzʊŋ.")],
-    "down": [("Wir haben ihn verloren. Ablösung schicken.", "viːɐ hˈɑːbən iːn fɛɐlˈoːɾən. ˈapløːzʊŋ ʃˈɪkən.")],
+    "respawn": [("Ablösung ist da. Weitermachen.", "ˈaplˌøːzʊŋ ɪst dˈɑː. vˈaɪtɐmaxən.")], "lastlife": [("Das ist die letzte Ablösung.", "das ɪst diː lˈɛtstə ˈapløːzʊŋ.")],
+    "down": [("Mann am Boden. Ersatz kommt.", "mˈan am bˈoːdən. ɛɐzˈats kˈɔmt.")],
     "over": [("Feierabend. Gute Arbeit.", "fˈaɪɐ ˈɑːbənt. ɡˈuːtə ˈaʁbaɪt.")], "won": [("Einsatz geschafft. Gut gemacht.", "ˈaɪnzats ɡəʃˈaft. ɡˈuːt ɡəmˈaxt.")], "lost": [("Einsatz gescheitert. Alle zurück.", "ˈaɪnzats ɡəʃˈaɪtɐt. ˈalə tsuʁˈyk.")],
-    "ahead": [("Wir liegen vorn.", "viːɐ lˈiːɡən fˈɔɐn.")], "behind": [("Wir liegen zurück.", "viːɐ lˈiːɡən tsuʁˈyk.")], "minute": [("Noch eine Minute.", "nɔx ˈaɪnə minˈuːtə.")]}
+    "ahead": [("Wir sind vorne.", "viːɐ zɪnt fˈɔɐnə.")], "behind": [("Wir liegen hinten.", "viːɐ lˈiːɡən hˈɪntən.")], "minute": [("Noch eine Minute.", "nɔx ˈaɪnə minˈuːtə.")]}
 TAKES = Path(__file__).with_name("callouts_takes.json")  # which take was understood, and how well
 LINES = [(w, k, i, t, p) for i in range(3) for k, v in HQ.items() for (t, p) in v[i: i + 1] for w in ["hq"]] + [("player", k, i, *v[i]) for i in range(3) for k, v in PLAYER.items() if i < len(v)] + [(w, k, i, *v[i]) for i in range(3) for k, v in ENEMY.items() if i < len(v) for w in "abc"]
 # The same sentence with other sounds or pace: German r, ch and long a are not at home in these speakers.

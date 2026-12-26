@@ -24,6 +24,8 @@ Same address as on the computer. A phone or tablet is recognised in `src/mobile/
 | `files.js` | small copies, size limit |
 | `surface.js` | level materials: colour and normal map only |
 | `render.js` | the picture, built behind the loading screen |
+| `shapes.js` | the map builder without rounded edges |
+| `options.js` | the settings page: touch instead of mouse and keys |
 | `lamps.js`, `blobs.js` | two moving lamps, spots under soldiers |
 | `touch.js` | stick, buttons, looking, help with aiming |
 | `frame.js` | landscape hint, fullscreen and landscape lock (Android), screen stays awake, pause when the app is left |

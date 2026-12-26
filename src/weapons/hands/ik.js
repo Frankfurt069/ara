@@ -11,7 +11,7 @@ import * as THREE from 'three';
 const V = THREE.Vector3, Q = THREE.Quaternion, M = THREE.Matrix4;
 export const FINGERS = ['thumb', 'index', 'middle', 'ring', 'pinky'];
 export const smooth = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
-const clamp = (x, a, b) => (x < a ? a : x > b ? b : x), UP = new V(0, 1, 0), RIGHT = new V(1, 0, 0), ONE = new V(1, 1, 1);
+const clamp = (x, a, b) => (x < a ? a : x > b ? b : x), UP = new V(0, 1, 0), RIGHT = new V(1, 0, 0);
 const v1 = new V(), v2 = new V(), v3 = new V(), q1 = new Q(), q2 = new Q(), q3 = new Q(), m1 = new M();
 /** Quaternion of the hand frame whose -Z is `along` and whose +Y is closest to `back`. */
 export function frame(along, back, out = new Q()) { const z = v1.copy(along).normalize().negate(), x = v2.crossVectors(back, z).normalize(), y = v3.crossVectors(z, x); return out.setFromRotationMatrix(m1.makeBasis(x, y, z)); }
@@ -19,7 +19,7 @@ export function frame(along, back, out = new Q()) { const z = v1.copy(along).nor
 // ---------------------------------------------------------------- surface
 /** Points on triangles, nearest distance to a capsule. Everything in one space (weapon model space or the space of a part). */
 export class Surface {
-  constructor(spacing = 0.0017) { this.spacing = spacing; this.p = []; this.n = []; this.seen = new Set(); }
+  constructor(spacing = 0.0021) { this.spacing = spacing; this.p = []; this.n = []; this.seen = new Set(); }
   get size() { return this.p.length / 3; }
   // One point per direction in every small cube: weapons have many tiny triangles and hidden layers.
   point(x, y, z, nx, ny, nz) { const s = this.spacing * 0.85, k = ((Math.round(x / s) + 512) * 1024 + Math.round(y / s) + 512) * 1024 + Math.round(z / s) + 512, d = Math.abs(nx) > Math.abs(ny) ? (Math.abs(nx) > Math.abs(nz) ? (nx > 0 ? 0 : 1) : nz > 0 ? 4 : 5) : Math.abs(ny) > Math.abs(nz) ? (ny > 0 ? 2 : 3) : nz > 0 ? 4 : 5, key = k * 6 + d; if (this.seen.has(key)) return; this.seen.add(key); this.p.push(x, y, z); this.n.push(nx, ny, nz); }
@@ -54,10 +54,15 @@ export class Surface {
   gap(a, b, ra, rb, reach = 0.006) {
     const { P, N, lo, dim, start, cell } = this, R = Math.max(ra, rb) + reach, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, l2 = dx * dx + dy * dy + dz * dz || 1e-12; let best = reach, side = 1;
     const x0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - R - lo[0]) / cell)), x1 = Math.min(dim[0] - 1, Math.floor((Math.max(a.x, b.x) + R - lo[0]) / cell)), y0 = Math.max(0, Math.floor((Math.min(a.y, b.y) - R - lo[1]) / cell)), y1 = Math.min(dim[1] - 1, Math.floor((Math.max(a.y, b.y) + R - lo[1]) / cell)), z0 = Math.max(0, Math.floor((Math.min(a.z, b.z) - R - lo[2]) / cell)), z1 = Math.min(dim[2] - 1, Math.floor((Math.max(a.z, b.z) + R - lo[2]) / cell));
-    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) { const row = dim[0] * (y + dim[1] * z), e = start[row + x1 + 1]; for (let i = start[row + x0] * 3; i < e * 3; i += 3) {
-      const px = P[i] - a.x, py = P[i + 1] - a.y, pz = P[i + 2] - a.z, t = clamp((px * dx + py * dy + pz * dz) / l2, 0, 1), qx = px - dx * t, qy = py - dy * t, qz = pz - dz * t, d = Math.sqrt(qx * qx + qy * qy + qz * qz), g = d - (ra + (rb - ra) * t);
-      if (g < best) { best = g; side = qx * N[i] + qy * N[i + 1] + qz * N[i + 2] > d * 0.45 ? -1 : 1; this.hit = i; this.along = t; }
-    } }
+    const rm = Math.max(ra, rb), near = (R + cell * 0.87) ** 2, half = cell / 2; let far = R * R;
+    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const k = x + dim[0] * (y + dim[1] * z), e = start[k + 1] * 3; let i = start[k] * 3; if (i === e) continue;
+      const cx = lo[0] + x * cell + half - a.x, cy = lo[1] + y * cell + half - a.y, cz = lo[2] + z * cell + half - a.z, c = clamp((cx * dx + cy * dy + cz * dz) / l2, 0, 1); if ((cx - dx * c) ** 2 + (cy - dy * c) ** 2 + (cz - dz * c) ** 2 > near) continue;
+      for (; i < e; i += 3) {
+        const px = P[i] - a.x, py = P[i + 1] - a.y, pz = P[i + 2] - a.z; let t = (px * dx + py * dy + pz * dz) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t; const qx = px - dx * t, qy = py - dy * t, qz = pz - dz * t, d2 = qx * qx + qy * qy + qz * qz; if (d2 >= far) continue;
+        const d = Math.sqrt(d2), g = d - (ra + (rb - ra) * t); if (g < best) { best = g; far = Math.max(0, rm + g) ** 2; side = qx * N[i] + qy * N[i + 1] + qz * N[i + 2] > d * 0.75 ? -1 : 1; }
+      }
+    }
     return side > 0 ? best : Math.min(0, best) - ra - rb; // the middle line itself is inside
   }
   /** Points of the surface inside a box: fn(x, y, z, nx, ny, nz). */
@@ -65,6 +70,8 @@ export class Surface {
 }
 
 // ---------------------------------------------------------------- hand
+// Ways out for a finger that starts inside of something: stretch, pre-bend (a magazine right in front of it), move aside.
+const START = [[0, 0, 0], [-0.15, 0, 0], [0.1, 0.5, 0], [-0.3, 0, 0], [0.1, 0.9, 0], [-0.1, 0.9, 0], [0.25, 1.3, 0], [0, 1.3, 0], [-0.25, 1.3, 0], [-0.4, 0.4, 0], [-0.4, 1, 0], [0, 0.4, -0.12], [0, 0.4, 0.12], [-0.3, 1.5, 0], [0, 0, 0]];
 /** Shape of one hand and the way its joints turn. Poses are arrays: fingers [side, base, middle, tip], thumb [out, across, twist, middle, tip]. */
 export class Hand {
   constructor(bones, meshes, side) {
@@ -86,11 +93,13 @@ export class Hand {
       for (let i = 0; i < 3; i++) {
         const a = r[i].p, b = next[i], u = new V().subVectors(b, a), L = u.length(); u.divideScalar(L); const face = new V().crossVectors(bend, u).normalize(), wide = new V().crossVectors(u, face), S = cloud.get(o[i]) ?? [], bins = [[[], []], [[], []]], lat = [[], []]; // face: from the bone to the pulp
         for (let k = 0; k < S.length; k += 3) { t.set(S[k], S[k + 1], S[k + 2]).sub(a); const s = t.dot(u) / L; if (s < 0.05 || s > (i === 2 ? 0.86 : 1)) continue; const h = s < 0.5 ? 0 : 1, y0 = t.dot(face); if (Math.abs(t.dot(wide)) < 0.007) bins[h][y0 > 0 ? 0 : 1].push(Math.abs(y0)); lat[h].push(Math.abs(t.dot(wide))); }
-        const size = (h) => { const p = part(bins[h][0], 0.6) || 0.0085, back = part(bins[h][1], 0.6) || 0.0085, r0 = clamp((p + back) / 2, 0.005, 0.02); return { r: r0, off: clamp(p - r0, -0.006, 0.008) }; }, s0 = size(0), s1 = size(1);
+        const size = (h) => { const p = part(bins[h][0], 0.6) || 0.0085, back = Math.min(p * 1.25, part(bins[h][1], 0.6) || 0.0085), r0 = clamp((p + back) / 2, 0.005, 0.02); return { r: r0, off: clamp(p - r0, -0.006, 0.008) }; }, s0 = size(0), s1 = size(1);
         // The tip is round: its line ends one radius before the end of the finger.
         const e1 = b.clone(); if (i === 2) e1.addScaledVector(u, -Math.min(L * 0.6, s1.r * 0.92)); seg.push({ a: a.clone().addScaledVector(face, s0.off), b: e1.addScaledVector(face, s1.off), ra: s0.r, rb: i === 2 ? s1.r * 0.94 : s1.r, pulp: face, dir: u, len: L });
       }
-      this.fingers[f] = { name: f, bones: o, rest: r, joints: r.map((e) => e.p), tip: next[2], seg, bend, yaw, first: local(o[0].parent).q, thumb };
+      // Models are bound with more or less bent fingers. Angles of a pose count from a hand that is almost flat, whatever the model does.
+      const lean = seg.map((e) => Math.asin(clamp(-e.dir.y, -1, 1))), bias = thumb ? null : [lean[0] - 0.28, seg[0].dir.angleTo(seg[1].dir) - 0.16, seg[1].dir.angleTo(seg[2].dir) - 0.06];
+      this.fingers[f] = { name: f, bones: o, rest: r, joints: r.map((e) => e.p), tip: next[2], seg, bend, yaw, bias, first: local(o[0].parent).q, thumb };
     }
     // Palm: four lines from the wrist to the knuckles, the ball of the thumb belongs to the thumb.
     const S = cloud.get(at('hand')) ?? []; this.palm = FINGERS.slice(1).map((f) => { const k = this.fingers[f].joints[0], a = new V(k.x * 0.72, 0, k.z * 0.3), b = new V(k.x, k.y, k.z * 0.95), under = [], over = []; for (let i = 0; i < S.length; i += 3) if (Math.abs(S[i] - k.x) < 0.009 && S[i + 2] < k.z * 0.45 && S[i + 2] > k.z * 0.9) (S[i + 1] < 0 ? under : over).push(Math.abs(S[i + 1])); const p = part(under, 0.6) || 0.014, o = part(over, 0.6) || 0.012, r = clamp((p + o) / 2, 0.009, 0.018); a.y = b.y = clamp(r - p, -0.008, 0.008); return { a, b, ra: r, rb: r * 0.95 }; });
@@ -102,7 +111,7 @@ export class Hand {
   turns(f, p) {
     const F = this.fingers[f], [A, B, C] = this.R; // side 0 = all fingers parallel; a positive value spreads towards the thumb
     if (F.thumb) { A.setFromAxisAngle(v1.set(0, 1, 0), p[0] * this.m).multiply(q1.setFromAxisAngle(v1.set(0, 0, 1), p[1] * this.m)).multiply(q1.setFromAxisAngle(F.seg[0].dir, p[2] * this.m)); B.copy(A).multiply(q1.setFromAxisAngle(F.bend, p[3])); C.copy(B).multiply(q1.setFromAxisAngle(F.bend, p[4])); }
-    else { A.setFromAxisAngle(UP, p[0] * this.m - F.yaw).multiply(q1.setFromAxisAngle(F.bend, p[1])); B.copy(A).multiply(q1.setFromAxisAngle(F.bend, p[2])); C.copy(B).multiply(q1.setFromAxisAngle(F.bend, p[3])); }
+    else { A.setFromAxisAngle(UP, p[0] * this.m - F.yaw).multiply(q1.setFromAxisAngle(F.bend, p[1] - F.bias[0])); B.copy(A).multiply(q1.setFromAxisAngle(F.bend, p[2] - F.bias[1])); C.copy(B).multiply(q1.setFromAxisAngle(F.bend, p[3] - F.bias[2])); }
     return this.R;
   }
   /** Capsules of finger f in the pose p, placed by the wrist { pos, quat } (none: hand frame). Result in this.line, tip pulp in this.pad, its direction in this.padDir. */
@@ -121,9 +130,11 @@ export class Hand {
   }
   /** Closes finger f from the open pose until its segments rest on the surface. max = limits of the three joints. */
   close(f, surface, wrist, { side = 0, open = [-0.1, 0.12, 0.05], max = [1.5, 1.85, 1.15], squash = 0.0011, others = null, ratio = 0.35 } = {}) {
-    const p = [side, ...open], gap = (from) => { const L = this.lines(f, p, wrist); let g = 1; for (let i = from; i < 3; i++) { g = Math.min(g, surface.gap(L[i].a, L[i].b, L[i].ra, L[i].rb, 0.004)); if (others) g = Math.min(g, others(L[i]) + 0.002); } return g; };
+    let room = 0.0045; const p = [side, ...open], gap = (from) => { const L = this.lines(f, p, wrist); let g = 1; for (let i = from; i < 3; i++) { g = Math.min(g, surface.gap(L[i].a, L[i].b, L[i].ra, L[i].rb, 0.004)); if (others) g = Math.min(g, others(L[i]) + room); } return g; };
     const run = (from, set, lim) => { const step = 0.045; let a = 0; for (; a < lim; a += step) { set(Math.min(lim, a + step)); if (gap(from) < -squash) { let lo = a, hi = Math.min(lim, a + step); for (let i = 0; i < 5; i++) { const m = (lo + hi) / 2; set(m); if (gap(from) < -squash) hi = m; else lo = m; } set(lo); this.free = false; return true; } } set(lim); return false; };
-    for (let i = 0; i < 14 && gap(0) < -squash; i++) { if (p[1] > -0.45) p[1] -= 0.06; else p[0] += side >= 0 ? 0.04 : -0.04; } const [o1, o2, o3] = p.slice(1); this.free = true; run(0, (a) => { p[1] = o1 + a; p[2] = o2 + a * ratio; p[3] = o3 + a * ratio * 0.4; }, max[0] - o1); const b = p[2], c = p[3];
+    for (const [x, y, z] of START) { p[0] = side + z; p[1] = open[0] + x; p[2] = open[1] + y; p[3] = open[2] + y * 0.4; if (gap(0) > -squash) break; }
+    if (others && gap(0) < -squash) { let g = 1; for (const L of this.lines(f, p, wrist)) g = Math.min(g, others(L)); room = clamp(0.001 - g, room, 0.0095); } // thick gloves already touch at the knuckles
+    const [o1, o2, o3] = p.slice(1); this.free = true; this.blocked = gap(0) < -squash * 2; run(0, (a) => { p[1] = o1 + a; p[2] = o2 + a * ratio; p[3] = o3 + a * ratio * 0.4; }, max[0] - o1); const b = p[2], c = p[3];
     run(1, (a) => { p[2] = b + a; p[3] = c + a * 0.45; }, Math.max(0, max[1] - b)); const d = p[3]; run(2, (a) => { p[3] = d + a; }, Math.max(0, Math.min(max[2], 0.3 + p[2] * 0.75) - d)); return p;
   }
   /** Writes a pose into 15 quaternions for the bones, thumb first. */
@@ -182,4 +193,3 @@ export function solveArm(arm, wrist, shoulder, hint) {
     q1.copy(arm.rest.H).invert().premultiply(H.quaternion); const a = arm.axisL, s = q1.x * a.x + q1.y * a.y + q1.z * a.z; q2.set(a.x * s, a.y * s, a.z * s, q1.w).normalize(); t.o.quaternion.copy(q1.identity().slerp(q2, t.s)).multiply(t.q); refresh(t.o);
   }
 }
-export { ONE };

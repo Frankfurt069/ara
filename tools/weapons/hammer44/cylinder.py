@@ -14,8 +14,8 @@ def cylinder(m):
     o = cut(o, join([lathe([(CY1 - 0.7, 0), (CY1 - 0.7, 5.5), (CY1 + 0.3, 6.1), (CY1 + 0.3, 0)], 44, (x, 0, z)) for x, z in P]), join([lathe([(CY0 - 0.3, 0), (CY0 - 0.3, 7.0), (CY0 + 0.35, 7.0), (CY0 + 0.35, 6.2), (CY0 + 0.9, 5.9), (CY0 + 0.9, 0)], 44, (x, 0, z)) for x, z in P]))
     o = cut(o, prism([(x * 1.012, A + (z - A) * 1.012) for x, z in star()], 'y', CY0 - 2, CY0 + 2.6), cyl(CY0 - 2, CY1 + 4, 5.15, 'y', (0, 0, A), 48))
     c = m.add('cylinder', o, 'steel', wear=0.8, brush='ry', rough=0.03, dens=1.1, label='cylinder')
-    m.add('cylinder', lathe([(CY1 - 1, 5.3), (CY1 - 1, 8.6), (CY1 + 2.4, 8.6), (CY1 + 2.4, 5.3)], 64, (0, 0, A), closed=True, r=.35), 'steel_dark', brush='ry', label='gas_ring')
-    for i in range(6): t = math.radians(90 + 60 * i); m.mark(marks.text(str(i + 1), 2.0), (CR * math.cos(t - .19), CY0 + 3.3, A + CR * math.sin(t - .19)), (math.cos(t - .19), 0, math.sin(t - .19)), (0, 1, 0), kind='engrave', depth=0.16, on=c)
+    m.add('cylinder', lathe([(CY1 - 1, 5.3), (CY1 - 1, 6.35), (CY1 + 2.4, 6.35), (CY1 + 2.4, 5.3)], 64, (0, 0, A), closed=True, r=.35), 'steel_dark', brush='ry', label='gas_ring')
+    for i in range(6): t = math.radians(90 + 60 * i); m.mark(marks.text(str(i + 1), 2.0), (CR * math.cos(t - .19), CY0 + 3.3, A + CR * math.sin(t - .19)), (math.cos(t - .19), 0, math.sin(t - .19)), (0, 1, 0), kind='engrave', depth=0.16, on=c, color=INK)
 def star(n=9):
     """Ejector star: a disc that leaves room for the chambers."""
     p = [];

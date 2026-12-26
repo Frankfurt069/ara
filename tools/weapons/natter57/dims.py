@@ -14,7 +14,7 @@ MAG = (0, -190, 88)         # pivot of the magazine: the rear lower edge, where 
 MAGY = (-211.0, 61.0)       # rear and front end of the magazine
 FACE = -128.0               # bolt face, end of the chamber
 FOLD = (0, 118, 38)         # hinge of the front grip: +90 degrees about X folds it forward under the barrel
-SHELL = (.040, .046, .036)  # polymer of the chassis, linear: dark olive grey
+SHELL = (.054, .060, .045)  # polymer of the chassis, linear: dark olive grey
 BLK = (.020, .021, .022)
 ROWS = (94.3, 101.0); PITCH_R = 8.6; FIRST = -157.0; PER_ROW = 20   # rounds in the magazine: height of the two layers, spacing, middle of the first round to be fired
 def stad(cx, cy, w, h, lean=0, n=6):

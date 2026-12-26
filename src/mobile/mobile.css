@@ -59,3 +59,7 @@
 :root[data-phone] .sheet { padding: calc(12px + var(--st)) calc(20px + var(--sr)) calc(8px + var(--sb)) calc(20px + var(--sl)); gap: 8px; }
 :root[data-phone] :is(.sheet__body, .modes, .sites) { touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 :root[data-phone='apple'] .menu__foot > :first-child { display: none; } /* no fullscreen for pages on an iPhone */
+
+/* Hints about mouse and keys mean nothing here, only the way back stays. */
+:root[data-phone] :is(.lo__foot, .set__foot) .hint:not(:first-child) { display: none; }
+:root[data-phone] .part { overflow: hidden; } :root[data-phone] .part__effect { overflow: hidden; text-overflow: ellipsis; white-space: normal; }

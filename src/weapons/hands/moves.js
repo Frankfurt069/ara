@@ -9,11 +9,9 @@
 //     .tired 0..1     after long sprints
 //     .force          for pictures and tests: values here replace the measured ones, e.g. { tactical: 1, phase: 1.2, walk: 1, slide: 1, crouch: 1, prone: 1, wall: 1, mantle: 1, kind: 'vault', air: -4, side: 3, yawRate: 3 }
 //
-// Hands (rig.hands.*.userData.pose), read by arms.js:
-//     'grip'          on the weapon
-//     'plant'         flat on the edge of a wall while mantling: +Y up out of the back of the hand, -Z away from the body
-//     'swing'         left hand off the weapon in a tactical sprint, a loose fist in camera space
-// userData.away 0..1 says how far the hand has left the weapon; poses blend with it.
+// Hands that leave the weapon (poses and `hold` as arms.js defines them):
+//     'flat'   on the edge of a wall while mantling, at the points of ctx.player.mantle
+//     'fist'   the left arm swings beside the body in a tactical sprint
 //
 // Camera space: +X right, +Y up, -Z forward. Rotation x + muzzle up, y + muzzle left, z + rolled to the left. Metres, radians, seconds.
 import * as THREE from 'three';
@@ -51,7 +49,7 @@ export const POSES = {
   rifle: { sprint: [-0.012, -0.026, 0.02, -0.1, 0.78, 0.42], tactical: [0.06, -0.045, 0.02, 1.05, 0.08, -0.06], raise: [0.03, -0.27, 0.07, -0.62, 0.3, 0.42], lower: [0.05, -0.29, 0.06, 0.42, -0.12, -0.42], wall: [-0.012, -0.022, 0.085, 0.38, 0.16, 0.16] },
   smg: { sprint: [-0.008, -0.02, 0.015, -0.06, 0.7, 0.38], tactical: [0.055, -0.03, 0.01, 1.1, 0.06, -0.06], raise: [0.03, -0.24, 0.05, -0.55, 0.26, 0.38], lower: [0.05, -0.26, 0.05, 0.42, -0.1, -0.36], wall: [-0.01, -0.018, 0.055, 0.34, 0.14, 0.14] },
   bullpup: { sprint: [-0.01, -0.02, 0.02, -0.08, 0.72, 0.34], tactical: [0.05, -0.03, 0.01, 1.0, 0.06, -0.06], raise: [0.03, -0.25, 0.05, -0.55, 0.26, 0.38], lower: [0.05, -0.27, 0.05, 0.42, -0.1, -0.36], wall: [-0.01, -0.018, 0.045, 0.34, 0.14, 0.14] },
-  heavy: { sprint: [-0.02, -0.05, 0.03, -0.24, 0.72, 0.24], tactical: [0.02, -0.07, 0.05, 0.62, 0.42, 0.16], raise: [0.03, -0.3, 0.08, -0.5, 0.34, 0.4], lower: [0.05, -0.32, 0.07, 0.34, -0.1, -0.4], wall: [-0.015, -0.03, 0.1, 0.4, 0.18, 0.14] },
+  heavy: { sprint: [-0.02, -0.036, 0.03, -0.18, 0.72, 0.24], tactical: [0.02, -0.07, 0.05, 0.62, 0.42, 0.16], raise: [0.03, -0.3, 0.08, -0.5, 0.34, 0.4], lower: [0.05, -0.32, 0.07, 0.34, -0.1, -0.4], wall: [-0.015, -0.03, 0.1, 0.4, 0.18, 0.14] },
   pistol: { sprint: [0.02, -0.035, 0.045, 0.5, 0.28, 0.12], tactical: [0.05, -0.015, 0.06, 0.95, 0.16, 0.02], raise: [0.03, -0.2, 0.08, -0.7, 0.1, 0.16], lower: [0.05, -0.22, 0.08, -0.75, -0.1, -0.12], wall: [-0.015, -0.03, 0.07, 0.3, 0.1, 0.08] },
 };
 // The same for every weapon. vault: the weapon stays in the right hand while the left one takes the edge; climb: both hands are needed.
@@ -74,7 +72,7 @@ export function turnAbout(layer, pivot, x, y, z, rx, ry, rz) {
 const made = new WeakMap();
 export const movesOf = (w, ctx) => { let m = made.get(w); if (!m) made.set(w, (m = createMoves(w, ctx))); return m; };
 function createMoves(w, ctx) {
-  const eye = new THREE.Vector3(), dir = new THREE.Vector3(), v = new THREE.Vector3(), goal = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), back = new THREE.Vector3(), basis = new THREE.Matrix4(), q = new THREE.Quaternion(), qm = new THREE.Quaternion(), hold = { r: 0, l: 0 };
+  const eye = new THREE.Vector3(), dir = new THREE.Vector3(), v = new THREE.Vector3(), goal = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3(), back = new THREE.Vector3(), basis = new THREE.Matrix4(), q = new THREE.Quaternion(), qm = new THREE.Quaternion(), hold = { r: 0, l: 0 }, wq = new THREE.Quaternion(), wp = new THREE.Vector3(), PALM = new THREE.Vector3(0.002, -0.017, -0.06); // middle of the palm seen from the wrist
   let statsSeen = null, tapped = 9, left = 0, cool = 0, ran = false, rayIn = 0, turn = 0, wallGoal = 0, leftWall = false, rightWall = false, rest = false;
   const settle = { x: new Spring(), y: new Spring(), z: new Spring(), rx: new Spring(), ry: new Spring(), rz: new Spring() };
   const feel = { kg: 3.5, heavy: 1, front: 1, carry: 'rifle', pose: POSES.rifle, bolt: 0, open: false, length: 0.6 };
@@ -94,7 +92,7 @@ function createMoves(w, ctx) {
       // Tactical sprint: a second press of sprint while running, or a double press from a stand.
       tapped += dt; cool -= dt; const again = ctx.input?.pressed?.('sprint'); if (again) { if (tapped < TACTICAL.tap && cool <= 0) { left = TACTICAL.time; cool = TACTICAL.time + TACTICAL.rest; } tapped = 0; }
       left = p?.sprinting || tapped < TACTICAL.tap ? Math.max(0, left - dt) : 0; ran = (typeof p?.tactical === 'boolean' ? p.tactical : left > 0) && !!p?.sprinting && m.action === 'idle';
-      s.tactical = f.tactical ?? near(s.tactical, ran ? 1 : 0, ran ? 9 : 14);
+      s.tactical = f.tactical ?? near(s.tactical, ran ? 1 : 0, ran ? 9 : 8);
       s.tired = f.tired ?? clamp(s.tired + (p?.sprinting ? dt / (ran ? 4 : 7) : -dt / 5), 0, 1);
       const stance = p?.stance; s.slide = f.slide ?? near(s.slide, stance === 'slide' ? 1 : 0, stance === 'slide' ? 15 : 11); s.crouch = f.crouch ?? near(s.crouch, stance === 'crouch' ? 1 : 0, 11); s.prone = f.prone ?? near(s.prone, stance === 'prone' ? 1 : 0, 9);
       const c = p?.mantle; if (c?.active) s.kind = c.kind; if (f.kind) s.kind = f.kind; s.mantle = f.mantle ?? (c ? clamp(c.weight / (s.kind === 'vault' ? 0.65 : s.kind === 'hop' ? 0.25 : 1), 0, 1) : near(s.mantle, p?.mantling ? 1 : 0, 14));
@@ -108,17 +106,23 @@ function createMoves(w, ctx) {
       const rig = w.rig, m = w.machine, c = ctx.player?.mantle, f = s.force, own = m.action === 'idle' || m.action === 'raise' || m.action === 'lower', cam = ctx.camera; let any = false;
       for (const k of ['l', 'r']) {
         const e = c?.[k === 'l' ? 'left' : 'right'], plant = own && c?.active ? e.weight : 0, swing = k === 'l' && own ? Math.max(s.tactical * (1 - m.ads), 0) * ease(m.sprint) : 0, want = Math.max(plant, swing);
-        hold[k] = f.tactical !== undefined ? want : Math.abs(want - hold[k]) < 1e-3 ? want : damp(hold[k], want, 26, dt); const h = rig.hands[k]; h.userData.away = hold[k]; if (hold[k] <= 0.001) continue;
+        hold[k] = f.tactical !== undefined ? want : Math.abs(want - hold[k]) < 1e-3 ? want : damp(hold[k], want, 26, dt); const h = rig.hands[k]; if (hold[k] <= 0.001) continue;
         if (!any) { any = true; rig.mount.updateWorldMatrix(true, false); rig.mount.getWorldQuaternion(qm).invert(); }
         if (plant >= swing && c && plant > 0) {
           // The same point on the screen, although world and weapon are drawn with different fields of view.
-          v.copy(e.pos).sub(cam.position).applyQuaternion(q.copy(cam.quaternion).invert()); const z = Math.tan((rig.fov * Math.PI) / 360) / Math.tan((cam.fov * Math.PI) / 360); v.x *= z; v.y *= z; goal.copy(v).applyQuaternion(rig.view.quaternion);
-          back.copy(c.normal); up.set(0, 1, 0); side.crossVectors(up, back).normalize(); q.setFromRotationMatrix(basis.makeBasis(side, up, back)); h.userData.pose = 'plant';
+          v.copy(e.pos).sub(cam.position).applyQuaternion(q.copy(cam.quaternion).invert()); const z = Math.tan((rig.fov * Math.PI) / 360) / Math.tan((cam.fov * Math.PI) / 360); v.x *= z; v.y *= z;
+          // Kept in sight: the edge lies below the picture for most of the way, the hand on it belongs into it.
+          const low = v.z * Math.tan((rig.fov * Math.PI) / 360) * 0.78; if (v.z < 0 && v.y < low) v.y = Math.min(low, v.y + 0.3); goal.copy(v).applyQuaternion(rig.view.quaternion);
+          back.copy(c.normal); up.set(0, 1, 0); side.crossVectors(up, back).normalize(); q.setFromRotationMatrix(basis.makeBasis(side, up, back)); h.userData.pose = 'flat';
         } else {
-          const t = (ctx.player?.bob ?? 0) * 1.6, a = Math.sin(f.phase ?? t); goal.set(-0.2 - 0.02 * a, -0.27 + 0.045 * a, -0.27 - 0.11 * a).applyQuaternion(rig.view.quaternion); // the arm that is free swings with the steps
-          q.setFromEuler(ES.set(0.75 + 0.35 * a, -0.35, 1.15)).premultiply(rig.view.quaternion); h.userData.pose = 'swing';
+          const t = (ctx.player?.bob ?? 0) * 1.6, a = Math.sin(f.phase ?? t); goal.set(-0.215 + 0.015 * a, -0.2 + 0.05 * a, -0.3 - 0.1 * a).applyQuaternion(rig.view.quaternion); // the arm that is free swings with the steps
+          q.setFromEuler(ES.set(0.75 + 0.35 * a, -0.35, 1.15)).premultiply(rig.view.quaternion); h.userData.pose = 'fist';
         }
-        h.position.lerp(rig.mount.worldToLocal(goal), ease(hold[k])); h.quaternion.slerp(q.premultiply(qm), ease(hold[k])); if (hold[k] < 0.35) h.userData.pose = 'grip';
+        const t = ease(hold[k]); rig.mount.worldToLocal(goal); q.premultiply(qm); h.userData.mix = t; h.userData.hold = 1 - t;
+        // grips.js carries the solved hold along with this target, so the target is worked back from where the wrist shall be.
+        const g = w.hooks?.arms?.grips?.set?.[k]?.wrist, rest = rig.model.local['hand_' + k];
+        if (g) { wq.copy(g.quat).slerp(q, t); goal.sub(v.set(k === 'r' ? PALM.x : -PALM.x, PALM.y, PALM.z).applyQuaternion(q)); wp.copy(g.pos).lerp(goal, t); q.copy(g.quat).invert().premultiply(wq); h.quaternion.copy(q).multiply(rest.quat); h.position.copy(wp).sub(v.copy(g.pos).sub(rest.pos).applyQuaternion(q)); }
+        else { h.position.lerp(goal, t); h.quaternion.slerp(q, t); }
       }
     },
   };

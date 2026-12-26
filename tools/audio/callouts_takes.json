@@ -48,13 +48,6 @@
 "heard": "Kein Katze, Guter Arbeit.",
 "way": 0
 },
-"hq_respawn_1": {
-"text": "Ablösung ist da. Weitermachen.",
-"ok": 0.885,
-"tries": 1,
-"heard": "Applausung ist da, weiter machen.",
-"way": 0
-},
 "hq_lastlife_1": {
 "text": "Das ist die letzte Ablösung.",
 "ok": 0.894,
@@ -63,10 +56,10 @@
 "way": 1
 },
 "hq_down_1": {
-"text": "Wir haben ihn verloren. Ablösung schicken.",
-"ok": 0.877,
+"text": "Mann am Boden. Ersatz kommt.",
+"ok": 0.933,
 "tries": 1,
-"heard": "Wir haben ihn verlochen, Applausung schicken.",
+"heard": "Mann im Borden ersatz kommt.",
 "way": 0
 },
 "hq_over_1": {
@@ -91,18 +84,18 @@
 "way": 3
 },
 "hq_ahead_1": {
-"text": "Wir liegen vorn.",
-"ok": 0.929,
+"text": "Wir sind vorne.",
+"ok": 1.0,
 "tries": 1,
-"heard": "Wir liegen vor und",
+"heard": "Wir sind vorne.",
 "way": 0
 },
 "hq_behind_1": {
-"text": "Wir liegen zurück.",
-"ok": 0.774,
-"tries": 4,
-"heard": "Wir liegen in Surik.",
-"way": 3
+"text": "Wir liegen hinten.",
+"ok": 1.0,
+"tries": 1,
+"heard": "Wir liegen hinten.",
+"way": 0
 },
 "hq_minute_1": {
 "text": "Noch eine Minute.",
@@ -112,18 +105,18 @@
 "way": 0
 },
 "hq_start_2": {
-"text": "Leitstelle an alle. Gleich geht es los.",
-"ok": 0.825,
-"tries": 3,
-"heard": "Leitstellerin Aller, Gleihgatis Loss.",
-"way": 1
+"text": "Alle in Stellung. Sie kommen gleich.",
+"ok": 0.983,
+"tries": 1,
+"heard": "Allerinstellung, sie kommen gleich.",
+"way": 0
 },
 "hq_round_2": {
-"text": "Der Feind rückt an.",
-"ok": 0.774,
-"tries": 3,
-"heard": "Der Feint riecht an.",
-"way": 2
+"text": "Der Feind kommt.",
+"ok": 0.923,
+"tries": 1,
+"heard": "Der Feint kommt.",
+"way": 0
 },
 "hq_last_2": {
 "text": "Einer ist noch da.",
@@ -133,11 +126,11 @@
 "way": 0
 },
 "hq_clear_2": {
-"text": "Bereich gesichert. Gut gemacht.",
-"ok": 0.923,
-"tries": 2,
-"heard": "Beheuch gesichert, gut gemacht.",
-"way": 1
+"text": "Der Bereich ist sicher. Gut gemacht.",
+"ok": 1.0,
+"tries": 1,
+"heard": "Der Bereich ist sicher, gut gemacht.",
+"way": 0
 },
 "hq_round_3": {
 "text": "Neue Schicht, neue Gegner.",
@@ -147,45 +140,31 @@
 "way": 1
 },
 "player_reload_1": {
-"text": "Lade nach!",
-"ok": 0.941,
+"text": "Ich muss nachladen!",
+"ok": 1.0,
 "tries": 1,
-"heard": "Laude nach.",
+"heard": "Ich muss nachladen.",
 "way": 0
 },
 "player_empty_1": {
-"text": "Magazin leer!",
-"ok": 0.818,
-"tries": 3,
-"heard": "Magazin Leia",
-"way": 2
-},
-"player_last_1": {
-"text": "Letztes Magazin!",
-"ok": 0.897,
+"text": "Magazin ist leer!",
+"ok": 0.966,
 "tries": 1,
-"heard": "Letzter Magatzin.",
+"heard": "Magazine ist leer.",
 "way": 0
 },
-"player_frag_1": {
-"text": "Granate raus!",
-"ok": 0.783,
-"tries": 3,
-"heard": "Granata Rouse",
-"way": 2
-},
-"player_smoke_1": {
-"text": "Nebel raus!",
-"ok": 0.889,
+"player_last_1": {
+"text": "Mein letztes Magazin!",
+"ok": 0.973,
 "tries": 1,
-"heard": "Nebel Haus",
+"heard": "Mein Letztes Magatzin.",
 "way": 0
 },
 "player_kill_1": {
-"text": "Ziel ausgeschaltet.",
-"ok": 1.0,
+"text": "Einer am Boden.",
+"ok": 0.96,
 "tries": 1,
-"heard": "Ziel ausgeschaltet.",
+"heard": "Einer am Borden",
 "way": 0
 },
 "player_hit_1": {
@@ -210,18 +189,18 @@
 "way": 0
 },
 "player_kill_2": {
-"text": "Einer weniger.",
-"ok": 0.783,
-"tries": 3,
-"heard": "Ein aveniger.",
-"way": 0
+"text": "Der steht nicht mehr auf.",
+"ok": 1.0,
+"tries": 2,
+"heard": "Der steht nicht mehr auf.",
+"way": 1
 },
 "player_kill_3": {
-"text": "Ziel am Boden.",
-"ok": 1.0,
-"tries": 1,
-"heard": "Ziel am Boden.",
-"way": 0
+"text": "Er liegt am Boden.",
+"ok": 0.966,
+"tries": 2,
+"heard": "Er liegt am Borden.",
+"way": 1
 },
 "a_contact_1": {
 "text": "Kontakt!",
@@ -250,13 +229,6 @@
 "tries": 1,
 "heard": "Da drüben.",
 "way": 0
-},
-"b_update_1": {
-"text": "Da drüben!",
-"ok": 0.75,
-"tries": 3,
-"heard": "Dadriban.",
-"way": 2
 },
 "c_update_1": {
 "text": "Da drüben!",
@@ -412,68 +384,26 @@
 "heard": "Zurück, zurück!",
 "way": 0
 },
-"a_smoke_1": {
-"text": "Nebel raus!",
-"ok": 0.889,
-"tries": 1,
-"heard": "Nebel Haus",
-"way": 0
-},
-"b_smoke_1": {
-"text": "Nebel raus!",
-"ok": 0.947,
-"tries": 3,
-"heard": "Naebel Raus.",
-"way": 2
-},
-"c_smoke_1": {
-"text": "Nebel raus!",
-"ok": 0.889,
-"tries": 1,
-"heard": "Nebel Haus.",
-"way": 0
-},
-"a_flush_1": {
-"text": "Granate raus!",
-"ok": 0.783,
-"tries": 3,
-"heard": "Granata Rouse",
-"way": 2
-},
-"b_flush_1": {
-"text": "Granate raus!",
-"ok": 0.783,
-"tries": 3,
-"heard": "Granata Rouse.",
-"way": 2
-},
-"c_flush_1": {
-"text": "Granate raus!",
-"ok": 0.783,
-"tries": 3,
-"heard": "Granata Rouse",
-"way": 2
-},
 "a_grenade_1": {
-"text": "Granate! Weg hier!",
-"ok": 0.643,
-"tries": 5,
-"heard": "Granata Vecchia",
-"way": 2
-},
-"b_grenade_1": {
-"text": "Granate! Weg hier!",
-"ok": 0.889,
+"text": "Vorsicht, Granate!",
+"ok": 0.909,
 "tries": 2,
-"heard": "Kanate weg hier.",
+"heard": "Vorwersicht Granate",
 "way": 1
 },
+"b_grenade_1": {
+"text": "Vorsicht, Granate!",
+"ok": 0.933,
+"tries": 4,
+"heard": "Vorsicht, Granata!",
+"way": 3
+},
 "c_grenade_1": {
-"text": "Granate! Weg hier!",
-"ok": 0.889,
-"tries": 1,
-"heard": "Kanate weg hier.",
-"way": 0
+"text": "Vorsicht, Granate!",
+"ok": 0.933,
+"tries": 2,
+"heard": "Vorsicht Granata!",
+"way": 1
 },
 "a_reload_1": {
 "text": "Nachladen!",
@@ -580,27 +510,6 @@
 "heard": "Wir haben einen verloren.",
 "way": 0
 },
-"a_covering_2": {
-"text": "Feuerschutz!",
-"ok": 0.727,
-"tries": 5,
-"heard": "Woher Schutz?",
-"way": 0
-},
-"b_covering_2": {
-"text": "Feuerschutz!",
-"ok": 0.87,
-"tries": 3,
-"heard": "Feuer schützt.",
-"way": 0
-},
-"c_covering_2": {
-"text": "Feuerschutz!",
-"ok": 0.909,
-"tries": 1,
-"heard": "Feuer schütz.",
-"way": 0
-},
 "a_flanking_2": {
 "text": "Ich gehe hinter ihn!",
 "ok": 0.848,
@@ -664,20 +573,6 @@
 "heard": "Los, los, los!",
 "way": 0
 },
-"a_shaken_2": {
-"text": "In Deckung!",
-"ok": 0.824,
-"tries": 3,
-"heard": "In Dekong.",
-"way": 0
-},
-"b_shaken_2": {
-"text": "In Deckung!",
-"ok": 0.824,
-"tries": 3,
-"heard": "In Dekong.",
-"way": 0
-},
 "c_shaken_2": {
 "text": "In Deckung!",
 "ok": 1.0,
@@ -707,24 +602,24 @@
 "way": 0
 },
 "a_reload_2": {
-"text": "Magazin leer!",
-"ok": 0.818,
-"tries": 3,
-"heard": "Magatzin Lea",
+"text": "Magazin ist leer!",
+"ok": 0.966,
+"tries": 1,
+"heard": "Magatzin ist leer.",
 "way": 0
 },
 "b_reload_2": {
-"text": "Magazin leer!",
-"ok": 0.857,
-"tries": 3,
-"heard": "Magazin Lea.",
-"way": 2
+"text": "Magazin ist leer!",
+"ok": 0.889,
+"tries": 1,
+"heard": "Magazin ist led.",
+"way": 0
 },
 "c_reload_2": {
-"text": "Magazin leer!",
-"ok": 0.818,
-"tries": 3,
-"heard": "Magatzin Lea.",
+"text": "Magazin ist leer!",
+"ok": 0.966,
+"tries": 2,
+"heard": "Magatzin ist leer.",
 "way": 1
 },
 "a_contact_3": {
@@ -746,6 +641,90 @@
 "ok": 1.0,
 "tries": 1,
 "heard": "Feind gesichtet.",
+"way": 0
+},
+"hq_respawn_1": {
+"text": "Ablösung ist da. Weitermachen.",
+"ok": 0.902,
+"tries": 1,
+"heard": "Applusung ist da, weiter machen.",
+"way": 0
+},
+"player_frag_1": {
+"text": "Granate raus!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Granate raus.",
+"way": 0
+},
+"player_smoke_1": {
+"text": "Nebel kommt!",
+"ok": 0.952,
+"tries": 1,
+"heard": "Naebel kommt.",
+"way": 0
+},
+"b_update_1": {
+"text": "Da drüben!",
+"ok": 0.8,
+"tries": 3,
+"heard": "Dadribn.",
+"way": 2
+},
+"a_smoke_1": {
+"text": "Nebel raus!",
+"ok": 0.947,
+"tries": 1,
+"heard": "Naebel Raus",
+"way": 0
+},
+"b_smoke_1": {
+"text": "Nebel raus!",
+"ok": 0.947,
+"tries": 3,
+"heard": "Naebel Raus.",
+"way": 2
+},
+"c_smoke_1": {
+"text": "Nebel raus!",
+"ok": 0.947,
+"tries": 1,
+"heard": "Naebel Raus.",
+"way": 0
+},
+"a_flush_1": {
+"text": "Granate raus!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Granate raus.",
+"way": 0
+},
+"b_flush_1": {
+"text": "Granate raus!",
+"ok": 1.0,
+"tries": 2,
+"heard": "Granate raus.",
+"way": 1
+},
+"c_flush_1": {
+"text": "Granate raus!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Granate raus.",
+"way": 0
+},
+"a_shaken_2": {
+"text": "In Deckung!",
+"ok": 1.0,
+"tries": 2,
+"heard": "In Deckung.",
+"way": 1
+},
+"b_shaken_2": {
+"text": "In Deckung!",
+"ok": 1.0,
+"tries": 1,
+"heard": "In Deckung!",
 "way": 0
 }
 }

@@ -1,5 +1,7 @@
 # Map SALZWERK: how the parts fit together
 
+This file is about the Salzwerk and the helpers all maps share. Format, rules and tests for every map: `docs/MAPS.md`.
+
 | File | Purpose |
 | --- | --- |
 | `layout.js` | The level as plain data: walls with openings, floors, stairs, props, lamps, spawns, lanes, camera views. Lead only; ask for a change instead of hard-coding a position. |

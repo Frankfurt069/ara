@@ -3,7 +3,10 @@
 `amboss6.py` puts the gun together: `receiver.py` (receiver, front block, trigger housing, bolt, charging handle, rear sight), `feed.py` (tray, cover, cover mechanism, belt, box), `front.py` (handguard, gas system, front sight, barrel, heat shield, carry handle, flash hider), `furniture.py` (grip, stock), `bipod.py` (own part file `parts/zweibein`). Measures and helpers: `dims.py`. Millimetres, x right, y to the muzzle, z up.
 Build: `tools/weapons/kit/run.sh tools/weapons/amboss6/amboss6.py [mesh uv bake paint glb look]`.
 
-`whole()` in `dims.py` repairs flat faces with several openings: the kit's triangulation filled some of them wrongly (black or missing areas). `Gun.add` runs it on every piece.
+`whole()` in `dims.py` repairs flat faces with several openings: the kit's triangulation filled some of them wrongly (black or missing areas); it names those it could not repair, all of them small or hidden. `Gun.add` runs it on every piece.
+
+`LESS` in `amboss6.py` gives sides the shooter never sees up close fewer pixels (5.2 px per mm on average, 6 to 8 on cover, rail and sights). `Gun.run` joins barrel and stock with the body in the soldiers' file.
+Finishes: `paint:sand paint:salz`, announced in `src/weapons/arms/amboss6/finishes.js`.
 
 ## For the movements
 
@@ -20,7 +23,7 @@ Directions are those of this script; in the game y is -Z and z is +Y.
 | `safety` | automatic fire, levers forward | turns about X, 60 degrees down is safe |
 | `sight` > `leaf_rear`, `leaf_front` | upright | +90 degrees about X folds both back. `index.js` does it when an optic is mounted |
 | `handle` | folded to the left | turns about Y; about 95 degrees brings it upright |
-| `leg_l`, `leg_r` (bipod) | folded forward | -90 degrees about X in the game brings them down, then spread each by 18 degrees |
+| `leg_l`, `leg_r` (bipod; the meshes hang on `strut_l`, `strut_r` below them) | folded forward | -90 degrees about X in the game brings them down, then spread each by 18 degrees |
 
 ## For the parts
 
