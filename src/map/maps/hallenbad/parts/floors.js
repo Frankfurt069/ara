@@ -17,9 +17,9 @@ export function build(ctx, L) {
   for (const s of h.stairs) (s.kind === 'ramp' ? ramp : s.kind === 'scaffoldStairs' ? site : flight)(b, s);
   // Railing of the gallery: flat steel posts, round bars, a wooden rail worn by hands
   for (const [, z, a, c, y] of h.rails) {
-    const n = 10, step = (c - a) / n; b.span('wood', a, c, y + 1.02, y + 1.065, z - 0.032, z + 0.032, { bevel: 0.014 }); b.span('paintTeal', a, c, y + 0.985, y + 1.02, z - 0.02, z + 0.02); b.span('paintTeal', a, c, y + 0.12, y + 0.15, z - 0.015, z + 0.015);
+    const n = 10, step = (c - a) / n; b.span('wood', a, c, y + 1.02, y + 1.065, z - 0.032, z + 0.032, { bevel: 0.014 }); b.span('paintTeal', a + 0.022, c - 0.022, y + 0.985, y + 1.02, z - 0.02, z + 0.02); b.span('paintTeal', a + 0.022, c - 0.022, y + 0.12, y + 0.15, z - 0.015, z + 0.015);
     for (let i = 0; i <= n; i++) { const x = Math.min(c - 0.03, Math.max(a + 0.03, a + i * step)); b.span('paintTeal', x - 0.012, x + 0.012, y, y + 1, z - 0.03, z + 0.03); b.span('paintTeal', x - 0.05, x + 0.05, y, y + 0.01, z - 0.05, z + 0.045); }
-    const gap = b.plain ? 0.36 : 0.125; for (let x = a + gap; x < c - 0.05; x += gap) b.span('paintTeal', x - 0.007, x + 0.007, y + 0.15, y + 0.985, z - 0.007, z + 0.007, { shadow: true });
+    const gap = b.plain ? 0.36 : 0.125; for (let x = a + gap; x < c - 0.05; x += gap) if (Math.abs((x - a) / step - Math.round((x - a) / step)) * step > 0.03) b.span('paintTeal', x - 0.007, x + 0.007, y + 0.15, y + 0.985, z - 0.007, z + 0.007, { shadow: true });
   }
   return b.done();
 }
@@ -53,8 +53,8 @@ function ramp(b, s) {
 function site(b, s) {
   const { width: w, run, height } = s, M = frameOf(s), a = Math.atan2(height, run), len = Math.hypot(run, height), R = M.clone().multiply(new THREE.Matrix4().makeRotationZ(a)), n = Math.round(height / 0.18), r = run / n, t = height / n;
   for (const e of [-1, 1]) {
-    const z = e * (w / 2 - 0.02); b.box('paintOchre', len / 2, -0.14, z, len, 0.17, 0.012, { matrix: R }); for (const k of [-0.145, 0.02]) b.box('paintOchre', len / 2, k, z + e * 0.02, len, 0.012, 0.045, { matrix: R });
+    const z = e * (w / 2 - 0.02); b.box('paintOchre', len / 2, -0.14, z, len, 0.17, 0.012, { matrix: R }); for (const k of [-0.145, 0.02]) b.box('paintOchre', len / 2, k, z + e * 0.02, len - 0.012, 0.012, 0.045, { matrix: R });
     for (const k of [0.5, 0.98]) b.cyl('steel', [-0.1, k, z + e * 0.045], [len + 0.2, k, z + e * 0.045], 0.024, { matrix: R, seg: 10 }); for (const f of [0.04, 0.5, 0.98]) { b.cyl('steel', [run * f, height * f - 0.15, z + e * 0.045], [run * f, height * f + 1.15, z + e * 0.045], 0.024, { matrix: M, seg: 10 }); for (const k of [0.5, 0.98]) b.box('rust', run * f, height * f + k - 0.02, z + e * 0.045, 0.075, 0.09, 0.075, { matrix: M, bevel: 0.015 }); }
   }
-  for (let i = 0; i < n; i++) { const x = (i + 0.5) * r, y = (i + 1) * t; for (let k = 0; k < (b.plain ? 2 : 6); k++) b.box('steel', x - 0.13 + k * (b.plain ? 0.2 : 0.052), y - 0.034, 0, b.plain ? 0.15 : 0.006, 0.032, w - 0.06, { matrix: M }); if (!b.plain) for (let q = 0; q < 7; q++) b.box('steel', x, y - 0.012, -w / 2 + 0.1 + q * (w - 0.2) / 6, 0.27, 0.009, 0.009, { matrix: M }); b.box('steel', x - 0.14, y - 0.034, 0, 0.008, 0.036, w - 0.05, { matrix: M }); }
+  for (let i = 0; i < n; i++) { const x = (i + 0.5) * r, y = (i + 1) * t; for (let k = 0; k < (b.plain ? 2 : 6); k++) b.box('steel', x - 0.13 + k * (b.plain ? 0.2 : 0.052), y - 0.034, 0, b.plain ? 0.15 : 0.006, 0.032, w - 0.06, { matrix: M }); if (!b.plain) for (let q = 0; q < 7; q++) b.box('steel', x, y - 0.016, -w / 2 + 0.1 + q * (w - 0.2) / 6, 0.27, 0.009, 0.009, { matrix: M }); b.box('steel', x - 0.14, y - 0.034, 0, 0.008, 0.036, w - 0.05, { matrix: M }); }
 }

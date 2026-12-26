@@ -17,16 +17,7 @@ TUBE_R = 14.8               # buffer tube
 TAN = (.150, .111, .063)    # coat of the handguard, linear
 TANP = (.118, .089, .054)   # matching polymer
 BLK = (.022, .0225, .024)
-def bevel(o, *a, **k):
-    """The kit's bevel; a warning names the line that asked for it."""
-    import io, sys, contextlib; from kit import geo
-    s = io.StringIO()
-    with contextlib.redirect_stdout(s): o = geo.bevel(o, *a, **k)
-    if s.getvalue(): f = sys._getframe(1); print(f'{f.f_code.co_filename.split("/")[-1]}:{f.f_lineno} {s.getvalue().strip()[:70]}', flush=True)
-    return o
-def bevel_at(o, w, region, seg=2, ang=35):
-    """Bevel only the edges whose middle lies in region(x, y, z): for openings cut after the outside is finished."""
-    return bevel(o, w, seg, ang, only=lambda e: region(*((e.verts[0].co + e.verts[1].co) / 2)))
+from leanparts import *          # bevel, bevel_at, pin, qd, screw, rail with few triangles
 def split(o, *preds):
     """Take faces out of an object, one new object per pred(centre, normal): inside walls and hidden sides get their own, lower texel density. Returns [rest, first, second ...]."""
     import bmesh; from kit import geo; out = []

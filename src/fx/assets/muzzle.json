@@ -6,6 +6,9 @@
  "frames": 16,
  "variants": 16,
  "files": {
+  "2k": {
+   "color": "muzzle.color.2k.webp"
+  },
   "1k": {
    "color": "muzzle.color.1k.webp"
   }

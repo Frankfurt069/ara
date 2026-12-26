@@ -25,7 +25,7 @@ export async function create(fx, ctx) {
 ```
 Return any of `muzzle impact tracer blood explosion shell`. If the file fails to load, or a call throws, the default takes over and the error goes to `ctx.errors`.
 
-Calls: `muzzle(pos, dir, weaponId, {view})`, `impact(point, normal, surface)` (places its own decal), `tracer(from, to, speed)`, `blood(point, normal)` (respect `fx.bloodEnabled`), `explosion(pos, {radius})`, `shell(pos, vel, kind)`, `decal(point, normal, kind, {size, rotation, life, heat})`.
+Calls: `muzzle(pos, dir, weaponId, {view, id, ads, muzzle, barrel, world})` (own gun: its flames are put onto the node `muzzle` before every picture through `engine.beforeDraw`), `impact(point, normal, surface)` (places its own decal), `tracer(from, to, speed)`, `blood(point, normal)` (respect `fx.bloodEnabled`), `explosion(pos, {radius})`, `shell(pos, vel, kind, {port})`, `decal(point, normal, kind, {size, rotation, life, heat})`.
 `view: true` means pos and dir are in viewmodel space (the player's own gun). The `explosion` event calls `fx.explosion` by itself; a call and an event for the same blast count once.
 
 ## Building blocks
@@ -41,7 +41,7 @@ Layers: `soft` smoke at reduced resolution with depth-aware upscale, `sharp` spa
 ## Sheets
 - `sixway` (smoke, fire): `a` = light from right, top, viewer + coverage; `b` = light from left, below, behind + heat. Optional `motion` = motion vectors in RG, 0.5 = none, `motionScale` in cell units, positive = right and down.
 - `color`: RGBA in `color`. `decal`: `color` (sRGB + alpha), `normal` (OpenGL), `orm`, plus `kinds` {kind: [cells]} and `sizes` {kind: [min, max] metres}.
-- `still: [first, count]` in a recipe picks one random picture out of a part of a sheet (muzzle: 0 to 7 seen from the front, 8 to 15 from the side).
+- `still: [first, count]` in a recipe picks one random picture out of a part of a sheet (muzzle: 0 to 4 stars, 5 to 7 round, 8 and 9 shotgun, 10 and 11 side jets, 12 to 14 from the side, 15 glow; `tools/bake_muzzle.py`).
 - Names in use: `smoke dust fire explosion steam mist splash`. A sheet with that name replaces the base one everywhere, without a code change. Sheets marked `4k` load on ultra, `2k` on the other tiers, `1k` on low and on phones if there is one.
 - `frames / variants` = length of one animation. An animated sheet plays once over the particle's life.
 

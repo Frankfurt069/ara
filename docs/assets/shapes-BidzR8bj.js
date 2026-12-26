@@ -1,0 +1,1 @@
+export{n as oneMesh}from"./shapes-D0rR7Ckq.js";

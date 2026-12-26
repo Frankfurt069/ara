@@ -27,7 +27,7 @@ export class Pipeline {
   sync() { let last = null; const list = this.composer.passes; for (let i = 0; i < list.length; i++) if (list[i].enabled) last = list[i]; for (let i = 0; i < list.length; i++) { const p = list[i], on = p === last; if (p.renderToScreen !== on) p.renderToScreen = on; } }
   /** The depth pictures get their new size here at once: a pass that samples one before it is drawn to made three allocate it in the old size, and the copy of the depth failed from then on (wrong corner shadows, hard smoke edges). */
   resize() {
-    this.renderer.getSize(this.size); const c = this.composer; c.setSize(this.size.x, this.size.y, false);
+    this.renderer.getSize(this.size); const c = this.composer; c.setSize(this.size.x, this.size.y, false); this.multisample?.fit();
     for (const t of [c.inputBuffer, c.outputBuffer, c.depthRenderTarget]) if (t?.depthTexture) { t.depthTexture.image.width = t.width; t.depthTexture.image.height = t.height; }
   }
   render(dt) { this.sync(); this.composer.render(dt); }

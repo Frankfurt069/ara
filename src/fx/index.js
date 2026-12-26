@@ -21,8 +21,8 @@ export async function create(ctx) {
     step(dt) { const n = Math.max(1, Math.ceil(dt * 60)); for (let i = 0; i < n; i++) tick(dt / n); },
     clear() { engine.clear(); decals.clear(); bodies.clear(); hooks?.clear(); },
     update(dt) {
-      let first = false; if (!inScene && ctx.ready && (!attachPass(ctx, pass) || (ctx.state === 'playing' && ++pass.idle > 240))) { inScene = first = true; engine.drawInScene(); } // checked each frame: the composer may be rebuilt
-      if (ctx.state !== 'paused' && fx.timeScale > 0) tick(dt * fx.timeScale); decals.sync(engine.time); if (inScene) { engine.beginDraw(first); engine.syncScene(); }
+      if (!inScene && ctx.ready && (!attachPass(ctx, pass) || (ctx.state === 'playing' && ++pass.idle > 240))) { inScene = true; let first = true; engine.drawInScene(); ctx.scene.onBeforeRender = () => { engine.beginDraw(first); first = false; engine.syncScene(); }; } // checked each frame: the composer may be rebuilt
+      if (ctx.state !== 'paused' && fx.timeScale > 0) tick(dt * fx.timeScale); decals.sync(engine.time);
     },
   };
   let hooks = null; const tick = (dt) => { engine.advance(dt); bodies.update(dt); hooks?.update(dt, engine.time); };

@@ -44,7 +44,7 @@ export function createShooting(ai) {
       gun.ammo = Math.max(0, gun.ammo - 1); gun.lastShotAt = ai.time;
       const s = Math.sin(enemy.yaw), c = Math.cos(enemy.yaw);
       ctx.fx?.muzzle?.(muzzle, dir, enemy.weapon);
-      ctx.fx?.shell?.(end.copy(muzzle).addScaledVector(dir, -0.4), eject.set(c * 2.4, 1.8, -s * 2.4));
+      ctx.fx?.shell?.(end.copy(muzzle).addScaledVector(dir, -0.4), eject.set(c * 2.4, 1.8, -s * 2.4), enemy.weapon);
       ctx.events?.emit('enemy:fire', { pos: muzzle, dir: dir.clone(), weapon: enemy.weapon, enemy });
     },
     /** Would a round towards the point pass through a comrade? */

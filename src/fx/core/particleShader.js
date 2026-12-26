@@ -13,6 +13,9 @@ uniform mat4 uShadowMatrix; uniform vec4 uFlashPos[${MAX_FLASH}], uFlashColor[${
 uniform highp sampler2DShadow uShadowMap;
 #endif
 varying vec2 vQuad; varying float vZ, vShadow;
+#ifdef VIEW_LAYER
+varying vec2 vEye; // place on the screen, 1 = half its height
+#endif
 flat varying vec4 vColor, vInfo, vAnim; flat varying vec3 vSun, vUp, vFlashDir, vFlash; flat varying float vHeat;
 float sunShadow(vec3 w){
 #ifdef SHADOWS
@@ -38,7 +41,7 @@ void main(){
   float under = aPhys.z - p.y; if (under > 0.) { p.y = aPhys.z + .01 + under * .35 * exp(-under * 2.5); v.y = abs(v.y) * .3 * exp(-under * 2.5); }
 
   float size = mix(aSize.x, aSize.y, 1. - pow(1. - n, aFade.z));
-  float alpha = aCol.a * smoothstep(0., max(aFade.x, 1e-3), n) * (1. - smoothstep(1. - max(aFade.y, 1e-3), 1., n));
+  float alpha = aCol.a * (aFade.x > 0. ? smoothstep(0., max(aFade.x, 1e-3), n) : 1.) * (1. - smoothstep(1. - max(aFade.y, 1e-3), 1., n));
   vec4 mv = viewMatrix * vec4(p, 1.); float dist = -mv.z;
   float px = dist * 2. / (projectionMatrix[1][1] * uRes.y); // metres per pixel here
   vec2 ax, ay; vec2 half2 = vec2(size * .5);
@@ -53,6 +56,9 @@ void main(){
 #endif
   if (alpha <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; }
   gl_Position = projectionMatrix * mv; vZ = dist;
+#ifdef VIEW_LAYER
+  vEye = mv.xy * projectionMatrix[1][1] / max(dist, 1e-3);
+#endif
   vec3 X = vec3(ax, 0.), Y = vec3(ay, 0.);
   vSun = vec3(dot(uSunView, X), dot(uSunView, Y), uSunView.z); vUp = vec3(dot(uUpView, X), dot(uUpView, Y), uUpView.z);
   vec2 o = (ax * position.x + ay * position.y) * size; mat3 iv = transpose(mat3(viewMatrix));
@@ -70,6 +76,9 @@ export const fragmentShader = /* glsl */ `
 varying vec2 vQuad; varying float vZ, vShadow;
 flat varying vec4 vColor, vInfo, vAnim; flat varying vec3 vSun, vUp, vFlashDir, vFlash; flat varying float vHeat;
 uniform vec3 uSunColor, uSky, uGround, uFogColor; uniform float uFogDensity;
+#ifdef VIEW_LAYER
+varying vec2 vEye; uniform float uAim; // 1 = eye behind the sight: flames and smoke leave its middle clear
+#endif
 ${GLSL.depth}
 ${GLSL.noise}
 ${GLSL.fire}
@@ -102,6 +111,9 @@ void main(){
   vec4 A = frames(uMapA, ua, ub); float cover = min(1., A.a * vColor.a); if (cover < .002) discard;
   float front = vZ - vInfo.y * .22 * max(0., 1. - r2) * A.a; // the puff has thickness towards the viewer
   cover *= softFade(front, clamp(vInfo.y * .3, .04, 1.2));
+  #ifdef VIEW_LAYER
+    cover *= 1. - uAim * .95 * (1. - smoothstep(.06, .24, length(vEye)));
+  #endif
   vec3 lit = vec3(1.), glow = vec3(0.), sun = uSunColor * vShadow;
   float phase = .75 + .9 * pow(max(0., -vSun.z), 3.); // brighter against the sun
   #ifdef SIXWAY

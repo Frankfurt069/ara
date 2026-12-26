@@ -12,7 +12,7 @@ export class Engine {
     this.ctx = ctx; this.tier = tierOf(ctx.settings.quality); this.countScale = this.tier.count; this.uniforms = createUniforms(); this.time = 0; this.pass = null;
     this.sheets = new Sheets(ctx.renderer, this.tier); this.systems = new Map(); this.emitters = new Emitters(); this.flash = new FlashLights(ctx.scene, this.tier.lights);
     this.layers = { soft: new THREE.Scene(), sharp: new THREE.Scene(), distort: new THREE.Scene(), view: new THREE.Group() }; for (const [n, l] of Object.entries(this.layers)) l.name = `fx-${n}`;
-    this.layers.view.add(this.flash.view.light); this.custom = { soft: [], sharp: [], distort: [], view: [] };
+    this.layers.view.add(this.flash.view.light); this.custom = { soft: [], sharp: [], distort: [], view: [] }; this.beforeDraw = []; // called right before a picture, when camera and weapon stand still
     this.probe = { up: { pos: new THREE.Vector3(1e9, 0, 0), value: 1 }, down: { pos: new THREE.Vector3(1e9, 0, 0), value: 0 }, at: new THREE.Vector3() };
   }
   /** The particle system for a sheet on a layer; created on first request, so ask for it while loading (recipes do). */
@@ -26,7 +26,7 @@ export class Engine {
   add(layer, mesh) { mesh.frustumCulled = false; this.layers[layer].add(mesh); this.custom[layer].push(mesh); if (this.pass) this.pass.warm = false; return mesh; }
   busy(layer) { return this.layers[layer].children.some(isShown); }
   beginDraw(first) {
-    for (const s of this.systems.values()) { s.sync(this.time); if (first && !s.mesh.visible) { s.mesh.visible = true; s.geometry.instanceCount = 1; } } // the first draw compiles every shader
+    for (const f of this.beforeDraw) f(this.time); for (const s of this.systems.values()) { s.sync(this.time); if (first && !s.mesh.visible) { s.mesh.visible = true; s.geometry.instanceCount = 1; } } // the first draw compiles every shader
     const v = this.ctx.weapons?.viewmodelScene; if (v && this.layers.view.parent !== v) v.add(this.layers.view);
   }
   /** Height of the ground below a point, for particles that land. */

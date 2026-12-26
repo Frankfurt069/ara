@@ -1,0 +1,1 @@
+export{t as build}from"./props_industrial-B78QmWJW.js";

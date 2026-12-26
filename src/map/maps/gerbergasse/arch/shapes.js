@@ -58,7 +58,7 @@ export function frame(b, m, plain = false, square = false) {
     if (!plain) for (const [k, u, s] of [[0, u0, -1], [1, u1, 1]]) if (!mitre[k]) { const shape = THREE.ShapeUtils.triangulateShape(profile.map(([w, y]) => new THREE.Vector2(w, y)), []); for (const t of shape) { const T = t.map((i) => profile[i]), area = (T[1][0] - T[0][0]) * (T[2][1] - T[0][1]) - (T[2][0] - T[0][0]) * (T[1][1] - T[0][1]), L = area * s < 0 ? T : [T[0], T[2], T[1]], n = [s, 0, 0]; q.tri(...L.map(([w, y]) => [u, v + y, w]), n, n, n, ...L); } }
     return add(mat, q.build(), { tint, shadow, paint });
   };
-  /** The plastered or brick face of a wall with holes [{ a, c, lo, hi, deep }]. Holes get reveals. dirt(u, v) -> 0..1, shade(u, v) -> 0..1, world-true picture. */
+  /** The plastered or brick face of a wall with holes [{ a, c, lo, hi, deep, foot }]. foot: a door on the ground, no reveal below. Holes get reveals. dirt(u, v) -> 0..1, shade(u, v) -> 0..1, world-true picture. */
   const skin = (mat, { u0, u1, v0, v1, w = 0, holes = [], tint = [1, 1, 1], dirt = () => 0, shade = () => 1, cutsV = [], cutsU = [], flip = false, back = null, uv = true }) => {
     const list = holes.filter((h) => h.c > u0 && h.a < u1), cut = (lo, hi, more) => [...new Set([lo, hi, ...more.filter((x) => x > lo + 0.01 && x < hi - 0.01)].map((x) => +x.toFixed(4)))].sort((x, y) => x - y);
     const U = cut(u0, u1, [...list.flatMap((h) => [h.a, h.c]), ...cutsU]), V = cut(v0, v1, [...list.flatMap((h) => [h.lo, h.hi]), ...cutsV]), q = new Mesher(), n = [0, 0, flip ? -1 : 1], zero = [[0, 0], [0, 0], [0, 0], [0, 0]], face = (a, c, d, e, N) => (flip ? q.quad(e, d, c, a, N, zero) : q.quad(a, c, d, e, N, zero));
@@ -66,7 +66,7 @@ export function frame(b, m, plain = false, square = false) {
     const inv = m.clone().invert(), p = new THREE.Vector3(), paint = (x, y, z) => { p.set(x, y, z).applyMatrix4(inv); const s = shade(p.x, p.y); return [tint[0] * s, tint[1] * s, tint[2] * s, dirt(p.x, p.y)]; };
     if (q.pos.length) add(mat, q.build(), { uv, paint });
     const r = new Mesher(), D = flip ? 1 : -1; for (const h of list) { if (!h.deep) continue; const z = w + D * h.deep, lo = Math.max(h.lo, v0), hi = Math.min(h.hi, v1), inn = (a, c, d, e, N) => (flip ? r.quad(a, c, d, e, N, zero) : r.quad(e, d, c, a, N, zero));
-      inn([h.a, lo, w], [h.a, hi, w], [h.a, hi, z], [h.a, lo, z], [1, 0, 0]); inn([h.c, lo, z], [h.c, hi, z], [h.c, hi, w], [h.c, lo, w], [-1, 0, 0]); inn([h.a, hi, z], [h.a, hi, w], [h.c, hi, w], [h.c, hi, z], [0, -1, 0]); if (h.lo > v0 + 0.02) inn([h.a, lo, w], [h.a, lo, z], [h.c, lo, z], [h.c, lo, w], [0, 1, 0]); }
+      inn([h.a, lo, w], [h.a, hi, w], [h.a, hi, z], [h.a, lo, z], [1, 0, 0]); inn([h.c, lo, z], [h.c, hi, z], [h.c, hi, w], [h.c, lo, w], [-1, 0, 0]); inn([h.a, hi, z], [h.a, hi, w], [h.c, hi, w], [h.c, hi, z], [0, -1, 0]); if (h.lo > v0 + 0.02 && !h.foot) inn([h.a, lo, w], [h.a, lo, z], [h.c, lo, z], [h.c, lo, w], [0, 1, 0]); }
     if (r.pos.length) add(back ?? mat, r.build(), { uv, paint: (x, y, z) => { p.set(x, y, z).applyMatrix4(inv); const s = 1 - 0.35 * clamp(Math.abs(p.z - w) / 0.4); return [tint[0] * s, tint[1] * s, tint[2] * s, 0.12]; } });
   };
   return { b, m, plain, add, put, beam, moulding, skin, sub: (at) => frame(b, m.clone().multiply(at), plain, square), square: () => frame(b, m, plain, true) };

@@ -48,24 +48,25 @@ export class Builder {
   }
 
   // A wall entry of layout.js: plain segments around the openings, trims and a plinth.
+  // The wall ends in the middle of the trims, so that no wall face lies in the face of a trim (that flickers).
   wall({ mat, axis, at, from, to, y, h, t, openings, trim }) {
     const seg = (a, b, lo, hi, m = mat, th = t, collide = true, bevel = 0) => {
       if (b - a < 0.02 || hi - lo < 0.02) return; const c = (a + b) / 2;
       if (axis === 'x') this.box(m, c, y + lo, at, b - a, hi - lo, th, { bevel, collide }); else this.box(m, at, y + lo, c, th, hi - lo, b - a, { bevel, collide });
     };
-    const plinth = (a, b) => y === 0 && t > 0.3 && seg(a, b, 0, 0.45, 'concreteDark', t + 0.1, false, 0.02), e = 0.12; let cur = from;
+    const plinth = (a, b) => y === 0 && t > 0.3 && seg(a, b, 0, 0.45, 'concreteDark', t + 0.1, false, 0.02), e = 0.12, m = e / 2; let cur = from, foot = from - 0.05;
     for (const [a, b, lo, hi] of openings) {
-      seg(cur, a, 0, h); plinth(cur, a - e); seg(a, b, 0, lo); seg(a, b, hi, h); if (lo > 0.5) plinth(a, b);
+      seg(cur, a - m, 0, h); plinth(foot, a - e + 0.02); seg(a - m, b + m, 0, lo > 0.1 ? lo - 0.05 : lo); seg(a - m, b + m, hi + 0.09, h); if (lo > 0.5) plinth(a - e + 0.02, b + e - 0.02);
       seg(a - e, a, lo, hi, trim, t + 0.12, true, 0.02); seg(b, b + e, lo, hi, trim, t + 0.12, true, 0.02); seg(a - e, b + e, hi, hi + 0.18, trim, t + 0.16, true, 0.02);
-      if (lo > 0.1) seg(a - e, b + e, lo - 0.1, lo, trim, t + 0.22, true, 0.02); cur = b;
+      if (lo > 0.1) seg(a - e, b + e, lo - 0.1, lo, trim, t + 0.22, true, 0.02); cur = b + m; foot = b + e - 0.02;
     }
-    seg(cur, to, 0, h); plinth(cur === from ? from : cur + e, to);
+    seg(cur, to, 0, h); plinth(foot, to + 0.05);
   }
 
   // Visible treads and handrails over a smooth ramp that only bodies feel; bullets hit the treads.
   stairs({ x, z, dir: [dx, dz], width, height, run, mat, y = 0, rail = 'steel' }) {
     const n = Math.round(height / 0.18), surface = this.materials.surface(mat);
-    for (let i = 0; i < n; i++) { const s = (i + 0.5) * run / n; this.box(mat, x + dx * s, y + (i + 1) * height / n - 0.08, z + dz * s, dx ? run / n + 0.05 : width, 0.08, dz ? run / n + 0.05 : width, { bevel: 0.012, only: 'shot' }); }
+    for (let i = 0; i < n; i++) { const s = (i + 0.5) * run / n; const deep = run / n + (i === n - 1 ? 0.02 : 0.05), at = s - (i === n - 1 ? 0.015 : 0); this.box(mat, x + dx * at, y + (i + 1) * height / n - 0.08, z + dz * at, dx ? deep : width, 0.08, dz ? deep : width, { bevel: 0.012, only: 'shot' }); }
     const L = Math.hypot(run, height), g = new THREE.BoxGeometry(width, 0.1, L);
     g.rotateX(-Math.atan2(height, run)).rotateY(Math.atan2(dx, dz)).translate(x + dx * run / 2, y + height / 2 - 0.05, z + dz * run / 2); this.collider(g, surface, { only: 'move' });
     for (const s of [-1, 1]) {

@@ -13,7 +13,7 @@ def grip_(m):
     out = rnd([(-17.4, 42), (17.4, 42), (17.4, 78), (10, 87.6), (-10, 87.6), (-17.4, 78)], [9, 9, 8, 7, 7, 8], 6); co = m.add('body', bevel(prism(out, 'y', STOCK, STOCK + 6.6), .7, 2, 40), 'steel_dark', wear=1.5, dens=1.1, brush='y', label='collar')
     for s in (-1, 1): m.add('body', pin((s * 17.2, STOCK + 3.3, 62), (s, 0, 0), 1.8, .4, False), 'steel', twin='colpin', tp=False)
     # flat bridge from the receiver over the wrist
-    t = prism(rnd([(-32, 84.6), (-8.4, 84.6), (-8.4, 80), (-32, 80)], .5), 'x', -5.5, 5.5); m.add('body', bevel(bend(t, lambda x, y, z: (x, y, z + 2.2)), .5, 2), wear=1.6, dens=1.1, label='tang', **GUN); m.add('body', screw((0, -23, 86.7), (0, 0, 1), 3.2, .6, 'slot', 'button'), 'steel', wear=1.3, dens=1.2, tp=False, label='tang_screw')
+    t = prism(rnd([(-32, 84.6), (-7.7, 84.6), (-7.7, 80), (-32, 80)], .5), 'x', -5.5, 5.5); m.add('body', bevel(bend(t, lambda x, y, z: (x, y, z + 2.2)), .5, 2), wear=1.6, dens=1.1, label='tang', **GUN); m.add('body', screw((0, -23, 86.7), (0, 0, 1), 3.2, .6, 'slot', 'button'), 'steel', wear=1.3, dens=1.2, tp=False, label='tang_screw')
 def stock(m):
     # upright slices from the collar to the pad: (y, bottom, top, width, exponent)
     N = 'std_stock'; rows = [(-60.4, 43.4, 86.2, 33.0, 2.9), (-68, 42.6, 86.2, 33.0, 2.8), (-84, 38.0, 87.0, 32.6, 2.6), (-108, 26, 88.0, 33.4, 2.45), (-140, 9, 87.6, 35.4, 2.4), (-180, -10, 86.0, 37.4, 2.35), (-220, -27, 84, 38.6, 2.35), (-256, -41, 82, 39.4, 2.4), (-284, -51, 80.4, 39.8, 2.45), (-288.4, -52.6, 80.2, 39.8, 2.45)]

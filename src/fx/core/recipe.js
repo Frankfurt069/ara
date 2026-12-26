@@ -13,6 +13,7 @@ const DEFAULTS = {
   frames: 'variants', fps: 0,                  // 'variants' = one random still per particle, 'play' = whole flipbook over life, or [first, count]
   stretch: 0,                                  // seconds of motion a streak covers
   fadeIn: 0.05, fadeOut: 0.6, additive: 0, heat: 0, lit: 1, inherit: 0,
+  instant: false,                              // born with the next picture, so the first frame shows it at full strength
   shade: 0,                                    // 1: unlit specks of earth or water get darker under a roof
 };
 const T = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0), O = new THREE.Vector3();
@@ -22,7 +23,7 @@ export class Recipe {
   constructor(core, o) {
     const r = { ...DEFAULTS, ...o }; this.core = core; this.system = core.system(r.sheet, r.layer);
     for (const k of ['count', 'life', 'speed', 'along', 'size0', 'size1', 'spin', 'alpha', 'drag']) this[k] = pair(r[k]);
-    for (const k of ['cone', 'radius', 'grow', 'turned', 'tint', 'gravity', 'wind', 'turbulence', 'floor', 'fps', 'stretch', 'fadeIn', 'fadeOut', 'additive', 'heat', 'lit', 'inherit', 'shade']) this[k] = r[k];
+    for (const k of ['cone', 'radius', 'grow', 'turned', 'tint', 'gravity', 'wind', 'turbulence', 'floor', 'fps', 'stretch', 'fadeIn', 'fadeOut', 'additive', 'heat', 'lit', 'inherit', 'shade', 'instant']) this[k] = r[k];
     this.color = Array.isArray(r.color) ? new THREE.Color(...r.color) : new THREE.Color(r.color);
     const s = this.system.sheet, all = s ? s.frames ?? s.cols * s.rows : 1, variants = s?.variants ?? 1, len = Math.max(1, Math.floor(all / variants));
     if (Array.isArray(r.frames)) [this.first, this.length, this.variants] = [r.frames[0], r.frames[1], 1];
@@ -30,7 +31,7 @@ export class Recipe {
     else if (r.frames === 'play' || (variants < all && r.frames === 'variants')) [this.first, this.length, this.variants] = [0, len, variants]; // an animated sheet always plays
     else [this.first, this.length, this.variants] = [0, 1, all];
   }
-  /** Spawns particles at pos along dir. scale multiplies sizes and speeds, amount multiplies the count. */
+  /** Spawns particles at pos along dir. scale multiplies sizes and speeds, amount multiplies the count. system.last is the place of the newest one in system.data. */
   burst(pos, dir = UP, scale = 1, amount = 1, velocity = null) {
     const c = this.core, want = range(this.count) * amount * c.countScale, n = Math.floor(want) + (rnd() < want % 1 ? 1 : 0); if (n < 1) return;
     const sys = this.system, d = sys.data, now = c.uniforms.uTime.value, floor = this.floor ? c.floorBelow(pos) : -1e4, lit = this.lit > 0 ? Math.max(0.01, this.lit * c.openness(sys.layer === 'view' ? c.ctx.camera.position : pos)) : 0;
@@ -46,7 +47,7 @@ export class Recipe {
       d[o + 16] = range(this.drag); d[o + 17] = this.gravity; d[o + 18] = floor; d[o + 19] = this.turbulence * scale;
       d[o + 20] = this.first + ((rnd() * this.variants) | 0) * this.length; d[o + 21] = this.length; d[o + 22] = this.fps; d[o + 23] = this.stretch;
       d[o + 24] = this.fadeIn; d[o + 25] = this.fadeOut; d[o + 26] = this.grow; d[o + 27] = rnd();
-      d[o + 28] = this.additive; d[o + 29] = this.heat; d[o + 30] = lit; d[o + 31] = this.wind;
+      d[o + 28] = this.additive; d[o + 29] = this.heat; d[o + 30] = lit; d[o + 31] = this.wind; if (this.instant) sys.hold(o);
     }
   }
 }

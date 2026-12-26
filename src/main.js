@@ -1,4 +1,5 @@
 import './core/safeNormals.js';
+import './core/steadyShadows.js';
 import * as THREE from 'three';
 import { Events } from './core/events.js';
 import { Input } from './core/input.js';
@@ -22,7 +23,7 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const settings = loadSettings(), gpu = gpuName(renderer.getContext());
 firstQuality(settings, gpu); phone?.phoneSettings(settings);
 const ctx = { THREE, renderer, canvas, uiRoot: document.getElementById('ui'), settings, events: new Events(), input: new Input(canvas),
-  scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(settings.fov, 1, 0.05, 600), time: 0, dt: 0, state: 'loading', errors: [], params: new URLSearchParams(location.search) };
+  scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(settings.fov, 1, 0.1, 600), time: 0, dt: 0, state: 'loading', errors: [], params: new URLSearchParams(location.search) };
 window.__ARA = ctx; ctx.mobile = isPhone; ctx.gpu = gpu; ctx.safeLevel = startLevel(); if (ctx.safeLevel > 2) renderer.shadowMap.enabled = false; guard(ctx, gpu);
 const resize = () => { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, settings.maxPixelRatio) * dyn.scale); renderer.setSize(w, h, false); ctx.camera.aspect = w / h; ctx.camera.updateProjectionMatrix(); ctx.events.emit('resize', { w, h, scale: dyn.scale }); };
 const dyn = (ctx.dynres = new DynamicResolution(settings, () => resize()));

@@ -6,7 +6,7 @@ const QUAD = new Float32Array([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0
 /** One ring buffer of particles that share a sheet and a layer: one draw call, uploads only what was spawned. */
 export class ParticleSystem {
   constructor({ sheet, textures, layer, uniforms, capacity, tier, renderOrder = 0 }) {
-    this.capacity = capacity; this.sheet = sheet; this.layer = layer; this.head = 0; this.used = 0; this.dirtyFrom = -1; this.dirtyTo = 0; this.wrapped = false; this.aliveUntil = -1;
+    this.capacity = capacity; this.sheet = sheet; this.layer = layer; this.head = 0; this.used = 0; this.dirtyFrom = -1; this.dirtyTo = 0; this.wrapped = false; this.aliveUntil = -1; this.last = 0; this.fresh = new Int32Array(48); this.freshCount = 0;
     this.data = new Float32Array(capacity * STRIDE);
     const g = (this.geometry = new THREE.InstancedBufferGeometry()); g.setAttribute('position', new THREE.BufferAttribute(QUAD, 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     this.buffer = new THREE.InstancedInterleavedBuffer(this.data, STRIDE, 1).setUsage(THREE.DynamicDrawUsage);
@@ -29,10 +29,15 @@ export class ParticleSystem {
   next(diesAt) {
     const i = this.head; this.head = (i + 1) % this.capacity; if (this.used < this.capacity) this.used = Math.max(this.used, i + 1);
     if (this.dirtyFrom < 0) { this.dirtyFrom = i; this.wrapped = false; } if (this.head === 0) this.wrapped = true; this.dirtyTo = this.head;
-    if (diesAt > this.aliveUntil) this.aliveUntil = diesAt; return i * STRIDE;
+    if (diesAt > this.aliveUntil) this.aliveUntil = diesAt; return (this.last = i * STRIDE);
   }
+  /** The particle at offset o is born with the next picture, not now: a flame shows its full strength in the frame of the shot. */
+  hold(o) { if (this.freshCount < this.fresh.length) this.fresh[this.freshCount++] = o; }
+  /** Something already spawned was changed in this.data. */
+  touch() { this.dirtyFrom = this.dirtyTo = 0; this.wrapped = true; }
   alive(time) { return this.aliveUntil > time; }
   sync(time) {
+    if (this.freshCount) { const d = this.data; for (let i = 0; i < this.freshCount; i++) { const o = this.fresh[i], end = time + d[o + 7]; d[o + 3] = time; if (end > this.aliveUntil) this.aliveUntil = end; } this.freshCount = 0; }
     const live = this.alive(time); this.mesh.visible = live;
     if (!live) { this.head = this.used = 0; this.dirtyFrom = -1; return; }
     if (this.dirtyFrom >= 0) {
@@ -44,6 +49,6 @@ export class ParticleSystem {
     }
     this.geometry.instanceCount = this.used;
   }
-  clear() { this.aliveUntil = -1; this.mesh.visible = false; this.head = this.used = 0; this.dirtyFrom = -1; }
+  clear() { this.aliveUntil = -1; this.freshCount = 0; this.mesh.visible = false; this.head = this.used = 0; this.dirtyFrom = -1; }
   dispose() { this.geometry.dispose(); this.material.dispose(); }
 }

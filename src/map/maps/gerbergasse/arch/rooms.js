@@ -13,7 +13,7 @@ const turned = (w, c, dir) => w.openings.map(([a, e, lo, hi, kind]) => ({ a: dir
 /** A leaf of a door or a barn: boards with ledges, seen from both sides. Hinge at u = 0, it reaches to side * du and lies in w = 0 .. 0.06. */
 function leaf(F, du, dv, side, color, { boards = true } = {}) {
   const o = { tint: PAINT[color], c: 0.007, open: false }, n = F.plain ? 1 : Math.max(3, Math.round(du / 0.16)); for (let i = 0; i < n; i++) F.put('paint', side * (i + 0.5) * du / n, 0.02, 0.018, du / n - 0.005, dv - 0.03, 0.032, { ...o, k: 0.16 });
-  if (F.plain) return; const L = Math.hypot(du - 0.16, dv * 0.6); for (const w of boards ? [0.05, -0.004] : [0.05]) { for (const v of [0.14, 0.78]) F.put('paint', side * du / 2, dv * v, w, du - 0.06, 0.13, 0.022, o); F.put('paint', side * du / 2, dv * 0.525 - L / 2, w, 0.11, L, 0.018, { ...o, rz: side * -Math.atan2(du - 0.16, dv * 0.6) }); }
+  if (F.plain) return; const L = Math.hypot(du - 0.16, dv * 0.6); for (const w of boards ? [0.05, -0.004] : [0.05]) { for (const v of [0.14, 0.78]) F.put('paint', side * du / 2, dv * v, w, du - 0.06, 0.13, 0.022, o); F.put('paint', side * du / 2, dv * 0.525 - L / 2, w < 0 ? 0.004 : w, 0.11, L, 0.015, { ...o, rz: side * -Math.atan2(du - 0.16, dv * 0.6) }); }
   for (const v of [0.17, 0.81]) F.put('iron', side * du * 0.34, dv * v, 0.072, du * 0.64, 0.045, 0.007, { c: 0.002 }); F.put('iron', side * (du - 0.09), dv * 0.45, 0.05, 0.05, 0.18, 0.012, { c: 0.003 }); F.put('iron', side * (du - 0.14), dv * 0.5, 0.075, 0.13, 0.02, 0.018, { c: 0.005 });
 }
 
@@ -22,7 +22,7 @@ function foot(I, u0, u1, v, holes, { panel = 0, color = 'brown' }) {
   const P = PAINT[color]; let cur = u0; for (const h of [...holes.filter((x) => x.lo < v + 0.1), { a: u1, c: u1 }]) {
     const a = cur, c = Math.min(u1, h.a - (h.a < u1 ? 0.14 : 0)); cur = h.c + 0.14; if (c - a < 0.12) continue; I.put('paint', mid(a, c), v, 0, c - a, 0.13, 0.022, { tint: P, c: 0.007 }); if (!panel) continue;
     const n = I.plain ? 1 : Math.max(1, Math.round((c - a) / 0.62)), w = (c - a) / n; I.put('paint', mid(a, c), v + 0.12, 0, c - a, panel - 0.16, 0.012, { tint: P, c: 0 }); I.moulding('paint', a, c, v + panel - 0.06, [[0, 0], [0.028, 0.004], [0.032, 0.03], [0.045, 0.036], [0.045, 0.058], [0, 0.064]], { tint: P });
-    if (!I.plain) for (let i = 0; i <= n; i++) I.put('paint', clamp(a + i * w, a + 0.045, c - 0.045), v + 0.12, 0.01, 0.09, panel - 0.17, 0.016, { tint: P, c: 0.006 }); if (!I.plain) I.put('paint', mid(a, c), v + panel - 0.15, 0.01, c - a, 0.09, 0.015, { tint: P, c: 0.006 });
+    if (!I.plain) for (let i = 0; i <= n; i++) I.put('paint', clamp(a + i * w, a + 0.045, c - 0.045), v + 0.12, 0.01, 0.09, panel - 0.17, 0.016, { tint: P, c: 0.006 }); if (!I.plain) I.put('paint', mid(a, c), v + panel - 0.15, 0.01, c - a, 0.09, 0.01, { tint: P, c: 0.004 });
   }
 }
 
@@ -42,7 +42,7 @@ export function openHouse(ctx, name, h) {
       for (const x of holes) opening(F, I, x, holes, { W, T, st, kind, planks, g: low(F, mid(x.a, x.c)), iu, name });
     }
     // Trims of the front
-    const ends = [1, 1]; if (planks) { F.put('timber', 0, v0 - 0.12, -0.05, W + 0.08, 0.24, 0.1, { c: 0.02 }); F.put('timber', 0, v1 - 0.22, -0.05, W + 0.06, 0.22, 0.09, { c: 0.02 }); for (const s of [-1, 1]) F.put('timber', s * (W / 2 - 0.08), v0, -0.05, 0.2, w.h, 0.09, { c: 0.016 }); }
+    const ends = [1, 1]; if (planks) { F.put('timber', 0, v0 - 0.12, -0.05, W + ('ew'.includes(side) ? 0.066 : 0.08), 0.24, 0.1, { c: 0.02 }); F.put('timber', 0, v1 - 0.22, -0.05, W + 0.06, 0.22, 0.09, { c: 0.02 }); for (const s of [-1, 1]) F.put('timber', s * (W / 2 - ('ew'.includes(side) ? 0.09 : 0.08)), v0, -0.05, 0.2, w.h, 0.08, { c: 0.016 }); }
     else {
       if (!w.upper) { let cur = -W / 2; const doors = holes.filter((x) => x.lo < 0.1).map((x) => [x.a - 0.3, x.c + 0.3]); for (const [a, c] of [...doors, [W / 2, W / 2]]) { if (a - cur > 0.12) { const m = [cur <= -W / 2 + 0.01 ? 1 : 0, a >= W / 2 - 0.01 ? 1 : 0]; F.moulding('fieldstone', cur, a, -0.9, [[0.07, 0], [0.07, 1.32]], { mitre: m, paint: (x, y) => { const s = 0.72 + 0.28 * smooth(0, 0.4, y - g); return [s, s, s, 0.85 - 0.6 * smooth(0, 0.6, y - g)]; } }); F.moulding('sandstone', cur, a, 0.42, PROFILE.plinth, { mitre: m }); } cur = Math.max(cur, c); }
         for (const [a, c] of doors) F.put('fieldstone', mid(a, c), -0.9, -T, c - a, 0.915, T + 0.05, { c: 0 }); }
@@ -53,7 +53,7 @@ export function openHouse(ctx, name, h) {
   for (const w of h.partitions ?? []) for (const s of [-1, 1]) {
     const X = w.axis === 'x', c = mid(w.from, w.to), m = X ? pose(c, 0, w.at + s * w.t / 2, 0, s > 0 ? 0 : Math.PI, 0) : pose(w.at + s * w.t / 2, 0, c, 0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 0), I = frame(b, m, plain), W = w.to - w.from, holes = turned(w, c, X ? s : -s), top = Math.max(w.h, 3.62);
     I.skin(w.mat, { u0: -W / 2, u1: W / 2, v0: 0, v1: top - 0.3, holes: holes.map((x) => ({ ...x, deep: s > 0 ? w.t : 0 })), cutsV: [0.5, 2.6], tint: [0.95, 0.94, 0.92], dirt: (u, v) => 0.6 * (1 - smooth(0, 0.7, v)), shade: (u, v) => 1 - 0.16 * (1 - smooth(0, 0.6, w.h - v)) });
-    for (const x of holes) { const u = mid(x.a, x.c), wide = x.c - x.a, o = { c: 0.012, tint: PAINT.brown, k: 0.08 }; for (const k of [-1, 1]) I.put('paint', u + k * (wide / 2 + 0.055), 0.02, -0.02, 0.134, x.hi - 0.012, 0.055, o); I.put('paint', u, x.hi - 0.012, -0.02, wide + 0.3, 0.14, 0.062, o); if (x.kind === 'arch') for (const k of [-1, 1]) I.beam('timber', [u + k * wide / 2, x.hi - 0.62], [u + k * (wide / 2 - 0.62), x.hi], -0.14, 0.13, 0.12, { open: false }); if (s > 0) I.put('sandstone', u, -0.02, -w.t - 0.01, wide, 0.062, w.t + 0.02, { c: 0.01, tint: [0.8, 0.78, 0.76] }); }
+    for (const x of holes) { const u = mid(x.a, x.c), wide = x.c - x.a, o = { c: 0.012, tint: PAINT.brown, k: 0.08 }; for (const k of [-1, 1]) I.put('paint', u + k * (wide / 2 + 0.055), 0.02, -0.02, 0.134, x.hi - 0.012, 0.055, o); I.put('paint', u, x.hi - 0.012, -0.02, wide + 0.3, 0.14, 0.062, o); if (x.kind === 'arch' && s > 0) for (const k of [-1, 1]) I.beam('timber', [u + k * wide / 2, x.hi - 0.62], [u + k * (wide / 2 - 0.62), x.hi], -w.t / 2 - 0.06, 0.13, 0.12, { open: false }); if (s > 0) I.put('sandstone', u, -0.02, -w.t - 0.01, wide, 0.062, w.t + 0.02, { c: 0.01, tint: [0.8, 0.78, 0.76] }); }
     if (st.wainscot || st.skirting) foot(I, -W / 2, W / 2, 0.03, holes, { panel: st.wainscot ? 0.94 : 0, color: name === 'boettcherei' ? 'grey' : 'brown' });
   }
 }
@@ -66,7 +66,7 @@ function opening(F, I, x, holes, { W, T, st, kind, planks, g, iu, name }) {
     for (const s of [-1, 1]) F.put('paint', u + s * (w / 2 - f / 2), x.lo, z, f, h, 0.07, o); F.put('paint', u, x.hi - f, z, w - 2 * f, f, 0.07, o); F.put('paint', u, x.lo, z, w - 2 * f, 0.035, 0.08, o);
     // The casements stand open against the wall of the room, unless something else is there.
     if (!planks && !F.plain) for (const s of [-1, 1]) { const du = w / 2 - f, a = -u + s * (w / 2 + 0.02), far = a + s * du; if (Math.abs(far) > iu - 0.05 || others.some((q) => Math.max(a, far) > -q.c - 0.16 && Math.min(a, far) < -q.a + 0.16)) continue; casement(I.sub(pose(a, x.lo + 0.04, 0.03, 0, s > 0 ? -rnd(0.04, 0.2) : Math.PI + rnd(0.04, 0.2), 0)), du, h - f - 0.05, color, { rows: 3 }); }
-    const sc = planks ? 'brown' : st.shutter; if (sc) { const room = others.every((q) => q.a > x.c + w + 0.1 || q.c < x.a - w - 0.1 || q.kind === 'window'); shutters(F, u, x.lo, w, h, PAINT[sc], !planks && st.slats, (s) => Math.PI - (room ? rnd(0.03, 0.2) : 0.04)); }
+    const sc = planks ? 'brown' : st.shutter; if (sc) { const room = others.every((q) => q.a > x.c + w + 0.1 || q.c < x.a - w - 0.1 || q.kind === 'window'); shutters(F, u, x.lo, w, h, PAINT[sc], !planks && st.slats, (s) => Math.PI - (room ? rnd(0.03, 0.2) : 0.04), kind); }
     return;
   }
   if (x.kind === 'hoist') { // the loading door of the drying loft, with its beam and the rope left hanging
@@ -74,8 +74,8 @@ function opening(F, I, x, holes, { W, T, st, kind, planks, g, iu, name }) {
     F.put('timber', u, x.hi + 0.26, -0.6, 0.2, 0.24, 1.75, { c: 0.02, open: false }); F.beam('timber', [u, x.hi + 0.1], [u, x.hi + 0.3], 0, 0.14, 0.4, { open: false }); const at = (v, z) => new THREE.Vector3(u, v, z).applyMatrix4(F.m).toArray(), q = { collide: false, seg: 10 }; F.b.cyl('iron', at(x.hi + 0.2, 0.95), at(x.hi + 0.27, 0.95), 0.02, q);
     const wheel = new THREE.TorusGeometry(0.1, 0.03, 8, 18); F.add('iron', wheel, { at: pose(u, x.hi + 0.08, 0.95, 0, Math.PI / 2, 0), uv: true }); for (const s of [-1, 1]) F.b.cyl('timber', at(x.hi + 0.08, 0.95 + s * 0.1), at(s > 0 ? 2.75 : 3.3, 0.95 + s * 0.1), 0.012, { ...q, seg: 6, tint: [2.2, 1.9, 1.5] }); F.add('iron', new THREE.TorusGeometry(0.07, 0.016, 8, 14, Math.PI * 1.5), { at: pose(u, 2.66, 1.05, 0, Math.PI / 2, 0.4), uv: true }); return;
   }
-  surround(F, u, x.lo, w, h, kind, { sill: false }); const z = -T * 0.55, f = 0.06; for (const s of [-1, 1]) F.put('paint', u + s * (w / 2 - f / 2 + 0.03), x.lo, z, f, h, 0.09, { ...o, tint: PAINT[st.door ?? 'brown'] }); F.put('paint', u, x.hi - f + 0.03, z, w, f, 0.09, { ...o, tint: PAINT[st.door ?? 'brown'] });
-  if (!planks) F.put('sandstone', u, 0.03 - 0.16, -T - 0.02, w + 0.02, 0.16, T + 0.12, { c: 0.016, tint: [0.84, 0.83, 0.83] }); if (g < -0.4 && !planks) F.put('sandstone', u, -0.2, 0.05, w + 0.3, 0.2, 0.12, { c: 0.02 });
+  surround(F, u, x.lo, w, h, kind, { sill: false }); const z = -T * 0.55, f = 0.06; for (const s of [-1, 1]) F.put('paint', u + s * (w / 2 - f / 2 + 0.03), x.lo, z, f, h, 0.09, { ...o, tint: PAINT[st.door ?? 'brown'] }); F.put('paint', u, x.hi - f + 0.03, z, w, f, 0.082, { ...o, tint: PAINT[st.door ?? 'brown'] });
+  if (!planks) F.put('sandstone', u, 0.042 - 0.16, -T - 0.02, w + 0.02, 0.16, T + 0.12, { c: 0.016, tint: [0.84, 0.83, 0.83] }); if (g < -0.4 && !planks) F.put('sandstone', u, -0.2, 0.05, w + 0.3, 0.2, 0.12, { c: 0.02 });
   // Both leaves stand open against the wall inside.
   for (const s of [-1, 1]) { const du = w / 2 - 0.02, a = -u + s * (w / 2 + 0.03), far = a + s * du; if (Math.abs(far) > iu - 0.03 || others.some((q) => Math.max(a, far) > -q.c - 0.15 && Math.min(a, far) < -q.a + 0.15)) continue; leaf(I.sub(pose(a, x.lo + 0.04, 0.045, 0, -s * rnd(0.02, 0.07), 0)), du, h - 0.08, s, planks ? 'brown' : st.door); }
   void name;

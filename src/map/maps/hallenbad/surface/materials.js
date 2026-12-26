@@ -7,10 +7,10 @@ import { weathered, vec4 } from './shader.js';
 import { sheeting, cardboard, bubbles, dry, worn } from './sheet.js';
 import sizes from './sizes.json';
 const DIR = 'maps/hallenbad/textures/', lin = (hex) => { const c = new THREE.Color(hex); return new THREE.Vector3(c.r, c.g, c.b); }, DIRT = lin(0x8c7a5c);
-// tiled: [set, metres per picture, tiles per picture, colour of the glaze, { miss: share of fallen tiles, sound: 0..1 where broken tiles begin (1 = never), grime, dust, basin }]
+// tiled: [set, metres per picture, tiles per picture, colour of the glaze, { joint: brightness of the joints, darker between dark tiles, or they stand out as bright hairlines, miss: share of fallen tiles, sound: 0..1 where broken tiles begin (1 = never), grime, dust, basin }]
 const TILED = {
-  tileWhite: ['tile', 2.4, 16, 0xf0f5f2, { miss: 0.17, sound: 0.56, grime: 0.75, dust: 0.8 }], tileTeal: ['tile', 2.4, 16, 0x2f8f8b, { miss: 0.14, sound: 0.6, grime: 0.7, dust: 0.7 }], tileBrown: ['tile', 2.4, 16, 0x7d4a30, { miss: 0.12, sound: 0.52, grime: 0.8, dust: 1 }],
-  tilePool: ['mosaic', 1.6, 32, 0xa4d6d2, { miss: 0.15, sound: 0.52, grime: 0.7, dust: 0.75, basin: true }], tileDark: ['mosaic', 1.6, 32, 0x123f4c, { miss: 0.13, sound: 0.55, grime: 0.7, dust: 0.75, basin: true }],
+  tileWhite: ['tile', 2.4, 16, 0xf0f5f2, { miss: 0.17, sound: 0.56, grime: 0.75, dust: 0.8 }], tileTeal: ['tile', 2.4, 16, 0x2f8f8b, { joint: 0.7, miss: 0.14, sound: 0.6, grime: 0.7, dust: 0.7 }], tileBrown: ['tile', 2.4, 16, 0x7d4a30, { joint: 0.7, miss: 0.12, sound: 0.52, grime: 0.8, dust: 1 }],
+  tilePool: ['mosaic', 1.6, 32, 0xa4d6d2, { miss: 0.15, sound: 0.52, grime: 0.7, dust: 0.75, basin: true }], tileDark: ['mosaic', 1.6, 32, 0x123f4c, { joint: 0.3, miss: 0.13, sound: 0.55, grime: 0.7, dust: 0.75, basin: true }],
   tilePoolWall: ['tile', 2.4, 16, 0xc4e6e2, { miss: 0.16, sound: 0.55, grime: 0.7, dust: 0.75, basin: true }],
 };
 // layered: [set, metres, colour of the coat, set below, metres, brightness below, { lost, grime, dado: [colour, height] }]
@@ -45,7 +45,7 @@ export function materials(ctx) {
   const leaks = layout.leaks.map((l) => vec4(l.x, l.z, l.r, layout.groundY(l.x, l.z))); while (leaks.length < 12) leaks.push(vec4(0, 0, 0.01, -99)); const shared = { uLeaks: leaks, uDirt: DIRT };
   for (const [name, [set, tile, count, tint, o]] of Object.entries(TILED)) {
     if (ctx.mobile) { put(name, phone(name, set, tile, new THREE.Color(tint)), 'concrete'); continue; }
-    put(name, weathered(new THREE.MeshStandardMaterial({ ...three(texture(set, tile)), roughness: 1, metalness: 0 }), 'tiled', { ...shared, uTint: lin(tint), uGrid: vec4(count, count === 16 ? 0.21 : 0.085, tile / count * 1000, tile / 2), uWear: vec4(o.miss, o.sound, o.grime, o.dust), tBed: texture('screed', 1)('color.webp', { srgb: true }) }, o.basin ? { BASIN: '' } : {}), 'concrete');
+    put(name, weathered(new THREE.MeshStandardMaterial({ ...three(texture(set, tile)), roughness: 1, metalness: 0 }), 'tiled', { ...shared, uTint: lin(tint), uJoint: o.joint ?? 1, uGrid: vec4(count, count === 16 ? 0.21 : 0.085, tile / count * 1000, tile / 2), uWear: vec4(o.miss, o.sound, o.grime, o.dust), tBed: texture('screed', 1)('color.webp', { srgb: true }) }, o.basin ? { BASIN: '' } : {}), 'concrete');
   }
   for (const [name, [set, tile, coat, below, tile2, bright, o]] of Object.entries(LAYERED)) {
     if (ctx.mobile) { put(name, phone(name, set, tile, coat), 'concrete'); continue; }

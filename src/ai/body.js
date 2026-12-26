@@ -36,6 +36,7 @@ export function createBody(ai, enemy, options) {
     /** Muzzle position: from the character if it knows, else estimated from the pose. */
     muzzle(out) {
       const m = body.character?.muzzle ?? body.character?.nodes?.muzzle;
+      if (typeof m === 'function') { try { return body.character.muzzle(out); } catch (error) { warn(error); } }
       if (m?.getWorldPosition) return m.getWorldPosition(out);
       const s = Math.sin(enemy.yaw), c = Math.cos(enemy.yaw);
       return out.set(enemy.eye.x - s * 0.62 + c * 0.12, enemy.eye.y - 0.14 + Math.sin(enemy.aimPitch) * 0.62, enemy.eye.z - c * 0.62 - s * 0.12);

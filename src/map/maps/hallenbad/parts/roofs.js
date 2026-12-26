@@ -11,7 +11,7 @@ export function build(ctx, L) {
     // Ribs of the ceiling between the frames
     for (let x = r.x0 + 1.05; x < r.x1 - 0.5; x += 1.05) { if (h.frames.some((f) => Math.abs(f.x - x) < 0.35)) continue; const open = x > x0 - 0.1 && x < x1 + 0.1; for (const [e, f] of open ? [[r.z0 + 0.5, z0], [z1, r.z1 - 0.5]] : [[r.z0 + 0.5, r.z1 - 0.5]]) b.span('hbPaint', x - 0.07, x + 0.07, r.y - 0.26, r.y, e, f, { bevel: 0.012 }); }
     // Upstand around the glass
-    for (const z of [z0, z1]) b.span('hbForm', x0 - 0.18, x1 + 0.18, r.y - 0.34, r.y + up, z - 0.09, z + 0.09, { bevel: 0.015 }); for (const x of [x0, x1]) b.span('hbForm', x - 0.09, x + 0.09, r.y - 0.34, r.y + up, z0, z1, { bevel: 0.015 });
+    for (const z of [z0, z1]) b.span('hbForm', x0 - 0.18, x1 + 0.18, r.y - 0.34, r.y + up, z - 0.09, z + 0.09, { bevel: 0.015 }); for (const x of [x0, x1]) b.span('hbForm', x - 0.09, x + 0.09, r.y - 0.334, r.y + up - 0.006, z0 + 0.08, z1 - 0.08, { bevel: 0.015 });
   }
   // Glass roof: steel sprossen from the eaves to the ridge, two panes each
   const Y = h.height + up, top = h.height + ridge, zm = (z0 + z1) / 2, half = (z1 - z0) / 2, n = 20, step = (x1 - x0) / n, slope = Math.atan2(top - Y, half), len = Math.hypot(top - Y, half), m = 'paintGrey';

@@ -8,10 +8,10 @@ export function build(ctx, L) {
     const bar = (s0, s1, y0, y1, d = 0.035) => b.along(axis, m, s0, s1, y0, y1, off - d, off + d);
     bar(a, c, Y, Y + F); bar(a, c, T - F, T); bar(a, a + F, Y + F, T - F); bar(c - F, c, Y + F, T - F);
     const rows = tall > 2 ? [Y + F, Y + tall * 0.72, T - F] : [Y + F, T - F]; if (rows.length > 2) bar(a + F, c - F, rows[1] - 0.025, rows[1] + 0.025, 0.03);
-    for (let i = 1; i < n; i++) { const s = a + wide * i / n; bar(s - 0.025, s + 0.025, Y + F, T - F, 0.03); }
+    for (let i = 1; i < n; i++) { const s = a + wide * i / n; bar(s - 0.025, s + 0.025, Y + F, T - F, 0.024); }
     for (let i = 0; i < n; i++) for (let j = 0; j + 1 < rows.length; j++) {
       const s0 = a + (i ? wide * i / n + 0.025 : F), s1 = i === n - 1 ? c - F : a + wide * (i + 1) / n - 0.025, y0 = rows[j] + (j ? 0.025 : 0), y1 = rows[j + 1] - (j + 2 < rows.length ? 0.025 : 0);
-      if (!b.plain && !inside) { const g = 0.014, bead = (p, q, u, v) => b.along(axis, 'hbRubber', p, q, u, v, off - 0.012, off + 0.012, { shadow: false }); bead(s0, s1, y0, y0 + g); bead(s0, s1, y1 - g, y1); bead(s0, s0 + g, y0, y1); bead(s1 - g, s1, y0, y1); }
+      if (!b.plain && !inside) { const g = 0.014, bead = (p, q, u, v) => b.along(axis, 'hbRubber', p, q, u, v, off - 0.012, off + 0.012, { shadow: false }); bead(s0, s1, y0, y0 + g); bead(s0, s1, y1 - g, y1); bead(s0, s0 + g, y0 + g, y1 - g); bead(s1 - g, s1, y0 + g, y1 - g); }
       const r = rnd(), state = inside ? 'shards' : r < 0.1 ? 'gone' : r < 0.27 ? 'shards' : r < 0.4 ? 'broken' : 'whole'; if (state === 'gone') continue;
       pane(shapes, (s, h) => (axis === 'x' ? [s, h, off] : [off, h, s]), s0, s1, y0, y1, state, rnd);
     }

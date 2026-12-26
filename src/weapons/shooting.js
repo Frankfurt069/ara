@@ -5,7 +5,7 @@ import { damageAt, spreadAngle, spreadDir } from './ballistics.js';
 import { MELEE } from './data.js';
 const SOFT = { glass: 1, wood: 1, fabric: 1, salt: 0.5, metal: 0.35, dirt: 0.3, concrete: 0.3 };
 export function createShooting(w, ctx) {
-  const V = () => new THREE.Vector3(), aim = V(), dir = V(), from = V(), end = V(), muzzle = V(), viewMuzzle = V(), VIEW = { view: true, world: muzzle }, eject = V(), vel = V(), back = V(), probe = V(), side = V(), top = V(), { events } = ctx;
+  const V = () => new THREE.Vector3(), aim = V(), dir = V(), from = V(), end = V(), muzzle = V(), viewMuzzle = V(), VIEW = { view: true, world: muzzle, id: '', ads: 0, muzzle: null, barrel: null, port: null }, eject = V(), vel = V(), back = V(), probe = V(), side = V(), top = V(), { events } = ctx;
   const fire = { weapon: '', origin: V(), dir: V(), suppressed: false, muzzle }, spread = { ads: 0, move: 0, air: false, low: false, bloom: 0 };
   // The AI team may emit hit/kill itself; then we stay silent.
   let sawHit = false, sawKill = false; events.on('hit', () => { sawHit = true; }); events.on('kill', () => { sawKill = true; });
@@ -35,10 +35,10 @@ export function createShooting(w, ctx) {
       const s = w.current.stats, cam = ctx.camera, rig = w.rig; cam.getWorldDirection(aim); rig.toWorld(rig.parts.muzzle, muzzle); const a = api.spread();
       for (let i = 0; i < s.pellets; i++) { spreadDir(dir, aim, a, i, s.pellets); bullet(s, dir); if (s.tracerEvery && index % s.tracerEvery === 0 && !s.suppressed) ctx.fx?.tracer?.(muzzle, end); }
       // The flash is drawn in the viewmodel scene (opts.view, opts.world = same point in the level); the level gets its own light.
-      ctx.fx?.muzzle?.(rig.parts.muzzle.getWorldPosition(viewMuzzle), aim, s.suppressed ? 'suppressed' : s.flash, VIEW); if (!s.suppressed) ctx.fx?.light?.(muzzle, 0xffc48a, 5, 0.05, 7); rig.kickFlash(s.suppressed ? 0.25 : 1); if (!s.cycle) api.shell();
+      VIEW.id = s.id; VIEW.ads = w.machine.ads; VIEW.muzzle = rig.parts.muzzle; VIEW.barrel = rig.cant; ctx.fx?.muzzle?.(rig.parts.muzzle.getWorldPosition(viewMuzzle), aim, s.suppressed ? 'suppressed' : s.flash, VIEW); if (!s.suppressed) ctx.fx?.light?.(muzzle, 0xffc48a, 5, 0.05, 7); rig.kickFlash(s.suppressed ? 0.25 : 1); if (!s.cycle) api.shell();
       fire.weapon = s.id; fire.suppressed = s.suppressed; fire.origin.copy(cam.position); fire.dir.copy(aim); events.emit('weapon:fire', fire);
     },
-    shell() { const c = ctx.camera; w.rig.toWorld(w.rig.parts.ejection, eject); side.set(1, 0, 0).applyQuaternion(c.quaternion); top.set(0, 1, 0).applyQuaternion(c.quaternion); vel.copy(side).multiplyScalar(2.1 + Math.random() * 0.8).addScaledVector(top, 1.3 + Math.random() * 0.6); if (ctx.player?.vel) vel.add(ctx.player.vel); ctx.fx?.shell?.(eject, vel, w.current.stats.flash); },
+    shell() { const c = ctx.camera; w.rig.toWorld(w.rig.parts.ejection, eject); side.set(1, 0, 0).applyQuaternion(c.quaternion); top.set(0, 1, 0).applyQuaternion(c.quaternion); vel.copy(side).multiplyScalar(2.1 + Math.random() * 0.8).addScaledVector(top, 1.3 + Math.random() * 0.6); if (ctx.player?.vel) vel.add(ctx.player.vel); VIEW.port = w.rig.parts.ejection; ctx.fx?.shell?.(eject, vel, w.current.stats.flash, VIEW); },
     melee() {
       ctx.camera.getWorldDirection(aim); const o = ctx.camera.position; let hit = null;
       // Three rays, centre first: forgiving without a wide sweep through walls.

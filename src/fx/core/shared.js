@@ -4,7 +4,7 @@ export const MAX_FLASH = 3;
 export function createUniforms() {
   const v3 = () => new THREE.Vector3(), flash = (n) => Array.from({ length: n }, () => new THREE.Vector4());
   return {
-    uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },           // pixels of the target being drawn
+    uTime: { value: 0 }, uAim: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },           // pixels of the target being drawn
     uDepth: { value: null }, uHasDepth: { value: 0 }, uReversed: { value: 0 }, uProj: { value: new THREE.Matrix4() }, // scene depth, 0 = use hardware depth only
     uSunView: { value: v3() }, uSunColor: { value: new THREE.Color(1, 0.8, 0.6) }, uUpView: { value: v3() },
     uSky: { value: new THREE.Color(0.55, 0.62, 0.72) }, uGround: { value: new THREE.Color(0.28, 0.24, 0.2) },

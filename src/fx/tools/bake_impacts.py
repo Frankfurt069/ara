@@ -1,5 +1,5 @@
-"""python -I bake_impacts.py <assets dir>   Bullet marks, blood and muzzle flames, made from noise and height fields, no outside source.
-base_decals: 4 x 4 cells: concrete x4 | metal x2, wood x2 | glass x2, earth, plaster | blood x4.   muzzle: 4 x 4 cells: 8 seen from the front, 8 from the side (tip up)."""
+"""python -I bake_impacts.py <assets dir>   Bullet marks and blood, made from noise and height fields, no outside source.
+base_decals: 4 x 4 cells: concrete x4 | metal x2, wood x2 | glass x2, earth, plaster | blood x4.   Muzzle flames: bake_muzzle.py"""
 import sys, json, os
 import numpy as np
 from PIL import Image
@@ -70,16 +70,3 @@ for i, (k, q) in enumerate((('color', 88), ('normal', 88), ('orm', 80))):
 json.dump({'name': 'base_decals', 'kind': 'decal', 'cols': 4, 'rows': 4, 'frames': 16, 'variants': 1, 'files': {z: {k: f'base_decals.{k}.{z}.webp' for k in ('color', 'normal', 'orm')} for z in ('2k', '1k')},
   'kinds': {'bullet_concrete': [0, 1, 2, 3], 'bullet_metal': [4, 5], 'bullet_wood': [6, 7], 'bullet_glass': [8, 9], 'bullet_dirt': [10], 'bullet_salt': [11], 'bullet_fabric': [10], 'scorch': [10], 'blood': [12, 13, 14, 15]},
   'sizes': {'bullet_concrete': [.17, .28], 'bullet_metal': [.06, .085], 'bullet_wood': [.14, .20], 'bullet_glass': [.30, .46], 'bullet_dirt': [.16, .26], 'bullet_salt': [.20, .30], 'bullet_fabric': [.05, .07], 'scorch': [2.4, 3.2], 'blood': [.45, .9]}}, open(f'{OUT}/base_decals.json', 'w'), indent=1)
-
-# Muzzle flames: burning gas is thin sheets and tongues, bright where it is dense, never a drawn star.
-def flame(s, side):
-    g = np.random.default_rng(s); wx, wy = (noise(g, 4, 4) - .5), (noise(g, 4, 4) - .5); k = .34; x, y = X + wx * k, Y + wy * k
-    if side: t = (y + .92) / (1.35 + .4 * g.random()); w = .05 + .30 * np.clip(t, 0, 1) ** .6 * (1 - np.clip(t, 0, 1)) ** .5 * 1.7; d = np.exp(-(x / np.maximum(w, .02)) ** 2 * 1.4) * ss(-.02, .05, t) * (1 - ss(.45, 1.05, t)) * 1.35; near = np.exp(-((y + .72) / .30) ** 2 - (x / .10) ** 2)
-    else:
-        r, a = np.hypot(x, y), np.arctan2(y, x); d = .75 * np.exp(-(r / .24) ** 2)
-        for i in range(g.integers(3, 6)): b = g.random() * 6.283; l = .30 + .45 * g.random(); c = np.cos(a - b); d = d + np.clip(c, 0, 1) ** (5 + 14 * g.random()) * np.exp(-(r / l) ** 2.4) * (.5 + .5 * g.random())
-        near = np.exp(-(r / .15) ** 2)
-    f = noise(g, 9, 5, .62); web = 1 - abs(noise(g, 7, 4, .6) * 2 - 1); e = np.clip(d * (.25 + 1.0 * f + .45 * web ** 3) - .16, 0, 1.6) + near * .55; e = e * (1 - ss(.72, .97, np.maximum(abs(X), abs(Y)))); b = np.clip(e, 0, 1.4)
-    col = np.dstack([np.ones_like(b), .30 + .52 * ss(.05, .85, b), .06 + .62 * ss(.35, 1.15, b)]); return np.dstack([col, np.clip(b ** 1.25, 0, 1)])
-m = [flame(100 + i, i > 7) for i in range(16)]; save(np.concatenate([np.concatenate([m[r * 4 + c] for c in range(4)], 1) for r in range(4)], 0)[::2, ::2], 'muzzle.color.1k.webp', quality=88)
-json.dump({'name': 'muzzle', 'kind': 'color', 'cols': 4, 'rows': 4, 'frames': 16, 'variants': 16, 'files': {'1k': {'color': 'muzzle.color.1k.webp'}}}, open(f'{OUT}/muzzle.json', 'w'), indent=1)

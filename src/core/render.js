@@ -4,6 +4,7 @@ import { GpuTimer } from './gpuTimer.js';
 import { Hooks, RENDER_HOOKS } from './hooks.js';
 import { Pipeline } from './render/pipeline.js';
 import { defaultSlots, sceneSlots } from './render/defaultPasses.js';
+import { Multisample } from './render/multisample.js';
 // ctx.render: owns the picture. Specialist files are listed in hooks.js, picture passes in render/pipeline.js, numbers in tiers.js.
 const WAIT_FOR_TEXTURES = 60000;
 export async function create(ctx) {
@@ -20,6 +21,7 @@ export async function create(ctx) {
   sceneSlots(pipeline, ctx); plain();
   for (const name of RENDER_HOOKS) await hooks.load(name, render);
   if (hooks.failed.has('post.create')) plain();
+  if (broken < 2) { const smooth = (render.multisample = pipeline.multisample = new Multisample(renderer, pipeline.composer, ctx)); if (ctx.dynres) ctx.dynres.relief = () => smooth.less(); }
   pipeline.resize(); events.on('resize', () => pipeline.resize());
   events.on('settings:changed', () => {
     const tier = tierOf(settings); if (tier === render.tier) return; render.tier = ctx.tier = tier;
