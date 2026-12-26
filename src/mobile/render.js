@@ -28,6 +28,7 @@ export async function create(ctx) {
   // The dot of a sight is made for a large screen. On a small one it covers a little more, otherwise nobody sees it.
   let look = 0; const marks = () => ctx.weapons?.viewmodelScene?.traverse((o) => { if (o.material?.name !== 'ARA reticle' || o.userData.phone) return; o.userData.phone = true; const m = o.material, c = m.uniforms.uColor.value, top = Math.max(c.r, c.g, c.b); if (top > 1) c.multiplyScalar(1 / top); m.toneMapped = false; m.needsUpdate = true; const own = o.onBeforeRender; o.onBeforeRender = function (...a) { own.apply(this, a); const e = o.material.uniforms?.uExtent; if (e && e.value < 0.012) e.value *= 3.4; }; });
   function draw() {
+    ctx.seen?.update?.(camera.position);
     renderer.autoClear = true; renderer.render(scene, camera); const w = ctx.weapons;
     if (w?.viewmodelScene && w.viewmodelCamera && !w.hidden) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(w.viewmodelScene, w.viewmodelCamera); renderer.autoClear = true; }
   }

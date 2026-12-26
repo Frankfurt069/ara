@@ -33,7 +33,7 @@ export class SmokeField {
     this.reach.fill(NEVER); for (const a of [this.density, this.hole, this.open, this.state, this.wall, this.data]) a.fill(0); this.probeSun.fill(-1); this.probeSky.fill(-1);
     this.count = this.skins = this.heapN = this.asked = this.probed = 0; this.slice = this.turn = 0; this.first = true; this.torn = this.rest = false; this.owed = 0;
     this.full = Math.round(2 / 3 * Math.PI * 0.94 * 0.94 * 0.8 * radius ** 3 / c ** 3); this.most = Math.min(COUNT, Math.round(this.full * 1.35));
-    for (let i = 0; i <= 256; i++) { this.fade[i] = Math.exp(-3.7 / radius * i / 255); this.fadeSky[i] = Math.exp(-2.7 / radius * i / 255); } // per metre, softened by light that is scattered on
+    for (let i = 0; i <= 256; i++) { this.fade[i] = Math.exp(-3.1 / radius * i / 255); this.fadeSky[i] = Math.exp(-2.7 / radius * i / 255); } // per metre, softened by light that is scattered on
     const x = NX >> 1, z = NZ >> 1, y = Math.max(0, Math.min(NY - 1, Math.floor((pos.y - m[1]) / c + 0.15))); this.px = pos.x; this.py = pos.y; this.pz = pos.z; this.from = x + y * NX + z * NXY; this.push(this.from, 0);
     this.o.x = pos.x; this.o.y = pos.y + 0.1; this.o.z = pos.z; const s = this.probe(this.sun, 60), k = this.probe(UP, 25) ? 1 : 0.42; this.sunOut.fill(s); this.skyOut.fill(k); this.sunIn.fill(1); for (const a of this.sky) a.fill(1);
   }
@@ -64,7 +64,7 @@ export class SmokeField {
       const i = this.heap[0]; if (state[i] === 2) { this.pop(); continue; } for (let a = 0; a < 3; a++) if (!(wall[i] & (SCANNED << a))) this.scan(i, a);
       const t = this.heapT[0]; this.pop(); state[i] = 2; reach[i] = t; order[this.count++] = i;
       const x = i % NX, y = Math.floor(i / NX) % NY, z = Math.floor(i / NXY); const u = m[0] + x * c, v = m[1] + y * c, w = m[2] + z * c, s = this.seed;
-      this.lobe[i] = ((lumps(u * 0.62 + s, v * 0.62, w * 0.62 + 9) - 0.5) * 2.1 + (lumps(u * 1.5, v * 1.5 + s, w * 1.5) - 0.5) * 0.8) * clamp(t / 2.2); // heads and hollows, metres in front of or behind the front
+      this.lobe[i] = ((lumps(u * 0.62 + s, v * 0.62, w * 0.62 + 9) - 0.5) * 2.3) * clamp(t / 2.2); // heads and hollows, metres in front of or behind the front
       this.cap[i] = clamp(Math.min(x, NX - 1 - x, z, NZ - 1 - z, NY - 1 - y) / 3);
       const b = (x >> 1) + BX * ((y >> 1) + BY * (z >> 1)); if (this.probeSun[b] === -1) { this.probeSun[b] = -2; this.queue[this.asked++] = i; }
       for (let a = 0; a < 3; a++) for (let side = -1; side < 2; side += 2) {

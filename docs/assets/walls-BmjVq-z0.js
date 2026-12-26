@@ -1,1 +1,0 @@
-function e(e,t){let n=e.map.builder();for(let e of[...t.perimeter,...Object.values(t.buildings).flatMap(e=>e.walls)])n.wall(e);for(let e of t.perimeter)if(e.to-e.from>30){let t=(e.from+e.to)/2,r=e.to-e.from;e.axis===`x`?n.box(`concrete`,t,e.h,e.at,r,.14,e.t+.16):n.box(`concrete`,e.at,e.h,t,e.t+.16,.14,r)}return n.result()}export{e as build};

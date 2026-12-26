@@ -9,7 +9,7 @@ export class Input {
   constructor(el) {
     this.el = el; this.binds = structuredClone(DEFAULT_BINDS); this.held = new Set(); this.just = new Set(); this.up = new Set();
     this.mouse = { dx: 0, dy: 0 }; this.wheel = 0; this.locked = false; this.enabled = true; this.touch = false; this.axis = {}; this.fingers = new Map();
-    addEventListener('keydown', (e) => { if (!this.enabled) return; if (this.locked && e.code !== 'F11' && e.code !== 'F12') e.preventDefault(); if (!e.repeat) { this.held.add(e.code); this.just.add(e.code); } });
+    addEventListener('keydown', (e) => { if (!this.enabled) return; if (this.locked && !['F11', 'F12', 'Escape'].includes(e.code)) e.preventDefault(); /* Escape: the menus listen for it, in full screen it does not release the mouse */ if (!e.repeat) { this.held.add(e.code); this.just.add(e.code); } });
     addEventListener('keyup', (e) => { this.held.delete(e.code); this.up.add(e.code); });
     addEventListener('mousedown', (e) => { if (!this.locked || this.touch) return; this.held.add('Mouse' + e.button); this.just.add('Mouse' + e.button); });
     addEventListener('mouseup', (e) => { this.held.delete('Mouse' + e.button); this.up.add('Mouse' + e.button); });

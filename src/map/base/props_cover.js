@@ -19,7 +19,7 @@ export function build(ctx, L) {
   });
   const s = new THREE.Shape([[-0.3, 0], [0.3, 0], [0.3, 0.12], [0.16, 0.38], [0.1, 0.95], [-0.1, 0.95], [-0.16, 0.38], [-0.3, 0.12]].map(([x, y]) => new THREE.Vector2(x, y))), jersey = new THREE.ExtrudeGeometry(s, { depth: 2.34, bevelSize: 0.03, bevelOffset: -0.03, bevelThickness: 0.03, bevelSegments: 3 }).translate(0, 0, -1.17).rotateY(half);
   put('barrier', (p, matrix) => b.add('concrete', jersey, { matrix }));
-  put('sandbags', (p, matrix) => { for (let r = 0; r < 5; r++) for (let i = 0; i < 5 - (r % 2); i++) for (const z of r < 3 ? [-0.17, 0.17] : [0]) b.box('dirt', (i - 2 + (r % 2) * 0.5) * 0.52, r * 0.2, z, 0.56, 0.225, 0.34, { matrix, bevel: 0.1, rotY: rnd(-0.08, 0.08), rotZ: rnd(-0.03, 0.03), collide: false }); b.colliderBox(p.x, L.groundY(p.x, p.z), p.z, 2.6, 1.02, 0.6, 'fabric', { rotY: p.rot }); });
+  put('sandbags', (p, matrix) => { for (let r = 0; r < 5; r++) for (let i = 0; i < 5 - (r % 2); i++) for (const z of r < 3 ? [-0.17, 0.17] : [0]) b.box('sandbag', (i - 2 + (r % 2) * 0.5) * 0.52, r * 0.2, z, 0.545, 0.215, 0.34, { matrix, bevel: 0.075, rotY: rnd(-0.08, 0.08), rotZ: rnd(-0.03, 0.03), collide: false }); b.colliderBox(p.x, L.groundY(p.x, p.z), p.z, 2.6, 1.02, 0.6, 'fabric', { rotY: p.rot }); });
   put('bricks', (p, matrix) => { b.box('woodDark', 0, 0, 0, 1.2, 0.13, 1, { matrix, bevel: 0.01, collide: false }); b.box('brick', 0, 0.13, 0, 1.12, 0.95, 0.92, { matrix, bevel: 0.012, collide: false }); b.colliderBox(p.x, L.groundY(p.x, p.z), p.z, 1.2, 1.08, 1, 'concrete', { rotY: p.rot }); });
   return b.result();
 }

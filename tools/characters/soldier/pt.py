@@ -20,7 +20,7 @@ class Atlas:
         """A ray that hit a neighbour is not a normal: such texels, and on the kit also torn flecks and too steep slopes, take the normal of the sound texels round them."""
         bad = s.bn[:, 2] < .38; f = s.pid if s.pid is not None else np.zeros(len(s.idx), int); own = s.grid(f + 1.)
         if kit:
-            med = np.stack([median_filter(np.where(own > 0, s.grid(s.bn[:, k]), 0), 11) for k in (0, 1)], 2).reshape(-1, 2)[s.idx]; inner = distance_transform_edt(s.mask).ravel()[s.idx] > 3; bad |= inner & (np.linalg.norm(s.bn[:, :2] - med, axis=1) > .45)
+            med = np.stack([median_filter(np.where(own > 0, s.grid(s.bn[:, k]), 0), 11) for k in (0, 1)], 2).reshape(-1, 2)[s.idx]; inner = distance_transform_edt(s.mask).ravel()[s.idx] > 3; bad |= inner & (np.linalg.norm(s.bn[:, :2] - med, axis=1) > .55)
         ok = s.grid((~bad).astype('f4')); g = s.grid(np.where(bad[:, None], 0, s.bn)); w = gaussian_filter(ok, 4) + 1e-6; m = np.stack([gaussian_filter(g[..., k], 4) / w for k in range(3)], 2).reshape(-1, 3)[s.idx]; m[w.ravel()[s.idx] < .02] = [0, 0, 1]
         a = gaussian_filter(1 - ok, 1.2).ravel()[s.idx] if kit else bad.astype('f4'); a = np.clip(a * 2, 0, 1)[:, None]; s.bn = s.bn * (1 - a) + m * a
         if kit: t = np.linalg.norm(s.bn[:, :2], axis=1); t2 = np.where(t > .5, .5 + .3 * np.tanh((t - .5) / .3), t); s.bn[:, :2] *= (t2 / np.maximum(t, 1e-6))[:, None]; s.bn[:, 2] = np.sqrt(np.maximum(1 - t2 * t2, .05))

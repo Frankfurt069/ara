@@ -22,7 +22,7 @@ export async function create(fx, ctx) {
   const core = line({ color: [26, 15, 6], size0: 0.013, size1: 0.013, stretch: 0.0075 }), halo = line({ color: [2.2, 0.75, 0.18], size0: 0.075, size1: 0.06, stretch: 0.0095 });
 
   const brass = new THREE.MeshStandardMaterial({ name: 'fx-case-brass', color: 0xc79a45, metalness: 1, roughness: 0.27 }), plastic = new THREE.MeshStandardMaterial({ name: 'fx-case-hull', color: 0x5e120e, metalness: 0, roughness: 0.42 });
-  const turn = (points, n = 14) => { const l = Math.max(...points.map((p) => p[1])), g = new THREE.LatheGeometry(points.map(([r, z]) => new THREE.Vector2(r, z - l / 2)), n); g.rotateX(Math.PI / 2); return g; };
+  const turn = (points, n = ctx.mobile ? 7 : 14) => { const l = Math.max(...points.map((p) => p[1])), g = new THREE.LatheGeometry(points.map(([r, z]) => new THREE.Vector2(r, z - l / 2)), n); g.rotateX(Math.PI / 2); return g; };
   const few = (n) => Math.max(8, Math.round(n * Math.min(1, fx.tier.bodies / 64)));
   for (const [k, p] of Object.entries(CASE)) fx.bodies.register(`case-${k}`, turn(p), brass, { count: few(40), radius: p[3][0], bounce: 0.36, friction: 0.55 });
   { const a = turn([[0, 0], [0.0111, 0], [0.0111, 0.0016], [0.0103, 0.0020], [0.0103, 0.016], [0.0101, 0.016]], 16), b = turn([[0.0101, 0], [0.0100, 0.045], [0.0088, 0.0455], [0.0088, 0.012], [0, 0.012]], 16); a.translate(0, 0, -0.0245); b.translate(0, 0, 0.006);

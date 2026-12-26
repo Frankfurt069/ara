@@ -52,7 +52,7 @@ function addWeave(m, tex, repeat, strength) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D weaveMap;uniform vec2 weaveK;${PORES}`)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nfloat skinK = smoothstep(.15, .33, metalnessFactor) * (1. - smoothstep(.5, .7, metalnessFactor)); metalnessFactor *= smoothstep(.5, .75, metalnessFactor);')
       .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', `mapN.xy *= normalScale; mapN.xy += (texture2D(weaveMap, vNormalMapUv * weaveK.x).xy * 2. - 1.) * weaveK.y * (1. - skinK) * smoothstep(.16, .34, roughnessFactor);
-        vec2 poreUv = vNormalMapUv * weaveK.x * 40.; float poreK = skinK * (1. - smoothstep(.35, .9, max(length(dFdx(poreUv)), length(dFdy(poreUv))))); vec3 pore = pores(poreUv); mapN.xy += pore.xy * poreK * .22; diffuseColor.rgb *= 1. - pore.z * poreK * .16;`));
+        vec2 poreUv = vNormalMapUv * weaveK.x * 40.; float poreK = skinK * (1. - smoothstep(.35, .9, max(length(dFdx(poreUv)), length(dFdy(poreUv))))); vec3 pore = pores(poreUv); mapN.xy += pore.xy * poreK * .22; diffuseColor.rgb *= 1. - pore.z * poreK * .10;`));
   };
   m.customProgramCacheKey = () => 'ara-weave2';
 }

@@ -27,3 +27,11 @@ export function joinSmall(root, limit = 1600) {
     for (const o of list) { o.removeFromParent(); o.geometry.dispose(); }
   }
 }
+/** A soldier's weapon as one mesh per material: magazine, stock and sights cost no draw calls of their own. Tiny sights and lamps are left out. */
+export function oneMesh(root) {
+  root.updateMatrixWorld(true); const back = root.matrixWorld.clone().invert(), groups = new Map(), all = [];
+  const visit = (o) => { if (!o.visible || /^(kimme|punkt|schraeg|laser|licht)(:|$)/.test(o.name)) return; if (o.isMesh && !Array.isArray(o.material)) all.push(o); for (const c of o.children) visit(c); }; visit(root);
+  for (const o of all) { const g = o.geometry.clone(), key = `${o.material.uuid}|${!!g.index}|${Object.keys(g.attributes).sort()}`; for (const [n, a] of Object.entries(g.attributes)) if (a.isInterleavedBufferAttribute || !(a.array instanceof Float32Array)) { const f = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) f[i * a.itemSize + k] = a.getComponent(i, k); g.setAttribute(n, new THREE.BufferAttribute(f, a.itemSize)); } g.applyMatrix4(o.matrixWorld.clone().premultiply(back)); if (!groups.has(key)) groups.set(key, { m: o.material, list: [] }); groups.get(key).list.push(g); }
+  const made = []; for (const { m, list } of groups.values()) { const g = list.length > 1 ? mergeGeometries(list) : list[0]; if (!g) return; const x = new THREE.Mesh(g, m); x.name = 'weapon'; made.push(x); }
+  root.clear(); root.add(...made);
+}

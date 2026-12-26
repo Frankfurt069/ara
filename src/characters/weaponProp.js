@@ -15,12 +15,12 @@ function standIn() {
 }
 /** The light version of the finished model, put together like the one in the hand (src/weapons/attachments). null while only a stand-in exists. */
 function load(ctx, id) {
-  if (!cache.has(id)) cache.set(id, buildWeapon(ctx, id, { view: 'third' }).then((w) => (w.placeholder ? null : { scene: w.root, points: points(w.points()) })).catch((e) => { console.warn(`[characters] weapon ${id}`, e); return null; }));
+  if (!cache.has(id)) cache.set(id, buildWeapon(ctx, id, { view: 'third' }).then(async (w) => { if (w.placeholder) return null; const p = points(w.points()); if (ctx.mobile) (await import('../mobile/shapes.js')).oneMesh(w.root); return { scene: w.root, points: p }; }).catch((e) => { console.warn(`[characters] weapon ${id}`, e); return null; }));
   return cache.get(id);
 }
 /** Puts a weapon into c.socket and sets c.weaponPoints. Shows the stand-in until (or unless) the real model arrives. */
 export function equip(ctx, c, id) {
   if (c.weaponId === id) return; c.weaponId = id; const show = (o, p) => { c.socket.clear(); c.socket.add(o); c.weapon = o; c.weaponPoints = p; };
-  show(standIn(), points()); load(ctx, id).then((w) => { if (w && c.weaponId === id) show(w.scene.clone(true), w.points); });
+  show(ctx.mobile ? new THREE.Group() : standIn(), points()); load(ctx, id).then((w) => { if (c.weaponId !== id) return; if (w) show(w.scene.clone(true), w.points); else if (ctx.mobile) show(standIn(), points()); }); // phones: the stand-in would need a shader of its own in the middle of a match
 }
 export const preload = (ctx, id) => load(ctx, id);

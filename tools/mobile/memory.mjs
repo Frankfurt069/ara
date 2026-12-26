@@ -1,0 +1,8 @@
+// Runs in the page before the game (p.addInitScript(countMemory)): window.graphicsBytes() then tells the size of all textures and buffers.
+export function countMemory() {
+  const G = WebGL2RenderingContext.prototype, tex = new Map(), buf = new Map(), wrap = (n, f) => { const o = G[n]; G[n] = function (...a) { f.call(this, ...a); return o.apply(this, a); }; }, size = (f) => ({ 0x881a: 8, 0x8814: 16, 0x8229: 1, 0x822b: 2, 0x822f: 4, 0x822d: 2, 0x8c3a: 4, 0x81a5: 2 }[f] ?? ((f >= 0x9270 && f <= 0x93dd) || f === 0x8e8c || f === 0x8e8d || (f >= 0x83f0 && f <= 0x83f3) || f === 0x8dbb || f === 0x8dbd ? 1 : 4));
+  const cur = (g, t) => g.getParameter({ 0x0de1: 0x8069, 0x806f: 0x806a, 0x8c1a: 0x8c1d }[t] ?? 0x8514), name = { 0x8892: 0x8894, 0x8893: 0x8895, 0x8a11: 0x8a28 };
+  wrap('texStorage2D', function (t, l, f, w, h) { tex.set(cur(this, t), w * h * size(f) * (l > 1 ? 1.333 : 1) * (t === 0x8513 ? 6 : 1)); }); wrap('texStorage3D', function (t, l, f, w, h, d) { tex.set(cur(this, t), w * h * d * size(f)); });
+  wrap('texImage2D', function (...a) { if (a.length === 9 && a[0] === 0x0de1) tex.set(cur(this, a[0]), a[3] * a[4] * size(a[2])); }); wrap('deleteTexture', (x) => tex.delete(x)); wrap('bufferData', function (t, d) { if (name[t]) buf.set(this.getParameter(name[t]), typeof d === 'number' ? d : d?.byteLength ?? 0); }); wrap('deleteBuffer', (x) => buf.delete(x));
+  window.graphicsBytes = () => ({ textures: [...tex.values()].reduce((x, y) => x + y, 0), buffers: [...buf.values()].reduce((x, y) => x + y, 0), largest: [...tex.values()].sort((x, y) => y - x).slice(0, 6).map((x) => +(x / 1048576).toFixed(1)) });
+}
