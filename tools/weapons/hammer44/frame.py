@@ -31,7 +31,7 @@ def frame(m):
     o = bevel(o, 1.35, 4, 40, only=guard_, warn=False); o = tidy(o, 0.45, 2, 33, warn=False)
     f = m.add('body', o, STEEL_, wear=0.8, label='frame', rough=0.06, brush='y')
     # serrated back strap, set 0.4 mm proud of the tang
-    P = [p for p in BACK if -49.6 < p[1] < 39.5]; n = 9; sec = [(-6.35, -3.4), (6.35, -3.4), (6.35, -0.5), (5.95, 0.14)] + [(x, 0.62 - 0.008 * x * x - d) for k in range(n) for x, d in [(5.2 - 10.4 * k / (n - 1) + 0.52 * q, dd) for q, dd in ((1, .42), (.45, 0), (-.45, 0), (-1, .42))]] + [(-5.95, 0.14), (-6.35, -0.5)]
+    P = [p for p in BACK if -49.6 < p[1] < 39.5]; n = 9; sec = [(-6.35, -3.4), (6.35, -3.4), (6.35, -0.5), (5.95, 0.34)] + [(x, 0.62 - 0.008 * x * x - d) for k in range(n) for x, d in [(5.2 - 10.4 * k / (n - 1) + 0.52 * q, dd) for q, dd in ((1, .42), (.45, 0), (-.45, 0), (-1, .42))]] + [(-5.95, 0.34), (-6.35, -0.5)]
     rings = []
     for i, (y, z) in enumerate(P): t = (Vector(P[min(i + 1, len(P) - 1)]) - Vector(P[max(i - 1, 0)])).normalized(); rings.append([(u, y + v * t.y, z - v * t.x) for u, v in sec])
     m.add('body', bevel(loft(rings), 0.12, 1, 60, warn=False), STEEL_, wear=0.9, rough=0.06, brush='z', smooth=40, label='backstrap')

@@ -50,7 +50,7 @@ def frame(m):
     for s in (-1, 1):
         sd = lambda a, b: sorted((s * a, s * b)); lv = union(cyl(*sd(14.3, 17.6), 6.4, 'x', (0, 4, 42.6), 28), prism(rnd([(1, 38.6), (24, 37.4), (28.4, 39.4), (27.4, 43.2), (20, 45.4), (1, 46.6)], [1, 1.5, 2, 2, 6, 1], 3), 'x', *sd(15.4, 19.6)))
         lv = cut(lv, join([turn(box((s * 19.9, 14 + i * 2.6, 41), (1.8, 1.3, 12)), 'X', -8, (0, 14 + i * 2.6, 41)) for i in range(5)])); bevel(lv, .3, 2); m.add('safety', lv, 'phosphate', wear=1.0, dens=1.25, label='safety_lever'); m.add('safety', stud((s * 17.4, 4, 42.6), (s, 0, 0), 2.6, .5), 'steel', wear=1.3, tp=False, twin='safepin', label='safety_pin')
-        m.mark(marks.symbol('safe', 5.2), (s * 14.4, -7.5, 41), (s, 0, 0), depth=.15, color=CREAM, on=f, reach=3); m.mark(marks.symbol('auto', 4.0), (s * 14.4, 21.5, 33.4), (s, 0, 0), depth=.15, color=RED, on=f, reach=3)
+        m.mark(marks.text('S', 4.6, .13), (s * 14.4, -7.5, 41), (s, 0, 0), depth=.15, color=CREAM, on=f, reach=3); m.mark(marks.text('F', 4.6, .13), (s * 14.4, 20.5, 33.9), (s, 0, 0), depth=.15, color=RED, on=f, reach=3)
 def bolt(m):
     """Carrier with cam track and feed roller, bolt head, operating rod to the gas piston. Rest: closed. Travel 105 back."""
     m.node('bolt', (0, 164, B), 'body')

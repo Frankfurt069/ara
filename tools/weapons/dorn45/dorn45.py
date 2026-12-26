@@ -73,10 +73,11 @@ def slide(m):
     o = cut(o, prism(rnd([(84, SB - 3), (84, SB + 3.4), (91, SB + 3.4), (91, SB - 3)], 1.2), 'x', -20, -11), prism(circle(64.5, SB, 3.6, 24), 'x', -20, -11))                                 # notches for catch and takedown lever
     near = lambda e: all(v.co.y < 146 for v in e.verts)
     o = round_edges(o, 0.32, 2, 40, only=near)
-    o = cut(o, serrations([-36.8 + i * 3.8 for i in range(6)], 50.4, 72.4, 0.17), serrations([101.5 + i * 3.8 for i in range(6)], 45.6, 72.4, 0.17, depth=1.15))
+    o = cut(o, serrations([-36.8 + i * 3.8 for i in range(6)], 50.4, 72.4, 0.17), serrations([101.5 + i * 3.8 for i in range(6)], 59.4, 72.4, 0.17))
     o = cut(o, join([prism([(x - 0.62, TOP + 0.4), (x + 0.62, TOP + 0.4), (x, TOP - 0.62)], 'y', 76, 131) for x in [(-3.5 + i) * 1.5 for i in range(8)]]))                                    # glare lines
     o = cut(o, prism(rnd([(1.5, 57.6), (29, 57.6), (29, 62.9), (1.5, 62.9)], [0.8, 0, 0, 0.8]), 'x', 11.2, 20)); o = cut(o, box((0, -29, TOP), (30, 11, 3.4))); o = cut(o, box((0, 139.5, TOP), (30, 7.2, 3.0)))   # extractor, sight seats
     o = cut(o, prism(rnd([(-6.4, 57.2), (6.4, 57.2), (6.4, 70), (4.6, 72), (-4.6, 72), (-6.4, 70)], 1.2), 'y', YR - 3, YR + 1.2))                                                                # seat of the firing pin plate
+    o = slices(o, 1, (-20.7, 20.3, 50.6, 95.7, 125.3), lambda f: abs(f.normal.z) > 0.9 and f.calc_center_median().z < 73)
     s = m.add('bolt', o, 'nitride', wear=0.6, label='slide')
     p = cut(plate_, box((0, 4.25, TOP - 23.35), (40, 60, 40))); p = round_edges(p, 0.35, 2, 32); p = cut(p, join([cyl(TOP - 1.25, TOP + 3, 2.75, 'z', (s_ * 4.4, 4.25, 0), 40) for s_ in (-1, 1)])); m.add('std_optic', p, 'nitride', wear=0.6, brush='x', label='optic_cover')
     for s_ in (-1, 1): m.add('std_optic', screw((s_ * 4.4, 4.25, TOP - 1.35), (0, 0, 1), 2.45, 1.15, 'torx', turned=10 + 25 * s_), 'steel_dark', wear=1.0, dens=1.3, twin='platescrew')
@@ -88,9 +89,9 @@ def slide(m):
     m.add('bolt', lathe([(YR + 0.1, 0), (YR + 0.1, 1.5), (YR + 0.5, 2.1), (YR + 4, 2.1)], 32, (0, 0, 62.5), r=[0, 0.25, 0.2, 0], rn=3), 'steel', brush='ry', dens=1.3, label='firing_pin')
     # spring and its front collar move with the slide
     m.add('bolt', lathe([(143, 3.15), (143, 4.6), (148.6, 4.6), (148.6, 3.15)], 40, (0, 0, 48.9), closed=True, r=0.35), 'steel_dark', brush='ry', label='collar'); m.add('bolt', spring((0, 74, 48.9), (0, 143, 48.9), 3.75, 0.5, 17, n=6, step=16), 'steel', tp=False, dens=0.5)
-    m.mark(marks.text('DORN 45', 5.0, 0.10, 0.5), (-13.5, 43, 55.4), (-1, 0, 0), kind='engrave', depth=0.24, on=s); m.mark(marks.crystal(8.6, 0.045), (-13.5, 18.5, 55.4), (-1, 0, 0), kind='engrave', depth=0.22, on=s)
+    m.mark(marks.text('DORN 45', 5.0, 0.10, 0.5), (-13.5, 43, 55.4), (-1, 0, 0), kind='engrave', depth=0.24, color=(.40, .39, .35), on=s); m.mark(marks.crystal(8.6, 0.045), (-13.5, 18.5, 55.4), (-1, 0, 0), kind='engrave', depth=0.22, color=(.40, .39, .35), on=s)
     m.mark(marks.text('ARA WERK SALZKUESTE\nKAL. .45   12+1', 1.5), (-13.5, 76.5, 55.2), (-1, 0, 0), kind='laser', on=s)
-    m.mark(marks.text('SK 45-00871', 2.5), (13.5, 80.5, 53.2), (1, 0, 0), kind='engrave', depth=0.16, on=s); m.mark(marks.code(4.4, 14, 45), (13.5, 66, 53.2), (1, 0, 0), kind='laser', on=s)
+    m.mark(marks.text('SK 45-00871', 2.5), (13.5, 78.5, 53.2), (1, 0, 0), kind='engrave', depth=0.16, color=(.34, .33, .30), on=s); m.mark(marks.code(4.4, 14, 45), (13.5, 58.5, 53.2), (1, 0, 0), kind='laser', on=s)
 def sights(m):
     # rear: dovetail foot, wide block with a hook at the front, square notch, glare lines on the back
     y0, y1 = -36.5, -21.5; b = prism(rnd([(y0 + 1.6, AIM), (y0, TOP + 0.7), (y0, TOP - 0.3), (y1, TOP - 0.3), (y1, TOP + 2.2), (y1 - 1.2, AIM - 1.0), (y1 - 4, AIM)], [0.4, 0.3, 0, 0, 0.8, 0.8, 0.5]), 'x', -9.6, 9.6)
@@ -111,21 +112,24 @@ def dot(m, x, y, z, r, core):
 def open_ends(o):
     """The thread comes with a solid core; take its end discs away so that the bore stays open."""
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 8], context='FACES'); bm.to_mesh(o.data); bm.free(); return o
+def rifled(y0, y1, n=36, lands=6, deep=0.28, turn_=0.62):
+    """Bore as a thin liner: six lands with a right-hand twist, seen from the muzzle."""
+    def ring(y, r): return [(r * math.cos(t), y, Z + r * math.sin(t)) for t in [2 * PI * i / n + (y1 - y) / 100 * turn_ for i in range(n)]]
+    def bore(y): return [((5.62 + (deep if (i * lands / n) % 1 < 0.5 else 0)) * math.cos(t), y, Z + (5.62 + (deep if (i * lands / n) % 1 < 0.5 else 0)) * math.sin(t)) for i, t in enumerate([2 * PI * i / n + (y1 - y) / 100 * turn_ for i in range(n)])]
+    ys = [y1 - (y1 - y0) * k / 4 for k in range(5)]; return loft([ring(y0, 6.12), ring(y1 - 0.4, 6.0), *[bore(y) for y in ys]], closed=True, strip=False)
 def barrel(m):
     
     o = lathe([(BY + 1.2, 6.25), (BY + 1.2, 7.3), (152, 7.3), (152, 5.9)], 72, (0, 0, Z), closed=True, r=[0.2, 0.5, 0.1, 0])
     hood = prism(rnd([(-7.2, 63), (7.2, 63), (7.2, TOP - 1.2), (6.7, TOP - 0.45), (-6.7, TOP - 0.45), (-7.2, TOP - 1.2)], [0, 0, 0.5, 0.5, 0.5, 0.5], 2), 'y', BY + 1.2, 71.6)
-    hood = bevel(hood, 0.4, 2); o = union(o, hood, prism(rnd([(33, 47.5), (45, 46.2), (59, 47.5), (62, 57), (32, 57)], 1.5), 'x', -5.2, 5.2)); o = cut(o, cyl(BY - 2, BY + 26, 6.12, 'y', (0, 0, Z), 64), cyl(BY + 10, 160, 5.72, 'y', (0, 0, Z), 64), prism([(BY - 1, 52), (BY + 6.5, 57.5), (BY - 1, 57.5)], 'x', -4.5, 4.5), prism(rnd([(BY, TOP - 2.4), (BY + 2.6, TOP - 2.4), (BY + 2.6, TOP + 2), (BY, TOP + 2)], 0.3), 'x', -1.4, 1.4))
+    hood = bevel(hood, 0.4, 2); o = union(o, hood, prism(rnd([(33, 47.5), (45, 46.2), (59, 47.5), (62, 57), (32, 57)], 1.5), 'x', -5.2, 5.2)); o = cut(o, cyl(BY - 2, BY + 26, 6.12, 'y', (0, 0, Z), 64), cyl(BY + 10, 160, 6.0, 'y', (0, 0, Z), 64), prism([(BY - 1, 52), (BY + 6.5, 57.5), (BY - 1, 57.5)], 'x', -4.5, 4.5), prism(rnd([(BY, TOP - 2.4), (BY + 2.6, TOP - 2.4), (BY + 2.6, TOP + 2), (BY, TOP + 2)], 0.3), 'x', -1.4, 1.4))
     b = m.add('std_barrel', o, 'steel', wear=0.7, brush='ry', dens=0.8, label='barrel')
     m.add('std_barrel', open_ends(thread(150.6, 162.4, 7.25, 1.5875, at=(0, 0, Z))), 'steel_dark', wear=0.8, dens=1.0, label='muzzle_thread')
     # crown with the start of the rifling
-    m.add('std_barrel', lathe([(151.4, 5.75), (151.4, 6.1), (161.6, 6.1), (161.6, 6.36), (164.4, 6.36), (164.4, 6.1), (163.7, 5.75)], 72, (0, 0, Z), closed=True, r=[0, 0, 0, 0, 0.5, 0.25, 0.1]), 'steel', brush='ry', dens=1.0, label='crown')
-    lands = [];
-    for k in range(6): path = [(5.72 * math.cos(2 * PI * k / 6 + t * 0.30), 163.2 - t * 8, Z + 5.72 * math.sin(2 * PI * k / 6 + t * 0.30)) for t in range(6)]; lands.append(sweep(rect(0, 0, 2.6, 0.6, 0.15, 1), path, up=(math.cos(2 * PI * k / 6), 0, math.sin(2 * PI * k / 6))))
-    m.add('std_barrel', join(lands), 'steel', dens=0.7, tp=False, label='rifling')
+    m.add('std_barrel', lathe([(151.4, 6.1), (161.6, 6.1), (161.6, 6.36), (164.4, 6.36), (164.4, 6.1), (163.6, 5.92), (151.4, 5.92)], 72, (0, 0, Z), closed=True, r=[0, 0, 0, 0, 0.5, 0.25, 0, 0]), 'steel', brush='ry', dens=1.0, label='crown')
+    m.add('std_barrel', rifled(BY + 24, 163.5), 'steel_dark', brush='y', dens=0.7, tp=False, wear=0.4, keep=True, label='rifling')
     m.mark(marks.text('.45 KAL', 3.0, 0.11), (0, 52, TOP - 0.45), (0, 0, 1), (-1, 0, 0), kind='engrave', depth=0.16, on=b); m.mark(marks.text('ARA', 1.8), (0, 39, TOP - 0.45), (0, 0, 1), (-1, 0, 0), kind='laser', on=b)
     # thread cap
-    m.add('std_muzzle', knurl((0, 152.6, Z), (0, 1, 0), 9.0, 9.6, 1.25, 0.42, 0.9, bore=7.1), 'nitride', tp=False, wear=0.65, dens=1.2, label='cap_knurl')
+    m.add('std_muzzle', knurl((0, 152.6, Z), (0, 1, 0), 9.0, 9.6, 1.55, 0.45, 0.9, bore=7.1), 'nitride', tp=False, wear=0.65, dens=1.2, label='cap_knurl')
     m.add('std_muzzle', lathe([(151.6, 7.2), (151.6, 8.6), (153, 8.6), (153, 7.2)], 72, (0, 0, Z), closed=True, r=0.25), 'nitride', tp=False, wear=0.65, brush='ry'); m.add('std_muzzle', lathe([(161.8, 6.9), (161.8, 8.7), (165.5, 7.9), (165.5, 6.5), (164.6, 6.5)], 72, (0, 0, Z), closed=True, r=[0.1, 0.3, 0.6, 0.3, 0.1]), 'nitride', tp=False, wear=0.65, brush='ry', dens=1.1, label='cap_front')
 
 # ---------------------------------------------------------------- frame
@@ -145,7 +149,7 @@ def beavertail(o):
         top = z > 39.2 - 0.09 * (-41 - y); d = 1.7 * float(np.interp(y, [-56, -50, -44, -41], [0, 1, 1, 0.75])) * max(0, 1 - (x / 7.4) ** 2) ** 1.5 if top and y < -40.6 else 0; return x * float(np.interp(y, Y, W)) / FW, y, z - d
     return bend(o, go)
 def frame(m):
-    out = [(-40.5, FT), (-45, 41.9), (-50, 41.6), (-53.2, 41.1), (-55.2, 40.2), (-56.8, 38.7)] + BACK + FRONT + [(94, 31), (138, 31), (138, FT)]; w = FW; o = prism(out, 'x', -w, w, strip=True)
+    out = [(-40.5, FT), (-45, 41.9)] + smooth2([(-50, 41.6), (-53.4, 41.1), (-55.7, 40.1), (-57.1, 38.5), BACK[0]], 3)[:-1] + BACK + FRONT + [(94, 31), (138, 31), (138, FT)]; w = FW; o = prism(out, 'x', -w, w, strip=True)
     zb = lambda y, z: (z < 41.8 and y < -38) or (y < 34 and z < 34); o = bevel(o, 3.7, 5, 0.5, only=lambda e: side_edges(w, zb)(e) and not (e.verts[0].co.z < -61.9 and e.verts[1].co.z < -61.9), warn=False); o = beavertail(o)
     # dust cover: side grooves of the rail; flat machined into the side above the trigger
     o = cut(o, join([prism([(s * 10.6, 37.0), (s * 10.6, 34.9), (s * 12.2, 33.3), (s * 20, 33.3), (s * 20, 38.4), (s * 12.0, 38.4)], 'y', 97, 141) for s in (-1, 1)]), prism([(133, 30), (139, 34), (139, 30)], 'x', -20, 20))
@@ -166,7 +170,7 @@ def frame(m):
     f = m.add('body', o, 'anodised_grey', color=(.072, .075, .080), wear=0.6, label='frame')
     for s in (-1, 1): f.pattern('checker', rnd([(-8.4, -58), (8.4, -58), (8.4, -2), (-8.4, -2)], 2), 'y', 1.35, 0.32, border=0.8, side=1) if s > 0 else f.pattern('checker', rnd([(-8.4, -58), (8.4, -58), (8.4, 2), (-8.4, 2)], 2), 'y', 1.35, 0.32, border=0.8, side=-1)
     # guide rod, stays with the frame
-    m.add('body', lathe([(60, 0), (60, 4.4), (63, 4.4), (63, 2.9), (149.2, 2.9), (149.2, 0)], 40, (0, 0, 48.9), r=[0, .3, .3, .2, .7, 0]), 'steel', brush='ry', wear=0.8, dens=0.8, label='guide_rod')
+    m.add('body', lathe([(60, 0), (60, 4.4), (63, 4.4), (63, 2.9), (149.2, 2.9), (149.2, 0)], 40, (0, 0, 48.9), r=[0, .3, .3, .2, .7, 0]), 'steel_dark', brush='ry', wear=0.6, dens=0.8, label='guide_rod')
     # inside: ejector, sear housing, trigger bar on the right
     m.add('body', bevel(prism(rnd([(-14, 34), (-14, 47), (-9, 50.5), (2, 50.5), (2, 47), (-6, 44), (-6, 34)], 0.8), 'x', -7.0, -5.2), 0.2, 1), 'steel_dark', tp=False, label='ejector')
     for y, z, r in ((53, 37.3, 1.9), (-12.5, 31.5, 1.7), (73.5, 37.2, 2.1)):
@@ -239,6 +243,13 @@ def magazine(m):
     m.add('std_magazine', orient(lathe([(-0.5, 0), (-0.5, 3.1), (0.5, 3.1), (0.5, 0)], 32, axis='z', r=0.4), (0, -18.6, -72.1), (0, 0, -1)), 'steel_dark', brush='rz', label='floor_catch')
 def build(m):
     nodes(m); slide(m); sights(m); barrel(m); frame(m); grips(m); controls(m); magazine(m)
-M = Model('dorn45', size=4096, density=9, out=os.environ.get('OUT_DIR'))
+class Gun(Model):
+    def add(s, node, obj, mat, **k):
+        """Faces with several openings are cut into triangles safely (helper of the Amboss 6)."""
+        sys.path.append('/home/user/ara/tools/weapons/amboss6'); from dims import whole; n, w = whole(obj); w and print(f'{k.get("label")}: {w} faces filled wrongly'); return super().add(node, obj, mat, **k)
+M = Gun('dorn45', size=4096, density=9, out=os.environ.get('OUT_DIR'))
 if __name__ == '__main__':
-    from kit import glb; from leanparts import lean; full = glb.run; glb.run = lambda m, o: (full(m, o), lean(m, 31900, bolt_mesh=.7, sight_mesh=.6, hammer_mesh=.7, std_magazine_mesh=1.6)); M.run(build)      # first-person file under 32,000 triangles
+    from kit import glb; import subprocess, json; full = glb.run
+    EYES = '-0.085,0.14,0.36>-0.08,0.1,-0.64>50>1;0,0.084,0.3>0,0.08,-0.7>40>1;-0.2,0.2,0.2>0,0.03,0>50>0.8;0.25,0.12,0.12>0,0.03,-0.03>50>0.8;-0.26,0.06,0>0,0.02,-0.03>50>0.8;-0.15,0.12,-0.35>0,0.05,-0.1>50>0.6;-0.15,-0.2,0.1>0,0,0>50>0.5'
+    def go(m, o): full(m, o); subprocess.run(['node', '/home/user/ara/tools/weapons/amboss6/thin.mjs', f'{m.work}/raw/dorn45.glb', f'{m.out}/dorn45.glb', '31900', json.dumps(dict(std_magazine_mesh=.7, std_barrel_mesh=.5)), EYES], check=True)
+    glb.run = go; M.run(build)      # first-person file under 32,000 triangles

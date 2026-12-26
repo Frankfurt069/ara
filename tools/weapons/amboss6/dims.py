@@ -85,18 +85,25 @@ def tris(o):
     """Triangulate now, so that turned copies keep the same triangles (needed for twin)."""
     import bmesh
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='FIXED', ngon_method='BEAUTY'); bm.to_mesh(o.data); bm.free(); return o
-def rivet(at, axis, r=2.4, h=.9, n=16):
-    """Pressed rivet head."""
+def rivet(at, axis, r=2.4, h=.9, n=11):
+    """Pressed rivet head: few points, the dome comes from the smooth normals."""
     from kit import orient, lathe
-    return orient(lathe([(-.6, r), (.05, r), (h * .5, r * .88), (h * .86, r * .56), (h, 0)], n, axis='z'), at, axis)
-def stud(at, axis, r=2.6, h=.8, n=18):
-    """End of a cross pin with a turned dish, light version of the kit's pin()."""
+    return orient(lathe([(-.4, r), (h * .3, r), (h, r * .5), (h, 0)], min(n, 14), axis='z'), at, axis)
+def stud(at, axis, r=2.6, h=.8, n=14):
+    """End of a cross pin with a turned chamfer."""
     from kit import orient, lathe
-    return orient(lathe([(-.6, r), (h - .3, r), (h, r - .3), (h, r * .62), (h - .4, r * .5), (h - .4, 0)], n, axis='z'), at, axis)
-def cup(at, axis, r=6.4, ri=4.8, depth=5, n=24):
+    return orient(lathe([(-.4, r), (h - .35, r), (h, r - .4), (h, 0)], 14, axis='z'), at, axis)
+def screw(at, axis, r=3.0, h=1.8, kind='torx', head='cap', n=36, turned=17):
+    """Screw heads with few triangles: six-lobed from leanparts, slotted from the kit, hexagon socket in twelve points."""
+    from kit import orient, geo, parts; import leanparts
+    if kind == 'slot': return parts.screw(at, axis, r, h, kind, head, 20, turned)
+    if kind == 'torx': return leanparts.screw(at, axis, r, h, kind, head)
+    ring = lambda q, z: [(q(i) * math.cos(math.tau * i / 12), q(i) * math.sin(math.tau * i / 12), z) for i in range(12)]; hx = lambda k: (lambda i: r * k * (1 if i % 2 == 0 else .866)); k = .66 if head == 'button' else .88
+    return orient(geo.turn(geo.loft([ring(lambda i: r, -.4), ring(lambda i: r, h * (.3 if head == 'button' else .8)), ring(lambda i: r * k, h), ring(hx(.55), h), ring(hx(.55), h - r * .45)]), 'Z', turned), at, axis)
+def cup(at, axis, r=6.4, ri=4.8, depth=5, n=20):
     """Push-button sling socket."""
     from kit import orient, lathe
-    return orient(lathe([(-depth, 0), (-depth, ri), (-2.2, ri), (-1.8, ri + .45), (-1.2, ri + .45), (-.8, ri), (.4, ri), (.75, ri + .35), (.75, r - .35), (.3, r), (-1.2, r)], n, axis='z'), at, axis)
+    return orient(lathe([(-depth, 0), (-depth, ri), (.4, ri), (.75, ri + .35), (.75, r - .35), (.3, r), (-3, r)], n, axis='z'), at, axis)
 def light(fn, *a, **k):
     """A ready part of the kit with a single step in its bevels: rails and gears nobody sees from close by."""
     import sys; q = sys.modules[fn.__module__]; old = q.bevel; q.bevel = lambda o, w=.6, seg=2, *r, **s: old(o, w, 1, *r, **s)

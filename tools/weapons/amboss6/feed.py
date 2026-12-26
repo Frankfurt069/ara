@@ -50,7 +50,7 @@ def round_():
     case = lathe([(.3, 0), (.3, 2.3), (0, 2.45), (0, 4.45), (.3, 4.78), (1.05, 4.78), (1.25, 4.15), (2.3, 4.15), (3.1, 4.76), (36.2, 4.50), (37.0, 4.36), (39.1, 3.40), (40.0, 3.21), (L, 3.21), (L + .02, 2.85)], n); bullet = lathe([(L - .6, 2.84)] + [(47.2 + 10.2 * t, max(.35, 2.84 * (1 - t ** 2.1))) for t in (0, .25, .5, .7, .86, .96, 1)] + [(57.45, 0)], n); primer = lathe([(.32, 2.35), (.3, 2.2), (.12, 2.05), (.1, 1.4), (.16, 0)][::-1], 16)
     r, p = 5.42, PITCH; A = arc(0, 0, r, 90, 238, 9)[::-1]; A = [(-x, z) for x, z in A]                                # far side of this round
     A = [(x, z) for x, z in A] + [(-p * .28, r + .05), (-p * .72, r + .05)]; C_ = [(-p + -x, z) for x, z in arc(0, 0, r, 90, 238, 9)]; C_ = [(-p - (x + p), z) for x, z in C_]; B_ = [(-p * .28, r + .05), (-p * .72, r + .05)] + C_
-    loops = [prism(band(A, .82), 'y', a, b) for a, b in ((12.6, 17.4), (27.2, 32.0))] + [prism(band(B_, .82), 'y', 18.0, 26.6)]; web = prism([(-p * .24, 13.0), (-p * .24, 31.6), (-p * .76, 31.6), (-p * .76, 13.0)], 'z', r - .24, r + .36)
+    loops = [prism(band(A, .82), 'y', a, b) for a, b in ((12.6, 17.4), (27.2, 32.0))] + [prism(band(B_, .82), 'y', 18.0, 26.6)]; web = prism([(-p * .24, 13.0), (-p * .24, 31.6), (-p * .76, 31.6), (-p * .76, 13.0)], 'z', r - .24, r + .2)
     return case, bullet, primer, join([*loops, web])
 def belt(m):
     m.node('belt', (0, BASE, 103.0), 'body'); P_ = belt_poses(16); src = [tris(o) for o in round_()]; print('belt', len(P_), [tuple(round(v, 1) for v in p) for p in P_])
@@ -58,8 +58,8 @@ def belt(m):
         if z < 24: break
         R = rot('Y', 180 - a); M_ = Matrix.Translation((x, BASE, z)) @ R; free = 3 <= i <= 11; n = 'belt'
         if free: n = m.node(f'round_{i}', (x, BASE, z), 'belt', rot=R)
-        for q, (mt, br) in zip(src, (('brass', 'ry'), ('copper', 'ry'), ('brass', None), ('steel_dark', None))): m.add(n, copy(q, M_), mt, wear=1.1 if mt != 'steel_dark' else 1.5, dens=1.1, twin=f'round_{mt}{br}{q is src[2]}', brush=br, dirt=.5, tp=q is not src[2], paint=False, label=f'{mt}_{i}')
-    m.add('belt', copy(src[3], Matrix.Translation((PITCH, BASE, 103.0))), 'steel_dark', wear=1.5, dens=1.1, twin='round_steel_darkNoneFalse', tp=False, paint=False, label='link_out')
+        for q, (mt, br) in zip(src, (('brass', 'ry'), ('copper', 'ry'), ('brass', None), ('phosphate', None))): m.add(n, copy(q, M_), mt, wear=1.1 if mt != 'phosphate' else .2, dens=1.1, twin=f'round_{mt}{br}{q is src[2]}', brush=br, dirt=.4, tp=q is not src[2], paint=False, label=f'{mt}_{i}')
+    m.add('belt', copy(src[3], Matrix.Translation((PITCH, BASE, 103.0))), 'phosphate', wear=.2, dirt=.4, dens=1.1, twin='round_phosphateNoneFalse', tp=False, paint=False, label='link_out')
 def box_(m):
     """Box for 100 rounds, hangs on the bracket under the receiver; lid with a snap, chimney for the belt."""
     m.node('magazine', MAG, 'body'); m.node('std_magazine', MAG, 'magazine'); m.sock('sock_mag', MAG, 'magazine'); y0, y1 = 145, 238; x0, x1 = -71.0, 19.0; G = dict(color=GREENP)

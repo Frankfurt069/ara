@@ -18,8 +18,8 @@ def build(m):
 # The texture has to do for a gun of one metre: what the shooter never sees from close by gets less, sights, cover and rail keep theirs.
 LESS = dict(receiver=.8, receiver_inside=.25, barrel_inside=.28, barrel=.75, gas_tube=.35, box=.62, box_rib=.6, lid=.72, stock=.5, stock_flange=.6, end_plate=.65, cheek=.62, pad=.4, grip=.68, backstrap=.7, housing=.78,
             handguard=.74, handguard_inside=.24, palm_pad=.45, carrier=.45, cover_inside=.4, trunnion_plate=.7, box_bracket=.45, gas_block=.95, handle_block=.8, shield=.88, bipod_block=.5, chimney=.8)
-# Share of the allowed error when lean.mjs brings the first-person file under 32,000 triangles: below 1 = finer. Front end, sights and barrel show their outline.
-FINE = dict(std_muzzle_mesh=.35, std_barrel_mesh=.5, leaf_rear_mesh=.45, leaf_front_mesh=.6)
+# Share of the allowed error when thin.mjs brings the first-person file under 32,000 triangles: below 1 = finer. Front end, sights and barrel show their outline.
+FINE = dict(std_muzzle_mesh=.5, std_barrel_mesh=.6, leaf_front_mesh=.7, std_stock_mesh=2.2, bolt_mesh=1.2)
 class Gun(Model):
     def add(s, node, obj, mat, **k):
         k['dens'] = LESS.get(k.get('label'), k.get('dens', 1.0)); n, w = whole(obj); w and print(f'{k.get("label")}: {w} faces filled wrongly'); return super().add(node, obj, mat, **k)
@@ -36,7 +36,8 @@ class Gun(Model):
         glb.write = lambda path, j, name, d, T, tp=False: plain(path, dict(j, pieces=[dict(p, node='body' if p['node'] in fixed else 'std_magazine' if p['node'] == 'release' else p['node']) for p in j['pieces']]) if tp else j, name, d, T, tp)
         full = glb.run; s.out = os.environ.get('OUT_DIR', s.out)
         def run(m, o):
-            full(m, o); go = lambda f, n, fine: subprocess.run(['node', '/home/user/ara/tools/weapons/lean.mjs', f'{m.work}/raw/{f}.glb', f'{m.out}/{f}.glb', str(n), json.dumps(fine)], check=True); go('amboss6', 31900, FINE); go('parts/zweibein', 7000, {})
+            full(m, o); go = lambda tool, f, n, fine: subprocess.run(['node', f'/home/user/ara/tools/weapons/{tool}.mjs', f'{m.work}/raw/{f}.glb', f'{m.out}/{f}.glb', str(n), json.dumps(fine)], check=True)
+            go('amboss6/thin', 'amboss6', 31900, FINE); go('lean', 'parts/zweibein', 9000, {})
         glb.run = run; super().run(build, argv)
 M = Gun('amboss6', density=7.0)
 if __name__ == '__main__': M.run(build)
