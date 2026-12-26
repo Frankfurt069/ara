@@ -71,7 +71,7 @@ export async function create(w, ctx) {
   const castAll = (o, d, max) => { const wall = cast(o, d, max), foe = ctx.ai?.hitTest?.(o, d, wall ? wall.distance : max); return foe?.point && foe.normal ? { point: foe.point, normal: foe.normal, distance: foe.distance, surface: 'flesh' } : wall; };
 
   // ---------------- arc preview: one ribbon and a mark on the ground, drawn with the effects (soft against the level, no extra pass)
-  const SEG = 80, points = new Float32Array(SEG * 3), way = { count: 0, hit: -1, normal: V(), at: V() }, ghost = body(), arc = ctx.fx?.add && ctx.fx.glsl?.depth ? preview() : null; let shown = 0;
+  const SEG = 80, points = new Float32Array(SEG * 3), way = { count: 0, hit: -1, normal: V(), at: V() }, ghost = body(), arc = ctx.fx?.add && ctx.fx.glsl?.depth ? preview() : null; let shown = 0, drawn = false; // drawn once with no size at the start of a match, so its shader is ready
   function preview() {
     const n = SEG * 2 + 4, geo = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), data = new Float32Array(n * 4), index = []; for (let i = 0; i < SEG - 1; i++) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3); const o = SEG * 2; index.push(o, o + 1, o + 2, o + 2, o + 1, o + 3);
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, y], i) => data.set([x, y, 1, 1], (o + i) * 4)); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage)); geo.setAttribute('aData', new THREE.BufferAttribute(data, 4).setUsage(THREE.DynamicDrawUsage)); geo.setIndex(index);
@@ -86,11 +86,11 @@ void main(){
   float a = mix(line, max(max(ring, core), fill), step(.5, vData.z)) * vData.w * uShow * mix(.16, 1., softFade(vDepth - .06, .12));
   gl_FragColor = vec4(uTint * a, a * .82);
 }` });
-    const mesh = new THREE.Mesh(geo, mat); mesh.name = 'grenade arc'; mesh.renderOrder = 30; ctx.fx.add('sharp', mesh); mesh.onAfterRender = () => { mesh.onAfterRender = () => {}; if (!shown) mesh.visible = false; }; return mesh;
+    const mesh = new THREE.Mesh(geo, mat); mesh.name = 'grenade arc'; mesh.renderOrder = 30; ctx.fx.add('sharp', mesh); mesh.onAfterRender = () => { mesh.onAfterRender = () => {}; drawn = true; }; return mesh;
   }
   const COLOR = { frag: [1.5, 1.42, 1.25], smoke: [0.5, 1.45, 1.35] }, side = V(), along = V(), eyeTo = V(), a1 = V(), b1 = V();
   function drawArc(on, s, dt) {
-    if (!arc) return; shown = on ? Math.min(1, shown + dt * 9) : 0; arc.visible = on; if (!on) return; const kind = m.kind;
+    if (!arc) return; shown = on ? Math.min(1, shown + dt * 9) : 0; arc.visible = on || !drawn; if (!on) return; const kind = m.kind;
     launch(ghost, look(), force(kind), { lob: steer.lob, vel: ctx.player?.vel, cast }); const left = kind === 'frag' ? Math.max(0.05, GRENADES.frag.fuse - s) : 3; foresee(ghost, Math.min(left, 3), cast, points, way);
     const P = arc.geometry.attributes.position.array, D = arc.geometry.attributes.aData.array, n = way.count; let metres = 0;
     for (let i = 0; i < SEG; i++) {
@@ -171,10 +171,10 @@ void main(){
     for (const s of scraps) { if (!s.live) { if (s.root.visible && !s.root.userData.fresh) s.root.visible = false; continue; } if ((s.age += dt) > 25) { hide(s); continue; } if (!s.rest) step(s, dt, cast, tinkle, 60); if (!s.live) { hide(s); continue; } s.root.position.copy(s.pos); s.root.quaternion.copy(s.rot); }
     for (const f of foes) if (f.fuse > 0) f.fuse -= dt;
   }
-  const clear = () => { for (const g of pool) hide(g); for (const s of scraps) hide(s); for (const f of foes) f.fuse = 0; steer.clear(); popped = pinned = false; if (arc) arc.visible = false; shown = 0; };
+  const clear = () => { for (const g of pool) hide(g); for (const s of scraps) hide(s); for (const f of foes) f.fuse = 0; steer.clear(); popped = pinned = false; if (arc) arc.visible = !drawn; shown = 0; };
   ctx.events.on('state', ({ state } = {}) => { if (state === 'paused') steer.interrupt(); else if (state === 'menu') clear(); });
   // Whoever falls with a live grenade in the hand drops it.
-  ctx.events.on('player:death', () => { const kind = m.kind, open = m.action === 'cook' ? m.t >= PIN : m.action === 'throw' && !m.thrown; if ((m.action === 'cook' || m.action === 'throw') && open && m.grenades[kind] > 0) { m.grenades[kind]--; release(kind, m.action === 'cook' ? m.t : m.cooked + m.t, { drop: true }); } if (m.action === 'cook' || m.action === 'throw') m.idle(); steer.clear(); hold.visible = false; if (arc) arc.visible = false; });
+  ctx.events.on('player:death', () => { const kind = m.kind, open = m.action === 'cook' ? m.t >= PIN : m.action === 'throw' && !m.thrown; if ((m.action === 'cook' || m.action === 'throw') && open && m.grenades[kind] > 0) { m.grenades[kind]--; release(kind, m.action === 'cook' ? m.t : m.cooked + m.t, { drop: true }); } if (m.action === 'cook' || m.action === 'throw') m.idle(); steer.clear(); hold.visible = false; if (arc) arc.visible = !drawn; });
 
   return {
     steer, thrown: pool, dangers, get lob() { return steer.lob; },

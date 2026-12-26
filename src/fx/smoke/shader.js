@@ -34,7 +34,7 @@ uniform highp sampler2DShadow uShadowMap; uniform mat4 uShadowMatrix; uniform fl
 // Thickness at a point: the grid gives the body, two sizes of billows cut its outline and its inside.
 float body(vec3 q, float d, float lod, out float big, out float small){
   vec4 n = textureLod(uNoise, q * .205 + uFlow, max(lod, 0.));
-  small = textureLod(uNoise, q * .63 + uFlow2 + (n.gba - .5) * .2, max(lod + 1.6, 0.)).g; big = n.r;
+  small = textureLod(uNoise, q * .63 + uFlow2 + (n.gba - .5) * .13, max(lod + 1.6, 0.)).g; big = n.r;
   return d * 1.55 - (1. - big) * .78 - (1. - small) * .34 - uThin * (.75 + .9 * (1. - big) + .25 * (1. - small));
 }
 void main(){
@@ -60,7 +60,7 @@ void main(){
           #else
             float ahead = smoothstep(0., 1.25, b);
           #endif
-          float crease = (.5 + .5 * smoothstep(.05, .9, small)) * (.62 + .38 * smoothstep(.1, .8, big)), low = smoothstep(-.4, 2.8, p.y - uPot.y), sun = g.g * g.a * mix(1.12, .06, ahead) * (.7 + .3 * crease);
+          float crease = (.5 + .5 * smoothstep(.05, .9, small)) * (.62 + .38 * smoothstep(.1, .8, big)), low = smoothstep(-.4, 2.8, p.y - uPot.y), sun = g.g * g.a * mix(1.12, .06, ahead) * (.42 + .66 * crease);
           vec3 lit = uSunColor * sun * phase + (uSky * (.15 + .85 * g.b) * (.5 + .5 * low) + uGround * (.17 + .36 * g.a * g.g)) * crease * mix(1.08, .5, ahead);
           float a = 1. - exp(-(now + before) * .5 * gone); // mean of both ends of the last step
           lit *= mix(1., .25 + 1.35 * smoothstep(.2, .85, small * .55 + big * .45), deep);
@@ -99,11 +99,11 @@ void main(){
   ${FINISH}
 }`;
 
-/** Used when the graphics driver rejects the full version: one smooth ball of smoke without textures and loops. */
+/** Used when the graphics driver rejects the full version: one smooth dome of smoke without textures and loops. */
 export const plainShader = /* glsl */ `
 ${COMMON}
 void main(){
-  vec3 ro = cameraPosition, rd = normalize(vWorld - ro), size = max((uHi - uLo) * .5, vec3(.05)), mid = (uLo + uHi) * .5, o = (ro - mid) / size, d = rd / size, fwd = -vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z);
+  vec3 ro = cameraPosition, rd = normalize(vWorld - ro), mid = vec3((uLo.x + uHi.x) * .5, uLo.y + .4, (uLo.z + uHi.z) * .5), size = max(vec3((uHi.x - uLo.x) * .5, uHi.y - uLo.y - .4, (uHi.z - uLo.z) * .5), vec3(.05)), o = (ro - mid) / size, d = rd / size, fwd = -vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z);
   float along = max(dot(rd, fwd), .05), scene = uHasDepth > .5 ? sceneViewZ(gl_FragCoord.xy / uRes) / along : 1e4, a = dot(d, d), b = dot(o, d), k = b * b - a * (dot(o, o) - .8), r = sqrt(max(k, 0.)), from = max(.05, (-b - r) / a), depth = from, to = min(scene, (-b + r) / a), l = max(0., to - from) * step(0., k);
   float through = exp(-l * l * uDense * .5 * (1. - uThin)), shown = 1. - through, shade = 0.; vec3 n = o + d * from; float up = clamp(n.y * .5 + .5, 0., 1.), sun = clamp(dot(normalize(n + vec3(1e-4)), uSun) * .5 + .5, 0., 1.);
   vec3 light = .85 * (uSunColor * sun * .8 + mix(uGround, uSky, up) + flashes(ro + rd * from) * .3) * shown; float haze = exp(-uFogDensity * uFogDensity * from * from); light = mix(uFogColor * shown, light, haze);

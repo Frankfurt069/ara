@@ -34,11 +34,12 @@ export async function create(fx, ctx) {
   }
   const puff = () => ATLAS.puffs[0] + ((rnd() * ATLAS.puffs[1]) | 0), free = new Float32Array(RAYS), dark = [0.12, 0.108, 0.098], mixed = [0, 0, 0], order = new Uint8Array(RAYS * 4), far = new Float32Array(RAYS * 4);
 
+  const push = new THREE.Vector3(); // away from close walls, so that the cloud stands in front of them
   /** Free way in all directions, so that dust does not come out on the other side of a wall. Also finds the places for splinter marks. */
   function feel(at, s, scorchWalls) {
-    let walls = 0;
+    let walls = 0; push.set(0, 0, 0);
     for (let i = 0; i < RAYS; i++) {
-      const a = (i + rnd() * 0.6) / RAYS * 6.2832; V.set(Math.cos(a), i & 1 ? 0.04 + rnd() * 0.5 : 0.02, Math.sin(a)).normalize(); const h = ctx.world?.raycast?.(at, V, 9 * s); free[i] = h ? h.distance : 20; if (!h) continue;
+      const a = (i + rnd() * 0.6) / RAYS * 6.2832; V.set(Math.cos(a), i & 1 ? 0.04 + rnd() * 0.5 : 0.02, Math.sin(a)).normalize(); const h = ctx.world?.raycast?.(at, V, 9 * s); free[i] = h ? h.distance : 20; if (!h) continue; if (h.distance < 1.7 * s) push.addScaledVector(V, (h.distance - 1.7 * s) * 0.3);
       if (scorchWalls && h.distance < 1.3 && walls < 2 && Math.abs(h.normal.y) < 0.4 && MARK[h.surface]) { walls++; fx.decal(h.point, h.normal, MARK[h.surface], { size: 2.1 - h.distance * 0.7, life: 70 }); } else later(h, h.distance / FRONT);
     }
   }
@@ -50,31 +51,32 @@ export async function create(fx, ctx) {
     const s = Math.min(1.5, Math.max(0.6, Math.sqrt((o?.radius ?? 7) / 7))), under = ctx.world?.raycast?.(O.copy(pos).addScaledVector(UP, 0.12), DOWN, 1.35), grounded = under ? under.normal.y > 0.5 : !ctx.world && pos.y < 1.2;
     const surface = grounded ? under?.surface ?? 'concrete' : 'concrete', dust = DUST[surface] ?? DUST.concrete, gy = grounded ? under?.point.y ?? 0 : -1e4, floor = grounded ? gy : engine.floorBelow(pos); O.copy(pos); if (grounded) O.y = gy; HOT.copy(O); HOT.y += grounded ? 0.45 * s : 0;
     const lit = Math.max(0.05, engine.openness(HOT)), cam = ctx.camera.position, near = HOT.distanceTo(cam), wet = surface === 'water'; if (near > 140) return;
-    V.copy(HOT); V.y += 0.05; if (near < 60) feel(V, s, grounded); else free.fill(20);
+    V.copy(HOT); V.y += 0.05; if (near < 60) feel(V, s, grounded); else { free.fill(20); push.set(0, 0, 0); } push.y = 0; if (push.lengthSq() > 1) push.normalize();
     V.copy(HOT); V.y += 0.75; // light: a hard flash and the short glow of the gas after it
-    if (fx.tier.lights > 1) { fx.light(V, 0xffdcae, 260 * s, 0.075, 26 * s); V.y += 0.35; fx.light(V, 0xff8540, 48 * s, 0.26, 11 * s); } else fx.light(V, 0xffc080, 200 * s, 0.14, 20 * s);
+    if (fx.tier.lights > 1) { fx.light(V, 0xffdcae, 260 * s, 0.075, 26 * s); V.y += 0.35; fx.light(V, 0xff8540, 34 * s, 0.26, 11 * s); } else fx.light(V, 0xffc080, 200 * s, 0.14, 20 * s);
 
     // dust skirt over the ground: far pictures first, so that near ones cover them
-    let n = 0; const heavy = grounded ? count(15) : 0, thin = grounded ? count(14) : 0; const lay = heavy + thin; dir.copy(cam).sub(HOT).setY(0).normalize();
+    let n = 0; const heavy = grounded ? count(15) : 0, thin = grounded ? count(18) : 0; const lay = heavy + thin; dir.copy(cam).sub(HOT).setY(0).normalize();
     for (let i = 0; i < lay; i++) { const k = i < heavy ? i / heavy : (i - heavy + 0.5) / thin; angle[i] = (k + (rnd() - 0.5) * 0.07) * 6.2832; far[i] = Math.cos(angle[i]) * dir.x + Math.sin(angle[i]) * dir.z; order[i] = i; }
     for (let i = 1; i < lay; i++) { const j = order[i], f = far[j]; let k = i - 1; while (k >= 0 && far[order[k]] > f) { order[k + 1] = order[k]; k--; } order[k + 1] = j; }
     const film = grounded ? ATLAS.ground : ATLAS.air; let shown = false;
     const main = () => {
       shown = true; const size = film[5] * s * (grounded ? 1.08 : 0.95); Object.assign(P, REST); P.life = film[4]; P.size0 = P.size1 = size; P.alpha = 1; P.in = 0; P.out = 0.42; P.first = film[0]; P.film = film[1]; P.start = film[2]; P.speed = film[3]; P.soot = wet ? 0.15 : 0.95; P.upright = grounded ? 1 : 0; P.floor = grounded ? floor : -1e4; P.vy = 0; P.rise = 0.12;
-      picture(O.x, O.y, O.z, dust, lit);
+      picture(O.x + push.x, O.y, O.z + push.z, dust, lit);
     };
     for (let q = 0; q < lay; q++) {
       const i = order[q]; if (!shown && far[i] > 0) main(); const a = angle[i], slow = i < heavy, x = Math.cos(a), z = Math.sin(a), room = Math.max(0.15, free[Math.min(RAYS - 1, (a / 6.2832 * RAYS + RAYS) % RAYS | 0)] - 0.45); Object.assign(P, REST);
-      const drag = slow ? 3.4 : 5.5, way = Math.min(room, (slow ? 1.5 + rnd() * 1.1 : 3.2 + rnd() * 1.9) * s), r0 = Math.min(0.35, room * 0.5); P.life = slow ? 1.5 + rnd() * 1.1 : 0.55 + rnd() * 0.45; P.drag = drag; P.vx = x * way * drag; P.vz = z * way * drag; P.vy = slow ? 0.5 + rnd() * 0.9 : 0.15;
-      P.size0 = (slow ? 0.45 : 0.3) * s; P.size1 = (slow ? 1.7 + rnd() * 0.9 : 1.2 + rnd() * 0.7) * s; P.alpha = (slow ? 0.74 : 0.36) * (0.75 + rnd() * 0.5); P.floor = floor; P.first = puff(); P.in = 0.04; P.out = slow ? 0.8 : 0.85; P.grow = slow ? 3.2 : 2.6; P.spin = 0.5; P.swirl = 0.12; P.rise = 0.05;
-      picture(O.x + x * r0, O.y + 0.12, O.z + z * r0, dust, lit);
+      const drag = slow ? 3.4 : 5.5, way = Math.min(room, (slow ? 1.5 + rnd() * 1.1 : 3.2 + rnd() * 1.9) * s), r0 = Math.min(0.35, room * 0.5); P.life = slow ? 1.5 + rnd() * 1.1 : 0.5 + rnd() * 0.4; P.drag = drag; P.vx = x * way * drag; P.vz = z * way * drag; P.vy = slow ? 0.5 + rnd() * 0.9 : 0.15;
+      P.size0 = (slow ? 0.35 + rnd() * 0.3 : 0.3) * s; P.size1 = (slow ? 1.4 + rnd() * 1.4 : 1.6 + rnd() * 1.0) * s; P.alpha = (slow ? 0.74 : 0.25) * (0.75 + rnd() * 0.5); P.floor = floor; P.first = puff(); P.in = 0.04; P.out = slow ? 0.8 : 0.85; P.grow = slow ? 3.2 : 2.6; P.spin = 0.5; P.swirl = 0.12; P.rise = 0.05;
+      const m = slow ? rnd() * 0.45 : rnd() * 0.15; for (let j = 0; j < 3; j++) mixed[j] = dust[j] + ((wet ? dust[j] : dark[j]) - dust[j]) * m; // some of it is mixed with soot
+      picture(O.x + x * r0, O.y + 0.12, O.z + z * r0, mixed, lit);
     }
     if (!shown) main();
     // thin smoke that is left and drifts off
     for (let i = 0; i < 3; i++) mixed[i] = wet ? dust[i] : dark[i] + (dust[i] - dark[i]) * 0.42;
-    for (n = count(8); n > 0; n--) { Object.assign(P, REST); const a = rnd() * 6.2832, r = Math.sqrt(rnd()) * 0.55 * s; P.delay = 0.12 + rnd() * 0.5; P.life = 1.7 + rnd() * 1.5; P.vx = Math.cos(a) * 0.9; P.vz = Math.sin(a) * 0.9; P.vy = 0.9 + rnd() * 1.6; P.drag = 1.7; P.rise = 0.35; P.size0 = 0.9 * s; P.size1 = (2.3 + rnd() * 1.4) * s; P.alpha = 0.24 + rnd() * 0.2; P.in = 0.16; P.out = 0.8; P.first = puff(); P.floor = floor; P.spin = 0.25; P.swirl = 0.3; picture(HOT.x + Math.cos(a) * r, HOT.y + rnd() * 0.9 * s, HOT.z + Math.sin(a) * r, mixed, lit); }
+    for (n = count(8); n > 0; n--) { Object.assign(P, REST); const a = rnd() * 6.2832, r = Math.sqrt(rnd()) * 0.55 * s; P.delay = 0.12 + rnd() * 0.5; P.life = 1.7 + rnd() * 1.5; P.vx = Math.cos(a) * 0.9; P.vz = Math.sin(a) * 0.9; P.vy = 0.9 + rnd() * 1.6; P.drag = 1.7; P.rise = 0.35; P.size0 = 0.9 * s; P.size1 = (2.3 + rnd() * 1.4) * s; P.alpha = 0.24 + rnd() * 0.2; P.in = 0.16; P.out = 0.8; P.first = puff(); P.floor = floor; P.spin = 0.25; P.swirl = 0.3; picture(HOT.x + push.x + Math.cos(a) * r, HOT.y + rnd() * 0.9 * s, HOT.z + push.z + Math.sin(a) * r, mixed, lit); }
 
-    splinters.burst(HOT, UP, s); embers.burst(HOT, UP, s); if (grounded) (grit[surface] ?? grit.concrete).burst(V.copy(O).setY(O.y + 0.1), UP, s); haze?.burst(HOT, UP, s); shock?.start(HOT, engine.time, 8 * s, 0.17, 0.024);
+    splinters.burst(HOT, UP, s); embers.burst(HOT, UP, s); if (grounded) (grit[surface] ?? grit.concrete).burst(V.copy(O).setY(O.y + 0.1), UP, s); haze?.burst(HOT, UP, s); shock?.start(HOT, engine.time, 8 * s, 0.17, 0.015);
     if (near < 45) debris.throwPieces(V.copy(O).setY(O.y + 0.06), surface, grounded);
     if (grounded && MARK[surface]) fx.decal(under?.point ?? O, under?.normal ?? UP, MARK[surface], { life: 90, size: range(MARKS.sizes[MARK[surface]]) * s });
     // The camera is shaken one frame later and only by what is missing, because the thrower of the grenade may shake it as well.
@@ -84,9 +86,9 @@ export async function create(fx, ctx) {
   return {
     explosion,
     update() {
-      const t = engine.time; for (let i = 0; i < queue.length; i++) { const q = queue[i]; if (q.at >= 0 && t >= q.at) { q.at = -1; fx.impact(q.point, q.normal, q.surface); } }
+      debris.tidy(); const t = engine.time; for (let i = 0; i < queue.length; i++) { const q = queue[i]; if (q.at >= 0 && t >= q.at) { q.at = -1; fx.impact(q.point, q.normal, q.surface); } }
       if (want > 0 && --wait <= 0) { const p = ctx.player, missing = want - (p?.view?.shake ?? 0); if (p?.alive !== false && missing > 0.02) p?.shake?.(missing); want = 0; }
     },
-    clear() { cloud.clear(); shock?.clear(); for (const q of queue) q.at = -1; want = 0; },
+    clear() { debris.arm(); cloud.clear(); shock?.clear(); for (const q of queue) q.at = -1; want = 0; },
   };
 }

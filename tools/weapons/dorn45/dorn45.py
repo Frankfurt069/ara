@@ -128,29 +128,37 @@ def barrel(m):
 BACK = smooth2([(-57.4, 38.4), (-56.4, 35.2), (-52, 32.9), (-44, 30.4), (-35, 25.4), (-29.6, 18), (-28.4, 6), (-31.4, -8), (-36.6, -24), (-42.2, -42), (-48.2, -62)], 5)
 FRONT = smooth2([(4.2, -62), (9.4, -44), (14.8, -27), (17.8, -12), (21.0, -2.4), (24.0, 3.0), (27.6, 5.3), (32, 4.6), (38, 2.2), (46, 0.8), (57, 0.4), (69, 0.9), (77.6, 3.6), (82.4, 10), (85.4, 18), (88.6, 25.6)], 5)
 TAIL = [(-38, FW), (-42, 12.7), (-46, 11.6), (-50, 9.8), (-54, 7.2), (-56.6, 5.0), (-58, 3.4)]     # half width of the beavertail over y
-def taper(o):
-    bm = bmesh.new(); bm.from_mesh(o.data)
-    for y in np.arange(-56, -37, 2.0): bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, y, 0), plane_no=(0, 1, 0), dist=1e-3)
-    bm.to_mesh(o.data); bm.free(); Y = [p[0] for p in TAIL][::-1]; W = [p[1] for p in TAIL][::-1]; return bend(o, lambda x, y, z: (x * (np.interp(y, Y, W) / FW if y < -38 and z > 28 else 1), y, z))
+def slices(o, axis, at, only=lambda f: True):
+    """Cut faces into strips: for bending, and because large faces with an opening in them do not triangulate well."""
+    bm = bmesh.new(); bm.from_mesh(o.data); n = Vector((0, 0, 0)); n[axis] = 1
+    for v in at: F = [f for f in bm.faces if only(f)]; bmesh.ops.bisect_plane(bm, geom=list({v for f in F for v in f.verts}) + list({e for f in F for e in f.edges}) + F, plane_co=n * float(v), plane_no=n, dist=1e-3)
+    bm.to_mesh(o.data); bm.free(); return o
+def beavertail(o):
+    """Draw the tail in towards its end and sink a shallow valley under the hammer."""
+    slices(o, 1, np.arange(-56, -37, 1.7)); slices(o, 0, np.arange(-8, 8.1, 1.6), lambda f: f.calc_center_median().y < -40.2 and f.normal.z > 0.5); Y, W = [p[0] for p in TAIL][::-1], [p[1] for p in TAIL][::-1]
+    def go(x, y, z):
+        if y > -38 or z < 28: return x, y, z
+        top = z > 39.2 - 0.09 * (-41 - y); d = 1.7 * float(np.interp(y, [-56, -50, -44, -41], [0, 1, 1, 0.75])) * max(0, 1 - (x / 7.4) ** 2) ** 1.5 if top and y < -40.6 else 0; return x * float(np.interp(y, Y, W)) / FW, y, z - d
+    return bend(o, go)
 def frame(m):
     out = [(-40.5, FT), (-45, 41.6), (-54.6, 40.4)] + BACK + FRONT + [(94, 31), (138, 31), (138, FT)]; w = FW; o = prism(out, 'x', -w, w, strip=True)
-    zb = lambda y, z: (z < 41.8 and y < -38) or (y < 25.3 and z < 34); o = bevel(o, 4.6, 5, 0.5, only=lambda e: side_edges(w, zb)(e) and not (e.verts[0].co.z < -61.9 and e.verts[1].co.z < -61.9), warn=False); o = taper(o)
+    zb = lambda y, z: (z < 41.8 and y < -38) or (y < 34 and z < 34); o = bevel(o, 4.6, 5, 0.5, only=lambda e: side_edges(w, zb)(e) and not (e.verts[0].co.z < -61.9 and e.verts[1].co.z < -61.9), warn=False); o = beavertail(o)
     # dust cover: side grooves of the rail; flat machined into the side above the trigger
     o = cut(o, join([prism([(s * 10.6, 37.0), (s * 10.6, 34.9), (s * 12.2, 33.3), (s * 20, 33.3), (s * 20, 38.4), (s * 12.0, 38.4)], 'y', 97, 141) for s in (-1, 1)]), prism([(133, 30), (139, 34), (139, 30)], 'x', -20, 20))
     o = cut(o, join([prism(rnd([(40, 33.2), (90, 33.2), (92.5, 35.7), (92.5, 41), (6, 41), (6, 35.2), (34, 35.2)], [3, 2, 1.5, 1.5, 1.5, 1.5, 6]), 'x', *((FW - 0.55, 20) if s > 0 else (-20, -FW + 0.55))) for s in (1, -1)]))
     o = round_edges(o, 0.45, 2, 33, only=lambda e: not all(v.co.y < -38 for v in e.verts) and not all(23 < v.co.y < 100 and v.co.z < 32 for v in e.verts))
     # trigger guard: thinner than the frame, big finger hole
-    side = lambda k: rnd([(24.4 + 2.6 * k, -12), (24.8 + 2.6 * k, 7), (29.5 + k, 20.5), (39 + k, 31.5 - k * 0.12), (95.5 - k * 0.4, 31.5 - k * 0.12), (95.5 - k * 0.4, -12)], [0, 12, 12, 4, 0, 0], 6)
+    base = rnd([(24.4, -12), (24.8, 7), (29.5, 20.5), (39, 31.5), (95.5, 31.5), (95.5, -12)], [0, 12, 12, 4, 0, 0], 6)
+    side = lambda k: [(y - 0.4 * k if y > 90 else y + k * float(np.interp(z, [6, 18], [2.6, 1.0])), z - (0.12 * k if z > 25 else 0)) for y, z in base]
     side_cut = [loft([[(s * x, y, z) for y, z in side(k)] for x, k in ((5.7, 3.4), (6.6, 2.1), (8.4, 1.0), (10.8, 0.25), (13.2, 0), (30, 0))], strip=False) for s in (1, -1)]
     hole = smooth2([(31.4, 19), (32.0, 12), (35.4, 7.0), (42, 5.0), (56, 4.5), (69, 4.8), (76, 7.4), (80.0, 14), (83.4, 24), (84.0, 30.4), (80.5, 33), (56, 33), (40, 33), (35.4, 28.5)], 5, closed=True)
     o = cut(o, join(side_cut), prism(hole, 'x', -20, 20))
     guard_ = lambda e: all(abs(abs(v.co.x) - 5.7) < 0.05 and v.co.z < 31.4 and v.co.y > 24.4 for v in e.verts) and any(abs(f.normal.x) < 0.3 for f in e.link_faces)
-    o = bevel(o, 1.5, 4, 40, only=guard_, warn=False)
-    o = cut(o, cyl(-70, -40.8, 12.0, 'y', (0, 0, 51.9), 96))                                    # shallow valley under the hammer
     # magazine well, room for hammer, trigger and spring
     well = lambda z0, z1, hx, a, b, r: shear(prism(rect(0, WELL + (a + b) / 2, 2 * hx, b - a, r), 'z', z0, z1))
     o = cut(o, well(-70, 31, 11.5, -18.6, 18.6, 3.5), well(28, 50, 8.0, -18.6, 18.6, 2), shear(loft([[(x * k, WELL + (y - WELL) * k2, z) for x, y in rect(0, WELL, 23, 37.2, 3.5)] for z, k, k2 in ((-64, 1.10, 1.09), (-61.9, 1.075, 1.065), (-57.5, 1.0, 1.0), (-56, 0.98, 0.98))], strip=False)))
     o = cut(o, box((0, -27, 42), (10.0, 28, 16)), box((0, -20, 36), (10.6, 16, 20)), box((0, 49, 38), (8.6, 24, 16)), cyl(60, 141, 7.6, 'y', (0, 0, 48.9), 48)); o = cut(o, join([bevel(box((0, y, 31), (40, 5.2, 5.0)), 0.3, 1) for y in (102.5, 112.5, 122.5)]))
+    o = slices(o, 1, np.arange(27.3, 99, 4.7)); o = bevel(o, 1.5, 4, 40, only=guard_, warn=False)
     f = m.add('body', o, 'anodised_grey', wear=0.7, label='frame')
     for s in (-1, 1): f.pattern('checker', rnd([(-8.4, -58), (8.4, -58), (8.4, -2), (-8.4, -2)], 2), 'y', 1.35, 0.32, border=0.8, side=1) if s > 0 else f.pattern('checker', rnd([(-8.4, -58), (8.4, -58), (8.4, 12), (-8.4, 12)], 2), 'y', 1.35, 0.32, border=0.8, side=-1)
     # guide rod, stays with the frame

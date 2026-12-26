@@ -59,10 +59,10 @@ void main(){
   vec4 A = mix(texture2D(uMapA, ca), texture2D(uMapA, cb), f), B = mix(texture2D(uMapB, ca), texture2D(uMapB, cb), f);
   float size = vUp.w, r2 = min(dot(vQuad, vQuad), 1.), fine = fxNoise(q * size * 9. + vFlashDir.w * 57.) * .6 + fxNoise(q * size * 21. + vFlashDir.w * 91.) * .4; // grain finer than the pictures
   float a = clamp(A.a + (fine - .5) * .9 * A.a * (1. - A.a), 0., 1.), front = vInfo.x - size * .16 * (1. - r2) * A.a, cover = a * vColor.a * softFade(front, clamp(size * .16, .05, .7)), hot = B.a * film * (1. - smoothstep(.06, .32, vAnim.w)) * step(.5, film);
-  hot *= softFade(vInfo.x - size * .1, .3) * step(1e-4, vColor.a); if (cover + hot < .002) discard;
+  hot *= (.72 + .56 * fine) * softFade(vInfo.x - size * .1, .3) * step(1e-4, vColor.a); if (cover + hot < .002) discard;
   float soot = clamp(C.b * vInfo.z, 0., 1.), cool = exp(-vAnim.w * 7.5); vec3 base = mix(vColor.rgb, vec3(.050, .044, .040), soot) * (.9 + .2 * fine);
   float phase = .72 + .85 * pow(max(0., -vSun.z), 3.); vec3 sky = uSky * six(vUp.xyz, A.rgb, B.rgb) + uGround * six(-vUp.xyz, A.rgb, B.rgb) + (uSky + uGround) * .18 * dot(A.rgb + B.rgb, vec3(.16667));
-  vec3 lit = uSunColor * vSun.w * six(vSun.xyz, A.rgb, B.rgb) * phase + vInfo.w * sky + vFlash * six(vFlashDir.xyz, A.rgb, B.rgb);
+  vec3 lit = uSunColor * vSun.w * six(vSun.xyz, A.rgb, B.rgb) * phase + vInfo.w * sky + vFlash * .55 * six(vFlashDir.xyz, A.rgb, B.rgb);
   lit += vec3(1., .36, .08) * hot * cool * 1.8; // the fire lights the dust around it
   float fog = exp(-uFogDensity * uFogDensity * vInfo.x * vInfo.x); vec3 col = mix(uFogColor, base * lit, fog);
   gl_FragColor = vec4(col * cover + glowing(hot, cool) * fog, cover);

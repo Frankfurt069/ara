@@ -21,19 +21,27 @@ OLIVE = (.105, .100, .062)  # coat of chassis and handguard, linear
 BLK = (.022, .0225, .024)   # polymer and rubber
 GREY = (.040, .041, .042)
 def bevel(o, w=.6, seg=2, ang=35, only=None):
-    """The kit's bevel. One very short edge holds back the width of all others, so on a warning short edges are pulled together and it is tried again.
-    A warning that remains names the line that asked for it."""
+    """The kit's bevel. One very short edge holds back the width of all others, so on a warning short edges are pulled together, then edges that end
+    in a cramped corner are left out. A warning that remains names the line that asked for it."""
     import io, sys, contextlib; from kit import geo
-    keep = o.data.copy(); f = sys._getframe(1); f = f.f_back if f.f_code.co_name == 'bevel_at' else f; last = ''
-    for short in (0, .35, .7, 1.1):
-        if short: old = o.data; o.data = keep.copy(); geo.bpy.data.meshes.remove(old); merge_short(o, w * short, ang, only)
+    keep = o.data.copy(); f = sys._getframe(1); f = f.f_back if f.f_code.co_name == 'bevel_at' else f; last = ''; lim = math.radians(ang)
+    roomy = lambda k: (lambda e: (only is None or only(e)) and e.calc_length() > w * k and all(q.calc_length() > w * k for v in e.verts for q in v.link_edges))
+    for short, o2 in ((0, only), (.4, only), (.9, only), (.4, roomy(1.05)), (.9, roomy(1.3)), (.9, roomy(2.2))):
+        if short or o2 is not only: old = o.data; o.data = keep.copy(); geo.bpy.data.meshes.remove(old); merge_short(o, w * short, ang, only)
         s = io.StringIO()
-        with contextlib.redirect_stdout(s): geo.bevel(o, w, seg, ang, only=only)
+        with contextlib.redirect_stdout(s): geo.bevel(o, w, seg, ang, only=o2)
         last = s.getvalue()
         if not last: break
     geo.bpy.data.meshes.remove(keep)
-    if last: print(f'{f.f_code.co_filename.split("/")[-1]}:{f.f_lineno} {last.strip()[:80]}', flush=True)
+    if last or o2 is not only: print(f'{f.f_code.co_filename.split("/")[-1]}:{f.f_lineno} {last.strip()[:60] or f"bevel {w}: cramped corners left sharp"}', flush=True)
     return o
+def part(o, test):
+    """Takes the faces out of o for which test(middle, normal) is true and returns them as their own object: insides get fewer pixels."""
+    import bmesh; from kit import geo
+    out = geo.copy(o)
+    for q, inside in ((o, False), (out, True)):
+        bm = bmesh.new(); bm.from_mesh(q.data); bm.normal_update(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if bool(test(f.calc_center_median(), f.normal)) != inside], context='FACES'); bm.to_mesh(q.data); bm.free()
+    return out
 def merge_short(o, length, ang=35, only=None):
     import bmesh
     for _ in range(5):

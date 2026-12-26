@@ -17,6 +17,10 @@ for k, (d, f, t) in enumerate(cells):
     a = np.fromfile(f'{W}/{d}/f_{f:04d}_{t}.raw', np.float32); m = int(round((a.size / 11) ** .5)); a = a.reshape(m, m, 11).astype(np.float32); al = np.clip(a[..., 6:7], 0, 1); y, x = divmod(k, COLS)
     if d.startswith('puff'): # round the picture off, centre it on its weight and stretch the contrast of the cover
         cy, cx = [int(round(v)) for v in nd.center_of_mass(al[..., 0])]; a = np.roll(a, (m // 2 - cy, m // 2 - cx), (0, 1)); g = (np.arange(m) + .5) / m * 2 - 1; r = np.hypot(*np.meshgrid(g, g)); e = np.clip((.97 - r) / .22, 0, 1)[..., None]; a[..., 6:8] *= e * e * (3 - 2 * e); al = np.clip(a[..., 6:7], 0, 1)
+    if a[..., 7].max() > .02 and not d.startswith('puff'): # fire: no drawn outlines, but torn by soot
+        g = np.random.default_rng(900 + k // 26); u = np.zeros((m, m), np.float32); w0 = 0
+        for o in (9, 19, 40): u += nd.zoom(g.random((o + 2, o + 2)).astype(np.float32), m / o, order=3)[:m, :m] / o ** .5; w0 += 1 / o ** .5
+        u = u / w0; H = a[..., 7]; soft = nd.gaussian_filter(H, m / 90); a[..., 7] = np.clip(np.minimum(soft * 1.1, .35 * H + .75 * soft) * np.clip(1.75 - 1.5 * np.abs(u - .5) * 3.2 * min(1, .35 + k % 26 * .11), .25, 1.1), 0, 1)
     pre = np.concatenate([a[..., :6] * al, al, a[..., 7:8]], -1); b = size(pre, C); w = np.clip(b[..., 6:7], 0, 1); six = np.clip(spread(b[..., :6], w, 3), 0, 1); sl = np.s_[y * C:(y + 1) * C, x * C:(x + 1) * C]
     A[sl] = np.concatenate([six[..., :3], w], -1); B[sl] = np.concatenate([six[..., 3:], np.clip(b[..., 7:8], 0, 1) * (0 if d.startswith('puff') else 1)], -1)
     q = size(np.concatenate([a[..., 8:11] * al, al], -1), S); s = spread(q[..., :3], np.clip(q[..., 3:4], 0, 1), 1.5); s = nd.gaussian_filter(s, (1, 1, 0)); M[y * S:(y + 1) * S, x * S:(x + 1) * S] = np.concatenate([np.clip(128 / 255 + s[..., :2] / MOTION, 0, 1), np.clip(s[..., 2:3], 0, 1)], -1); print(d, f, t, 'cover', round(float(al.max()), 2), 'motion', round(float(np.abs(s[..., :2]).max()), 3), flush=True)

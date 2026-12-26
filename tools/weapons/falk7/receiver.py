@@ -13,7 +13,7 @@ def upper(m):
     o = cut(o, cyl(-70, 170, 12.7, 'y', (0, 0, B), 64), box((0, 50, 101), (12.6, 260, 13.4)), box((0, 121, 72), (23.2, 64, 22)), prism(slant(118, 87.4, 68, 17.2, 0, 3.4, 4), 'x', 5, 30))
     bevel_at(o, .5, lambda x, y, z: x > 15 and 83 < y < 153 and 78 < z < 97)
     o, inn, rt = split(o, lambda c, n: math.hypot(c.x, c.z - B) < 13 or (abs(c.x) < 6.6 and 93 < c.z < 108.2) or (abs(c.x) < 11.9 and c.z < 77) or n.z < -.95, lambda c, n: c.x > 15.4)
-    u = m.add('body', o, 'anodised', wear=0.55, dens=1.15, label='upper'); m.add('body', inn, 'anodised', wear=.4, dens=.4, tp=False, label='upper_in'); ur = m.add('body', rt, 'anodised', wear=.55, dens=.85, label='upper_r'); r = rail(-36, 157.4, TOP, 5.2, first=slot(-9)); m.add('body', r, 'anodised', wear=0.8, dens=1.35, label='rail')
+    u = m.add('body', o, 'anodised', wear=0.55, dens=1.15, label='upper'); m.add('body', inn, 'anodised', wear=.4, dens=.3, tp=False, label='upper_in'); ur = m.add('body', rt, 'anodised', wear=.55, dens=.85, label='upper_r'); r = rail(-36, 157.4, TOP, 5.2, first=slot(-9)); m.add('body', r, 'anodised', wear=0.8, dens=1.35, label='rail')
     # barrel extension with the lug recesses
     e = lathe([(147.5, 9.9), (147.5, 12.75), (163, 12.75), (163, 5), (153, 5), (152, 9.9)], 48, (0, 0, B), closed=True); e = cut(e, join([box((9.4 * math.cos(TAU * i / 8 + .39), 149, B + 9.4 * math.sin(TAU * i / 8 + .39)), (3.4, 5, 3.4)) for i in range(8)])); m.add('body', bevel(e, 0.25, 1), 'steel', wear=0.8, dens=0.8, brush='ry', label='extension')
     ramp = [bevel(prism([(141, 69.5), (150.5, 69.5), (150.5, 76.5), (148.5, 76.5)], 'x', s * 5.2 - 3.6, s * 5.2 + 3.6), .5, 2) for s in (-1, 1)]; m.add('body', join(ramp), 'steel', dens=0.6, tp=False)
@@ -42,7 +42,7 @@ def bolt(m):
     m.add('bolt', bevel(box((7.7, 135, B + 3.2), (3, 19, 4.4)), .5, 2), 'steel_dark', tp=False, label='extractor')
 def lower(m):
     # rear part, magazine well and ring for the buffer tube: three pieces sunk into each other, so that each keeps clean edges
-    body = [(-50.5, 68), (-50.5, 58), (-46, 49), (-34, 40.5), (-22, 35.5), (-6, 33.2), (86, 33.2), (90, 34), (90, 67.5), (-34, 67.5), (-38, 72), (-50.5, 72)]; o = prism(rnd(body, [0, 10, 6, 8, 12, 14, 0, 0, 0, 2, 0, 0], 4), 'x', -12.9, 12.9)
+    body = [(-50.5, 68), (-50.5, 58), (-46, 49), (-34, 40.5), (-22, 35.5), (-6, 33.2), (86, 33.2), (90, 34), (90, 67.5), (-34, 67.5), (-38, 72), (-50.5, 72)]; o = prism(rnd(body, [0, 10, 6, 14, 24, 30, 0, 0, 0, 2, 0, 0], 9), 'x', -12.9, 12.9)
     o = bevel(o, .7, 3); o = cut(o, box((0, 34, 60), (17, 90, 30)), box((0, 56, 40), (8.4, 34, 30))); l = m.add('body', o, 'anodised', wear=0.6, label='lower')
     t = lathe([(TOWER[0], 13.6), (TOWER[0], 18.4), (TOWER[1], 18.4), (TOWER[1], 13.6)], 56, (0, 0, B), closed=True, r=.7); t = cut(t, box((0, -44, 111), (60, 40, 20))); m.add('body', bevel_at(t, .6, lambda x, y, z: z > 100.8), 'anodised', wear=.8, label='tower')
     for s in (-1, 1): m.add('body', cut(bevel(prism(rnd([(-50.6, 58), (-35.8, 58), (-35.8, 67.4), (-39, 84), (-50.6, 84)], [4, 2, 2, 4, 0]), 'x', s * 11, s * 17.4), .9, 3), cyl(12.2, 20, 5.2, 'x', (0, -43.6, 74), 26) if s > 0 else cyl(-20, -12.2, 5.2, 'x', (0, -43.6, 74), 26)), 'anodised', wear=.8, label='cheek')
@@ -50,7 +50,7 @@ def lower(m):
     o = loft([ring(67.5, 30.0, 85, 159.2, 4), ring(24, 30.4, 85, 159.2, 4), ring(16, 34.0, 84.5, 161.5, 4), ring(2, 34.8, 84.5, 162, 4)]); o = cut(o, prism([(70, 14.5), (92, 14.5), (164, 6), (175, 6), (175, -20), (70, -20)], 'x', -40, 40))
     o = cut(o, join([prism(rnd([(94, 60.5), (143.5, 60.5), (143.5, 46), (135.5, 38), (94, 38)], 3, 4), 'x', s * 13.8, s * 30) for s in (-1, 1)])); o = cut(o, join([prism(slant(104 + i * 9.2, 29.6, 4.2, 8.6, 3, 2.0, 4), 'x', s * 14.0, s * 30) for s in (-1, 1) for i in range(5)]))
     bevel(o, 0.6, 2, 25); o = cut(o, prism(rnd(rect(0, 122.3, 23.6, 64.4), 2.6), 'z', -20, 90), loft([ring(z, w, a, b, 3) for z, w, a, b in ((22, 23.2, 90.4, 154.2), (1, 31, 86.4, 158.6))]))
-    o = cut(o, box((0, 90, 60), (17, 12, 30))); bevel_at(o, .4, lambda x, y, z: z < 15.5 and abs(x) < 15 and 85.5 < y < 159.5); o, inn = split(o, lambda c, n: (abs(c.x) < 12 and 90 < c.y < 154.8) or c.z > 67.3); w = m.add('body', o, 'anodised', wear=0.6, dens=1.0, label='well'); m.add('body', inn, 'anodised', wear=1.0, dens=.5, tp=False, label='well_in'); l0, l = l, w
+    o = cut(o, box((0, 90, 60), (17, 12, 30))); bevel_at(o, .4, lambda x, y, z: z < 15.5 and abs(x) < 15 and 85.5 < y < 159.5); o, inn = split(o, lambda c, n: (abs(c.x) < 12 and 90 < c.y < 154.8) or c.z > 67.3); w = m.add('body', o, 'anodised', wear=0.6, dens=1.0, label='well'); m.add('body', inn, 'anodised', wear=1.0, dens=.4, tp=False, label='well_in'); l0, l = l, w
     # magazine-catch fence and bolt-catch bosses
     f = prism(rnd(band(smooth2([(84, 56), (88, 50.5), (97, 49.5), (106.5, 49.5), (108, 43), (104, 36)], 5), 2.8), 1), 'x', 12, 16.6); m.add('body', bevel(f, .8, 3), 'anodised', wear=1.3, label='fence')
     m.add('body', join([bevel(cyl(y - 2.6, y + 2.6, 3.3, 'y', (-14.6, 0, 58), 24), .5, 2) for y in (74.5, 86.5)]), 'anodised', wear=1.0, label='catch_boss'); m.add('body', rod([(-14.6, 71.2, 58), (-14.6, 90, 58)], 1.3, 20), 'steel', brush='ry')
@@ -59,11 +59,11 @@ def lower(m):
     # pins
     for y, z, r in ((-24, 58.5, 3.9), (151.5, 58.5, 3.9)):
         for s in (-1, 1): m.add('body', lathe_x((s * (12.9 if y < 0 else 15.0), y, z), s, r), 'steel_dark', wear=.9, brush='rx', twin='takedown', dens=1.2, label='takedown')
-    for y, z in ((52, 46.5), (74, 54)):
+    for y, z in ((52, 46.5), (66.5, 53)):
         for s in (-1, 1): m.add('body', pin((s * 12.9, y, z), (s, 0, 0), 2.1, .4, n=20), 'steel_dark', twin='pin2', brush='rx', dens=1.2)
     # end plate with a sling socket, stays when the stock is changed
     e = prism(rnd([(-17.2, 74), (-17.2, 101), (17.2, 101), (17.2, 74), (11.5, 62), (-11.5, 62)], [5, 4, 4, 5, 4, 4]), 'y', PLATE, TOWER[0] + .4); m.add('body', bevel(e, .6, 2), 'phosphate', wear=1.1, label='endplate')
-    for s in (-1, 1): m.add('body', qd((s * 17.2, -43.6, 74), (s, 0, 0), 6.0, 4.6, 4.6, 26), 'steel_dark', twin='qd', dens=1.1, label='qd')
+    for s in (-1, 1): m.add('body', qd((s * 17.2, -43.6, 74), (s, 0, 0), 6.0, 4.6, 4.6, 22), 'steel_dark', twin='qd', dens=1.1, label='qd')
     # marks
     k = 13.8; m.mark(marks.text('FALK 7', 6.0, 0.10), (-k, 122.5, 54.4), (-1, 0, 0), kind='engrave', depth=.22, color=(.62, .60, .54), on=l); m.mark(marks.crystal(9), (-k, 121, 44.6), (-1, 0, 0), depth=.2, on=l); m.mark(marks.text('ARA  F7-004182', 2.4), (-12.9, 60, 38.4), (-1, 0, 0), kind='engrave', depth=.16, color=(.30, .29, .27), on=l0)
     m.mark(marks.text('F7-004182', 2.6), (k, 122, 45), (1, 0, 0), kind='engrave', depth=.14, on=l); m.mark(marks.crystal(7), (k, 134, 55), (1, 0, 0), depth=.18, on=l)
@@ -92,5 +92,5 @@ def controls(m):
     m.node('charge', (0, -46, 105), 'body'); z0, z1 = 101.9, 109.6
     h = prism(rnd([(-15, -54.5), (15, -54.5), (17, -50), (15, -40), (6, -37), (-6, -37), (-15, -40), (-17, -50)], [2, 2, 2, 3, 1, 1, 3, 2]), 'z', z0, z1); m.add('charge', bevel(h, .7, 3), 'anodised', wear=1.0, dens=1.3, label='charge_body')
     m.add('charge', bevel(box((0, 22, 104.2), (11.6, 124, 5.2)), .5, 2), 'anodised', wear=1.1, dens=.5, tp=False, label='charge_bar')
-    w = prism(rnd([(7.5, -46), (13, -40.6), (24, -39.2), (29, -42.5), (29.5, -52), (26, -57.4), (17, -57.8), (12, -55)], [2, 2, 3, 3, 3, 3, 2, 2]), 'z', z0 + 1.2, z1 - .9); bevel(w, .6, 2); w = cut(w, join([turn(box((29.9, -44.2 - i * 2.4, 106), (2.6, 1.1, 12)), 'Z', -4, (29, -48, 0)) for i in range(5)]), join([box((17.4 + i * 2.5, -57.9, 106), (1.1, 2.0, 12)) for i in range(4)])); m.both('charge', w, 'anodised', wear=1.5, dens=1.4, label='latch')
+    w = prism(rnd([(7.5, -46), (13, -40.6), (24, -39.2), (29, -42.5), (29.5, -52), (26, -57.4), (17, -57.8), (12, -55)], [2, 2, 3, 3, 3, 3, 2, 2]), 'z', z0 + 1.2, z1 - .9); bevel(w, .6, 2); w = cut(w, join([turn(box((29.9, -44.2 - i * 2.4, 106), (2.6, 1.1, 12)), 'Z', -4, (29, -48, 0)) for i in range(5)]), join([box((17.4 + i * 2.5, -57.9, 106), (1.1, 2.0, 12)) for i in range(4)])); m.both('charge', w, 'anodised', wear=1.15, dens=1.4, label='latch')
     for s in (-1, 1): m.add('charge', pin((s * 12.6, -47.6, z1 - 1), (0, 0, 1), 2.0, .9, n=24), 'steel', wear=1.2, dens=1.3, twin='latchpin', brush='rz')

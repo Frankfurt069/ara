@@ -12,7 +12,7 @@
 // Nothing here allocates after creation. Copies share geometry and material; do not dispose them.
 import * as THREE from 'three';
 import { dress, plain } from '../attachments/materials.js';
-const DIR = 'models/equipment/grenades/', FILE = { dir: DIR, sets: { main: 2048 } }, KINDS = ['frag', 'smoke'];
+const DIR = 'models/equipment/grenades/', KINDS = ['frag', 'smoke'];
 export const SIZE = { frag: { radius: 0.0306, half: 0.0362 }, smoke: { radius: 0.0312, half: 0.055 } };
 const PARTS = ['body', 'lever', 'pin', 'ring'], POINTS = ['hand_l', 'hand_r', 'pull', 'fuse', 'vent', 'vent_base'], X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), q = new THREE.Quaternion();
 const books = new WeakMap(), clamp = (k) => (k < 0 ? 0 : k > 1 ? 1 : k), smooth = (k) => k * k * (3 - 2 * k);
@@ -20,10 +20,11 @@ const book = (ctx) => { let b = books.get(ctx); if (!b) books.set(ctx, (b = { fi
 
 /** Loads both grenades in both versions and hands their pictures to the card. Never rejects: what is missing is replaced by a plain body. */
 export function loadGrenades(ctx) {
-  const b = book(ctx); return (b.job ??= Promise.all(['first', 'world'].flatMap((view) => KINDS.map(async (kind) => {
+  const b = book(ctx), file = { dir: DIR, sets: { main: ctx.settings?.quality === 'ultra' ? 4096 : 2048 } }; // 2K is 6 pixels per mm, enough for the hand; 4K only for ultra
+  return (b.job ??= Promise.all(['first', 'world'].flatMap((view) => KINDS.map(async (kind) => {
     const far = view === 'world', url = `${DIR}${kind}${far ? '.tp' : ''}.glb`;
     try {
-      const root = (await ctx.assets.gltf(url)).scene.clone(true); await dress(ctx, root, FILE, { id: 'grenades', third: far });
+      const root = (await ctx.assets.gltf(url)).scene.clone(true); await dress(ctx, root, file, { id: 'grenades', third: far });
       root.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = far; o.frustumCulled = far; o.material.userData.third = true; }); // `third`: trim() keeps the pictures on the card
       b[view][kind] = root;
     } catch (e) { console.error(`[equipment] ${url}`, e); ctx.errors?.push({ name: `equipment/${kind}`, message: String(e?.message ?? e) }); }

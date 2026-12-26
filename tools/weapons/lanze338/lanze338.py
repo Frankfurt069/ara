@@ -12,5 +12,13 @@ def build(m):
     furniture.stock(m); furniture.magazine(m)
     for n, at in dict(sock_optic=(0, slot(0), TOP), sock_rear=(0, slot(-4), TOP), sock_front=(0, slot(45), TOP), sock_canted=(0, slot(21), TOP), sock_muzzle=(0, SHOULDER, B), sock_barrel=(0, SEAT, B), sock_under=(0, 462, ARCA), sock_side=(35.4, 420, B), sock_stock=(0, HINGE, SZ), sock_grip=(0, 0, 0),
                       muzzle=(0, MUZZLE, B), ejection=(19, 157, 86), hand_r=(0, 0, 0), hand_l=(0, 318, ARCA), aim=(0, -100, TOP + 38), butt=(0, BUTT, 30)).items(): m.sock(n, at, 'body')
-M = Model('lanze338', density=7.0)
+class Gun(Model):
+    def _buried(s, d):
+        """Insides that were split off with part() count with their outside, otherwise that would no longer be a closed body."""
+        pc = d['piece'].copy(); inner = [p for p in s.pieces if '_inside' in p.label]; mats = [p.mat for p in inner]
+        for p in inner: pc[pc == p.i] = next(q.i for q in s.pieces if q.label == p.label.split('_inside')[0]); p.mat = 'glass'
+        drop = super()._buried(dict(d, piece=pc))
+        for p, x in zip(inner, mats): p.mat = x
+        return drop
+M = Gun('lanze338', density=7.0)
 if __name__ == '__main__': M.run(build)

@@ -9,23 +9,24 @@ def handguard(m):
     lo = join([move(turn(vent_cutters([308 + i * 40 for i in range(5)], 24, 6.4, 'x', 2.8, -4, 0, 7), 'Y', s * 22), (s * 23, 0, 59.2)) for s in (-1, 1)]); g = cut(g, lo)
     g = cut(g, prism([(530, 120), (512, 120), (516.5, 105), (516.5, 84), (504, 44), (530, 44)], 'x', -40, 40))                                               # nose: undercut
     g = cut(g, join([prism(rnd([(240, 73), (258, 73), (262, 77), (262, 95), (258, 99), (240, 99)], 1.2), 'x', s * 25.4, s * 40) for s in (-1, 1)]))
-    bevel(g, .55, 2, 40); h = m.add('body', g, 'coat', color=OLIVE, wear=1.05, dens=.82, label='handguard')
+    g = cut(g, orient(cyl(-9, 4, 5.4, 'z', n=28), (-22.6, 282, 58.4), (-.925, 0, -.38)))
+    bevel(g, .55, 2, 40); i = part(g, lambda c, n: n.x * c.x + n.z * (c.z - B) < -.3 * math.hypot(c.x, c.z - B) and abs(n.y) < .5); h = m.add('body', g, 'coat', color=OLIVE, wear=1.05, label='handguard'); m.add('body', i, 'coat', color=OLIVE, wear=.4, dens=.3, keep=True, tp=False, label='handguard_inside')
     # collar at the receiver, clamped by two screws a side
     c = shell(rnd(mirror([(0, 107), (10, 107), (25.3, 93.4), (25.3, 66.6), (17.6, 49), (0, 49)]), [0, 2, 6, 7, 5, 0, 5, 7, 6, 2], 5), 5.5, 246.6, 262, .5); m.add('body', c, 'anodised', wear=1.0, dens=.8, label='collar')
     for s in (-1, 1):
-        for z in (77.5, 94.5): m.add('body', screw((s * 25.3, 256, z), (s, 0, 0), 2.7, 1.5, 'torx', 'cap', 30), 'steel_dark', wear=1.2, dens=1.2, twin='colscrew', label='collar_screw')
+        for z in (77.5, 94.5): m.add('body', screw((s * 25.3, 256, z), (s, 0, 0), 2.7, 1.5, 'torx', 'cap', 24), 'steel_dark', wear=1.2, dens=1.2, twin='colscrew', label='collar_screw')
     # rail: long piece behind, short piece at the nose, smooth back between them
     for a, b, k0, pk in ((247.4, 311, 20, [slot(k) for k in (21, 23, 25)]), (453, 511, 41, [slot(k) for k in (42, 44)])): m.add('body', foot(a + .8, b - .8, pk), 'anodised', label='nose_foot'); m.add('body', rail(a, b, TOP, 4.6, .4, first=slot(k0)), 'anodised', wear=1.3, dens=1.2, label='nose_rail')
-    for y in (slot(24), slot(42), slot(45)): m.add('body', screw((0, y, TOP - 3.1), (0, 0, 1), 2.35, 1.1, 'torx', 'cap', 30, y * 7), 'steel_dark', wear=1.1, dens=1.3, tp=False, twin='railscrew', label='rail_screw')
+    for y in (slot(24), slot(42), slot(45)): m.add('body', screw((0, y, TOP - 3.1), (0, 0, 1), 2.35, 1.1, 'torx', 'cap', 24, y * 7), 'steel_dark', wear=1.1, dens=1.3, tp=False, twin='railscrew', label='rail_screw')
     sp = prism(rnd(mirror([(0, 111.4), (5.2, 111.4), (9.4, 107), (9.4, 104), (0, 104)]), [0, 1.5, 3, 0, 0, 0, 3, 1.5]), 'y', 309, 455); m.add('body', bevel(cut(sp, join([box((0, 328 + i * 12, 112), (30, 4.4, 3.0)) for i in range(10)])), .5, 2), 'coat', color=OLIVE, wear=1.2, label='spine')
     # dovetail rail underneath, for tripod and bipod
-    d = prism(rnd(mirror([(0, 53), (15.8, 53), (15.8, 49.4), (19, 46.9), (19, 44.6), (18.2, ARCA), (0, ARCA)]), [0, 0, .8, .8, .5, .5, 0, .5, .5, .8, .8, 0]), 'y', 263, 506); d = cut(d, join([prism(rect(0, 283 + i * 34, 17, 23, 5), 'z', 30, 50) for i in range(6)]), join([box((0, 266 + 34 * i, ARCA), (50, 3.0, 2.4)) for i in range(8)])); m.add('body', bevel(d, .45, 2), 'anodised', wear=1.35, dens=.9, label='dovetail')
+    d = prism(rnd(mirror([(0, 53), (15.8, 53), (15.8, 49.4), (19, 46.9), (19, 44.6), (18.2, ARCA), (0, ARCA)]), [0, 0, .8, .8, .5, .5, 0, .5, .5, .8, .8, 0]), 'y', 263, 506); d = cut(d, join([prism(rect(0, 283 + i * 34, 17, 23, 5), 'z', 30, 50) for i in range(6)]), join([box((0, 266 + 34 * i, ARCA), (50, 3.0, 2.4)) for i in range(8)])); m.add('body', bevel(d, .45, 1), 'anodised', wear=1.35, dens=.9, label='dovetail')
     for y in (300, 368, 470):
-        m.add('body', screw((0, y, 50), (0, 0, -1), 3.0, 1.8, 'hex', 'button', 30), 'steel_dark', dens=.8, tp=False, twin='dovscrew', label='dovetail_screw')
+        m.add('body', screw((0, y, 50), (0, 0, -1), 3.0, 1.8, 'hex', 'button', 24), 'steel_dark', dens=.8, tp=False, twin='dovscrew', label='dovetail_screw')
     # side rail on the right, screwed into the slots
     sr = rail(391, 449, 0, 1.4, .35, first=slot(35)); move(turn(sr, 'Y', 90), (35.4, 0, B)); m.add('body', sr, 'anodised', wear=1.3, dens=1.1, label='side_rail')
-    for y in (slot(36), slot(38)): m.add('body', screw((32.2, y, B), (1, 0, 0), 2.3, .9, 'hex', 'cap', 30), 'steel_dark', tp=False, twin='siderscrew', label='side_screw')
-    m.add('body', qd((-22.6, 282, 58.4), (-.925, 0, -.38), 6.8, 4.8, 7), 'steel_dark', wear=1.3, label='qd_front')
+    for y in (slot(36), slot(38)): m.add('body', screw((32.2, y, B), (1, 0, 0), 2.3, .9, 'hex', 'cap', 24), 'steel_dark', tp=False, twin='siderscrew', label='side_screw')
+    m.add('body', qd((-22.6, 282, 58.4), (-.925, 0, -.38), 6.8, 4.8, 7, 28), 'steel_dark', wear=1.3, label='qd_front')
     m.mark(marks.text('FREISCHWINGEND', 2.2, .1), (-26.6, 499, B - 8), (-1, 0, 0), kind='print', color=(.33, .32, .27), on=h)
 def barrel(m):
     m.node('std_barrel', (0, SEAT, B), 'body'); n = 96; a, b, F = 352, 762, 6; R = lambda y: 13.3 - 1.0 * (y - a) / (b - a)
@@ -34,11 +35,12 @@ def barrel(m):
         e = min(y - a, b - y); f = math.sqrt(max(0, 1 - (1 - min(1, e / 15)) ** 2)); u = abs((F * i / n) % 1 - .5) / .33; return -2.9 * f * math.sqrt(max(0, 1 - (u / max(.05, f)) ** 2)) if u < f else 0
     ys = [a + e for e in (0, .4, 1.2, 2.6, 4.6, 7, 10, 13, 15)] + [(a + b) / 2] + [b - e for e in (15, 13, 10, 7, 4.6, 2.6, 1.2, .4, 0)]
     prof = [(SEAT - 6, 0), (SEAT - 6, 16.4), (300, 16.4)] + [(300 + 46 * i / 8, 13.3 + 3.1 * (.5 + .5 * math.cos(PI * i / 8))) for i in range(1, 9)] + [(y, R(y)) for y in ys] + [(774, 12.3), (775, 12.9), (SHOULDER - .7, 12.9), (SHOULDER, 12.2), (SHOULDER, 0)]
-    m.add('std_barrel', lathe(prof, n, (0, 0, B), wob=flute), 'steel_dark', brush='ry', wear=1.0, dens=.95, smooth=42, label='barrel')
-    m.add('std_barrel', thread(SHOULDER - 1.5, SHOULDER + 15.5, 9.0, 1.5, n=40, at=(0, 0, B)), 'steel', dens=1.1, tp=False, label='muzzle_thread')
+    o = lathe(prof, n, (0, 0, B), wob=flute); k = cut(copy(o), box((0, 200, B), (90, 568, 90))); cut(o, box((0, 684, B), (90, 400, 90)))
+    m.add('std_barrel', k, 'steel_dark', brush='ry', wear=1.0, dens=1.0, smooth=42, label='barrel'); m.add('std_barrel', o, 'steel_dark', brush='ry', wear=.8, dens=.45, smooth=42, label='barrel_covered')
+    m.add('std_barrel', thread(SHOULDER - 1.5, SHOULDER + 15.5, 9.0, 1.7, n=32, at=(0, 0, B)), 'steel', dens=1.1, tp=False, label='muzzle_thread')
     m.add('std_barrel', lathe([(SHOULDER + 14, 0), (SHOULDER + 14, 7.9), (SHOULDER + 17, 7.9), (SHOULDER + 17.6, 6.2), (SHOULDER + 16.4, 4.75), (SHOULDER + 16, 4.32), (SHOULDER - 8, 4.32), (SHOULDER - 8, 0)], 56, (0, 0, B), r=[0, 0, .6, .3, .2, 0, 0, 0]), 'steel', brush='ry', tp=False, label='crown')
     m.mark(marks.text('8.6x70  1:10', 2.6, .11), (0, 324, B + 15.1), (0, .1, 1), (-1, 0, 0), wrap=15.1)
-    m.add('std_barrel', gear((0, SEAT + 1, B), (0, 1, 0), 19.6, 8, 20, 1.6, .4), 'phosphate', brush='ry', tp=False, dens=.6, label='barrel_nut')
+    m.add('std_barrel', lathe([(SEAT + 1, 0), (SEAT + 1, 19.6), (SEAT + 9, 19.6), (SEAT + 9, 0)], 40, (0, 0, B), r=.6), 'phosphate', brush='ry', tp=False, dens=.6, label='barrel_nut')
 def brake(m):
     """Three chambers, each open to both sides and swept back; clamped on the thread."""
     m.node('std_muzzle', (0, SHOULDER, B), 'body'); y0, y1 = SHOULDER + 14, MUZZLE
@@ -47,11 +49,11 @@ def brake(m):
     ch = []
     for i in range(3):
         y = y0 + 10.5 + i * 20.6; w = 14.6
-        for s in (-1, 1): ch.append(prism([(s * -.4, y), (s * -.4, y + w), (s * 7, y + w), (s * 30, y + w - 11.5), (s * 30, y - 11.5), (s * 7, y)], 'z', B - 10.8, B + 10.8))
+        ch.append(prism([(-30, y - 11.5), (-7, y), (7, y), (30, y - 11.5), (30, y + w - 11.5), (7, y + w), (-7, y + w), (-30, y + w - 11.5)], 'z', B - 12, B + 12))
     for c in ch: o = cut(o, c)
     o = cut(o, cyl(SHOULDER - 2, MUZZLE + 4, 5.3, 'y', (0, 0, B), 40), cyl(SHOULDER - 1, SHOULDER + 18, 9.2, 'y', (0, 0, B), 48), join([cyl(B + 9, B + 22, 1.7, 'z', (s * 5.2, y0 + 17.8 + i * 20.6, 0), 20) for s in (-1, 1) for i in range(3)]), box((0, SHOULDER + 7, B - 14), (1.6, 18, 14)))
-    bevel(o, .5, 2, 33); b = m.add('std_muzzle', o, 'phosphate', wear=1.15, dens=1.1, label='brake')
+    bevel(o, .5, 2, 33); i = part(o, lambda c, n: math.hypot(c.x, c.z - B) < 9.6 and c.y < 819 or abs(c.x) < 7 and abs(c.z - B) < 11.9 and c.y < MUZZLE - 4); m.add('std_muzzle', i, 'phosphate', dens=.6, wear=.6, keep=True, label='brake_inside'); b = m.add('std_muzzle', o, 'phosphate', wear=1.15, dens=1.1, label='brake')
     lugs = union(prism(rnd(rect(0, SHOULDER + 7.6, 21, 11.6), 1.5), 'z', B - 17.6, B - 9)); m.add('std_muzzle', bevel(cut(lugs, box((0, SHOULDER + 7, B - 14), (1.6, 30, 30))), .5, 2), 'phosphate', label='clamp')
-    for y in (SHOULDER + 4.7, SHOULDER + 10.6): m.add('std_muzzle', screw((10.5, y, B - 14.4), (1, 0, 0), 2.3, 1.2, 'hex', 'cap', 28), 'steel', wear=1.2, tp=False, twin='clampscrew', label='clamp_screw'); m.add('std_muzzle', pin((-10.5, y, B - 14.4), (-1, 0, 0), 1.7, .4, n=20), 'steel', tp=False, twin='clampend', label='clamp_end')
-    m.add('std_muzzle', lathe([(MUZZLE - 3, 5.2), (MUZZLE - 3, 9.4), (MUZZLE + .1, 9.4), (MUZZLE + .1, 8.4), (MUZZLE - 1.4, 6.6), (MUZZLE - 1.4, 5.2)], 56, (0, 0, B), closed=True, r=.2), 'steel_dark', brush='ry', label='brake_ring', tp=False)
+    for y in (SHOULDER + 4.7, SHOULDER + 10.6): m.add('std_muzzle', screw((10.5, y, B - 14.4), (1, 0, 0), 2.3, 1.2, 'hex', 'cap', 28), 'steel', wear=1.2, tp=False, twin='clampscrew', label='clamp_screw'); m.add('std_muzzle', pin((-10.5, y, B - 14.4), (-1, 0, 0), 1.7, .4, False, n=16), 'steel', tp=False, twin='clampend', label='clamp_end')
+    m.add('std_muzzle', lathe([(MUZZLE - 3, 5.2), (MUZZLE - 3, 9.4), (MUZZLE + .1, 9.4), (MUZZLE + .1, 8.4), (MUZZLE - 1.4, 6.6), (MUZZLE - 1.4, 5.2)], 48, (0, 0, B), closed=True), 'steel_dark', brush='ry', label='brake_ring', tp=False)
     m.mark(marks.text('338', 4.0, .11), (-16.7, SHOULDER + 78, B + 13.2), (-.64, 0, .77), depth=.16, on=b)

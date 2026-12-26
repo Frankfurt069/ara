@@ -1,5 +1,5 @@
 """Frag grenade SG-4 and smoke canister RG-2, both in one texture set. Output: public/models/equipment/grenades/{frag,smoke}[.tp].glb and tex/main.
-Run: tools/weapons/kit/run.sh tools/equipment/grenades.py mesh clay       then: ... uv bake paint glb --tp 1800
+Run: tools/weapons/kit/run.sh tools/equipment/grenades.py mesh clay       then: ... uv bake paint glb --tp 9000
 Space: millimetres, z up along the grenade, y forward, origin = centre of the body. The lever lies at the back (-y, against the web of the hand), the ring on the right (+x):
 the game throws with the left hand, palm at -x, while the other hand pulls the ring.
 Outer shapes, names and markings are our own."""
@@ -141,9 +141,9 @@ def smoke(m):
     top = [cyl(ZC - 9, ZC + 3, 3.1, 'z', (20.8 * math.cos(a), 20.8 * math.sin(a), 0), 32) for a in [math.radians(60 * i) for i in range(6)]]; bot = [cyl(-ZC - 2, -ZC + 9, 4.2, 'z', (0, 0, 0), 40)] + [cyl(-ZC - 2, -ZC + 9, 2.0, 'z', (14 * math.cos(a), 14 * math.sin(a), 0), 28) for a in [math.radians(60 * i) for i in range(6)]]
     o = cut(o, join(side), join(top), join(bot)); hole = lambda e: all((math.hypot(v.co.x, v.co.y) < 29.9 and v.co.z > ZC - 11 and v.co.z < ZC - 5.5) or (v.co.z > ZC - 3.2 and v.co.z < ZC - 1.9 and 16.5 < math.hypot(v.co.x, v.co.y) < 25) or (v.co.z < -ZC + 3.6 and math.hypot(v.co.x, v.co.y) < 17) for v in e.verts)
     c = m.add('body', bevel(o, .3, 2, 50, only=hole), 'coat', color=GREY, wear=1.5, dirt=1.5, dens=.94, label='can', smooth=45); z0 = ZC - .2
-    m.add('body', lathe([(ZC - 11.4, 22), (ZC - 11.4, 28.1), (ZC - 5.2, 28.1), (ZC - 5.2, 22)], 72, axis='z', closed=True), 'rubber', color=(.007, .007, .007), dirt=.3, label='filter', dens=.5, tp=False)
-    m.add('body', lathe([(ZC - 8, 16.4), (ZC - 4.0, 16.4), (ZC - 4.0, 25.2), (ZC - 8, 25.2)], 72, axis='z', closed=True), 'rubber', color=(.007, .007, .007), dirt=.3, label='filter_top', dens=.6, tp=False)
-    m.add('body', cyl(-ZC + 5.0, -ZC + 8, 17.5, 'z', n=64), 'rubber', color=(.007, .007, .007), dirt=.3, label='filter_base', dens=.5, tp=False)
+    m.add('body', lathe([(ZC - 11.4, 22), (ZC - 11.4, 28.1), (ZC - 5.2, 28.1), (ZC - 5.2, 22)], 72, axis='z', closed=True), 'rubber', color=(.007, .007, .007), dirt=.3, label='filter', dens=.5)
+    m.add('body', lathe([(ZC - 8, 16.4), (ZC - 4.0, 16.4), (ZC - 4.0, 25.2), (ZC - 8, 25.2)], 72, axis='z', closed=True), 'rubber', color=(.007, .007, .007), dirt=.3, label='filter_top', dens=.6)
+    m.add('body', cyl(-ZC + 5.0, -ZC + 8, 17.5, 'z', n=64), 'rubber', color=(.007, .007, .007), dirt=.3, label='filter_base', dens=.5)
     igniter(m, z0, 57)
     lv, path, L = lever(m, z0, [(-15, z0 + 21.8), (-24, z0 + 14.5), (-32.4, z0 + 5.4), (-36.2, z0 - 4), (-36.5, z0 - 14), (-36.4, z0 - 30), (-36.4, z0 - 48), (-37.6, z0 - 60), (-41.0, z0 - 68)], 'steel_dark', wear=1.3, rough=.10)
     wrap = lambda art, deg, z, col, **k: m.mark(art, (math.cos(math.radians(deg)) * RC, math.sin(math.radians(deg)) * RC, z), (math.cos(math.radians(deg)), math.sin(math.radians(deg)), 0), kind='print', color=col, on=c, wrap=RC, reach=2.4, wear=k.pop('wear', .9), **k)
