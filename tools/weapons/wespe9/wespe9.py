@@ -1,6 +1,6 @@
 """Wespe 9: roller-delayed 9 mm submachine gun. Own design on the mechanics of that type: pressed steel receiver, cocking tube above the barrel with its handle on the
 left, slim ventilated handguard, polymer trigger group, curved double-row magazine, telescoping stock on two flat rails.
-Run: tools/weapons/kit/run.sh tools/weapons/wespe9/wespe9.py [steps]     clean soldiers' copy afterwards: step `glb` does it by itself (see Wespe.run)"""
+Run: tools/weapons/kit/run.sh tools/weapons/wespe9/wespe9.py [steps]     step `glb` also writes the soldiers' copy with two draws, see Wespe.run"""
 import sys; sys.path.insert(0, '/home/user/ara/tools/weapons')
 from kit import *
 from kit.geo import *
@@ -57,7 +57,6 @@ def receiver(m):
         for y, z in ((131, 94),): m.add('body', pin((s * 16.4, y, z), (s, 0, .42), 2.6, 0.7), 'steel', brush='rx', twin='pin26', wear=1.2)
     k = dict(on=r); L = (-1, 0, 0); x = -17.6
     m.mark(marks.text('WESPE 9', 3.9, 0.11), (x, 103.5, 75.4), L, kind='engrave', depth=0.2, color=(.40, .39, .35), **k); m.mark(marks.text('KAL. 9x19\nSALZWERK  W9-02617', 2.1), (x, 104.5, 67.4), L, kind='engrave', depth=0.14, **k); m.mark(marks.crystal(6.5), (x, 80.6, 67.6), L, depth=0.16, **k)
-    m.mark(marks.code(5.5, seed=29), (18.3, 60, 81.6), (1, 0, 0), kind='laser', **k) if False else None
 def weld(path, r):
     """Hand-laid seam: a bead whose thickness ripples."""
     P = [Vector(p) for p in path]; rings = []
@@ -80,7 +79,7 @@ def magwell(m):
 # ---------------------------------------------------------------- polymer trigger group with grip
 def lower(m):
     side = [(-74, 55.4), (-75, 47), (-66, 39.5), (-48, 33), (-28, 26), (10, 22), (60, 24), (80, 27), (80, 55.4)]; o = prism(rnd(side, [1.5, 4, 8, 14, 10, 6, 10, 3, 1.5], 6), 'x', -15.7, 15.7); bevel(o, 1.6, 3, 40)
-    inner = smooth2([(74.5, 27), (75.5, 8), (70, -3.6), (54, -7.4), (34, -7.2), (18, -2.5), (8, 3), (-3, 7)], 7); g = prism(band(inner, [5.5] * 4 + [4.2] * (len(inner) - 16) + [4.6, 5, 5.5, 6, 6.5, 7, 7.5, 8] + [8] * 4), 'x', -6.6, 6.6); bevel(g, 1.3, 3, 50)
+    inner = smooth2([(74.5, 27), (75.5, 8), (70, -3.6), (54, -7.4), (34, -7.2), (18, -2.5), (8, 3), (-3, 7)], 7); g = prism(band(inner, [5.5] * 4 + [4.2] * (len(inner) - 16) + [4.6, 5, 5.5, 6, 6.5, 7, 7.5, 8] + [8] * 4), 'x', -6.6, 6.6); bevel(g, 1.3, 3, 50); bend(g, lambda x, y, z: (x * (1 - 0.42 * min(1, max(0, (26 - y) / 20)) ** 1.5), y, z))     # narrows into the grip
     S = [((0, -18, 34), 29.6, 74, 4), ((0, -14.5, 26), 28.6, 58, -5), ((0, -12.5, 17), 27.0, 46, -13), ((0, -13.2, 6), 27.2, 41, -17), ((0, -17.8, -8), 29.4, 40.5, -18), ((0, -24.4, -26), 30.4, 40.5, -18), ((0, -30.4, -45), 29.0, 38.5, -16), ((0, -35.0, -61), 29.4, 41, -11), ((0, -37.6, -74), 30.6, 45.5, -4)]
     o, i = part(union(o, g), lambda c, n: n.z > .9 and c.z > 55); m.add('body', i, dens=0.2, tp=False, label='group_top', **POLY); p = m.add('body', o, label='trigger_group', dens=1.05, **POLY); h = m.add('body', grip(S), label='grip', dens=0.85, **POLY); m.low = p
     area = rnd([(-28, 11), (-6, 12.5), (-2, 0), (-9, -24), (-17, -50), (-22, -60), (-45, -56), (-40, -36), (-31.5, -10)], 5)
@@ -122,7 +121,7 @@ def stock(m):
     for s in (-1, 1):
         o = prism(rnd([(-240, 62.9), (-26, 62.9), (-22, 66), (-22, 71.6), (-26, 74.5), (-240, 74.5)], [0, 3, 2, 2, 3, 0]), 'x', s * 15.1, s * 19.1); o = cut(o, prism(rect(-150, 68.7, 150, 4.6, 2.29), 'x', s * 18.2, s * 24), join([cyl(s * 13, s * 23, 2.6, 'x', (0, -60 - i * 26, 61.6), 24) for i in range(6)])); o, i = part(bevel(o, 0.5, 2), lambda c, n: n.x * s < -0.8); m.add(N, i, 'steel_dark', dens=0.5, brush='y', label='stockrail_in'); m.add(N, o, 'steel_dark', wear=1.3, dens=0.9, brush='y', label='stockrail')
     b = [(-226, 80), (-234, 83), (-250, 86), (-256, 80), (-254.6, 52), (-251.6, 20), (-253.6, -20), (-256, -40), (-250, -45.6), (-243, -41), (-240, -20), (-238, 14), (-233, 40), (-226, 56)]; o = prism(rnd(b, [3, 6, 5, 3, 20, 40, 20, 3, 4, 4, 20, 30, 16, 4], 6), 'x', -14.6, 14.6)
-    o = cut(o, prism(rnd([(-248, 44), (-240.6, 38), (-245.4, 12), (-247, 10)], 1.5), 'x', -20, 20)) if False else o; hd = prism(rnd([(-23.4, 58), (23.4, 58), (23.4, 79), (17, 84), (-17, 84), (-23.4, 79)], 3.5, 6), 'y', -246, -224); o = union(o, hd)
+    hd = prism(rnd([(-23.4, 58), (23.4, 58), (23.4, 79), (17, 84), (-17, 84), (-23.4, 79)], 3.5, 6), 'y', -246, -224); o = union(o, hd)
     o = cut(o, join([prism(rnd([(-236, 34), (-242.4, 34), (-246.4, 8), (-248, -34), (-245, -34), (-243, 6)], 1.2), 'x', s * 12.6, s * 20) for s in (-1, 1)])); p = m.add(N, bevel(o, 1.4, 3, 40), label='butt', dens=0.62, **POLY)
     pad = prism(rnd([(-247, 84.4), (-252, 86.2), (-258.6, 80), (-257.4, 52), (-254.4, 20), (-256.4, -20), (-258.8, -40), (-252, -46), (-248, -40), (-248, -20), (-246, 20), (-249, 52)], [2, 3, 5, 20, 40, 20, 4, 3, 3, 20, 40, 20], 6), 'x', -15.4, 15.4); pd = m.add(N, bevel(pad, 1.3, 3, 40), 'rubber', dens=0.5, label='pad'); pd.pattern('ribs', [(-13, 76), (13, 76), (13, -38), (-13, -38)], 'y', pitch=4, depth=0.6, side=-1)
     for s in (-1, 1): m.add(N, screw((s * 23.4, -235, 68.7), (s, 0, 0), 3.2, 1.5, 'torx', 'button'), 'steel', twin='buttscrew', tp=False)
@@ -175,15 +174,15 @@ def barrel(m):
     m.add(N, cut(lathe([(286, 0), (286, 7.9), (297.6, 7.9), (298.6, 7.2), (301.4, 7.2), (302.4, 7.9), (306, 7.9), (306, 0)], 56, a, r=0.3, rn=2), bore()), 'phosphate', brush='ry', wear=1.2, label='barrel_end'); t, _ = part(thread(304.8, 318.6, 6.35, 1.3, n=40, at=a), lambda c, n: abs(n.y) > .99 and math.hypot(c.x, c.z - Z) < 1); m.add(N, t, 'steel', wear=0.9, dens=1.3, label='thread', tp=False); m.add(N, lathe([(236, 5.4), (317.6, 5.4), (317.6, 5.7), (320.6, 5.7), (321.4, 4.95), (320.6, 4.5), (236, 4.5)], 56, a, closed=True, r=[0, 0, 0, .5, .3, 0, 0], rn=2), 'steel_dark', brush='ry', dens=0.8, label='crown')
 def muzzle(m):
     N = 'std_muzzle'; a = (0, 0, Z); o = lathe([(306.2, 6.3), (306.2, 9.6), (307, 10.4), (316.8, 10.4), (318, 9.7), (319.4, 9.7), (320.6, 10.7), (348, 10.7), (350, 9.2), (350, 6.9), (346, 5.9), (323.6, 5.9), (323.6, 6.3)], 60, a, closed=True, r=[0, .4, .5, .5, .4, .4, .5, .8, .5, .4, 0, 0, 0], rn=3)
-    o = cut(o, join([turn(prism(rnd([(326, Z), (326, Z + 3.8), (343.6, Z + 3.8), (343.6, Z)], 1.85), 'x', 0, 30), 'Y', 360 / 5 * i + 54, a) for i in range(5)]) if False else join([turn(prism(rect(0, 335, 3.9, 19, 1.94, 6), 'z', Z + 3, Z + 20), 'Y', 72 * i, a) for i in range(5)]), join([box((s * 12.0, 312, Z), (4.6, 7.4, 24)) for s in (-1, 1)])); m.add(N, bevel(o, 0.35, 1, 40), 'phosphate', wear=1.35, brush='ry', dens=1.2, label='hider')
+    o = cut(o, join([turn(prism(rect(0, 335, 3.9, 19, 1.94, 6), 'z', Z + 3, Z + 20), 'Y', 72 * i, a) for i in range(5)]), join([box((s * 12.0, 312, Z), (4.6, 7.4, 24)) for s in (-1, 1)])); m.add(N, bevel(o, 0.35, 1, 40), 'phosphate', wear=1.35, brush='ry', dens=1.2, label='hider')
 def arc_mag(z): return MAG[1] + max(0, 60 - z) ** 2 / (2 * R_MAG)
 def mag_frame(z): t = Vector((0, -max(0, 60 - z) / R_MAG, 1)).normalized(); return Vector((0, arc_mag(z), z)), Vector((0, t.z, -t.y)), t          # centre, forward normal, up along the curve
 def mag_shell(z0, z1, sec, steps=22): return loft([[c + Vector((x, 0, 0)) + n * b for x, b in sec] for c, n, t in (mag_frame(z) for z in linspace(z0, z1, steps))], strip=False)     # flat sides are projected, a rolled strip would overlap itself
 def in_mag(o, z): c, n, t = mag_frame(z); return move(o, Matrix(((1, 0, 0, c.x), (0, n.y, t.y, c.y), (0, n.z, t.z, c.z), (0, 0, 0, 1))))
 def magazine(m, bottom=-122, node='std_magazine', rounds=True):
     N = node; hw = 11.2; half = [(0, -17.4), (8.6, -17.4), (hw, -14.6), (hw, -10.4), (hw - .95, -9.4), (hw - .95, -5.6), (hw, -4.6), (hw, 3.4), (hw - .95, 4.4), (hw - .95, 8.2), (hw, 9.2), (hw, 12.6), (8.0, 17.4), (0, 17.4)]; r = [0, 2, 2, .8, .5, .5, .8, .8, .5, .5, .8, 2, 2.4, 0]
-    sec = outline(half, r, 2); o = mag_shell(bottom, 52, sec, 20); o = cut(o, in_mag(prism(rect(0, 0, 20.2, 31.6, 2.5), 'z', -14, 12), 52)); w = [in_mag(orient(cyl(-0.8, 6, 1.5, 'z', n=20), (s * (hw - .95), 6.3, 0), (s, 0, 0)), z) for s in (-1, 1) for z in linspace(-104, 6, 6)]; o = cut(o, join(w)); bevel(o, 0.3, 2, 45); p = m.add(N, o, 'phosphate', wear=1.25, label='magbody', dens=0.9)
-    for s in (-1, 1): m.add(N, bevel(prism(band(rnd([(s * 10.5, 49.5), (s * 10.5, 56.2), (s * 6.4, 59.6)], 2.2)[::-1] if False else rndopen([(s * 10.55, 49.5), (s * 10.55, 56.4), (s * 6.2, 59.5)], 3.2, 5), 1.25), 'y', 95, 121), 0.3, 2, 50), 'phosphate', wear=1.6, dens=1.2, label='lips', tp=False)
+    sec = outline(half, r, 2); o = mag_shell(bottom, 52, sec, 20); o = cut(o, in_mag(prism(rect(0, 0, 20.2, 31.6, 2.5), 'z', -14, 12), 52)); w = [in_mag(orient(cyl(-0.8, 6, 1.15, 'z', n=20), (s * (hw - .95), 6.3, 0), (s, 0, 0)), z) for s in (-1, 1) for z in linspace(-104, 6, 6)]; bevel(o, 0.3, 2, 45); o = cut(o, join(w)); p = m.add(N, o, 'phosphate', wear=1.25, label='magbody', dens=0.9)
+    for s in (-1, 1): m.add(N, bevel(prism(band(rndopen([(s * 10.55, 49.5), (s * 10.55, 56.4), (s * 6.2, 59.5)], 3.2, 5), 1.25), 'y', 95, 121), 0.3, 2, 50), 'phosphate', wear=1.6, dens=1.2, label='lips', tp=False)
     if rounds:
         for i, (x, z) in enumerate(((3.9, 53.3), (-4.4, 46.4))):
             ca, bu, pr = cartridge('9', (x, 96.4, z), (0, 1, 0.03), 28); m.add(N, ca, 'brass', brush='ry', tp=False, twin='case'); m.add(N, bu, 'copper', brush='ry', tp=False, twin='bullet'); m.add(N, pr, 'brass', tp=False, twin='primer')

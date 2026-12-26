@@ -9,13 +9,14 @@ def barrel(m):
     m.add(N, thread(666.6, 683.4, 11.4, 1.6, n=30, at=A), 'steel', wear=0.9, dens=1.1, tp=False, label='thread'); m.add(N, lathe([(640, 0), (640, 9.25), (685.0, 9.25), (686.2, 10.2), (686.2, 10.3), (685.4, 10.9), (682.6, 10.9), (682.6, 0)], 64, A, r=[0, 0, .4, 0, 0, .3, 0, 0], rn=2), 'steel', brush='ry', wear=1, dens=.8, label='crown')
 def muzzle(m):
     """Stand-off device: toothed front, slanted gas ports, knurled ring for the hand."""
-    N = 'std_muzzle'; a, b = SHOULDER + 0.3, MUZZLE; o = lathe([(a, 11.5), (a, 14.2), (a + .8, 15.0), (a + 3.2, 15.0), (a + 3.8, 14.2), (a + 14.2, 14.2), (a + 14.8, 15.0), (b - 1.2, 15.0), (b, 14.0), (b, 11.6), (b - 1.0, 10.6), (a + 19, 10.6), (a + 19, 11.5)], 64, A, closed=True, r=[0, .3, .3, .3, .3, .3, .3, .5, .4, .4, .4, 0, 0], rn=2)
-    teeth = join([turn(prism([(x, y) for y, x in rnd([(b - 6.4, 2.0), (b - 6.4, -2.0), (b + 3, -3.6), (b + 3, 3.6)], [1.7, 1.7, 0, 0], 4)], 'z', B + 6, B + 24), 'Y', 45 * i + 22.5, A) for i in range(8)])
+    N = 'std_muzzle'; a, b = SHOULDER + 0.3, MUZZLE; o = lathe([(a, 11.5), (a, 14.2), (a + .8, 15.0), (a + 3.2, 15.0), (a + 3.8, 14.2), (a + 14.2, 14.2), (a + 14.8, 15.0), (b - 1.2, 15.0), (b, 14.0), (b, 11.6), (b - 1.0, 10.6), (a + 19, 10.6), (a + 19, 11.5)], 72, A, closed=True, r=[0, .3, .3, .3, .3, .3, .3, .5, .4, .4, .4, 0, 0], rn=2)
+    teeth = join([turn(prism([(x, y) for y, x in rnd([(b - 6.4, 3.25), (b - 6.4, -3.25), (b + 3, -3.25), (b + 3, 3.25)], [2.4, 2.4, 0, 0], 4)], 'z', B + 6, B + 24), 'Y', 45 * i, A) for i in range(8)])
     ports = join([turn(turn(prism(rect(0, a + 25.4, 5.0, 11.5, 2.45, 4), 'z', B + 6, B + 24), 'Z', 22, (0, a + 25.4, 0)), 'Y', 60 * i + 30, A) for i in range(6)])
     o = bevel(cut(o, teeth, ports), 0.4, 2, 40); o, i = split(o, inward(0, B, 12)); m.add(N, i, 'steel_dark', dens=.4, wear=.6, dirt=1.6, tp=False, label='breacher_inside'); m.add(N, o, 'steel_dark', wear=1.55, brush='ry', dens=1.15, label='breacher')
     m.add(N, orient(knurl((0, 0, 0), (0, 0, 1), 15.3, 9.2, 2.0, .6, .6, 'diamond', bore=12.5), (0, a + 4.4, B), (0, 1, 0)), 'steel_dark', wear=1.5, dens=1.0, label='breacher_knurl')
 def shield(m):
-    y0, y1 = SHIELD; a0, a1 = -17, 197; path = [(14.9 * math.cos(math.radians(a0 + (a1 - a0) * i / 44)), B + 14.9 * math.sin(math.radians(a0 + (a1 - a0) * i / 44))) for i in range(45)]; o = prism(band(path, 1.2), 'y', y0, y1); P = 31.6; C = []
+    # the outline's points are chosen so that no facet edge runs along the edge of a slot
+    y0, y1 = SHIELD; a0, a1 = -17, 197; A_ = [a0, a0 + 9] + [18 + 36 * k + q for k in range(5) for q in ((-18, -14.3, -10.3, -5.2, 0, 5.2, 10.3, 14.3) if k else (-14.3, -10.3, -5.2, 0, 5.2, 10.3, 14.3))] + [180, a1 - 9, a1]; path = [(14.9 * math.cos(math.radians(q)), B + 14.9 * math.sin(math.radians(q))) for q in A_]; o = prism(band(path, 1.2), 'y', y0, y1); P = 31.6; C = []
     for r, ang in enumerate((-72, -36, 0, 36, 72)):
         for k in range(10):
             y = y0 + 23 + k * P + (P / 2 if r % 2 else 0)
@@ -57,7 +58,7 @@ def pump(m):
     ys = [(a, 0), (a + .8, 0), (a + 3, 0), (a + 7, 0), (a + 12, 0)]; g0 = 334; k = 10
     for i in range(k): c = g0 + i * 13.8; ys += [(c - 3.2, 0), (c - 2.4, .35), (c - 1.0, 2.1), (c + 1.0, 2.1), (c + 2.4, .35), (c + 3.2, 0)]
     ys += [(b - 18, 0), (b - 11, 0), (b - 6, 0), (b - 2.4, 0), (b - .7, 0), (b, 0)]; R = []
-    for y, d in ys: w, h = sec(y); q = 1.0 if y in (a, b) else .35 if y in (a + .8, b - .7) else 0; R.append([(x, y, z) for x, z in superellipse(0, cz, w - 2 * d - 2 * q, h - 2 * d - 2 * q, 2.45, 60)])
+    for y, d in ys: w, h = sec(y); q = 1.0 if y in (a, b) else .35 if y in (a + .8, b - .7) else 0; R.append([(x, y, z) for x, z in superellipse(0, cz, w - 2 * d - 2 * q, h - 2 * d - 2 * q, 2.45, 52)])
     o = loft(R); o = cut(o, cyl(a - 10, b + 10, 16.9, 'y', A, 72)); e = lambda e: all(math.hypot(v.co.x, v.co.z - B) < 17.2 for v in e.verts) and any(abs(f.normal.x * f.calc_center_median().x + f.normal.z * (f.calc_center_median().z - B)) < 15 for f in e.link_faces); bevel(o, .7, 2, 30, only=e, warn=False)
     o = cut(o, cyl(a - 10, b + 10, 14.6, 'y', (0, 0, T), 56), prism(rect(0, 402, 17.4, 101.4, 4), 'z', 10, 24.6)); o, i = split(o, inward(0, T, 14.8)); bpy_del(i); p = m.add(N, o, color=(.33, .175, .105), wear=1.35, rough=-.08, dens=1.05, label='foreend', **WOOD)
     m.add(N, lathe([(306, 13.1), (306, 15.1), (494, 15.1), (494, 13.1)], 56, (0, 0, T), closed=True, r=.3), 'steel_dark', brush='ry', dens=.5, label='sleeve')

@@ -16,7 +16,7 @@ def handguard(m):
     for s in (-1, 1):
         for z in (77.5, 94.5): m.add('body', screw((s * 25.3, 256, z), (s, 0, 0), 2.7, 1.5, 'torx', 'cap', 24), 'steel_dark', wear=1.2, dens=1.2, twin='colscrew', label='collar_screw')
     # rail: long piece behind, short piece at the nose, smooth back between them
-    for a, b, k0, pk in ((247.4, 311, 20, [slot(k) for k in (21, 23, 25)]), (453, 511, 41, [slot(k) for k in (42, 44)])): m.add('body', foot(a + .8, b - .8, pk), 'anodised', dens=.75, label='nose_foot'); m.add('body', rail(a, b, TOP, 4.6, .4, first=slot(k0)), 'anodised', wear=1.3, dens=1.0, label='nose_rail')
+    for a, b, k0, pk in ((247.4, 311, 20, [slot(k) for k in (21, 23, 25)]), (453, 511, 41, [slot(k) for k in (42, 44)])): m.add('body', foot(a + .8, b - .8, pk), 'anodised', dens=.75, label='nose_foot'); m.add('body', rail(a, b, TOP, 4.6, .4, first=slot(k0)), 'anodised', wear=1.05, dens=1.0, label='nose_rail')
     for y in (slot(24), slot(42), slot(45)): m.add('body', screw((0, y, TOP - 3.1), (0, 0, 1), 2.35, 1.1, 'torx', 'cap', 24, y * 7), 'steel_dark', wear=1.1, dens=1.3, tp=False, twin='railscrew', label='rail_screw')
     sp = prism(rnd(mirror([(0, 111.4), (5.2, 111.4), (9.4, 107), (9.4, 104), (0, 104)]), [0, 1.5, 3, 0, 0, 0, 3, 1.5]), 'y', 309, 455); m.add('body', bevel(cut(sp, join([box((0, 328 + i * 12, 112), (30, 4.4, 3.0)) for i in range(10)])), .5, 2), 'coat', color=OLIVE, wear=1.2, dens=.8, label='spine')
     # dovetail rail underneath, for tripod and bipod
@@ -27,9 +27,9 @@ def handguard(m):
     sr = rail(391, 449, 0, 1.4, .35, first=slot(35)); move(turn(sr, 'Y', 90), (35.4, 0, B)); m.add('body', sr, 'anodised', wear=1.3, dens=.8, label='side_rail')
     for y in (slot(36), slot(38)): m.add('body', screw((32.2, y, B), (1, 0, 0), 2.3, .9, 'hex', 'cap', 24), 'steel_dark', tp=False, twin='siderscrew', label='side_screw')
     m.add('body', cup((-22.6, 282, 58.4), (-.925, 0, -.38), 6.8), 'steel_dark', wear=1.3, label='qd_front')
-    m.mark(marks.text('FREISCHWINGEND', 2.2, .1), (-26.6, 499, B - 8), (-1, 0, 0), kind='print', color=(.33, .32, .27), on=h)
+    m.mark(marks.text('LS-9  NR. 117', 2.4, .1), (-26.6, 494, B - 8), (-1, 0, 0), kind='print', color=(.33, .32, .27), on=h)
 def barrel(m):
-    m.node('std_barrel', (0, SEAT, B), 'body'); n = 96; a, b, F = 352, 762, 6; R = lambda y: 13.3 - 1.0 * (y - a) / (b - a)
+    m.node('std_barrel', (0, SEAT, B), 'body'); n = 84; a, b, F = 352, 762, 6; R = lambda y: 13.3 - 1.0 * (y - a) / (b - a)
     def flute(i, n, y):
         if not a < y < b: return 0
         e = min(y - a, b - y); f = math.sqrt(max(0, 1 - (1 - min(1, e / 15)) ** 2)); u = abs((F * i / n) % 1 - .5) / .33; return -2.9 * f * math.sqrt(max(0, 1 - (u / max(.05, f)) ** 2)) if u < f else 0
@@ -38,8 +38,9 @@ def barrel(m):
     k = 484                                                                              # deep in the handguard: behind it fewer sides and pixels
     m.add('std_barrel', lathe([(k, 0), (k, R(k))] + [p for p in prof if p[0] > k], n, (0, 0, B), wob=flute), 'nitride', brush='ry', wear=1.0, dens=.62, smooth=42, label='barrel')
     m.add('std_barrel', lathe([p for p in prof if p[0] < k and p[0] not in (a + .4, a + 2.6, a + 7, a + 13)] + [(k + .01, R(k)), (k + .01, 0)], 48, (0, 0, B), wob=flute), 'nitride', brush='ry', wear=.8, dens=.35, smooth=42, label='barrel_covered')
-    m.add('std_barrel', thread(SHOULDER - 1.5, SHOULDER + 15.5, 9.0, 1.7, n=20, at=(0, 0, B)), 'steel', dens=1.1, tp=False, label='muzzle_thread')
-    m.add('std_barrel', lathe([(SHOULDER + 14, 0), (SHOULDER + 14, 7.9), (SHOULDER + 17, 7.9), (SHOULDER + 17.6, 6.2), (SHOULDER + 16.4, 4.75), (SHOULDER + 16, 4.32), (SHOULDER - 8, 4.32), (SHOULDER - 8, 0)], 40, (0, 0, B), r=[0, 0, .6, .3, .2, 0, 0, 0]), 'steel', brush='ry', tp=False, label='crown')
+    p = 1.5; t = [(SHOULDER - 1 + p * (i + f), q) for i in range(11) for f, q in ((0, 8.1), (.40, 9.0), (.58, 9.0))]                                             # turned grooves with an open bore
+    m.add('std_barrel', lathe([(SHOULDER - 1, 6.0)] + t + [(SHOULDER + 15.6, 8.1), (SHOULDER + 15.6, 6.0)], 40, (0, 0, B), closed=True), 'steel_dark', dens=.8, tp=False, brush='ry', label='muzzle_thread')
+    m.add('std_barrel', lathe([(SHOULDER + 14, 0), (SHOULDER + 14, 7.9), (SHOULDER + 17, 7.9), (SHOULDER + 17.6, 6.2), (SHOULDER + 16.4, 4.75), (SHOULDER + 16, 4.32), (SHOULDER - 8, 4.32), (SHOULDER - 8, 0)], 40, (0, 0, B), r=[0, 0, .6, .3, .2, 0, 0, 0]), 'steel_dark', brush='ry', tp=False, dens=.8, label='crown')
     m.mark(marks.text('8.6x70  1:10', 2.6, .11), (0, 324, B + 15.1), (0, .1, 1), (-1, 0, 0), wrap=15.1)
     m.add('std_barrel', lathe([(SEAT + 1, 0), (SEAT + 1, 19.6), (SEAT + 9, 19.6), (SEAT + 9, 0)], 40, (0, 0, B), r=.6), 'phosphate', brush='ry', tp=False, dens=.6, label='barrel_nut')
 def brake(m):

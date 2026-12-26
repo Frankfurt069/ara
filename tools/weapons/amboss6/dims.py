@@ -84,7 +84,42 @@ def tris(o):
     """Triangulate now, so that turned copies keep the same triangles (needed for twin)."""
     import bmesh
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='FIXED', ngon_method='BEAUTY'); bm.to_mesh(o.data); bm.free(); return o
-def rivet(at, axis, r=2.4, h=.9, n=20):
+def rivet(at, axis, r=2.4, h=.9, n=14):
     """Pressed rivet head."""
     from kit import orient, lathe
-    return orient(lathe([(-.6, r), (.05, r), (h * .45, r * .9), (h * .8, r * .66), (h, r * .3), (h * 1.02, 0)], n, axis='z'), at, axis)
+    return orient(lathe([(-.6, r), (.05, r), (h * .45, r * .9), (h * .8, r * .62), (h, 0)], n, axis='z'), at, axis)
+def stud(at, axis, r=2.6, h=.8, n=18):
+    """End of a cross pin with a turned dish, light version of the kit's pin()."""
+    from kit import orient, lathe
+    return orient(lathe([(-.6, r), (h - .3, r), (h, r - .3), (h, r * .62), (h - .4, r * .5), (h - .4, 0)], n, axis='z'), at, axis)
+def cup(at, axis, r=6.4, ri=4.8, depth=5, n=24):
+    """Push-button sling socket."""
+    from kit import orient, lathe
+    return orient(lathe([(-depth, 0), (-depth, ri), (-2.2, ri), (-1.8, ri + .45), (-1.2, ri + .45), (-.8, ri), (.4, ri), (.75, ri + .35), (.75, r - .35), (.3, r), (-1.2, r)], n, axis='z'), at, axis)
+def whole(o):
+    """Flat faces with several openings are sometimes filled wrongly when they are cut into triangles. Finds them by their area and cuts them another way."""
+    import bmesh; from mathutils import Vector; from mathutils.geometry import delaunay_2d_cdt
+    bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); bad = []
+    for f in bm.faces:
+        if len(f.verts) < 12: continue
+        b2 = bmesh.new(); V = [b2.verts.new(v.co) for v in f.verts]; g = b2.faces.new(V); a = g.calc_area(); r = bmesh.ops.triangulate(b2, faces=[g], ngon_method='BEAUTY'); s = sum(q.calc_area() for q in b2.faces); b2.normal_update(); turned = any(q.normal.dot(f.normal) < .5 for q in b2.faces if q.calc_area() > 1e-3); b2.free()
+        if abs(s - a) > a * 1e-3 + .01 or turned: bad.append(f)
+    if bad:
+        lay = bm.faces.layers.int.get('hint')
+        for f in bad:
+            n = f.normal.copy(); u = n.orthogonal().normalized(); w = n.cross(u); vs = []; loop = []
+            for v in f.verts:
+                if v not in vs: vs.append(v)
+                loop.append(vs.index(v))
+            P = [(v.co.dot(u), v.co.dot(w)) for v in vs]
+            _, _, F, ov, _, _ = delaunay_2d_cdt([Vector(p) for p in P], [], [loop], 1, 1e-5, True); h = f[lay] if lay else 0; bmesh.ops.delete(bm, geom=[f], context='FACES_ONLY')
+            for t in F:
+                q = [vs[ov[i][0]] for i in t if ov[i]]
+                if len(set(q)) == 3:
+                    try: g = bm.faces.new(q)
+                    except ValueError: continue
+                    if lay: g[lay] = h
+                    g.normal_update()
+                    if g.normal.dot(n) < 0: g.normal_flip()
+        bm.to_mesh(o.data)
+    bm.free(); return len(bad)

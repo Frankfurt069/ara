@@ -87,9 +87,9 @@ def slide(m):
     m.add('bolt', lathe([(YR + 0.1, 0), (YR + 0.1, 1.5), (YR + 0.5, 2.1), (YR + 4, 2.1)], 32, (0, 0, 62.5), r=[0, 0.25, 0.2, 0], rn=3), 'steel', brush='ry', dens=1.3, label='firing_pin')
     # spring and its front collar move with the slide
     m.add('bolt', lathe([(143, 3.15), (143, 4.6), (148.6, 4.6), (148.6, 3.15)], 40, (0, 0, 48.9), closed=True, r=0.35), 'steel_dark', brush='ry', label='collar'); m.add('bolt', spring((0, 74, 48.9), (0, 143, 48.9), 3.75, 0.5, 17, n=6, step=16), 'steel', tp=False, dens=0.5)
-    m.mark(marks.text('DORN 45', 5.0, 0.10, 0.5), (-13.5, 48, 55.4), (-1, 0, 0), kind='engrave', depth=0.24, on=s); m.mark(marks.crystal(8.6, 0.045), (-13.5, 23, 55.4), (-1, 0, 0), kind='engrave', depth=0.22, on=s)
-    m.mark(marks.text('ARA WERK SALZKUESTE\nKAL. .45   12+1', 1.7), (-13.5, 85.5, 55.2), (-1, 0, 0), kind='laser', on=s)
-    m.mark(marks.text('SK 45-00871', 2.5), (13.5, 84, 53.2), (1, 0, 0), kind='engrave', depth=0.16, on=s); m.mark(marks.code(4.4, 14, 45), (13.5, 68, 53.2), (1, 0, 0), kind='laser', on=s)
+    m.mark(marks.text('DORN 45', 5.0, 0.10, 0.5), (-13.5, 45.5, 55.4), (-1, 0, 0), kind='engrave', depth=0.24, on=s); m.mark(marks.crystal(8.6, 0.045), (-13.5, 20.5, 55.4), (-1, 0, 0), kind='engrave', depth=0.22, on=s)
+    m.mark(marks.text('ARA WERK SALZKUESTE\nKAL. .45   12+1', 1.7), (-13.5, 81.5, 55.2), (-1, 0, 0), kind='laser', on=s)
+    m.mark(marks.text('SK 45-00871', 2.5), (13.5, 80.5, 53.2), (1, 0, 0), kind='engrave', depth=0.16, on=s); m.mark(marks.code(4.4, 14, 45), (13.5, 66, 53.2), (1, 0, 0), kind='laser', on=s)
 def sights(m):
     # rear: dovetail foot, wide block with a hook at the front, square notch, glare lines on the back
     y0, y1 = -36.5, -21.5; b = prism(rnd([(y0 + 1.6, AIM), (y0, TOP + 0.7), (y0, TOP - 0.3), (y1, TOP - 0.3), (y1, TOP + 2.2), (y1 - 1.2, AIM - 1.0), (y1 - 4, AIM)], [0.4, 0.3, 0, 0, 0.8, 0.8, 0.5]), 'x', -9.6, 9.6)
@@ -173,8 +173,8 @@ def frame(m):
     # takedown lever, left
     t = [orient(lathe([(0, 0), (0, 4.5), (3.0, 4.5), (3.0, 3.4), (2.6, 3.0), (2.6, 0)], 48, axis='z', r=0.35), (-(FW - 0.8), 73.5, 37.2), (-1, 0, 0)), round_edges(prism(rnd([(72.0, 40.4), (72.0, 34.2), (76, 33.6), (86.2, 34.4), (87.4, 36.4), (86.2, 38.6), (77, 40.8)], 1.2), 'x', -(FW + 1.3), -(FW - 0.45)), 0.4, 3)]
     t[1] = cut(t[1], join([prism([(-(FW + 1.8), y - 0.6), (-(FW + 1.8), y + 0.6), (-(FW + 0.6), y)], 'z', 30, 48) for y in (80.4, 82.2, 84.0)])); m.add('body', join(t), 'nitride', wear=0.65, dens=1.2, label='takedown')
-    m.mark(marks.text('ARA DORN  STAHLWERK SALZKUESTE', 1.7), (FW - 0.55, 27, 38.2), (1, 0, 0), kind='laser', on=f)
-    for s in (-1, 1): m.mark(marks.symbol('one', 3.0), (s * FW, -33.4, 29.4), (s, 0, 0), kind='engrave', depth=0.14, color=(.55, .03, .015), on=f)
+    m.mark(marks.text('ARA STAHLWERK', 1.7), (FW - 0.55, 24, 38.2), (1, 0, 0), kind='laser', on=f)
+    for s in (-1, 1): m.mark(marks.symbol('one', 3.0), (s * FW, -31.6, 37.6), (s, 0, 0), kind='engrave', depth=0.14, color=(.55, .03, .015), on=f)
 def grips(m):
     P = rnd([(-20.6, 26.6), (6, 26.6), (11.2, 23.4), (12.4, 14), (18.4, 8.6), (19.4, 2), (12.0, -14), (6.4, -34), (0.4, -56.6), (-41.0, -56.6), (-36.4, -40), (-30.6, -22), (-25.0, -4), (-23.6, 10), (-23.9, 20)], [4, 4, 5, 6, 3, 4, 10, 20, 4, 4, 20, 20, 15, 12, 5], 6)
     for s in (-1, 1):
@@ -208,7 +208,7 @@ def controls(m):
     for s in (-1, 1):
         hub = orient(lathe([(0.25, 0), (0.25, 5.1), (2.9, 5.1), (2.9, 0)], 56, axis='z', r=0.45), (FW - 0.2, -23, 35.5), (1, 0, 0)); arm = round_edges(prism(rnd([(-24, 39.6), (-22, 31.4), (-12, 33.4), (-3.6, 34.6), (1.6, 36.8), (1.2, 40.8), (-12, 41.0)], [3, 4, 6, 5, 2, 1.4, 4]), 'x', FW + 0.15, FW + 1.9), 0.4, 3)
         shelf = prism(rnd([(-15.4, 36.0), (-6, 36.0), (2.0, 37.0), (1.6, 41.0), (-15.4, 41.0)], [2, 3, 1.6, 1.4, 2]), 'x', FW + 1, FW + (5.4 if s < 0 else 4.4)); shelf = round_edges(shelf, 0.7, 3); shelf = cut(shelf, join([prism([(y - 0.62, 41.6), (y + 0.62, 41.6), (y, 40.2)], 'x', FW + 2.0, FW + 9) for y in [-13.2 + i * 1.75 for i in range(8)]]))
-        a = join([hub, arm, shelf]); a = a if s > 0 else mirror_x(a); m.add('safety', a, 'nitride', wear=0.65, dens=1.3, label='safety_' + 'lr'[s > 0])
+        a = join([hub, arm, shelf]); a = a if s > 0 else mirror_x(a); m.add('safety', a, 'nitride', wear=0.4, dens=1.3, label='safety_' + 'lr'[s > 0])
         m.add('safety', pin((s * (FW + 2.65), -23, 35.5), (s, 0, 0), 2.3, 0.45), 'steel_dark', brush='rx', wear=1.3, dens=1.2)
     # slide stop: long flat spring-steel lever with a fluted pad
     F = FW - 0.55; c = round_edges(prism(rnd([(8.6, 41.6), (8.6, 37.6), (13, 36.6), (40, 35.4), (43, 33.6), (49, 33.6), (50.8, 37), (49, 40.4), (34, 41.0), (24, 41.6)], [1.2, 1.4, 4, 5, 3, 3, 3, 3, 6, 3]), 'x', -(F + 1.75), -(F + 0.1)), 0.4, 3); pad = round_edges(prism(rnd([(8.4, 41.8), (8.4, 37.4), (13, 36.4), (21.6, 36.9), (22.6, 41.8)], [1.2, 1.4, 2, 2, 1]), 'x', -(F + 3.9), -(F + 0.8)), 0.6, 3)

@@ -8,7 +8,7 @@ def grip_(m):
     for s in (-1, 1): g.pattern('checker', a, 'x', pitch=2.0, depth=.42, border=1.2, side=s)
     g.pattern('ribs', [(-7.6, 12), (7.6, 12), (7.6, -54), (-7.6, -54)], 'y', pitch=3.4, depth=.45, side=1); g.pattern('ribs', [(-8.4, 10), (8.4, 10), (8.4, -58), (-8.4, -58)], 'y', pitch=3.4, depth=.4, side=-1)
     m.add('body', bevel(prism(superellipse(0, -29.2, 30.6, 42.6, 2.6, 48), 'z', -79.6, -75.4), 1.1, 3, 50), 'polymer', color=POLY, wear=1.2, label='gripfloor'); m.add('body', lathe([(-80, 0), (-80, 5.6), (-79.2, 6.2), (-79, 6.2), (-79, 0)], 36, (0, -29.2, 0), 'z', r=.2), 'steel_dark', tp=False, brush='rz'); m.add('body', screw((0, -29.2, -79.8), (0, 0, -1), 4.4, 1.4, 'slot', 'button'), 'steel', tp=False, wear=1.2); m.mark(marks.crystal(7), (0, -41.5, -79.6), (0, 0, -1), (0, 1, 0), kind='emboss', depth=.3)
-def sec(y, w, zt, zb, p=2.7, n=56): return [(x, y, z) for x, z in superellipse(0, (zt + zb) / 2, w, zt - zb, p, n)]
+def sec(y, w, zt, zb, p=2.7, n=48): return [(x, y, z) for x, z in superellipse(0, (zt + zb) / 2, w, zt - zb, p, n)]
 def stock(m):
     """Oiled walnut with a straight comb, sling slot with steel lining, steel tang, ribbed pad."""
     N = 'std_stock'; m.node(N, (0, RECV[0], B), 'body', moves=False); y0 = RECV[0] - .5
@@ -21,7 +21,7 @@ def stock(m):
     T = smooth2([(-58, 82.7), (-70, 82.5), (-84, 80.9), (-100, 78.1), (-107.6, 76.7)], 6); wd = lambda y: 7.0 if y > -98 else max(.8, math.sqrt(max(0, 49 - ((-98 - y) / 9.6 * 7) ** 2))); t = loft([[(-wd(y), y, z - 5), (wd(y), y, z - 5), (wd(y), y, z - .3), (wd(y) * .55, y, z + .25), (-wd(y) * .55, y, z + .25), (-wd(y), y, z - .3)] for y, z in T], strip=False); m.add(N, bevel(t, .45, 2, 40), 'phosphate', wear=1.5, dens=1.25, label='tang')
     for y, z in ((-75, 82.1), (-96, 78.9)): m.add(N, screw((0, y, z), (0, .13, 1), 4.0, 1.1, 'slot', 'button'), 'steel', wear=1.3, dens=1.2, twin='tangscrew')
     # steel plate and rubber pad
-    e = lambda g, y: [(x * (36.0 + g) / 36.0, y, 13.7 + (z - 13.7) * (108.2 + g) / 108.2) for x, _, z in sec(0, 36.0, 67.8, -40.4, 3.1, 56)]; m.add(N, loft([e(-.6, -261), e(.5, -261.4), e(.5, -264.2), e(-.6, -264.6)]), 'phosphate', wear=1.2, dens=.55, label='buttplate')
+    e = lambda g, y: [(x * (36.0 + g) / 36.0, y, 13.7 + (z - 13.7) * (108.2 + g) / 108.2) for x, _, z in sec(0, 36.0, 67.8, -40.4, 3.1, 48)]; m.add(N, loft([e(-.6, -261), e(.5, -261.4), e(.5, -264.2), e(-.6, -264.6)]), 'phosphate', wear=1.2, dens=.55, label='buttplate')
     pd = loft([e(-.4, -264.3), e(.5, -265.2), e(.6, -272), e(-1.2, -276.6), e(-5, -278.4), e(-12, -279)]); pd = cut(pd, join([move(turn(prism(rect(-269, 0, 2.6, 40, 1.2), 'x', s * 10, s * 30), 'X', 0), (0, 0, z)) for s in (-1, 1) for z in (-14, 13, 40)] if False else [prism(rect(-269.6, -26 + i * 11.4, 3.4, 7.4, 1.6, 3), 'x', s * 14.2, s * 30) for s in (-1, 1) for i in range(8)])); p = m.add(N, bevel(pd, .35, 1, 45), 'rubber', dens=.75, wear=1.1, label='pad'); p.pattern('ribs', [(-14, 60), (14, 60), (14, -34), (-14, -34)], 'y', pitch=4, depth=.7, side=-1)
     m.add(N, rivet((-17.4, -112, 50), L, 0.1, 0) if False else lathe([(-250, 0), (-250, 3.6), (-247, 3.6), (-247, 0)], 24, (0, 0, -31.6), r=.3), 'steel_dark', tp=False, label='swivelbase') if False else None
     m.mark(marks.crystal(13, .03), (-17.2, -178, 42), L, depth=.35)
@@ -53,6 +53,6 @@ def magazine(m, length=246.0, node='std_magazine'):
     # lips and the two uppermost rounds
     for sx in (-1, 1): m.add(node, bevel(prism(rnd([(sx * 11.0, 62), (sx * 11.0, 72.5), (sx * 9.2, 75.6), (sx * 5.0, 77.2), (sx * 4.7, 75.9), (sx * 8.2, 74.2), (sx * 9.5, 71.8), (sx * 9.5, 62)], [0, 2, 2, .3, .3, 1.5, 1.5, 0], 4), 'y', YM - 27.6, YM + 14), .3, 2, 45), 'blued', wear=1.7, dens=1.0, label='lips')
     for i, (x, z) in enumerate(((3.4, 71.6), (-4.6, 63.2))):
-        ca, bu, pr = cartridge('762x39', (x, YM - 27, z), (0, 1, .035), 20)
+        ca, bu, pr = cartridge('762x39', (x, YM - 27, z), (0, 1, .035), 18)
         for q, mt in ((ca, 'brass'), (bu, 'copper'), (pr, 'brass')): m.add(node, q, mt, brush='ry', tp=False, dens=.8, twin=f'round{mt}{q is pr}', label='round')
     for t, s in (('30', 52), ('20', ribs[3] - (ribs[1] - ribs[0]) / 2), ('10', ribs[6] - (ribs[1] - ribs[0]) / 2)): y, z = loc(s, 0); a = at(s)[2]; m.mark(marks.text(t, 3.0), (-12.9, y, z), L, (0, -math.sin(a), math.cos(a)), depth=.16, color=(.42, .40, .35), on=b)

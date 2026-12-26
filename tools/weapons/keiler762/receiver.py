@@ -40,7 +40,7 @@ def cover(m):
     # inner lip that sits in the receiver, spring guide with the latch button at the back, spring
     for s in (-1, 1): m.add('body', prism(rect(s * 14.7, 83.5, .9, 7), 'y', a + 3, 150 if s < 0 else 22), 'phosphate', dens=.3, tp=False, label='coverlip')
     k = prism(rnd([(-5.2, 86.8), (5.2, 86.8), (5.2, 95.2), (-5.2, 95.2)], 1.6), 'y', a - 4.4, a + 12); k = cut(k, join([box((0, a - 4.4, 88.4 + i * 1.75), (20, 1.0, .8)) for i in range(4)])); m.add('body', bevel(k, .5, 2), 'steel_dark', wear=1.5, dens=1.3, label='latch')
-    m.add('body', cyl(a + 8, 66, 2.4, 'y', (0, 0, 91), 16), 'steel', tp=False, dens=.4, label='guide'); m.add('body', spring((0, a + 12, 91), (0, 66, 91), 5.2, .75, 20, 5, 9), 'steel', tp=False, dens=.4, label='recoil_spring')
+    m.add('body', cyl(a + 8, 66, 2.4, 'y', (0, 0, 91), 16), 'steel', tp=False, dens=.4, label='guide'); m.add('body', spring((0, a + 12, 91), (0, 66, 91), 5.2, .75, 18, 5, 8), 'steel', tp=False, dens=.4, label='recoil_spring')
 COVER_LABEL = None
 RIBS = [-38, -12, 14, 40, 66, 92, 118, 144]
 def bolt(m):
@@ -48,8 +48,8 @@ def bolt(m):
     N = 'bolt'; m.node(N, (0, 128, B), 'body')
     sec = rnd([(-12.8, 85), (-14.6, 85), (-14.6, 81.5), (-12.8, 81.5), (-12.8, 74), (12.8, 74), (12.8, 81.5), (14.6, 81.5), (14.6, 85), (12.8, 85), (12.4, 96), (8, 105.6), (-8, 105.6), (-12.4, 96)], [.3, .4, .4, .3, 1, 1, .3, .4, .4, .3, 5, 4, 4, 5], 4); c = prism(sec, 'y', 58, 160)
     c = cut(c, cyl(50, 176, 9.9, 'y', (0, 0, B), 40), prism(rnd([(104, 60), (104, 80), (122, 88), (142, 88), (142, 60)], [0, 2, 3, 2, 0]), 'x', 3, 25), cyl(50, 78, 6.6, 'y', (0, 0, 91), 28), join([prism(slant(74 + i * 5.4, 92, 2.0, 7.5, 0, .9), 'x', 11.6, 20) for i in range(5)])); m.add(N, bevel(c, .5, 2), 'steel_dark', wear=1.3, dens=.75, brush='y', label='carrier')
-    m.add(N, lathe([(150, 0), (150, 7.2), (166, 7.2), (170, 5.6), (300, 5.6), (301, 7.9), (304, 7.9), (304.6, 7.2), (306, 7.2), (306.6, 7.9), (310, 7.9), (310, 0)], 36, (0, 0, GAS - 1), r=.4, rn=2), 'chrome', wear=.8, brush='ry', dens=.4, tp=False, label='piston')
-    h = lathe([(62, 0), (62, 7.6), (112, 7.6), (114, 9.4), (147, 9.4), (148, 8.8), (148, 5.4), (146.6, 5.2), (146.6, 0)], 44, (0, 0, B), r=.35, rn=2); h = cut(h, box((9.4, 134, B + 1), (2.8, 40, 5))); m.add(N, bevel(h, .3, 2, 40), 'steel', wear=1.1, dens=.9, brush='ry', label='bolt_head')
+    m.add(N, lathe([(150, 0), (150, 7.2), (166, 7.2), (170, 5.6), (300, 5.6), (301, 7.9), (304, 7.9), (304.6, 7.2), (306, 7.2), (306.6, 7.9), (310, 7.9), (310, 0)], 28, (0, 0, GAS - 1), r=.4, rn=2), 'chrome', wear=.8, brush='ry', dens=.4, tp=False, label='piston')
+    h = lathe([(62, 0), (62, 7.6), (112, 7.6), (114, 9.4), (147, 9.4), (148, 8.8), (148, 5.4), (146.6, 5.2), (146.6, 0)], 40, (0, 0, B), r=.35, rn=2); h = cut(h, box((9.4, 134, B + 1), (2.8, 40, 5))); m.add(N, bevel(h, .3, 2, 40), 'steel', wear=1.1, dens=.9, brush='ry', label='bolt_head')
     m.add(N, bevel(prism(rnd([(116, 78), (128, 78), (134, 82), (134, 85.6), (120, 85.6), (116, 83)], 1.4), 'x', 2, 11.6), .5, 2), 'steel', wear=1.2, label='bolt_lug', tp=False); m.add(N, bevel(prism(rnd([(116, 73.6), (147.8, 73.6), (147.8, 78.2), (118, 78)], .6), 'x', 7.6, 10.2), .3, 2), 'steel_dark', wear=1.3, label='extractor', tp=False); m.add(N, pin((10.2, 124, 76), R, 1.4, .25), 'steel', tp=False)
     # handle: forged arm that swells into a rounded, grooved knob
     path = [(11, 130, 86), (17, 130, 86.4), (22, 129.4, 87.2), (27, 128, 88.4), (33, 126.4, 89.8), (39, 125, 91.2), (43.4, 124.2, 92.2), (44.6, 124, 92.5)]; r = [(4.6, 5.8), (4.4, 5.6), (4.0, 4.8), (4.2, 5.0), (5.4, 6.2), (5.6, 6.4), (4.6, 5.2), (2.6, 3.0)]

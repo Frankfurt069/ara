@@ -22,7 +22,7 @@ def foot(y0, y1, pockets, bev=.5):
     f = prism(rnd(mirror([(0, 109.4), (9.6, 109.4), (12.4, 105.5), (15.2, B + 14), (0, B + 14)]), [0, 1, 4, 0, 0, 0, 4, 1], 4), 'y', y0, y1); f = cut(f, join([prism(slant(y, 104.0, 15.4, 5.8, 3.0, 1.6, 2), 'x', s * 9.6, s * 30) for y in pockets for s in (-1, 1)])); return bevel(f, bev, 1)
 def top_rail(m):
     m.add('body', foot(-4.5, 244.5, [slot(k) for k in range(-3, 19, 2)]), 'anodised', wear=1.0, dens=.9, label='rail_foot')
-    m.add('body', rail(-5.2, 245.4, TOP, 4.6, .4, first=slot(-5)), 'anodised', wear=1.3, dens=1.25, label='rail')
+    m.add('body', rail(-5.2, 245.4, TOP, 4.6, .4, first=slot(-5)), 'anodised', wear=1.05, dens=1.25, label='rail')
     for k in (-4, 2, 12, 18): m.add('body', screw((0, slot(k), TOP - 3.1), (0, 0, 1), 2.35, 1.1, 'torx', 'cap', 24, 12 + 31 * k), 'steel_dark', wear=1.1, dens=1.3, tp=False, twin='railscrew', label='rail_screw')
     for k in range(-5, 20):
         if k % 2 == 0: m.mark(marks.text(f'{k // 2 + 3}', 2.1, .1), (-7.6, slot(k) + 5, TOP), (0, 0, 1), (0, 1, 0), kind='print', color=(.42, .41, .37))
