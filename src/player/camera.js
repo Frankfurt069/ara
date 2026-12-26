@@ -18,21 +18,21 @@ export const CAMERA = Object.freeze({
   eyeSpeed: { stand: 19, crouch: 23, slide: 27, prone: 12, dead: 13 }, duckNod: 0.0014,
   // head bob: half the travel. y vertical, x sideways, roll, pitch, yaw
   bob: {
-    walk: { y: 0.0085, x: 0.0075, roll: 0.0022, pitch: 0, yaw: 0 }, sprint: { y: 0.017, x: 0.0165, roll: 0.008, pitch: 0.0036, yaw: 0.003 },
-    crouch: { y: 0.0075, x: 0.011, roll: 0.0035, pitch: 0, yaw: 0 }, prone: { y: 0.007, x: 0.024, roll: 0.012, pitch: 0.0015, yaw: 0.004 },
+    walk: { y: 0.0045, x: 0.0035, roll: 0.0009, pitch: 0, yaw: 0 }, sprint: { y: 0.0125, x: 0.0105, roll: 0.0042, pitch: 0.002, yaw: 0.0015 },
+    crouch: { y: 0.004, x: 0.0055, roll: 0.0014, pitch: 0, yaw: 0 }, prone: { y: 0.007, x: 0.024, roll: 0.012, pitch: 0.0015, yaw: 0.004 },
   },
   bobAds: 0.14, // share of the eye movement left while aiming; rotation goes to zero
   breath: { rate: 1.5, y: 0.0013, tiredRate: 3.4, tiredY: 0.0042, tiredPitch: 0.0011, fill: 7, empty: 5 },
   // tilt per m/s sideways, per m/s of speed change, and when turning in a sprint (per m/s2 of cornering)
-  tilt: { side: 0.0025, start: 0.0014, nod: 0.0016, corner: 0.001, cornerMax: 0.02, ads: 0.35 },
-  land: { dip: 0.25, dipMin: 0.012, nod: 0.052, roll: 0.012, hard: 13, curve: 1.4, shakeFrom: 8.5, air: 0.0034 },
+  tilt: { side: 0.0013, start: 0.0005, nod: 0.0006, corner: 0.001, cornerMax: 0.02, ads: 0.35 },
+  land: { dip: 0.17, dipMin: 0.007, nod: 0.034, roll: 0.012, hard: 13, curve: 1.4, shakeFrom: 8.5, air: 0.0034 },
   lean: { reach: 0.46, drop: 0.05, roll: 0.24, speed: 15, margin: 0.2 },
   // gain: radians of view per rad/s given to addRecoil (0.045 = what the first version did). hold: decay per second while shots keep coming,
   // back: decay afterwards, wait: seconds after a shot before the view starts to come back.
   recoil: { gain: 0.045, hold: 1.7, back: 9.5, wait: 0.1, ease: 0.12, max: 0.35, roll: 0.0075, shove: 0.009, punch: 0.02 },
   shake: { pitch: 0.042, yaw: 0.032, roll: 0.062, move: 0.036, rate: 10, ads: 0.45 },
   hurt: { roll: 0.02, pitch: 0.012, full: 45 },
-  fov: { sprint: 6, sprintIn: 6.5, sprintOut: 9, fallFrom: 7, fall: 0.7, fallMax: 7 },
+  fov: { sprint: 5, sprintIn: 9, sprintOut: 13, fallFrom: 7, fall: 0.7, fallMax: 7 },
 });
 
 // Damped spring, exact solution for any frame time. kick(a) is an impulse whose peak is a.
@@ -55,7 +55,7 @@ const rumble = (t, channel) => (noise(t + channel * 37.3) + noise(t * 2.3 + chan
 export function create(p, ctx, { tune, world }) {
   const { camera, input, settings } = ctx, c = (tune.camera = { ...CAMERA, ...tune.camera });
   const view = (p.view = { phase: 0, foot: 1, drop: 0, shake: 0, lean: 0, sprint: 0 }), side = new Vector3(), from = new Vector3();
-  const eye = new Spring(19, 1, tune.eyes.stand), dip = new Spring(17, 0.72), nod = new Spring(15, 0.78), landRoll = new Spring(14, 0.7), peek = new Spring(17, 1);
+  const eye = new Spring(19, 1, tune.eyes.stand), dip = new Spring(21, 0.88), nod = new Spring(20, 0.9), landRoll = new Spring(20, 0.9), peek = new Spring(17, 1);
   const shotRoll = new Spring(46, 0.5), shotFov = new Spring(52, 0.62), shove = new Spring(48, 0.7), hurtRoll = new Spring(15, 0.6), hurtPitch = new Spring(20, 0.6);
   // Recoil: aim* is where the shots have pushed the view, kick* follows it within about 30 ms with a trace of overshoot.
   const kickP = new Spring(96, 0.78), kickY = new Spring(96, 0.78); let aimP = 0, aimY = 0, sinceShot = 9;

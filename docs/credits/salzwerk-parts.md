@@ -32,3 +32,8 @@ Buttresses, window bars, rain pipes (`src/map/parts/walls.js`) and the wear of t
 ## Containers, goods and vehicles
 
 - `src/map/parts/{props_cover,props_industrial,props_vehicles}.js` and `src/map/parts/props/` are own code: containers, barriers, sandbags, bricks, crates, sacks, gas rack, cable drums, lorry, fork-lift, goods wagon. Brands, number plates and wagon numbers are made up. Drums are the reduced Poly Haven models listed above (CC0); wood reuses a texture set that was already in the game. No new files, nothing downloaded.
+
+## Sky, light and reflections
+
+- Poly Haven (https://polyhaven.com), CC0: kloofendal_48d_partly_cloudy_puresky. Sun lowered, colours graded and packed by `tools/maps/salzwerk/sky.py` and `sky.mjs`: `public/maps/salzwerk/sky/sky.*`, `public/hdri/salzwerk_light.hdr`.
+- `public/maps/salzwerk/light.webp` (baked light, `tools/maps/salzwerk/light.mjs`), `probes.*` (reflections, `probes.mjs`) and `card.webp` are calculated from or pictures of our own map.

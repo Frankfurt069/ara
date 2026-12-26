@@ -1,4 +1,0 @@
-import { open } from './world.mjs'; const { world, close } = await open('high'); try {
-const by=new Map(); world.root.traverse((o)=>{ if(!o.isMesh) return; const m=o.material; const k=[m.type,m.side,m.transparent?'T':'',m.alphaTest?'A':'',m.map?.name||'-',m.normalMap?.name?.split('/').at(-2)||'-', m.vertexColors?'VC':'', m.customProgramCacheKey().slice(0,60).replace(/\s+/g,' ')].join(' ~ '); const e=by.get(k)??{n:0,t:0,m:new Map()}; const t=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1); e.n++;e.t+=t; e.m.set(m,(e.m.get(m)??0)+t); by.set(k,e); });
-for(const [k,e] of [...by].sort((a,b)=>b[1].n-a[1].n)) console.log(e.n,Math.round(e.t/1000)+'k',k,'<',[...e.m].map(([m,t])=>`${m.name}:${Math.round(t/1000)}k r${m.roughness} m${m.metalness} n${m.normalScale?.x} ${m.color?.getHexString()} ${Object.keys(m.defines||{}).filter(x=>x!='STANDARD')}`).join(', ').slice(0,700));
-} finally { await close(); } process.exit();

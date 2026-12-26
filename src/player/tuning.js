@@ -15,11 +15,11 @@ export const TUNING = {
   walk: 4.7, sprint: 7, crouch: 2.5, prone: 1,
   back: 0.86, // running backwards never outruns someone who follows
   ads: 0.6,
-  accel: 48, friction: 10, moveFriction: 0.55, stopSpeed: 2.4,
-  overspeedDrag: 5, // from sprint to walk, aim or crouch, and on top of friction when a sprint is let go: firm, without a jerk
+  accel: 62, friction: 14, moveFriction: 0.44, stopSpeed: 2.6,
+  overspeedDrag: 7, // from sprint to walk, aim or crouch, and on top of friction when a sprint is let go: firm, without a jerk
 
   jump: (4 * JUMP.height) / JUMP.airTime, gravity: (8 * JUMP.height) / JUMP.airTime ** 2,
-  airAccel: 8, // corrects a jump, does not turn it round
+  airAccel: 11, // corrects a jump, does not turn it round
   coyote: 0.1, jumpBuffer: 0.14,
 
   // Length of a step sets the rhythm of sound, camera and weapon: about 2.7 steps per second walking and 3 sprinting.

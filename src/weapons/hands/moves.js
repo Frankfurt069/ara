@@ -85,7 +85,7 @@ function createMoves(w, ctx) {
       const st = w.current.stats; if (st === statsSeen) return; statsSeen = st; const h = HEFT[st.id] ?? HEFT.falk7; let kg = h.kg, far = Math.max(0.15, -w.rig.model.local.muzzle.pos.z);
       for (const a of st.equipped) if (LOAD[a]) { kg += LOAD[a][0]; far += LOAD[a][1]; } feel.kg = kg; feel.heavy = clamp(Math.sqrt(kg / 3.6), 0.55, 1.6); feel.front = clamp(Math.sqrt((kg * (0.25 + far)) / 3.1), 0.5, 1.75);
       feel.length = far; feel.carry = h.carry; feel.pose = POSES[h.carry]; feel.bolt = h.bolt; feel.open = !!h.open; const soften = 1 / Math.sqrt(feel.heavy);
-      for (const k of ['x', 'y', 'z']) { settle[k].w = 17 * soften; settle[k].z = 0.52; } for (const k of ['rx', 'ry', 'rz']) { settle[k].w = 14 * soften; settle[k].z = 0.46; }
+      for (const k of ['x', 'y', 'z']) { settle[k].w = 25 * soften; settle[k].z = 0.82; } for (const k of ['rx', 'ry', 'rz']) { settle[k].w = 22 * soften; settle[k].z = 0.8; }
     },
     update(dt) {
       s.weigh(); const p = ctx.player, m = w.machine, f = s.force, near = (a, b, r) => { const x = damp(a, b, r, dt); return Math.abs(x - b) < 1e-4 ? b : x; };

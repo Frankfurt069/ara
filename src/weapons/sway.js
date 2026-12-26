@@ -8,18 +8,19 @@ import * as THREE from 'three';
 import { movesOf, Spring, noise, ease, soft, blend, add, turnAbout, BODY } from './hands/moves.js';
 const { clamp, damp, lerp } = THREE.MathUtils;
 // Half the travel of one step: x, y, z, pitch, yaw, roll.
-const WALK = [0.0062, 0.0046, 0.003, 0.006, 0.0095, 0.012], CROUCH = [0.0075, 0.0036, 0.002, 0.005, 0.01, 0.02], PRONE = [0.014, 0.006, 0.006, 0.012, 0.03, 0.045], SPRINT = [0.026, 0.0125, 0.011, 0.045, 0.085, 0.055], TACTICAL = [0.017, 0.017, 0.012, 0.075, 0.045, 0.05];
+// Kept small on purpose: the weapon is held firmly, the rhythm is felt more than seen.
+const WALK = [0.0032, 0.0024, 0.0014, 0.0024, 0.0032, 0.0045], CROUCH = [0.0036, 0.0019, 0.001, 0.002, 0.0035, 0.007], PRONE = [0.01, 0.0045, 0.0045, 0.008, 0.018, 0.028], SPRINT = [0.018, 0.0095, 0.007, 0.026, 0.05, 0.034], TACTICAL = [0.013, 0.013, 0.009, 0.05, 0.03, 0.034];
 const zero = () => [0, 0, 0, 0, 0, 0];
 
 export function create(w, ctx) {
   const moves = movesOf(w, ctx), { settle } = moves, pose = zero(), step = zero(), style = zero(), pivot = new THREE.Vector3(), hip = new THREE.Vector3();
-  const turnY = new Spring(), turnX = new Spring(), turnZ = new Spring(), sideX = new Spring(13, 0.75), sideZ = new Spring(12, 0.7), surge = new Spring(12, 0.6), air = new Spring(13, 0.6);
+  const turnY = new Spring(), turnX = new Spring(), turnZ = new Spring(), sideX = new Spring(21, 0.95), sideZ = new Spring(20, 0.92), surge = new Spring(20, 0.9), air = new Spring(18, 0.85);
   let breath = 0, drift = Math.random() * 90, amount = 0, lagS = 0, lagF = 0, wasSprint = 0, wasAction = '', drawn = false, foot = 1, rough = 0;
   const inertia = [turnY, turnX, turnZ, sideX, sideZ, surge, air];
   const kick = (x, y, z, rx, ry, rz) => { settle.x.kick(x); settle.y.kick(y); settle.z.kick(z); settle.rx.kick(rx); settle.ry.kick(ry); settle.rz.kick(rz); };
   const bobbing = () => { const s = ctx.settings ?? {}, v = clamp(s.viewBob ?? s.cameraShake ?? 1, 0, 1); return 0.3 + 0.7 * v; };
   // A footfall is a small blow: the heavier the weapon, the more it nods.
-  ctx.events?.on?.('player:step', (e) => { foot = -foot; const s = w.machine.sprint, k = Math.min(1.5, (e?.speed ?? 4) / 4.7) * (0.6 + 1.1 * s) * moves.feel.heavy * bobbing(); kick(0.0006 * foot * k, -0.0022 * k, 0.0006 * k, -0.0052 * k, 0, 0.0045 * foot * k); });
+  ctx.events?.on?.('player:step', (e) => { foot = -foot; const s = w.machine.sprint, k = Math.min(1.5, (e?.speed ?? 4) / 4.7) * (0.6 + 1.1 * s) * moves.feel.heavy * bobbing(); kick(0.0002 * foot * k, -0.0009 * k, 0.0003 * k, -0.0018 * k, 0, 0.0014 * foot * k); });
   ctx.events?.on?.('player:slide', () => { const h = moves.feel.heavy; kick(-0.006, -0.024 * h, -0.012, -0.05 * h, 0.03, 0.09); });
   ctx.events?.on?.('player:slide:end', () => kick(0, 0.008, 0.004, 0.022, 0, -0.035));
   ctx.events?.on?.('player:mantle:hand', () => kick(0.006, -0.012, 0.004, 0.02, 0, -0.05));
@@ -27,8 +28,8 @@ export function create(w, ctx) {
     moves, get tactical() { return moves.tactical; }, get boost() { return moves.boost; },
     on(name, a) {
       const h = moves.feel.heavy;
-      if (name === 'land') { const k = clamp((a - 2) / 10, 0, 1); kick(0.003 * foot, -(0.009 + 0.05 * k) * h, 0.004 + 0.012 * k, -(0.02 + 0.12 * k) * h, 0, foot * (0.012 + 0.05 * k)); }
-      else if (name === 'jump') kick(0, -0.011 * h, 0.004, -0.034 * h, 0, 0.014);
+      if (name === 'land') { const k = clamp((a - 2) / 10, 0, 1); kick(0.002 * foot, -(0.006 + 0.036 * k) * h, 0.003 + 0.009 * k, -(0.012 + 0.08 * k) * h, 0, foot * (0.006 + 0.032 * k)); }
+      else if (name === 'jump') kick(0, -0.006 * h, 0.002, -0.017 * h, 0, 0.006);
       else if (name === 'reset') { moves.clear(); for (const s of inertia) s.clear(); amount = lagS = lagF = 0; }
       else if (name === 'switch') drawn = false;
     },
@@ -56,21 +57,21 @@ export function create(w, ctx) {
       step[3] = -Math.cos(2 * at - 0.7) * style[3] * k * free; step[4] = Math.sin(ph - 0.95) * style[4] * k * free; step[5] = -Math.sin(ph - 0.65) * style[5] * k * free - Math.sin(ph - 0.5) * 0.0035 * sight;
 
       // ---- breathing: never the same twice, deeper after a sprint, almost held while aiming ----
-      const t = moves.tired; breath += dt * lerp(1.35, 3.6, t); drift += dt * (0.32 + 0.3 * t); const b = Math.sin(breath) + 0.16 * Math.sin(breath * 2 + 0.7), hold = free * lerp(1, 2.7, t) * (1 - run * 0.7) * h * B, fine = (aim * lerp(1, 2.2, t) * calm * h) / Math.sqrt(mag);
+      const t = moves.tired; breath += dt * lerp(1.35, 3.6, t); drift += dt * (0.32 + 0.3 * t); const b = Math.sin(breath) + 0.16 * Math.sin(breath * 2 + 0.7), hold = 0.6 * free * lerp(1, 2.7, t) * (1 - run * 0.7) * h * B, fine = (aim * lerp(1, 2.2, t) * calm * h) / Math.sqrt(mag);
       step[0] += noise(drift) * (0.0011 * hold + 0.00022 * fine); step[1] += b * (0.0015 * hold + 0.00032 * fine) + noise(drift + 31) * 0.0007 * hold; step[2] += b * 0.0009 * hold;
       step[3] += Math.sin(breath - 0.55) * 0.0034 * hold + noise(drift * 1.3 + 57) * 0.0024 * hold; step[4] += noise(drift * 1.1 + 83) * 0.0036 * hold; step[5] += noise(drift * 0.8 + 17) * (0.0055 * hold + 0.0012 * fine);
 
       // ---- weight: the muzzle trails a turn, swings through when it stops, and leans into it ----
-      const g = feel.front, lively = lerp(1, 1.9, aim), loose = lerp(0.56, 0.92, aim); turnY.w = turnX.w = (15 / Math.sqrt(g)) * lively; turnZ.w = (12 / Math.sqrt(g)) * lively; turnY.z = turnX.z = loose; turnZ.z = lerp(0.6, 0.9, aim);
-      const yr = f.yawRate ?? mo.yawRate, pr = f.pitchRate ?? mo.pitchRate, ty = turnY.step(-soft(yr * 0.03 * g, 0.13), dt), tx = turnX.step(-soft(pr * 0.026 * g, 0.1), dt), tz = turnZ.step(soft(yr * 0.022 * g, 0.14), dt), stiff = 1 - tac * 0.5, near = 0.028 / mag;
+      const g = feel.front, lively = lerp(1, 1.4, aim); turnY.w = turnX.w = (25 / Math.sqrt(g)) * lively; turnZ.w = (21 / Math.sqrt(g)) * lively; turnY.z = turnX.z = lerp(0.86, 0.95, aim); turnZ.z = lerp(0.88, 0.95, aim);
+      const yr = f.yawRate ?? mo.yawRate, pr = f.pitchRate ?? mo.pitchRate, ty = turnY.step(-soft(yr * 0.016 * g, 0.07), dt), tx = turnX.step(-soft(pr * 0.014 * g, 0.055), dt), tz = turnZ.step(soft(yr * 0.01 * g, 0.06), dt), stiff = 1 - tac * 0.5, near = 0.028 / mag;
       step[4] += ty * (free * stiff + aim * near); step[3] += tx * (free * stiff + aim * near); step[5] += tz * (free * 0.8 + aim * 0.22) ; step[0] += -ty * (0.16 * free + 0.012 * aim); step[1] += tx * (0.13 * free + 0.012 * aim);
       // Strafing, starting and stopping.
       const side = f.side ?? mo.side, fwd = mo.forward, down = mo.grounded ? 1 : 0.4; lagS = damp(lagS, side, 7, dt); lagF = damp(lagF, fwd, 7, dt);
       const sx = sideX.step(clamp(side, -6, 6), dt), jolt = sideZ.step(clamp(side - lagS, -4, 4) * down, dt), push = surge.step(clamp(fwd - lagF, -5, 5) * down, dt), walkFree = free * (1 - run * 0.6);
-      step[0] += -(sx * 0.0011 + jolt * 0.0026 * h) * walkFree; step[5] += -(sx * 0.0085 + jolt * 0.012 * h) * walkFree - sx * 0.0014 * aim; step[4] += jolt * 0.006 * h * walkFree;
-      step[2] += push * 0.0034 * h * walkFree + clamp(fwd, -5, 7) * 0.0009 * walkFree; step[3] += push * 0.0065 * h * walkFree; step[1] -= Math.abs(sx) * 0.0006 * walkFree;
+      step[0] += -(sx * 0.0007 + jolt * 0.0011 * h) * walkFree; step[5] += -(sx * 0.0045 + jolt * 0.0045 * h) * walkFree - sx * 0.0014 * aim; step[4] += jolt * 0.002 * h * walkFree;
+      step[2] += push * 0.0014 * h * walkFree + clamp(fwd, -5, 7) * 0.0009 * walkFree; step[3] += push * 0.0022 * h * walkFree; step[1] -= Math.abs(sx) * 0.0006 * walkFree;
       // In the air: left behind on the way up, floating on the way down.
-      const a = air.step(f.air ?? (mo.grounded || p?.mantling ? 0 : clamp(mo.up, -9, 6)), dt); step[1] += -a * (0.0034 * free + 0.0003 * aim) * h; step[3] += -a * 0.0115 * free * h; step[5] += a * 0.004 * free;
+      const a = air.step(f.air ?? (mo.grounded || p?.mantling ? 0 : clamp(mo.up, -9, 6)), dt); step[1] += -a * (0.0022 * free + 0.0003 * aim) * h; step[3] += -a * 0.0065 * free * h; step[5] += a * 0.004 * free;
       // Sliding: the ground is felt through the whole body.
       rough += dt * (p?.slide?.speed ?? 0) * 3.1; const shake = moves.slide * Math.min(1, (p?.slide?.speed ?? 0) / 8) * B * lerp(1, 0.12, aim); step[1] += noise(rough) * 0.0045 * shake; step[0] += noise(rough + 41) * 0.003 * shake; step[5] += noise(rough * 0.8 + 11) * 0.03 * shake; step[3] += noise(rough * 0.9 + 71) * 0.014 * shake * free;
       // Leaning round a corner: the weapon stays more upright than the head.

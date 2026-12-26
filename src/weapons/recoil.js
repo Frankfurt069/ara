@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { movesOf, Spring, turnAbout, ease } from './hands/moves.js';
 const RAD = Math.PI / 180, { lerp } = THREE.MathUtils;
 export function create(w, ctx) {
-  const moves = movesOf(w, ctx), z = new Spring(31, 0.6), y = new Spring(30, 0.55), rx = new Spring(27, 0.5), ry = new Spring(24, 0.5), rz = new Spring(22, 0.42), give = new Spring(9, 0.95), all = [z, y, rx, ry, rz, give], pivot = new THREE.Vector3();
+  const moves = movesOf(w, ctx), z = new Spring(31, 0.78), y = new Spring(30, 0.76), rx = new Spring(27, 0.74), ry = new Spring(24, 0.76), rz = new Spring(22, 0.74), give = new Spring(9, 0.95), all = [z, y, rx, ry, rz, give], pivot = new THREE.Vector3();
   let hand = 1, held = false;
   const clear = () => { for (const s of all) s.clear(); held = false; };
   return {

@@ -76,7 +76,8 @@ Materials without own textures: `asphalt yard concrete concreteDark brick brickO
 
 ```js
 export const look = {
-  sky: { hdri, background, light, turn }, sun: { dir, color, intensity }, shadow: { x, z, distance, far }, fog: { color, density }, // left out = Salzwerk
+  sky: { hdri, background, light, turn, picture }, // picture: optional sharp sky to look at, without ending (<picture>.4k.ktx2 and <picture>.webp); hdri then only gives the light
+  sun: { dir, color, intensity }, shadow: { x, z, distance, far }, fog: { color, density }, // left out = Salzwerk
   fill: { sky, ground, intensity },          // soft light from everywhere, for indoor maps
   stages: [[...], ['vegetation', 'decals'], ['lighting'], ['optimise']],   // optional; by default every file of base/ and parts/ runs in stage 1 except those four
   sound: { rooms: { <zone key>: { indoor, rt, wet, pre, damp } }, beds: { <zone key>: 'amb.kontor' } },
@@ -109,7 +110,7 @@ The box of `shadow` must hold the whole map seen from the sun, and not much more
 
 ## Budgets
 
-In view at quality "high": under 250 draw calls, 1.5 million triangles, 600 MB of textures. On a phone (tier `mobil`): 150 draw calls, 250,000 triangles, 350 MB. Collision under 40,000 triangles per map. Prefer materials that the Salzwerk already loads. Lights: at most 8 point lights without shadow; further light belongs into emissive surfaces and baked maps. Shaders follow `docs/status/shaders.md` and `docs/GPU-SAFETY.md`.
+In view at quality "high": under 250 draw calls, 1.5 million triangles, 600 MB of textures. On a phone (tier `mobil`): 150 draw calls, 250,000 triangles, 350 MB. Collision under 40,000 triangles per map. The Salzwerk is measured without a browser by `tools/maps/salzwerk/weight.mjs`, see `src/map/salzwerk/README.md`, Budget. Prefer materials that the Salzwerk already loads. Lights: at most 8 point lights without shadow; further light belongs into emissive surfaces and baked maps. Shaders follow `docs/status/shaders.md` and `docs/GPU-SAFETY.md`.
 
 ## Tests
 
