@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { rnd, reseed } from '../arch/shapes.js';
 const T = Math.PI * 2, known = new WeakSet();
 export function foliageMaterial(ctx) {
-  const mats = ctx.map.materials; if (known.has(mats)) return; known.add(mats); const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.55, alphaTest: 0.42, vertexColors: true }); m.name = 'foliage'; if (ctx.mobile) m.color.setRGB(1.7, 1.55, 1.4); else m.color.setRGB(2.3, 2.05, 1.7); mats.set('foliage', m, 'dirt'); if (!ctx.renderer) return;
+  const mats = ctx.map.materials; if (known.has(mats)) return; known.add(mats); const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.55, alphaTest: 0.42, vertexColors: true }); m.name = 'foliage'; if (ctx.mobile) m.color.setRGB(1.5, 1.25, 1.3); else m.color.setRGB(2.0, 1.62, 1.6); mats.set('foliage', m, 'dirt'); if (!ctx.renderer) return;
   const dot = new THREE.DataTexture(new Uint8Array([52, 74, 24, 255]), 1, 1); dot.colorSpace = THREE.SRGBColorSpace; dot.needsUpdate = true; m.map = dot; // until the picture is there
   new THREE.TextureLoader().loadAsync(`${import.meta.env?.BASE_URL ?? '/'}maps/gerbergasse/foliage.webp`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ctx.mobile ? 2 : 8; t.name = 'foliage'; m.map = t; }, (e) => console.warn('[map] foliage', e?.message ?? e));
 }

@@ -5,7 +5,7 @@ import { materials } from './surface/materials.js';
 import { pose } from '../../builder.js';
 const quiet = { collide: false };
 // On phones only these cast a shadow, and every material stays one mesh.
-const CASTS = new Set(['hbForm', 'hbPaint', 'hbFloor', 'concreteDark', 'paintGrey', 'paintTeal', 'tileTeal', 'hbSheet', 'hbCarton']);
+const CASTS = new Set(['hbForm', 'hbPaint', 'hbFloor', 'concreteDark', 'paintGrey', 'hbGrey', 'hbClad', 'hbWoven', 'paintTeal', 'tileTeal', 'hbSheet', 'hbCarton']);
 export const mid = (a, b) => (a + b) / 2;
 
 export function bench(ctx) {

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { layout } from '../layout.js';
 import { glass } from './glass.js';
 import { weathered, vec4 } from './shader.js';
-import { sheeting, cardboard, bubbles, dry, worn } from './sheet.js';
+import { sheeting, cardboard, bubbles, dry, worn, woven, coir } from './sheet.js';
 import sizes from './sizes.json';
 const DIR = 'maps/hallenbad/textures/', lin = (hex) => { const c = new THREE.Color(hex); return new THREE.Vector3(c.r, c.g, c.b); }, DIRT = lin(0x8c7a5c);
 // tiled: [set, metres per picture, tiles per picture, colour of the glaze, { joint: brightness of the joints, darker between dark tiles, or they stand out as bright hairlines, miss: share of fallen tiles, sound: 0..1 where broken tiles begin (1 = never), grime, dust, basin }]
@@ -22,7 +22,7 @@ const PLAIN = {
   hbTube: [{ color: 0xe8f2f4, emissive: 0xdcefff, emissiveIntensity: 3.2, roughness: 0.4 }, 'glass'], hbDead: [{ color: 0x9aa3a2, roughness: 0.32 }, 'glass'], hbWarm: [{ color: 0xffd9a0, emissive: 0xff9a3c, emissiveIntensity: 5, roughness: 0.4 }, 'glass'],
   hbOpal: [{ color: 0xe4e6de, roughness: 0.22, emissive: 0xbfd0d4, emissiveIntensity: 0.12 }, 'glass'], hbSky: [{ color: 0xdfeaf0, emissive: 0xdfeef6, emissiveIntensity: 1.6, roughness: 1 }, 'glass'],
   hbPlastic: [{ color: 0xc9cbc2, roughness: 0.46 }, 'concrete'], hbRubber: [{ color: 0x131516, roughness: 0.82 }, 'dirt'], hbAlu: [{ color: 0x9da3a4, roughness: 0.38, metalness: 0.85 }, 'metal'], hbShadow: [{ color: 0x08090a, roughness: 1 }, 'concrete'],
-  hbDry: [{ color: 0x7d6238, roughness: 0.95, side: THREE.DoubleSide }, 'dirt'],
+  hbBelt: [{ color: 0x24508c, roughness: 0.62, side: THREE.DoubleSide }, 'fabric'], hbDry: [{ color: 0x7d6238, roughness: 0.95, side: THREE.DoubleSide }, 'dirt'],
   hbShard: [{ color: 0xa9c4bf, roughness: 0.08, metalness: 0.3, side: THREE.DoubleSide }, 'glass'],
   hbSteel: [{ color: 0xaeb3b4, roughness: 0.27, metalness: 0.95 }, 'metal'],
   hbFoil: [{ color: 0x3f7595, roughness: 0.3, metalness: 0 }, 'fabric'], hbFoam: [{ color: 0xd9c78e, roughness: 0.9 }, 'fabric'], hbTape: [{ color: 0x8d6a3c, roughness: 0.24 }, 'fabric'], hbMirror: [{ color: 0xc8d2d2, roughness: 0.06, metalness: 1 }, 'glass'],
@@ -32,6 +32,7 @@ const PLAIN = {
 const SCANS = {
   hbSheet: ['paint', 2.6, 0xcfdcd6, 'fabric', 0.5, 2],
   hbCarton: ['paint', 1.1, 0xa8845a, 'fabric'], hbWhite: ['paint', 1.7, 0xe6e6de, 'metal', 0.55], hbRed: ['paint', 1.7, 0x98291d, 'metal', 0.55], hbTeal: ['paint', 1.7, 0x3f8783, 'metal', 0.6], hbOchre: ['paint', 1.7, 0xc48a34, 'metal', 0.6],
+  hbGrey: ['paint', 1.7, 0x5c6a6c, 'metal', 0.55], hbClad: ['paint', 1.7, 0x9aa1a1, 'metal', 0.42], hbWoven: ['paint', 2.3, 0xe6e3d6, 'fabric', 0.6, 2], hbCoir: ['sack', 0.26, 0x5d4630, 'fabric'],
   hbBoard: ['board', 1.6, 0xe8dcc8, 'wood'], hbPly: ['plywood', 1.6, 0xffffff, 'wood'], hbSack: ['sack', 0.26, 0xf4f2ea, 'fabric'], hbRubble: ['rubble', 1.5, 0xffffff, 'dirt'], hbLeather: ['leather', 0.7, 0x6d3a2c, 'fabric'] };
 const done = new WeakMap();
 
@@ -55,7 +56,7 @@ export function materials(ctx) {
   for (const [name, [o, surface]] of Object.entries(PLAIN)) put(name, new THREE.MeshStandardMaterial(o), surface);
   for (const [name, [set, tile, tint, surface, roughness = 1, side = 0]] of Object.entries(SCANS)) put(name, ctx.mobile ? phone(name, set, tile, new THREE.Color(tint)) : new THREE.MeshStandardMaterial({ ...three(texture(set, tile)), color: tint, roughness, side, metalness: 0 }), surface);
   kit.materials.get('hbForm').shadowSide = THREE.FrontSide; // the far side of the walls casts, so no sun creeps in along the floor
-  if (!ctx.mobile) { if (ctx.settings?.quality !== 'low') sheeting(kit.materials.get('hbSheet')); cardboard(kit.materials.get('hbCarton')); dry(kit.materials.get('hbDry')); for (const [name, rust] of [['hbWhite', 0.55], ['hbRed', 0.8], ['hbTeal', 0.3], ['hbOchre', 0.2]]) worn(kit.materials.get(name), rust); const reel = layout.props.find((p) => p.kind === 'coverreel'); if (reel) bubbles(kit.materials.get('hbFoil'), [0.66, reel.z]); }
+  if (!ctx.mobile) { if (ctx.settings?.quality !== 'low') sheeting(kit.materials.get('hbSheet')); cardboard(kit.materials.get('hbCarton')); woven(kit.materials.get('hbWoven')); coir(kit.materials.get('hbCoir')); dry(kit.materials.get('hbDry')); for (const [name, rust] of [['hbWhite', 0.55], ['hbRed', 0.8], ['hbTeal', 0.3], ['hbOchre', 0.2], ['hbGrey', 0.85], ['hbClad', 0.25]]) worn(kit.materials.get(name), rust); const reel = layout.props.find((p) => p.kind === 'coverreel'); if (reel) bubbles(kit.materials.get('hbFoil'), [0.66, reel.z]); }
   put('hbGlass', glass(ctx), 'glass');
   return kit;
 }

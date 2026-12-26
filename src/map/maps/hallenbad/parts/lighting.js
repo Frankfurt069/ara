@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import grid from '../surface/light.json';
 import { mirror, reflecting } from '../surface/mirror.js';
 export async function build(ctx, L) {
-  const lamps = L.lamps.filter((l) => l.intensity).map((l) => { const p = new THREE.PointLight(l.color ?? 0xffd9a8, l.intensity * 0.55, l.range ?? 22, 2); p.position.set(l.x, l.y - 0.2, l.z); p.name = `lamp ${l.x},${l.z}`; return p; });
+  const lamps = L.lamps.filter((l) => l.intensity && !(l.pc && ctx.mobile)).map((l) => { const p = new THREE.PointLight(l.color ?? 0xffd9a8, l.intensity * 0.55, l.range ?? 22, 2); p.position.set(l.x, l.y - 0.2, l.z); p.name = `lamp ${l.x},${l.z}`; return p; });
   if (typeof document === 'undefined') return { objects: lamps };
   const r = await fetch(`${import.meta.env.BASE_URL}maps/hallenbad/light.bin`); if (!r.ok) throw new Error(`light.bin ${r.status}`);
   const bytes = new Uint8Array(await r.arrayBuffer()), [nx, ny, nz] = grid.size, n = nx * ny * nz, data = new Uint8Array(n * 4); if (bytes.length !== n * 3) throw new Error('light.bin has another size'); for (let i = 0; i < n; i++) { data[i * 4] = bytes[i * 3]; data[i * 4 + 1] = bytes[i * 3 + 1]; data[i * 4 + 2] = bytes[i * 3 + 2]; data[i * 4 + 3] = 255; }

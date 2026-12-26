@@ -30,7 +30,7 @@ function flight(b, s) {
   const p = new THREE.Shape(); p.moveTo(0, 0); for (let i = 0; i < n; i++) { p.lineTo(i * r, (i + 1) * t - 0.004); p.lineTo((i + 1) * r, (i + 1) * t - 0.004); } if (pool) p.lineTo(run, 0); else { p.lineTo(run, height - 0.32); p.lineTo(0.35, 0); }
   b.add(core, new THREE.ExtrudeGeometry(p, { depth: w, bevelEnabled: false }).translate(0, 0, -w / 2), o);
   for (let i = 0; i < n; i++) {
-    b.box(pool ? 'tileTeal' : top, i * r + 0.035 + (pool ? 0 : r / 2 - 0.045), (i + 1) * t - (pool ? 0.045 : 0.04), 0, pool ? 0.09 : r + 0.03, pool ? 0.048 : 0.042, w + (pool ? 0 : 0.03), { ...o, bevel: 0.008 }); if (!pool) b.box('hbRubber', i * r + 0.03, (i + 1) * t, 0, 0.045, 0.006, w - 0.08, { ...o, shadow: false });
+    b.box(pool ? 'tileTeal' : top, i * r + 0.035 + (pool ? 0 : r / 2 - 0.045), (i + 1) * t - (pool ? 0.045 : 0.04), 0, pool ? 0.09 : r + 0.03, pool ? 0.048 : 0.042, w + (pool ? 0 : 0.03), { ...o, bevel: 0.008 }); if (!pool) b.box('hbRubber', i * r + 0.03, (i + 1) * t, 0, 0.045, 0.0075, w - 0.08, { ...o, shadow: false });
   }
   if (pool) { // handrail in the middle of the broad steps would block them; two at the sides
     for (const e of [-1, 1]) b.pipe('hbSteel', [[-0.25, 0.02, e * (w / 2 - 0.22)], [-0.25, 0.92, e * (w / 2 - 0.22)], [run + 0.15, height + 0.92, e * (w / 2 - 0.22)], [run + 0.45, height + 0.92, e * (w / 2 - 0.22)], [run + 0.45, height - 0.01, e * (w / 2 - 0.22)]], 0.021, { ...o, bend: 0.12, seg: 10 }); return;

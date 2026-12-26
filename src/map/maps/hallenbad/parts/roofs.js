@@ -6,7 +6,7 @@ export function build(ctx, L) {
   const b = bench(ctx), h = L.buildings.halle, rnd = b.random('roof'), { x0, x1, z0, z1, up, ridge } = LIGHT, clear = [], dark = [];
   for (const r of h.roofs) {
     const t = r.t ?? 0.3, hall = r.y === h.height, slab = (a, c, e, f) => { b.span('concreteDark', a, c, r.y + 0.02, r.y + t, e, f); b.span(hall ? 'hbPaint' : 'hbCeil', a + 0.02, c - 0.02, r.y - 0.012, r.y + 0.03, e + 0.02, f - 0.02, { shadow: false }); };
-    if (!hall) { slab(r.x0, r.x1, r.z0, r.z1); continue; }
+    if (!hall) { slab(r.x0, r.x1, r.z0 + 0.012, r.z1); continue; } // its edge ends inside the wall of the tower, not in the same plane
     slab(r.x0, r.x1, r.z0, z0); slab(r.x0, r.x1, z1, r.z1); slab(r.x0, x0, z0, z1); slab(x1, r.x1, z0, z1);
     // Ribs of the ceiling between the frames
     for (let x = r.x0 + 1.05; x < r.x1 - 0.5; x += 1.05) { if (h.frames.some((f) => Math.abs(f.x - x) < 0.35)) continue; const open = x > x0 - 0.1 && x < x1 + 0.1; for (const [e, f] of open ? [[r.z0 + 0.5, z0], [z1, r.z1 - 0.5]] : [[r.z0 + 0.5, r.z1 - 0.5]]) b.span('hbPaint', x - 0.07, x + 0.07, r.y - 0.26, r.y, e, f, { bevel: 0.012 }); }

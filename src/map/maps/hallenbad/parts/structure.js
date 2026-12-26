@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { bench, mid } from '../shapes.js';
 import { signs } from '../signs.js';
-export function build(ctx, L) {
+export async function build(ctx, L) {
   const b = bench(ctx), h = L.buildings.halle, rnd = b.random('structure'), S = signs(ctx);
   // Reinforced frames with haunches where post and beam meet
   for (const f of h.frames) {
@@ -13,12 +13,12 @@ export function build(ctx, L) {
   edge(b, L, S); lamps(b, L, rnd); pipes(b, L);
   for (const f of L.fixtures) FIX[f.kind]?.(b, f, S, rnd);
   labels(S, L);
-  return b.done({ objects: [S.mesh('building')] });
+  return b.done({ objects: await S.mesh('building') });
 }
 // Edge of the basin: raised teal lip, overflow channel under a white grating, lane lines, ladders, lamps and inlets below the water line
 function edge(b, L, S) {
   const { x0, x1, z0, z1, shallow, deep, lanes, rim } = L.basin, long = x1 - x0, tilt = Math.atan2(deep - shallow, long), G = 0.24, bar = b.plain ? 0.3 : 0.075;
-  for (const z of lanes) { b.box('tileDark', 0.6, (shallow + deep) / 2 - 0.027 - 0.6 * Math.tan(-tilt), z, long - 5.4, 0.03, 0.25, { rotZ: tilt, shadow: false }); b.box('tileDark', x1 - 1.55, L.groundY(x1 - 1.55, 0) - 0.027, z, 0.25, 0.031, 1, { rotZ: tilt, shadow: false }); }
+  for (const z of lanes) { b.box('tileDark', 0.6, (shallow + deep) / 2 - 0.0252 - 0.6 * Math.tan(-tilt), z, long - 5.4, 0.03, 0.25, { rotZ: tilt, shadow: false }); b.box('tileDark', x1 - 1.55, L.groundY(x1 - 1.55, 0) - 0.0252, z, 0.25, 0.031, 1, { rotZ: tilt, shadow: false }); }
   for (const s of [-1, 1]) for (const [a0, a1, at, X] of [[x0 - rim, x1 + rim, z1, true], [z0, z1, x1, false]]) {
     const put = (m, p, q, u, v, lo, hi, o) => (X ? b.span(m, p, q, lo, hi, s * (at + u), s * (at + v), o) : b.span(m, s * (at + u), s * (at + v), lo, hi, p, q, o));
     put('tileTeal', a0, a1, -0.012, 0.035, -0.05, 0.028, { bevel: 0.012 }); put('tileTeal', a0, a1, 0.035 + G, rim, -0.03, 0.014, { bevel: 0.006, shadow: false }); put('hbShadow', a0 + 0.004, a1 - 0.004, 0.03, 0.04 + G, -0.03, 0.002, { shadow: false });
@@ -28,7 +28,7 @@ function edge(b, L, S) {
   // Ladder in each corner of the deep end is gone for ramp and stair; two remain at the long sides
   for (const [x, s] of [[2.2, 1], [-3.2, -1]]) {
     const z = s * z1, f = L.groundY(x, 0); for (const e of [-0.25, 0.25]) b.pipe('hbSteel', [[x + e, 0.01, z + s * 0.62], [x + e, 0.86, z + s * 0.62], [x + e, 0.86, z - s * 0.09], [x + e, f + 0.28, z - s * 0.09]], 0.02, { bend: 0.2, seg: 10 });
-    for (let y = -0.28; y > f + 0.25; y -= 0.27) { b.span('hbSteel', x - 0.25, x + 0.25, y - 0.012, y + 0.012, z - s * 0.13, z - s * 0.05, { bevel: 0.006 }); b.span('hbRubber', x - 0.2, x + 0.2, y + 0.012, y + 0.015, z - s * 0.12, z - s * 0.06, { shadow: false }); }
+    for (let y = -0.28; y > f + 0.25; y -= 0.27) { b.span('hbSteel', x - 0.25, x + 0.25, y - 0.012, y + 0.012, z - s * 0.13, z - s * 0.05, { bevel: 0.006 }); b.span('hbRubber', x - 0.2, x + 0.2, y + 0.012, y + 0.0165, z - s * 0.12, z - s * 0.06, { shadow: false }); }
   }
   // Under-water lamps and inlets
   for (const s of [-1, 1]) {
@@ -36,15 +36,15 @@ function edge(b, L, S) {
     for (const x of [-4.6, -0.6, 3.4, 6.6]) ring(x + s * 0.4, -0.62, 0.17, (x + s) % 3 > 1 ? 'hbShadow' : 'hbDead', true); for (const x of [-6, -2.6, 1.2, 5]) ring(x - s * 0.3, L.groundY(x, 0) + 0.24, 0.05, 'hbShadow');
   }
   // Drain at the deepest point
-  b.span('rust', x1 - 0.75, x1 - 0.15, deep, deep + 0.045, -0.3, 0.3, { bevel: 0.01 }); for (let i = 0; i < 9; i++) b.span('hbShadow', x1 - 0.7, x1 - 0.2, deep + 0.045, deep + 0.048, -0.26 + i * 0.062, -0.232 + i * 0.062, { shadow: false });
-  for (const [x, z] of [[-9.6, -6], [-3.8, 6.9], [6.3, 6.9], [9.4, -4.8], [-14.2, 6.3], [14.6, -1.2], [-9, -9.9], [6, -10.2]]) { b.cyl('hbSteel', [x, 0, z], [x, 0.004, z], 0.1, { seg: 20, shadow: false }); for (let k = 0; k < 5; k++) b.box('hbShadow', x, 0.002, z - 0.06 + k * 0.03, 0.13 - Math.abs(k - 2) * 0.02, 0.0055, 0.012, { shadow: false }); }
+  b.span('rust', x1 - 0.75, x1 - 0.15, deep, deep + 0.045, -0.3, 0.3, { bevel: 0.01 }); for (let i = 0; i < 9; i++) b.span('hbShadow', x1 - 0.7, x1 - 0.2, deep + 0.045, deep + 0.0495, -0.26 + i * 0.062, -0.232 + i * 0.062, { shadow: false });
+  for (const [x, z] of [[-9.6, -6], [-3.8, 6.9], [6.3, 6.9], [9.4, -4.8], [-14.2, 6.3], [14.6, -1.2], [-9, -9.9], [6, -10.2]]) { b.cyl('hbSteel', [x, 0, z], [x, 0.004, z], 0.1, { seg: 20, shadow: false }); for (let k = 0; k < 5; k++) b.box('hbShadow', x, 0.002, z - 0.06 + k * 0.03, 0.13 - Math.abs(k - 2) * 0.02, 0.0063, 0.012, { shadow: false }); }
   const y = -0.42; for (const s of [-1, 1]) for (const [n, x] of [['d1', x0 + 0.5], ['d2', 0], ['d3', x1 - 2.7]]) S.put(n, x, y, s * (z1 - 0.012), s > 0 ? 'north' : 'south', { scale: 0.8 });
 }
 // Tubes in the annexes (some dead, one hanging by its wire), opal globes on rods in the hall
 function lamps(b, L, rnd) {
   const tube = (x, y, z, turn, lit, tilt = 0) => { const M = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, turn, tilt)).setPosition(x, y, z), o = { matrix: M }; b.box('paintWhite', 0, 0, 0, 1.3, 0.055, 0.17, { ...o, bevel: 0.012 }); for (const s of [-1, 1]) { b.cyl(lit ? 'hbTube' : 'hbDead', [-0.6, -0.022, s * 0.045], [0.6, -0.022, s * 0.045], 0.014, { ...o, seg: 8, shadow: false }); for (const e of [-1, 1]) b.box('hbPlastic', e * 0.615, -0.045, s * 0.045, 0.03, 0.05, 0.034, o); } };
   for (const l of L.lamps) if (l.kind === 'ceiling') tube(l.x, l.y - 0.04 > 3.05 ? 3.5 : 3.02, l.z, Math.abs(l.x) > 14 ? Math.PI / 2 : 0, true);
-  for (const [x, y, z, t, k] of [[-13, 3.02, -10, 0, 0], [0.9, 3.02, -10, 0, 0], [10.6, 3.02, -10, 0, 0], [-15.4, 3.5, -3.2, Math.PI / 2, 0], [-7.4, 3.5, 10, 0, 0], [4.6, 3.42, 10, 0, 0.16], [8, 3.5, 10, 0, 0], [15.6, 3.5, 6, Math.PI / 2, 0], [14.6, 2.76, -2, Math.PI / 2, 0]]) tube(x, y, z, t, false, k);
+  for (const [x, y, z, t, k] of [[-9.9, 3.02, -10, 0, 0], [0.9, 3.02, -10, 0, 0], [10.6, 3.02, -10, 0, 0], [-15.4, 3.5, -3.2, Math.PI / 2, 0], [-7.4, 3.5, 10, 0, 0], [4.6, 3.42, 10, 0, 0.16], [8, 3.5, 10, 0, 0], [15.6, 3.5, 6, Math.PI / 2, 0], [14.6, 2.76, -2, Math.PI / 2, 0]]) tube(x, y, z, t, false, k);
   for (const z of [-5.6, 5.4]) for (const x of [-10.5, -6.3, -2.1, 2.1, 6.3, 10.5]) {
     if (x === 2.1 && z < 0) { b.cyl('hbRubber', [x, 8, z], [x + 0.05, 7.1, z], 0.006, { seg: 5 }); continue; } const y = 6.3; b.cyl('hbSteel', [x, y + 0.2, z], [x, 7.96, z], 0.012, { seg: 8 }); b.lathe('hbSteel', x, y + 0.16, z, [[0, 0.1], [0.05, 0.09], [0.075, 0.02], [0.1, 0]], { seg: 14 });
     b.add('hbOpal', new THREE.SphereGeometry(0.21, b.plain ? 10 : 18, b.plain ? 6 : 10).translate(x, y, z)); b.lathe('hbSteel', x, 7.9, z, [[0.06, 0], [0.06, 0.07], [0, 0.08]], { seg: 12 });
@@ -73,7 +73,8 @@ const FIX = {
   entrance(b, f, S, rnd) { // four glazed leaves in aluminium, boarded up from outside, daylight in the gaps
     const p = frame(f), [w, h] = f.size, W = w / 2, H = h / 2; p(b, 'hbSky', -W, W, -H, H, 0.005, 0.012, { shadow: false }); let y = -H; while (y < H - 0.05) { const t = Math.min(H - y, rnd(0.17, 0.24)), skew = rnd(-0.006, 0.006); b.box('hbBoard', f.x + 0.03, f.y + y, f.z, 0.024, t - rnd(0.008, 0.035), w - 0.05, { rotX: skew, bevel: 0.004 }); y += t; }
     for (const u of [-W, -W / 2, 0, W / 2, W]) p(b, 'hbAlu', u - 0.05, u + 0.05, -H, H, 0.05, 0.11, { bevel: 0.008 }); for (const v of [-H + 0.04, 0.72, H - 0.04]) p(b, 'hbAlu', -W, W, v - 0.045, v + 0.045, 0.056, 0.104, { bevel: 0.008 }); for (const u of [-0.17, 0.17]) { b.pipe('hbSteel', [[f.x + 0.1, f.y - 0.5, f.z + u], [f.x + 0.19, f.y - 0.5, f.z + u], [f.x + 0.19, f.y + 0.1, f.z + u], [f.x + 0.1, f.y + 0.1, f.z + u]], 0.014, { seg: 10, bend: 0.04 }); }
-    b.add('steel', new THREE.TorusKnotGeometry(0.1, 0.014, 60, 6, 3, 2).scale(0.5, 1.2, 1).translate(f.x + 0.2, f.y - 0.22, f.z)); S.put('closed', f.x + 0.115, f.y + 0.3, f.z - 0.95, 'east', { roll: 0.03 }); p(b, 'hbRubber', -W - 0.1, W + 0.1, -H, -H + 0.012, 0.12, 1.1, { bevel: 0.004 });
+    b.add('steel', new THREE.TorusKnotGeometry(0.1, 0.014, 60, 6, 3, 2).scale(0.5, 1.2, 1).translate(f.x + 0.2, f.y - 0.22, f.z)); S.put('closed', f.x + 0.115, f.y + 0.3, f.z - 0.95, 'east', { roll: 0.03 }); // mat well: coir between strips of aluminium
+    p(b, 'hbCoir', -W - 0.05, W + 0.05, -H, -H + 0.014, 0.2, 1.3, { bevel: 0 }); for (const [u0, u1, d0, d1] of [[-W - 0.09, W + 0.09, 0.16, 0.2], [-W - 0.09, W + 0.09, 1.3, 1.34], [-W - 0.09, -W - 0.05, 0.2, 1.3], [W + 0.05, W + 0.09, 0.2, 1.3], [-0.02, 0.02, 0.2, 1.3]]) p(b, 'hbAlu', u0, u1, -H, -H + 0.02, d0, d1, { bevel: 0.004 });
   },
   emergencyExit(b, f, S) {
     const p = frame(f), [w, h] = f.size, W = w / 2, H = h / 2; for (const u of [-W - 0.05, W + 0.05]) p(b, 'paintGrey', u - 0.05, u + 0.05, -H, H, 0, 0.13, { bevel: 0.008 }); p(b, 'paintGrey', -W - 0.1, W + 0.1, H, H + 0.09, 0, 0.13, { bevel: 0.008 });

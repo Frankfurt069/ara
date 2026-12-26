@@ -1,0 +1,78 @@
+{
+ "maps/salzwerk/textures/aggregate/color": [
+  [
+   "maps/salzwerk/textures/aggregate/color.webp",
+   1024
+  ],
+  [
+   "maps/salzwerk/textures/aggregate/color.2k.ktx2",
+   2048
+  ]
+ ],
+ "maps/salzwerk/textures/aggregate/normal": [
+  [
+   "maps/salzwerk/textures/aggregate/normal.webp",
+   1024
+  ],
+  [
+   "maps/salzwerk/textures/aggregate/normal.2k.ktx2",
+   2048
+  ]
+ ],
+ "maps/salzwerk/textures/aggregate/orm": [
+  [
+   "maps/salzwerk/textures/aggregate/orm.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/street/color": [
+  [
+   "maps/salzwerk/textures/street/color.webp",
+   1024
+  ],
+  [
+   "maps/salzwerk/textures/street/color.2k.ktx2",
+   2048
+  ]
+ ],
+ "maps/salzwerk/textures/street/normal": [
+  [
+   "maps/salzwerk/textures/street/normal.webp",
+   1024
+  ],
+  [
+   "maps/salzwerk/textures/street/normal.2k.ktx2",
+   2048
+  ]
+ ],
+ "maps/salzwerk/textures/street/orm": [
+  [
+   "maps/salzwerk/textures/street/orm.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/salt/color": [
+  [
+   "maps/salzwerk/textures/salt/color.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/salt/normal": [
+  [
+   "maps/salzwerk/textures/salt/normal.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/salt/orm": [
+  [
+   "maps/salzwerk/textures/salt/orm.webp",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/waves/normal": [
+  [
+   "maps/salzwerk/textures/waves/normal.webp",
+   1024
+  ]
+ ]
+}

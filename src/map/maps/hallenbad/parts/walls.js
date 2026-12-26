@@ -33,16 +33,16 @@ function cap(b, w) {
   b.along(axis, 'hbSteel', from - 0.012, to + 0.012, y + h - 0.02, y + h, at - t / 2 - 0.006, at + t / 2 + 0.006, { bevel: 0.006 }); for (const s of [from, to]) b.along(axis, 'hbSteel', s - 0.006, s + 0.006, y, y + h - 0.024, at - t / 2 - 0.006, at + t / 2 + 0.006, { shadow: false });
 }
 function frame(b, { axis, at, y, t, outer }, [a, c, lo, hi]) {
-  const d = t / 2, Y = y + lo, T = y + hi, m = 'paintGrey', put = (s0, s1, y0, y1, out, o) => b.along(axis, m, s0, s1, y0, y1, at - out, at + out, { bevel: 0.006, ...o });
+  const d = t / 2, Y = y + lo, T = y + hi, m = 'hbGrey', put = (s0, s1, y0, y1, out, o) => b.along(axis, m, s0, s1, y0, y1, at - out, at + out, { bevel: 0.006, ...o });
   for (const [s, e] of [[a, -1], [c, 1]]) {
-    put(...(e < 0 ? [s - 0.05, s + 0.004] : [s - 0.004, s + 0.05]), Y, T - 0.004, d + 0.055); put(...(e < 0 ? [s - 0.12, s - 0.05] : [s + 0.05, s + 0.12]), Y, T + 0.05, d + 0.03); put(...(e < 0 ? [s, s + 0.014] : [s - 0.014, s]), Y, T - 0.004, 0.03, { shadow: false }); // rubber stop
+    put(...(e < 0 ? [s - 0.05, s + 0.006] : [s - 0.006, s + 0.05]), Y, T - 0.006, d + 0.055); put(...(e < 0 ? [s - 0.12, s - 0.05] : [s + 0.05, s + 0.12]), Y, T + 0.05, d + 0.03); put(...(e < 0 ? [s, s + 0.014] : [s - 0.014, s]), Y, T - 0.006, 0.03, { shadow: false }); // rubber stop
     if (!b.plain) for (const hy of [0.25, 1.15, hi - 0.25]) { const n = at + d + 0.07, p = (k) => (axis === 'x' ? [s + e * 0.035, Y + hy + k, n] : [n, Y + hy + k, s + e * 0.035]); if (e < 0) { b.cyl('hbSteel', p(-0.055), p(0.055), 0.011, { seg: 8, shadow: false }); b.cyl('hbSteel', p(0.058), p(0.07), 0.007, { seg: 6, shadow: false }); } }
   }
-  put(a - 0.05, c + 0.05, T - 0.004, T + 0.05, d + 0.055); put(a - 0.12, c + 0.12, T + 0.05, T + 0.12, d + 0.03);
+  put(a - 0.05, c + 0.05, T - 0.006, T + 0.05, d + 0.055); put(a - 0.12, c + 0.12, T + 0.05, T + 0.12, d + 0.03);
   if (lo < 0.02) b.along(axis, 'hbSteel', a, c, y - 0.01, y + 0.006, at - d * 0.55, at + d * 0.55, { shadow: false });
 }
 // Windows: plastered reveal, a sill of artificial stone inside, zinc outside. The frames come from parts/windows.js.
 function reveal(b, { axis, at, y, t, outer }, [a, c, lo, hi]) {
   const d = t / 2, Y = y + lo, T = y + hi, skin = (s0, s1, y0, y1) => b.along(axis, 'hbPaint', s0, s1, y0, y1, at - d - 0.007, at + d + 0.007, { shadow: false });
-  skin(a - 0.02, a + 0.012, Y, T - 0.012); skin(c - 0.012, c + 0.02, Y, T - 0.012); skin(a - 0.02, c + 0.02, T - 0.012, T + 0.02); b.along(axis, 'concrete', a - 0.06, c + 0.06, Y - 0.045, Y + 0.004, at - d - 0.07, at + d + 0.07, { bevel: 0.01 });
+  skin(a - 0.02, a + 0.012, Y, T - 0.012); skin(c - 0.012, c + 0.02, Y, T - 0.012); skin(a - 0.02, c + 0.02, T - 0.012, T + 0.02); b.along(axis, 'concrete', a - 0.06, c + 0.06, Y - 0.045, Y + 0.006, at - d - 0.07, at + d + 0.07, { bevel: 0.01 });
 }

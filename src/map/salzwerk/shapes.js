@@ -34,7 +34,7 @@ export function bench(ctx, seed = 'bench') {
   /** Butt hinge: pin at `at` along y, leaves to both sides (or one with side 1 / -1), looking to +z. h in metres */
   b.hinge = (m, at, { h = 0.1, w = 0.035, side = 0, matrix, ...o } = {}) => {
     const [x, y, z] = at, q = { matrix, shadow: false, ...o }; for (let i = 0; i < 3; i++) b.cyl(m, [x, y - h / 2 + (i * h) / 3 + 0.0008, z + 0.006], [x, y - h / 2 + ((i + 1) * h) / 3 - 0.0008, z + 0.006], 0.0065, q);
-    for (const s of side ? [side] : [-1, 1]) { b.box(m, x + s * (w / 2 + 0.003), y - h / 2, z + 0.0015, w, h, 0.003, q); for (const k of [-0.32, 0, 0.32]) b.add(m, new THREE.SphereGeometry(0.0042, 6, 3, 0, 6.3, 0, 1.5).rotateX(Math.PI / 2).translate(x + s * (w * 0.62), y + k * h, z + 0.003), q); }
+    for (const s of side ? [side] : [-1, 1]) { b.box(m, x + s * (w / 2 + 0.003), y - h / 2, z + 0.00225, w, h, 0.0045, q); for (const k of [-0.32, 0, 0.32]) b.add(m, new THREE.SphereGeometry(0.0042, 6, 3, 0, 6.3, 0, 1.5).rotateX(Math.PI / 2).translate(x + s * (w * 0.62), y + k * h, z + 0.0045), q); }
   };
   /** Pair of pipe flanges with bolts around `at`; the pipe runs along `dir` and has radius r */
   b.flange = (m, at, dir, r, { bolts = r > 0.09 ? 8 : r > 0.05 ? 6 : 4, wide = r * 1.75 + 0.012, thick = 0.014 + r * 0.06, bolt = 'swSteel', matrix, ...o } = {}) => {
@@ -82,7 +82,8 @@ export function writing(ctx) {
     put(text, x, y, z, face = 'south', { height = 0.1, color = 0x1a1a18, style = 'stencil', gap = 0.02, align = 'center', pitch = 0, roll = 0, matrix } = {}) {
       const M = pose(x, y, z, pitch, FACE[face] ?? face, roll); if (matrix) M.premultiply(matrix); n.set(0, 0, 1).transformDirection(M); c.set(color); let s = align === 'left' ? 0 : -width(text, style, gap) * (align === 'right' ? 1 : 0.5);
       for (const ch of text) { const k = letters.cells[style][ch]; if (!k) { s += 0.32 + gap; continue; } const [px, py, w, h, left, top, adv] = k, u = letters.pixel;
-        for (const [i, j] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { v.set((s + left + i * w * u) * height, (top - (1 - j) * h * u - 0.5) * height, 0.0015).applyMatrix4(M); pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); uv.push((px + i * w) / S, 1 - (py + (1 - j) * h) / S); col.push(c.r, c.g, c.b); }
+        const lo = Math.max(0, (-gap / 2 - left) / (w * u)), hi = Math.min(1, (adv + gap / 2 - left) / (w * u)); // no overlap with the letters beside it
+        for (const [e, j] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const i = e ? hi : lo; v.set((s + left + i * w * u) * height, (top - (1 - j) * h * u - 0.5) * height, 0.0015).applyMatrix4(M); pos.push(v.x, v.y, v.z); nor.push(n.x, n.y, n.z); uv.push((px + i * w) / S, 1 - (py + (1 - j) * h) / S); col.push(c.r, c.g, c.b); }
         s += adv + gap; }
       return this;
     },

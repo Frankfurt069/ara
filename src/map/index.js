@@ -39,7 +39,8 @@ export async function create(ctx) {
 // One mesh per material and 30 m cell, over all parts of a stage.
 function mergeBatches(results, kit, root) {
   const all = new Map(); for (const r of results) for (const [key, list] of r.batches ?? []) { if (!all.has(key)) all.set(key, []); all.get(key).push(...list); }
+  for (const r of results) r.batches = null; // the pieces are not kept a second time beside the merged meshes
   for (const [key, list] of all) {
-    const [mat, , , cast] = key.split('|'), m = new THREE.Mesh(mergeGeometries(list), kit.material(mat)); m.name = `static ${key}`; m.castShadow = cast === '1'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.static = true; root.add(m);
+    const [mat, , , cast] = key.split('|'), g = mergeGeometries(list), m = new THREE.Mesh(g, kit.material(mat)); g.userData = { pieces: list.map((x) => x.attributes.position.count) }; m.name = `static ${key}`; m.castShadow = cast === '1'; m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.static = true; root.add(m); list.length = 0;
   }
 }

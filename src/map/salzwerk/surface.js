@@ -21,13 +21,18 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.333)))
   };
   m.customProgramCacheKey = () => 'salzwerk-asphalt'; return m;
 }
+/** Floor of the wet halls: the dried salt lies as fine dust with grains, not as soft blots. Goes on top of buildSurface(). */
+export function dusty(m) {
+  const before = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { before(s, r); s.fragmentShader = s.fragmentShader.replace('smoothstep(.36,.68,fine*.6+mid*.4)', '(.25 + .75 * smoothstep(.36, .8, fine * .2 + mid * .4 + mix(n3(vec3(vWP.xz * 27., 6.)), .5, smoothstep(.008, .03, blur)) * .4))'); };
+  m.customProgramCacheKey = () => 'salzwerk-hall-floor'; return m;
+}
 /** Boards laid by b.board(): the whole number in the picture's cross direction is the number of the board, so that each one has its own tone. grey: years in the weather */
 export function boards(m, grey) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uGrey = { value: grey }; place(s, `uniform float uGrey; ${NOISE('bo')}`);
     s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', /* glsl */`#include <map_fragment>
 vec2 bi = floor(vMapUv * .125 + 1e-3); float ba = boc(vec3(bi, 2.7)), bb = boc(vec3(bi.yx, 9.1)), broad = bo(vSP * 1.7), fine = bo(vSP * 9.) * .6 + bo(vSP * 37.) * .4, foot = 1. - smoothstep(0., .35, vSP.y), up = step(.7, vSN.y);
-diffuseColor.rgb *= mix(.72, 1.14, ba); diffuseColor.rgb *= mix(vec3(1.05, .97, .86), vec3(.96, 1., 1.05), bb); float lum = dot(diffuseColor.rgb, vec3(.3, .5, .2)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(1., .97, .9), clamp(uGrey * (.45 + broad * .8), 0., 1.));
+diffuseColor.rgb *= mix(.56, 1.2, ba); diffuseColor.rgb *= mix(vec3(1.05, .97, .86), vec3(.96, 1., 1.05), bb); float lum = dot(diffuseColor.rgb, vec3(.3, .5, .2)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(1., .97, .9), clamp(uGrey * (.45 + broad * .8), 0., 1.));
 float dirt = clamp(smoothstep(.5, .85, broad * .6 + fine * .4) * .6 + foot * .35 * fine + up * smoothstep(.4, .7, fine) * .25, 0., 1.); diffuseColor.rgb *= mix(vec3(1.), vec3(.5, .42, .32), dirt * mix(.55, .9, uGrey));`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(texture2D(roughnessMap, vMapUv).g * mix(.8, 1.15, uGrey) + dirt * .2, .2, 1.);');
   };
@@ -37,7 +42,7 @@ float dirt = clamp(smoothstep(.5, .85, broad * .6 + fine * .4) * .6 + foot * .35
 export function dirtyGlass(phone) {
   const m = new THREE.MeshStandardMaterial({ color: 0xc4ccc6, roughness: 0.12, metalness: 0, transparent: true, opacity: phone ? 0.3 : 1, side: THREE.DoubleSide, depthWrite: false }); if (phone) return m;
   m.onBeforeCompile = (s) => {
-    place(s, NOISE('gg')); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', /* glsl */`float haze = gg(vSP * 1.3) * .5 + gg(vSP * 5.) * .3 + gg(vSP * 23.) * .2, run = gg(vec3(vSP.x * 26., vSP.y * 1.1, vSP.z * 26.)), film = clamp(smoothstep(.42, .78, haze) * .55 + smoothstep(.62, .85, run) * .25, 0., 1.);
+    place(s, NOISE('gg')); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', /* glsl */`float haze = gg(vSP * 1.3) * .5 + gg(vSP * 5.) * .3 + gg(vSP * 23.) * .2, run = gg(vec3(vSP.x * 26., vSP.y * 1.1, vSP.z * 26.)), film = clamp(.1 + smoothstep(.3, .95, haze) * .34 + smoothstep(.5, .95, run) * .2, 0., 1.);
 diffuseColor.rgb *= mix(vec3(.3, .36, .33), vec3(1.05, 1.02, .94), film); diffuseColor.a = .1 + film * .55;`).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.05, .75, film);');
   };
   m.customProgramCacheKey = () => 'salzwerk-glass'; return m;

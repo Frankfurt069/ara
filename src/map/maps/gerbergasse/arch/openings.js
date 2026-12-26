@@ -22,12 +22,12 @@ function room(F, u, v, w, h, deep, mood) {
 }
 
 /** Boards with ledges and strap hinges, or slats in a frame. Lies in the plane w = 0 .. 0.036, its hinge at u = 0, reaching to u = side * du. back: it stands open, so one sees the side at w = 0; only the side that shows gets its details. No two pieces share a plane: what crosses lies at least 4 mm apart. */
-export function shutter(F, du, dv, side, color, slats, back = false) {
+export function shutter(F, du, dv, side, color, slats, back = false, far = false) { // far: an upper floor, where nobody sees the lower edge of a slat
   const at = (x) => side * x, o = { tint: color, k: 0.08, c: 0, open: false }, P = (x, v, w, a, h, t, more = {}) => F.put('paint', at(x), v, back ? 0.036 - w - t : w, a, h, t, { ...o, ...more });
   if (F.plain) { P(du / 2, 0, 0, du, dv, 0.036); return; }
   if (slats) {
     const s = 0.065; P(s / 2, 0, 0, s, dv, 0.036); P(du - s / 2, 0, 0, s, dv, 0.036); for (const v of [0, dv * 0.48, dv - 0.08]) P(du / 2, v, 0.004, du - 2 * s, 0.08, 0.026); const n = Math.floor((dv - 0.24) / 0.058), q = new Mesher(), x0 = side > 0 ? s : s - du, x1 = side > 0 ? du - s : -s, off = rnd(0, 5), Z = (w) => (back ? 0.036 - w : w), N = back ? -1 : 1, face = (a, c, d, e, m, uv) => (back ? q.quad(c, a, e, d, m, [uv[1], uv[0], uv[3], uv[2]]) : q.quad(a, c, d, e, m, uv));
-    for (let i = 0; i < n; i++) { const v = 0.09 + (dv - 0.2) * i / n; if (Math.abs(v + 0.01 - dv * 0.48 - 0.02) < 0.06 || rnd() < 0.025) continue; face([x0, v, Z(0.027)], [x1, v, Z(0.027)], [x1, v + 0.046, Z(0.012)], [x0, v + 0.046, Z(0.012)], [0, 0.31, 0.95 * N], [[v, off], [v, off + du], [v + 0.05, off + du], [v + 0.05, off]]); face([x0, v - 0.008, Z(0.026)], [x1, v - 0.008, Z(0.026)], [x1, v, Z(0.027)], [x0, v, Z(0.027)], [0, 0, N], [[v, off], [v, off + du], [v + 0.01, off + du], [v + 0.01, off]]); }
+    for (let i = 0; i < n; i++) { const v = 0.09 + (dv - 0.2) * i / n; if (Math.abs(v + 0.01 - dv * 0.48 - 0.02) < 0.06 || rnd() < 0.025) continue; face([x0, v, Z(0.027)], [x1, v, Z(0.027)], [x1, v + 0.046, Z(0.012)], [x0, v + 0.046, Z(0.012)], [0, 0.31, 0.95 * N], [[v, off], [v, off + du], [v + 0.05, off + du], [v + 0.05, off]]); if (!far) face([x0, v - 0.008, Z(0.026)], [x1, v - 0.008, Z(0.026)], [x1, v, Z(0.027)], [x0, v, Z(0.027)], [0, 0, N], [[v, off], [v, off + du], [v + 0.01, off + du], [v + 0.01, off]]); }
     F.add('paint', q.build(), { tint: vary(color, 0.06), shadow: false }); P(du / 2, 0.03, 0.008, du - 2 * s, dv - 0.06, 0.002, { tint: color.map((t) => t * 0.45), shadow: false });
   } else {
     const n = Math.max(2, Math.round(du / 0.13)); for (let i = 0; i < n; i++) P((i + 0.5) * du / n, rnd(0, 0.006), 0, du / n - 0.005, dv - rnd(0, 0.01), 0.022, { k: 0.14 }); for (const v of [0.16, 0.76]) P(du / 2, dv * v, 0.022, du - 0.05, 0.085, 0.02); const L = Math.hypot(du - 0.12, dv * 0.6 - 0.085);
@@ -39,7 +39,7 @@ export function shutter(F, du, dv, side, color, slats, back = false) {
 /** A pair of shutters. turn: 0 shut, about 3 open flat against the wall. One in a dozen hangs a little lower on its last hinge. */
 function shutters(F, u, v, w, h, color, slats, turn, kind) {
   const out = kind === 'band' ? 0.028 : 0.06; // how far the surround stands out: an open leaf rests in front of it, on pins as long as that takes
-  for (const s of [-1, 1]) { const a = turn(s), hang = rnd() < 0.08 ? 0.05 * s : 0, at = pose(u + s * (w / 2 + 0.012), v + 0.008, (a > 1.5 ? out + 0.04 : 0.052) + (s > 0 ? 0.006 : 0), 0, s > 0 ? a : -a, hang); if (a > 1.5 && !F.plain) for (const y of [0.034, h - 0.062]) F.put('iron', u + s * (w / 2 + 0.03), v + y, out - 0.03, 0.022, 0.028, 0.045, { tint: IRON, c: 0, shadow: false }); shutter(F.sub(at), w / 2 - 0.006, h - 0.016, -s, color, slats, a > 1.5); } // the right one a little further out, where it meets the left one of the next window
+  for (const s of [-1, 1]) { const a = turn(s), hang = rnd() < 0.08 ? 0.05 * s : 0, at = pose(u + s * (w / 2 + 0.012), v + 0.008, (a > 1.5 ? out + 0.04 : 0.052) + (s > 0 ? 0.006 : 0), 0, s > 0 ? a : -a, hang); if (a > 1.5 && !F.plain) for (const y of [0.034, h - 0.062]) F.put('iron', u + s * (w / 2 + 0.03), v + y, out - 0.03, 0.022, 0.028, 0.045, { tint: IRON, c: 0, shadow: false }); shutter(F.sub(at), w / 2 - 0.006, h - 0.016, -s, color, slats, a > 1.5, v > 2.6); } // the right one a little further out, where it meets the left one of the next window
 }
 
 /** Surround of an opening. kind: stone, band (painted plaster), timber, brick */

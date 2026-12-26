@@ -12,23 +12,23 @@ import { ktx2Loader } from '../../../../core/compressed.js';
 
 const OWN = 'maps/gerbergasse/textures/', BUILDER_TILE = 3.5; // the builder lays unknown materials out for 3.5 m, the rest is texture.repeat
 const RANGE = 2.4; // brightest tint a vertex colour can hold
-const LARGE = { plaster: 2, brick: 2, rooftile: 2, fieldstone: 2, sandstone: 2, timber: 2, planks: 2, boards: 2, paint: 2, cobble: 2, paving: 2 }; // KTX2 files that exist, in K
+const LARGE = { plaster: 2, brick: 2, rooftile: 2, fieldstone: 2, sandstone: 2, timber: 2, planks: 2, boards: 2, paint: 2, cobble: 2, paving: 2, linen: 2 }; // KTX2 files that exist, in K
 // material: { set, tile in metres, kind of surface, sides }. kind: lime (damage down to the brick), stone (moss in the joints), roof, plain. Tiles are the size of the scan or a little more.
 const BASE = {
-  lime: { set: 'plaster', tile: 2.3, kind: 'lime' }, soft: { set: 'leather', tile: 0.8, kind: 'plain', side: THREE.DoubleSide }, cloth: { set: 'linen', tile: 0.62, kind: 'plain', side: THREE.DoubleSide }, jute: { set: 'jute', tile: 0.42, kind: 'plain', side: THREE.DoubleSide }, glazed: { set: 'plaster', tile: 1.1, kind: 'plain' }, brickwork: { set: 'brick', tile: 1.9, kind: 'wall' }, cobble: { set: 'cobble', tile: 2.4, kind: 'stone' }, paving: { set: 'paving', tile: 2.9, kind: 'stone' },
-  rooftile: { set: 'rooftile', tile: 3.4, kind: 'roof' }, fieldstone: { set: 'fieldstone', tile: 2, kind: 'wall' }, sandstone: { set: 'sandstone', tile: 1.7, kind: 'wall' }, timber: { set: 'timber', tile: 0.9, kind: 'plain' }, paint: { set: 'paint', tile: 0.9, kind: 'plain' }, planks: { set: 'planks', tile: 2, kind: 'plain' }, boards: { set: 'boards', tile: 2.2, kind: 'plain' },
+  lime: { set: 'plaster', tile: 2.3, kind: 'lime' }, soft: { set: 'leather', tile: 0.8, kind: 'plain', side: THREE.DoubleSide }, cloth: { set: 'linen', tile: 1, kind: 'plain', side: THREE.DoubleSide }, stripe: { set: 'ticking', tile: 0.9, kind: 'plain', side: THREE.DoubleSide }, jute: { set: 'jute', tile: 0.42, kind: 'plain', side: THREE.DoubleSide }, glazed: { set: 'plaster', tile: 1.1, kind: 'plain' }, brickwork: { set: 'brick', tile: 1.9, kind: 'wall' }, cobble: { set: 'cobble', tile: 2.4, kind: 'stone' }, paving: { set: 'paving', tile: 2.9, kind: 'stone' },
+  rooftile: { set: 'rooftile', tile: 3.4, kind: 'roof' }, fieldstone: { set: 'fieldstone', tile: 2, kind: 'wall' }, sandstone: { set: 'sandstone', tile: 1.7, kind: 'wall' }, timber: { set: 'timber', tile: 0.9, kind: 'plain' }, paint: { set: 'paint', tile: 0.9, kind: 'plain' }, planks: { set: 'planks', tile: 2, kind: 'plain' }, boards: { set: 'boards', tile: 2.2, kind: 'plain' }, quarry: { set: 'quarry', tile: 1.2, kind: 'plain' }, walltile: { set: 'walltile', tile: 1.2, kind: 'plain' },
 };
 // name in the layout: [material, colour (multiplies the scan), what a boot or a bullet hits]
 const MIX = {
   limeOchre: ['lime', [1.8, 1.24, 0.66], 'concrete'], limeSand: ['lime', [1.8, 1.46, 0.98], 'concrete'], limeWhite: ['lime', [1.86, 1.72, 1.42], 'concrete'], limeRose: ['lime', [1.72, 1.06, 0.76], 'concrete'], limeSage: ['lime', [1.38, 1.36, 0.95], 'concrete'], limeBlue: ['lime', [1.12, 1.24, 1.16], 'concrete'],
-  leather: ['soft', [0.62, 0.42, 0.25], 'fabric'], cloth: ['cloth', [1.75, 1.68, 1.5], 'fabric'], sacking: ['jute', [1.2, 1.1, 0.95], 'fabric'], clothBlue: ['cloth', [0.2, 0.36, 0.72], 'fabric'], clothRed: ['cloth', [0.95, 0.15, 0.1], 'fabric'], glaze: ['glazed', [0.13, 0.36, 0.24], 'concrete'],
+  leather: ['soft', [0.62, 0.42, 0.25], 'fabric'], cloth: ['cloth', [1.62, 1.54, 1.36], 'fabric'], quarry: ['quarry', [0.95, 1.02, 0.95], 'concrete'], walltile: ['walltile', [1.1, 1.08, 1.02], 'concrete'], ticking: ['stripe', [1.25, 1.2, 1.1], 'fabric'], sacking: ['jute', [1.2, 1.1, 0.95], 'fabric'], clothBlue: ['cloth', [0.2, 0.36, 0.72], 'fabric'], clothRed: ['cloth', [0.95, 0.15, 0.1], 'fabric'], glaze: ['glazed', [0.13, 0.36, 0.24], 'concrete'],
   sandstone: ['sandstone', [1.42, 1.18, 0.86], 'concrete'], fieldstone: ['fieldstone', [1.25, 1.14, 0.98], 'concrete'], cobble: ['cobble', [1.32, 1.24, 1.14], 'concrete'], paving: ['paving', [1.5, 1.38, 1.22], 'concrete'], rooftile: ['rooftile', [1.62, 1.36, 1.16], 'concrete'],
-  brick: ['brickwork', [1.25, 1.12, 1.02], 'concrete'], brickOld: ['brickwork', [1.0, 0.94, 0.9], 'concrete'], timber: ['timber', [0.78, 0.6, 0.46], 'wood'], planks: ['planks', [1.7, 1.42, 1.16], 'wood'], boards: ['boards', [1.34, 1.3, 1.12], 'wood'], shutter: ['paint', [0.16, 0.3, 0.2], 'wood'], paint: ['paint', [1.5, 1.42, 1.24], 'wood'],
+  brick: ['brickwork', [1.25, 1.12, 1.02], 'concrete'], brickOld: ['brickwork', [1.0, 0.94, 0.9], 'concrete'], timber: ['timber', [0.78, 0.6, 0.46], 'wood'], planks: ['planks', [1.55, 1.38, 1.06], 'wood'], boards: ['boards', [1.24, 1.24, 0.98], 'wood'], shutter: ['paint', [0.16, 0.3, 0.2], 'wood'], paint: ['paint', [1.5, 1.42, 1.24], 'wood'],
 };
 // Own materials without a mix: [set, metres per tile, colour, surface, own folder]
 const SETS = { earth: ['Ground103', 2.6, [1.15, 0.98, 0.8], 'dirt'], silt: ['silt', 2.4, [2.1, 1.75, 1.35], 'dirt', 1], leaf: ['plaster', 1.2, [0.42, 0.66, 0.12], 'dirt', 1] };
 const PLAIN = { pane: { color: 0x141b1f, roughness: 0.12, metalness: 0.2 }, dark: { color: 0x050506, roughness: 1 }, glow: { color: 0xffe2b0, emissive: 0xffc070, emissiveIntensity: 3, roughness: 0.6 }, iron: { color: 0x26241f, roughness: 0.58, metalness: 0.55 } };
-const DETAIL = /^(=(paint|sandstone|timber|soft|cloth|jute)|iron|leaf|foliage|posters|bottle|hoop|rubber|castiron|steel|brass|cheese|sausage|paint(White|Ochre|Grey)|lamp(Red|Amber)|plate|pane)$/;
+const DETAIL = /^(=(paint|sandstone|timber|soft|cloth|stripe|jute|glazed)|iron|leaf|foliage|posters|bottle|hoop|rubber|castiron|steel|brass|copper|enamelin|cheese|sausage|paint(White|Ochre|Grey)|lamp(Red|Amber)|plate|pane)$/;
 /** Cell of a piece, as the middle part of a batch key. */
 export const cellOf = (g, mobile) => { if (!g.boundingBox) g.computeBoundingBox(); const { min, max } = g.boundingBox, size = mobile ? 20 : 15, c = (a, b, o, n) => Math.min(n - 1, Math.max(0, Math.floor(((a + b) / 2 + o) / size))); return `m${c(min.x, max.x, 30, 60 / size)}|m${c(min.z, max.z, 22.5, mobile ? 3 : 3)}`; };
 const done = new WeakSet();
@@ -39,7 +39,7 @@ export function materials(ctx) {
   for (const [name, { set, tile, kind, side }] of Object.entries(BASE)) {
     const texture = own(tile), def = { set, tile, metalness: 0 }, under = kind === 'lime' && (([color, normal]) => ({ color, normal }))(['color', 'normal'].map((f) => assets.texture(`${OWN}brick/${f}.webp`, { srgb: f === 'color', repeat: +(BUILDER_TILE / BASE.brickwork.tile).toFixed(3) })));
     const m = ctx.mobile ? assets.hooks?.call?.('materials', 'build', name, def, { ...assets, texture }) ?? buildSurface(name, def, { texture }) : buildOld({ set, kind, texture, under, ratio: tile / BASE.brickwork.tile, detail: ctx.tier?.detail !== false });
-    if (ctx.mobile && /^(soft|cloth|jute|boards|paint|planks|timber|glazed|rooftile)$/.test(name)) m.normalMap = null; // phone: saves 12 MB, the grain is in the colour
+    if (ctx.mobile && /^(soft|cloth|stripe|jute|boards|paint|planks|timber|glazed|rooftile)$/.test(name)) m.normalMap = null; // phone: saves 12 MB, the grain is in the colour
     m.name = `alt ${name}`; m.vertexColors = true; m.color.setScalar(RANGE); if (side) m.side = side; shared[name] = m; kit.materials.set(`=${name}`, m, 'concrete');
   }
   // ctx.map.material(name) is for own meshes, which have no colour per vertex: the same surface with the colour in the material.

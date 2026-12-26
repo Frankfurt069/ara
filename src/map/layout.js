@@ -44,27 +44,70 @@ const siedehalle = {
   stairs: [{ x: -14.5, z: -24, dir: [0, -1], width: 1.4, height: 3.4, run: 4.95, mat: 'steel' }],
 };
 
+// Office of the works. Ground floor: wage hall (a) with pay counter, wages office (b), archive (c), laboratory (d), room for the samples (e), corridor (f), tea kitchen (g), washroom (h), stair hall (i).
+// Upstairs: works office (k), drawing office (l), manager with the balcony (m), his secretary (n), landing (o), meeting room (p). Every room has two ways in, except the washroom.
+// A door is an opening with a leaf: { hinge: 'a' (from) | 'b' (to), side: 1 | -1 across the wall it swings to, open: degrees, look: 'wood' | 'half' (glass above) | 'steel' }.
+const door = (mid, leaf = {}, width = 1.2, top = 2.12) => [mid - width / 2, mid + width / 2, 0, top, 'door', { hinge: 'a', side: 1, open: 95, look: 'wood', ...leaf }];
+const pair = (side, a, b) => [{ hinge: 'a', side, open: a, look: 'outer' }, { hinge: 'b', side, open: b, look: 'outer' }];
+const inner = (axis, at, from, to, y, openings = []) => wall('plaster', axis, at, from, to, y ? 3.79 : 3.25, openings, { t: 0.16, trim: 'wood', y });
+// Furniture that stops bodies and bullets: [kind, floor 0 | 1, x, z, turn, width, height, depth], front to +z before turning. base/kontor.js makes the collision, parts/kontor the picture.
+const E = Math.PI / 2, N = Math.PI, W = -Math.PI / 2;
+const kontorFurniture = [
+  // a: benches of the wage hall, model of the works, cartons waiting for the van
+  ['bench', 0, 16.6, -25.27, 0, 1.6, 0.46, 0.42], ['bench', 0, 18.4, -25.27, 0, 1.6, 0.46, 0.42], ['showcase', 0, 21.9, -23.1, E, 1.5, 1.2, 0.85], ['cartons', 0, 27.35, -14.7, 0, 1, 1.35, 0.7], ['cartons', 0, 22.1, -14.75, 0, 1.1, 0.7, 0.55], ['cartons', 0, 24.75, -20.1, 0, 1.2, 0.75, 0.56], ['clothes', 0, 14.72, -20.8, E, 1.5, 0.76, 0.75],
+  // b
+  ['counter', 0, 18.4, -17.8, N, 3.8, 1.05, 0.64], ['desk', 0, 17.3, -15.45, 0.06, 1.56, 0.76, 0.78], ['safe', 0, 20.5, -14.72, W, 0.72, 1.25, 0.66], ['files', 0, 14.64, -14.82, E, 0.92, 1.32, 0.62],
+  // c
+  ['rack', 0, 14.5, -28.7, E, 5, 2.2, 0.4], ['rack', 0, 17.5, -25.9, N, 5, 2.2, 0.4], ['rack2', 0, 16.3, -28.7, E, 3, 2.2, 0.64], ['rack2', 0, 18.5, -28, E, 2, 2.2, 0.64], ['rack', 0, 23.7, -26.9, W, 2, 2.2, 0.4], ['rack', 0, 23.7, -30.6, W, 2, 2.2, 0.4], ['table', 0, 21.4, -31.25, 0, 1.4, 0.76, 0.7],
+  // d
+  ['labwall', 0, 27.7, -31.35, 0, 6.4, 0.9, 0.7], ['labisland', 0, 28, -27.9, 0, 3.4, 0.9, 1.4], ['hood', 0, 25.05, -24.8, N, 1.6, 2.4, 0.82], ['labdry', 0, 27.8, -24.7, N, 3.2, 0.9, 0.64], ['scales', 0, 32.15, -26.9, W, 1.4, 0.8, 0.7],
+  // e
+  ['samples', 0, 26.9, -24.04, 0, 5.2, 2.1, 0.34], ['samples', 0, 32.34, -22.4, W, 2.8, 2.1, 0.34], ['hatchtable', 0, 24.45, -22.6, E, 1.8, 0.98, 0.7], ['table', 0, 29.4, -22.2, 0.05, 1.4, 0.86, 0.8],
+  // f, i
+  ['files', 0, 32.6, -17.5, N, 1.38, 1.32, 0.62], ['cartons', 0, 31.2, -20.12, 0, 1.2, 1.1, 0.58], ['locker', 0, 37.44, -23.6, W, 1.2, 1.8, 0.5], ['bench', 0, 37.46, -27.4, W, 1.6, 0.46, 0.42],
+  // g, h
+  ['kitchen', 0, 32.6, -15.66, W, 2.6, 0.9, 0.62], ['fridge', 0, 28.44, -14.66, 0, 0.6, 1.36, 0.62], ['table', 0, 30.4, -14.98, 0, 1.2, 0.76, 0.7], ['basins', 0, 33.3, -15.75, E, 1.7, 0.85, 0.44], ['locker', 0, 37.44, -15.66, W, 2.4, 1.8, 0.5],
+  // k
+  ['desk', 1, 16.2, -29.4, N, 1.56, 0.76, 0.78], ['desk', 1, 16.2, -28.6, 0, 1.56, 0.76, 0.78], ['desk', 1, 20.8, -29.4, N, 1.56, 0.76, 0.78], ['desk', 1, 20.8, -28.6, 0, 1.56, 0.76, 0.78], ['desk', 1, 21.2, -25.4, E, 1.56, 0.76, 0.78], ['files', 1, 15.5, -22.41, N, 2.3, 1.32, 0.62], ['rack', 1, 21, -22.3, N, 3, 2.2, 0.4], ['cartons', 1, 14.8, -24.7, E, 1.1, 0.7, 0.6], ['wardrobe', 1, 19.1, -31.42, 0, 1.2, 2, 0.55], ['rack', 1, 23.7, -30.2, W, 2, 2.2, 0.4],
+  // l
+  ['board', 1, 26, -29.7, 0.12, 1.6, 1.15, 0.8], ['board', 1, 29.6, -29.7, -0.08, 1.6, 1.15, 0.8], ['plans', 1, 32.05, -23.4, W, 1.3, 0.95, 0.9], ['plans', 1, 24.6, -28.6, E, 1.3, 0.95, 0.9], ['bigtable', 1, 28.1, -26.1, 0, 2.6, 0.9, 1.2], ['wardrobe', 1, 32.22, -30.7, W, 1.2, 2, 0.55], ['files', 1, 26.4, -22.41, N, 1.38, 1.32, 0.62],
+  // m
+  ['bossdesk', 1, 17.7, -16, N, 2, 0.78, 0.95], ['bookcase', 1, 15.85, -21.688, 0, 2.8, 2.1, 0.42], ['sideboard', 1, 20.66, -19.9, W, 2.4, 0.82, 0.46], ['armchair', 1, 15, -15.1, 0.9, 0.82, 0.8, 0.8], ['armchair', 1, 15, -16.8, 1.5, 0.82, 0.8, 0.8],
+  // n, o
+  ['desk', 1, 23.4, -18.2, N, 1.56, 0.76, 0.78], ['files', 1, 22.4, -21.59, 0, 1.84, 1.32, 0.62], ['telex', 1, 25.2, -14.95, N, 1.1, 0.74, 0.6], ['showcase', 1, 31.2, -21.6, 0, 1.5, 1.2, 0.5], ['bench', 1, 37.46, -20.8, W, 1.6, 0.46, 0.42], ['cartons', 1, 28.1, -21.6, 0, 1.1, 1.05, 0.56],
+  // p
+  ['meeting', 1, 32.4, -16.35, 0, 5.2, 0.76, 1.2], ['sideboard', 1, 27.54, -16.2, E, 2, 0.82, 0.46],
+];
+
 const kontor = {
   footprint: [14, 38, -32, -14], height: 7.2, floorY: 0.02, floorMat: 'wood', upperY: 3.41,
   walls: [
-    wall('plaster', 'x', -14, 14, 38, 3.4, [[24, 26.4, 0, 2.5, 'door'], ...row(15.5, 2, 4, 1.8, 1, 2.6), ...row(29, 2, 4, 1.8, 1, 2.6)]),
+    wall('plaster', 'x', -14, 14, 38, 3.4, [[24, 26.4, 0, 2.5, 'door', pair(-1, 97, 102)], ...[15.5, 18.7, 21.6, 29.4, 34.4].map((x) => [x, x + 1.8, 1, 2.6, 'window'])]),
     wall('plaster', 'x', -32, 14, 38, 3.4, row(16, 5, 4.4, 1.8, 1, 2.6)),
-    wall('plaster', 'z', 14, -32, -14, 3.4, [[-25, -22.6, 0, 2.5, 'door'], ...row(-19, 1, 4, 2, 1, 2.6)]),
-    wall('plaster', 'z', 38, -32, -14, 3.4, [[-20, -17.6, 0, 2.5, 'door']]),
-    wall('plasterTeal', 'x', -14, 14, 38, 3.8, row(15.5, 6, 3.7, 1.8, 0.9, 2.6), { y: 3.4, upper: true }),
+    wall('plaster', 'z', 14, -32, -14, 3.4, [[-25, -22.6, 0, 2.5, 'door', pair(1, 92, 100)], [-21.7, -19.9, 1, 2.6, 'window'], [-17.2, -15.4, 1, 2.6, 'window']]),
+    wall('plaster', 'z', 38, -32, -14, 3.4, [[-20, -17.6, 0, 2.5, 'door', pair(-1, 0, 94).slice(1)]]),
+    wall('plasterTeal', 'x', -14, 14, 38, 3.8, [15.5, 18.7, 21.6, 24.3, 29.4, 34.4].map((x) => [x, x + 1.8, 0.9, 2.6, 'window']), { y: 3.4, upper: true }),
     wall('plasterTeal', 'x', -32, 14, 38, 3.8, row(16, 5, 4.4, 1.8, 0.9, 2.6), { y: 3.4, upper: true }),
-    wall('plasterTeal', 'z', 14, -32, -14, 3.8, [[-20, -17.8, 0, 2.4, 'door'], ...row(-29, 1, 4, 1.8, 0.9, 2.6)], { y: 3.4, upper: true }),
+    wall('plasterTeal', 'z', 14, -32, -14, 3.8, [[-20, -17.8, 0, 2.4, 'door', pair(1, 96, 108)], [-29, -27.2, 0.9, 2.6, 'window'], [-25.6, -23.8, 0.9, 2.6, 'window']], { y: 3.4, upper: true }),
     wall('plasterTeal', 'z', 38, -32, -14, 3.8, row(-30, 4, 4, 1.8, 0.9, 2.6), { y: 3.4, upper: true }),
   ],
+  // Lining of the outer walls on the inside: plaster on laths, so deep that the frames of the facade end in it.
+  lining: 0.09,
   // Inner walls belong to the Kontor part, not to the facade kit.
   partitions: [
-    wall('plaster', 'z', 24, -31.8, -22, 3.25, [[-26, -24.6, 0, 2.3, 'door']], { t: 0.18, trim: 'wood' }),
-    wall('plaster', 'x', -22, 14.2, 24, 3.79, [[18, 19.5, 0, 2.3, 'door']], { t: 0.18, trim: 'wood', y: 3.41 }),
+    inner('x', -25.6, 14.2, 24, 0, [door(21.25, { hinge: 'b', side: -1, open: 104 })]), inner('z', 24, -31.8, -20.42, 0, [door(-28.75, { hinge: 'a', side: 1, open: 168, look: 'half' }), [-23.3, -21.9, 1, 1.95, 'hatch']]),
+    inner('x', -24.3, 24, 32.6, 0, [door(30.75, { hinge: 'b', side: -1, open: 98 })]), inner('x', -20.5, 23.92, 37.8, 0, [door(26.75, { hinge: 'b', side: -1, open: 96, look: 'half' }), [34.7, 37.3, 0, 2.5, 'portal']]),
+    inner('z', 32.6, -31.8, -20.5, 0, [door(-30.85, { hinge: 'b', side: -1, open: 172 })]), inner('x', -17.1, 27.92, 37.8, 0, [door(30.25, { hinge: 'a', side: 1, open: 92 }), door(34.75, { hinge: 'a', side: 1, open: 100 })]),
+    inner('z', 28, -17.18, -14.2, 0, [door(-15.75, { hinge: 'a', side: -1, open: 160, look: 'half' })]), inner('z', 33, -17.1, -14.2, 0),
+    inner('x', -18.2, 14.2, 21.08, 0, [[14.6, 15.9, 0, 2.12, 'flap'], [16.5, 20.3, 1.05, 2.15, 'counter']]), inner('z', 21, -18.28, -14.2, 0, [door(-16.75, { hinge: 'a', side: 1, open: 150 })]),
+    inner('x', -22, 14.2, 32.68, 3.41, [door(18.25, { hinge: 'b', side: -1, open: 96 }), door(29.25, { hinge: 'a', side: -1, open: 170, look: 'half' })]), inner('z', 24, -31.8, -22, 3.41, [door(-24.25, { hinge: 'b', side: 1, open: 94, look: 'half' })]),
+    inner('z', 21, -22, -14.2, 3.41, [door(-16.25, { hinge: 'b', side: 1, open: 97 })]), inner('z', 27.2, -22, -14.2, 3.41, [door(-20.25, { hinge: 'b', side: -1, open: 165, look: 'half' })]),
+    inner('x', -18.6, 27.2, 37.8, 3.41, [door(28.75, { hinge: 'b', side: 1, open: 170 }), door(36.25, { hinge: 'a', side: 1, open: 112 })]), inner('z', 32.6, -31.8, -21.92, 3.41, [[-28.6, -25.6, 1, 2.3, 'glazed']]),
   ],
-  slabs: [{ x0: 14.2, x1: 31.8, z0: -31.8, z1: -14.2 }, { x0: 31.8, x1: 37.8, z0: -23.1, z1: -14.2 }],
-  stairs: [{ x: 33.6, z: -30.4, dir: [0, 1], width: 1.8, height: 3.41, run: 7.3, mat: 'wood' }],
+  slabs: [{ x0: 14.2, x1: 32.66, z0: -31.8, z1: -14.2 }, { x0: 32.66, x1: 37.8, z0: -22.6, z1: -14.2 }],
+  stairs: [{ x: 33.6, z: -29.9, dir: [0, 1], width: 1.8, height: 3.41, run: 7.3, mat: 'wood' }],
   balcony: { x0: 12.4, x1: 13.8, z0: -21, z1: -16.8, y: 3.4 },
-  desks: [[18, 0.02, -28, 0], [28, 0.02, -19, 0.4], [18, 3.41, -28, 1.57], [21, 3.41, -18, 0.2], [29, 3.41, -20, 1.4]],
+  furniture: kontorFurniture,
 };
 
 const pumpenhaus = {
@@ -77,10 +120,10 @@ const pumpenhaus = {
   pumps: [{ x: -35.4, z: 20, rot: 0 }, { x: -35.4, z: 26, rot: 0 }],
 };
 
-// Conveyor bridge from the salt side to the office side. Walkable half is south of beltZ.
+// Conveyor bridge from the salt side to the office side. Walkable half is south of beltZ. The belt stands beltTop above the deck and is as solid as a low wall.
 const foerderbruecke = {
-  y: 5, x0: -13, x1: 15, z: -2, width: 2.6, beltZ: -2.7, beltWidth: 1, railZ: [-3.3, -0.7], supports: [-10, 1, 12],
-  stairs: [{ x: -22, z: -2, dir: [1, 0], width: 1.6, height: 5, run: 9, mat: 'steel' }, { x: 24, z: -2, dir: [-1, 0], width: 1.6, height: 5, run: 9, mat: 'steel' }],
+  y: 5, x0: -13, x1: 15, z: -2, width: 2.6, beltZ: -2.7, beltWidth: 1, beltTop: 0.62, railZ: [-3.3, -0.7], supports: [-10, 1, 12],
+  stairs: [{ x: -22, z: -1.5, dir: [1, 0], width: 1.4, height: 5, run: 9, mat: 'steel' }, { x: 24, z: -1.5, dir: [-1, 0], width: 1.4, height: 5, run: 9, mat: 'steel' }],
 };
 
 const ground = {
@@ -93,7 +136,7 @@ const ground = {
 
 const kai = {
   edgeX: 43.7, waterY: -1.6, bollards: Array.from({ length: 10 }, (_, i) => [42.9, -31 + i * 7]), parapets: Array.from({ length: 17 }, (_, i) => [43.4, -32 + i * 4]),
-  crane: { x: 41, z: -10, size: 2.2 }, barge: { x: 52, z: 8, length: 26, width: 7, rot: Math.PI / 2 },
+  crane: { x: 41, z: -10, size: 2.2 }, barge: { x: 47.7, z: 8, length: 26, width: 7, rot: Math.PI / 2 },
 };
 
 // Salt heaps: radius and height.
@@ -129,8 +172,11 @@ const props = [
 // Lamp fixtures: pipes_cables draws them, lighting lights them. kind 'post' stands on the ground, the others hang at y.
 const lamps = [
   ...[-20, 2, 24].map((x) => ({ kind: 'post', x, y: 6.45, z: 12.2, dir: [0, 1] })), { kind: 'post', x: 37, y: 6.45, z: 12.2, dir: [0, 1] },
-  { kind: 'hall', x: -26, y: 7, z: -20, color: 0xffc890, intensity: 60 }, { kind: 'ceiling', x: 24.8, y: 2.9, z: -20, color: 0xffd9a8, intensity: 16 },
-  { kind: 'ceiling', x: -32, y: 3.9, z: 23, color: 0xd8f0e4, intensity: 24 }, { kind: 'ceiling', x: 24.8, y: 6.6, z: -20, color: 0xffd9a8, intensity: 14 },
+  { kind: 'hall', x: -26, y: 7, z: -20, color: 0xffc890, intensity: 60, range: 26 }, { kind: 'ceiling', x: 25.2, y: 2.9, z: -18.6, color: 0xffd9a8, intensity: 13 },
+  { kind: 'ceiling', x: -32, y: 3.9, z: 23, color: 0xd8f0e4, intensity: 20 }, { kind: 'ceiling', x: 24.8, y: 6.6, z: -20, color: 0xffd9a8, intensity: 10 },
+  // Left burning when the works were given up: archive, laboratory, works office, drawing office, meeting room.
+  { kind: 'ceiling', x: 19.3, y: 2.9, z: -28.6, color: 0xffcf96, intensity: 9 }, { kind: 'ceiling', x: 28.3, y: 2.9, z: -28, color: 0xe2f0ea, intensity: 11 },
+  { kind: 'ceiling', x: 18.7, y: 6.2, z: -27.2, color: 0xffd9a8, intensity: 9 }, { kind: 'ceiling', x: 28.1, y: 6.2, z: -26.4, color: 0xffd9a8, intensity: 9 }, { kind: 'ceiling', x: 32.5, y: 6.2, z: -16.5, color: 0xffcf96, intensity: 9 },
 ];
 
 // Outside the walls, never reachable. The apron is the land the skyline stands on.
@@ -160,7 +206,7 @@ const spawns = {
 
 // Fixed cameras for comparisons and draw-call counts: name: [position, target].
 const views = {
-  yard: [[-20, 6, 14], [4, 1, -8]], street: [[-20, 1.7, 21], [30, 2, 20]], hall: [[-14, 2, -11], [-36, 3, -28]], office: [[16, 1.7, -16], [30, 1.6, -29]],
+  yard: [[-20, 6, 14], [4, 1, -8]], street: [[-20, 1.7, 21], [30, 2, 20]], hall: [[-14, 2, -11], [-36, 3, -28]], office: [[14.9, 1.65, -23.8], [22, 1.5, -20]],
   bridge: [[-12, 6.6, -1.4], [20, 5, -2.2]], quay: [[41.6, 1.7, 30], [40.6, 1.2, -10]], pumps: [[-25, 1.7, 17], [-38, 1.2, 27]], over: [[0, 60, 50], [0, 0, 0]],
 };
 

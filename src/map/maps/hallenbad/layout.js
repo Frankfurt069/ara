@@ -88,8 +88,8 @@ export const layout = makeLayout({
   ] },
   // Cold tubes that still get power, and one warm light: the battery lamp above the emergency exit in the east.
   lamps: [
-    { kind: 'emergency', x: 17.4, y: 2.5, z: 3.7, intensity: 18, color: 0xff9a3c, range: 9 }, { kind: 'ceiling', x: -15.4, y: 3.3, z: 2.2, intensity: 10, color: 0xdceff0, range: 10 }, { kind: 'ceiling', x: -7, y: 2.9, z: -10, intensity: 8, color: 0xdceff0, range: 10 }, { kind: 'ceiling', x: 5.6, y: 2.9, z: -10, intensity: 8, color: 0xdceff0, range: 10 },
-    { kind: 'ceiling', x: 14.4, y: 2.7, z: -5.2, intensity: 6, color: 0xcdeeea, range: 8 }, { kind: 'ceiling', x: -13, y: 3.4, z: 10, intensity: 8, color: 0xd6e6f2, range: 10 }, { kind: 'ceiling', x: -1.4, y: 3.4, z: 9.2, intensity: 9, color: 0xd6e6f2, range: 10 }, { kind: 'ceiling', x: 13.4, y: 3.4, z: 10.4, intensity: 8, color: 0xd6e6f2, range: 10 },
+    { kind: 'emergency', x: 17.4, y: 2.5, z: 3.7, intensity: 18, color: 0xff9a3c, range: 9 }, { kind: 'ceiling', x: -15.4, y: 3.3, z: 2.2, intensity: 10, color: 0xdceff0, range: 10 }, { kind: 'ceiling', x: -13, y: 2.9, z: -10, intensity: 9, color: 0xdceff0, range: 9, pc: true }, { kind: 'ceiling', x: -7, y: 2.9, z: -10, intensity: 8, color: 0xdceff0, range: 10 }, { kind: 'ceiling', x: 5.6, y: 2.9, z: -10, intensity: 8, color: 0xdceff0, range: 10 },
+    { kind: 'ceiling', x: 14.4, y: 2.7, z: -5.2, intensity: 6, color: 0xcdeeea, range: 8 }, { kind: 'ceiling', x: -13, y: 3.4, z: 10, intensity: 12, color: 0xd6e6f2, range: 10 }, { kind: 'ceiling', x: -1.4, y: 3.4, z: 9.2, intensity: 13, color: 0xd6e6f2, range: 10 }, { kind: 'ceiling', x: 13.4, y: 3.4, z: 10.4, intensity: 12, color: 0xd6e6f2, range: 10 },
   ],
   // Flat roofs; the hollow below the upper ends of ramp and stair, so that nobody gets stuck under them.
   clips: [[0, LOW, 12, 37, 6, 0.6], ...[-3.25, 3.25].flatMap((z) => [[7.25, DEEP - 0.1, z, 2.2, 0.85, 1.3], [7.85, DEEP - 0.1, z, 1, 1.3, 1.3]])],

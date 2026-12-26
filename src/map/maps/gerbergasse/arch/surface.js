@@ -18,6 +18,13 @@ gOrm = texture2D(tOrm, vMapUv).rgb; vec3 oTex = texture2D(map, vMapUv).rgb; vec3
 vec2 oUv = vMapUv * .81 + vec2(.37, .61); vec3 oOrm2 = texture2D(tOrm, oUv).rgb; float oPick = smoothstep(-.07, .07, (on(vWP * .62 + 31.) - .5) * 1.3 + (oOrm2.r - gOrm.r) * .5);
 gOrm = mix(gOrm, oOrm2, oPick); oTex = mix(oTex, texture2D(map, oUv).rgb, oPick); oN = mix(oN, texture2D(normalMap, oUv).xyz, oPick);
 #endif
+#ifdef OLD_CLOSE
+{ // within arm's reach: the same scan once more, finer, so that brick and plaster keep their grain where the picture itself runs out of pixels
+  float oNear = 1. - smoothstep(1.2, 4.5, length(vViewPosition)); vec2 cUv = vMapUv * 5.3 + vec2(.13, .47);
+  float cG = texture2D(map, cUv).g, cM = max(texture2D(map, cUv, 6.).g, .02); oTex *= 1. + clamp(cG / cM - 1., -.45, .45) * .8 * oNear;
+  oN.xy += (texture2D(normalMap, cUv).xy - .5) * .6 * oNear;
+}
+#endif
 gRough = gOrm.g; vec3 oCol = oTex * oTint * diffuse; float oUp = 1. - smoothstep(.3, .8, abs(oWN.y));
 float oRun = on(vec3(vWP.x * 7.3, vWP.y * .42, vWP.z * 7.3)) * .65 + on(vec3(vWP.x * 19., vWP.y * .9, vWP.z * 19.)) * .35;
 oCol *= mix(.8, 1.16, oMac);
@@ -67,7 +74,7 @@ const AO = /* glsl */`
 
 export function build({ set, kind, texture, under, ratio = 1, detail = true }) {
   const dir = `textures/${set}/`, orm = texture(dir + 'orm.webp'), m = new THREE.MeshStandardMaterial({ map: texture(dir + 'color.webp', { srgb: true }), normalMap: texture(dir + 'normal.webp'), roughness: 1, metalness: 0 });
-  const flags = [`OLD_${kind.toUpperCase()}`, ...(detail && kind !== 'plain' ? ['OLD_DETAIL'] : []), ...(/lime|wall|stone/.test(kind) ? ['OLD_HIGH'] : [])];
+  const flags = [`OLD_${kind.toUpperCase()}`, ...(detail && kind !== 'plain' ? ['OLD_DETAIL'] : []), ...(detail && /lime|wall/.test(kind) ? ['OLD_CLOSE'] : []), ...(/lime|wall|stone/.test(kind) ? ['OLD_HIGH'] : [])];
   m.onBeforeCompile = (s) => {
     s.uniforms.tOrm = { value: orm }; if (under) Object.assign(s.uniforms, { tUnder: { value: under.color }, tUnderN: { value: under.normal }, uRatio: { value: ratio } });
     const defs = flags.map((f) => `#define ${f}`).join('\n');

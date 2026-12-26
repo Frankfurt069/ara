@@ -1,7 +1,9 @@
-// How the salt works looks and sounds: numbers and names only. Light and sky are the defaults of src/map/environment.js, written out because this map is their source.
+// How the salt works looks and sounds: numbers and names only.
 export const look = {
-  sky: { hdri: 'kloppenheim_06_puresky_2k', background: 0.9, light: 0.55 },
-  sun: { dir: [0.62, 0.52, 0.42], color: 0xffd3a0, intensity: 4.6 }, shadow: { x: 58, z: 48, distance: 90, far: 190 }, fog: { color: 0xc9b9a4, density: 0.0045 },
+  // Clear afternoon after a shower: low sun over the quay, blue sky with white clouds, hard shadows. The panorama was prepared by tools/maps/salzwerk/sky.py, its sun stands exactly where `sun.dir` points.
+  // The light of the sky comes from the small picture `hdri`; the large one is only looked at. After a change of sun or sky run tools/maps/salzwerk/light.mjs, probes.mjs and puddles.mjs again.
+  sky: { hdri: 'salzwerk_light', light: 0.8, picture: 'maps/salzwerk/sky/sky', background: 4.4 },
+  sun: { dir: [0.716, 0.5, 0.487], color: 0xffdcb0, intensity: 7.2 }, shadow: { x: 56, z: 44, distance: 90, far: 190 }, fog: { color: 0xa9bfd2, density: 0.0026 },
   // The zones of src/audio/zones.js are made for this map, so there is nothing to add.
   sound: {},
   minimap: { area: { x: -47, z: -37, w: 97, h: 74 }, range: 46, storey: 2.2 },

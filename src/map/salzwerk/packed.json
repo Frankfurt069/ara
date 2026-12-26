@@ -1,0 +1,608 @@
+{
+ "maps/gerbergasse/textures/jute/color": [
+  [
+   "maps/salzwerk/packed/g-jute.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/gerbergasse/textures/jute/normal": [
+  [
+   "maps/salzwerk/packed/g-jute.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/gerbergasse/textures/jute/orm": [
+  [
+   "maps/salzwerk/packed/g-jute.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/gerbergasse/textures/linen/color": [
+  [
+   "maps/salzwerk/packed/g-linen.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/gerbergasse/textures/linen/normal": [
+  [
+   "maps/salzwerk/packed/g-linen.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/gerbergasse/textures/linen/orm": [
+  [
+   "maps/salzwerk/packed/g-linen.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/board/color": [
+  [
+   "maps/salzwerk/packed/h-board.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/board/normal": [
+  [
+   "maps/salzwerk/packed/h-board.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/board/orm": [
+  [
+   "maps/salzwerk/packed/h-board.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/flake/color": [
+  [
+   "maps/salzwerk/packed/h-flake.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/flake/normal": [
+  [
+   "maps/salzwerk/packed/h-flake.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/flake/orm": [
+  [
+   "maps/salzwerk/packed/h-flake.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/floor/color": [
+  [
+   "maps/salzwerk/packed/h-floor.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/floor/normal": [
+  [
+   "maps/salzwerk/packed/h-floor.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/floor/orm": [
+  [
+   "maps/salzwerk/packed/h-floor.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/form/color": [
+  [
+   "maps/salzwerk/packed/h-form.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/form/normal": [
+  [
+   "maps/salzwerk/packed/h-form.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/form/orm": [
+  [
+   "maps/salzwerk/packed/h-form.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/leather/color": [
+  [
+   "maps/salzwerk/packed/h-leather.color.ktx2",
+   512
+  ]
+ ],
+ "maps/hallenbad/textures/leather/normal": [
+  [
+   "maps/salzwerk/packed/h-leather.normal.ktx2",
+   512
+  ]
+ ],
+ "maps/hallenbad/textures/leather/orm": [
+  [
+   "maps/salzwerk/packed/h-leather.orm.ktx2",
+   512
+  ]
+ ],
+ "maps/hallenbad/textures/paint/color": [
+  [
+   "maps/salzwerk/packed/h-paint.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/paint/normal": [
+  [
+   "maps/salzwerk/packed/h-paint.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/paint/orm": [
+  [
+   "maps/salzwerk/packed/h-paint.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/plywood/color": [
+  [
+   "maps/salzwerk/packed/h-plywood.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/plywood/normal": [
+  [
+   "maps/salzwerk/packed/h-plywood.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/plywood/orm": [
+  [
+   "maps/salzwerk/packed/h-plywood.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/screed/color": [
+  [
+   "maps/salzwerk/packed/h-screed.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/tile/color": [
+  [
+   "maps/salzwerk/packed/h-tile.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/tile/normal": [
+  [
+   "maps/salzwerk/packed/h-tile.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/hallenbad/textures/tile/orm": [
+  [
+   "maps/salzwerk/packed/h-tile.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/kontor/papers": [
+  [
+   "maps/salzwerk/packed/s-kontor.papers.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/letters": [
+  [
+   "maps/salzwerk/packed/s-letters.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/aggregate/color": [
+  [
+   "maps/salzwerk/packed/s-aggregate.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/aggregate/normal": [
+  [
+   "maps/salzwerk/packed/s-aggregate.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/aggregate/orm": [
+  [
+   "maps/salzwerk/packed/s-aggregate.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/ceiling/color": [
+  [
+   "maps/salzwerk/packed/s-ceiling.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/ceiling/normal": [
+  [
+   "maps/salzwerk/packed/s-ceiling.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/ceiling/orm": [
+  [
+   "maps/salzwerk/packed/s-ceiling.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/checker/color": [
+  [
+   "maps/salzwerk/packed/s-checker.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/checker/normal": [
+  [
+   "maps/salzwerk/packed/s-checker.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/checker/orm": [
+  [
+   "maps/salzwerk/packed/s-checker.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/lino/color": [
+  [
+   "maps/salzwerk/packed/s-lino.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/lino/normal": [
+  [
+   "maps/salzwerk/packed/s-lino.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/lino/orm": [
+  [
+   "maps/salzwerk/packed/s-lino.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/parquet/color": [
+  [
+   "maps/salzwerk/packed/s-parquet.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/parquet/normal": [
+  [
+   "maps/salzwerk/packed/s-parquet.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/parquet/orm": [
+  [
+   "maps/salzwerk/packed/s-parquet.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/salt/color": [
+  [
+   "maps/salzwerk/packed/s-salt.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/salt/normal": [
+  [
+   "maps/salzwerk/packed/s-salt.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/salt/orm": [
+  [
+   "maps/salzwerk/packed/s-salt.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/street/color": [
+  [
+   "maps/salzwerk/packed/s-street.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/street/normal": [
+  [
+   "maps/salzwerk/packed/s-street.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/street/orm": [
+  [
+   "maps/salzwerk/packed/s-street.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/wallpaper/color": [
+  [
+   "maps/salzwerk/packed/s-wallpaper.color.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/wallpaper/normal": [
+  [
+   "maps/salzwerk/packed/s-wallpaper.normal.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/wallpaper/orm": [
+  [
+   "maps/salzwerk/packed/s-wallpaper.orm.ktx2",
+   1024
+  ]
+ ],
+ "maps/salzwerk/textures/waves/normal": [
+  [
+   "maps/salzwerk/packed/s-waves.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Asphalt031/color": [
+  [
+   "maps/salzwerk/packed/Asphalt031.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Asphalt031/normal": [
+  [
+   "maps/salzwerk/packed/Asphalt031.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Asphalt031/orm": [
+  [
+   "maps/salzwerk/packed/Asphalt031.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Bricks097/color": [
+  [
+   "maps/salzwerk/packed/Bricks097.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Bricks097/normal": [
+  [
+   "maps/salzwerk/packed/Bricks097.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Bricks097/orm": [
+  [
+   "maps/salzwerk/packed/Bricks097.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Bricks102/color": [
+  [
+   "maps/salzwerk/packed/Bricks102.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Bricks102/normal": [
+  [
+   "maps/salzwerk/packed/Bricks102.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Bricks102/orm": [
+  [
+   "maps/salzwerk/packed/Bricks102.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Concrete034/color": [
+  [
+   "maps/salzwerk/packed/Concrete034.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Concrete034/normal": [
+  [
+   "maps/salzwerk/packed/Concrete034.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Concrete034/orm": [
+  [
+   "maps/salzwerk/packed/Concrete034.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Concrete047A/color": [
+  [
+   "maps/salzwerk/packed/Concrete047A.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Concrete047A/normal": [
+  [
+   "maps/salzwerk/packed/Concrete047A.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Concrete047A/orm": [
+  [
+   "maps/salzwerk/packed/Concrete047A.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Concrete048/color": [
+  [
+   "maps/salzwerk/packed/Concrete048.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Concrete048/normal": [
+  [
+   "maps/salzwerk/packed/Concrete048.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Concrete048/orm": [
+  [
+   "maps/salzwerk/packed/Concrete048.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Ground037/color": [
+  [
+   "maps/salzwerk/packed/Ground037.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Ground037/normal": [
+  [
+   "maps/salzwerk/packed/Ground037.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Ground037/orm": [
+  [
+   "maps/salzwerk/packed/Ground037.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Ground054/color": [
+  [
+   "maps/salzwerk/packed/Ground054.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Ground054/normal": [
+  [
+   "maps/salzwerk/packed/Ground054.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Ground054/orm": [
+  [
+   "maps/salzwerk/packed/Ground054.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/MapRust/color": [
+  [
+   "maps/salzwerk/packed/MapRust.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/MapRust/normal": [
+  [
+   "maps/salzwerk/packed/MapRust.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/MapRust/orm": [
+  [
+   "maps/salzwerk/packed/MapRust.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Metal055A/color": [
+  [
+   "maps/salzwerk/packed/Metal055A.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Metal055A/normal": [
+  [
+   "maps/salzwerk/packed/Metal055A.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Metal055A/orm": [
+  [
+   "maps/salzwerk/packed/Metal055A.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Metal063/color": [
+  [
+   "maps/salzwerk/packed/Metal063.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Metal063/normal": [
+  [
+   "maps/salzwerk/packed/Metal063.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Metal063/orm": [
+  [
+   "maps/salzwerk/packed/Metal063.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Rock058/normal": [
+  [
+   "maps/salzwerk/packed/Rock058.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Wood092/color": [
+  [
+   "maps/salzwerk/packed/Wood092.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Wood092/normal": [
+  [
+   "maps/salzwerk/packed/Wood092.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Wood092/orm": [
+  [
+   "maps/salzwerk/packed/Wood092.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Wood094/color": [
+  [
+   "maps/salzwerk/packed/Wood094.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Wood094/normal": [
+  [
+   "maps/salzwerk/packed/Wood094.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Wood094/orm": [
+  [
+   "maps/salzwerk/packed/Wood094.orm.ktx2",
+   1024
+  ]
+ ],
+ "textures/Wood095/color": [
+  [
+   "maps/salzwerk/packed/Wood095.color.ktx2",
+   1024
+  ]
+ ],
+ "textures/Wood095/normal": [
+  [
+   "maps/salzwerk/packed/Wood095.normal.ktx2",
+   1024
+  ]
+ ],
+ "textures/Wood095/orm": [
+  [
+   "maps/salzwerk/packed/Wood095.orm.ktx2",
+   1024
+  ]
+ ]
+}

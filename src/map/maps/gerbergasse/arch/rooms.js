@@ -18,9 +18,12 @@ function leaf(F, du, dv, side, color, { boards = true } = {}) {
 }
 
 /** Skirting or panelling along the foot of an inner face, between the doors. */
-function foot(I, u0, u1, v, holes, { panel = 0, color = 'brown' }) {
-  const P = PAINT[color]; let cur = u0; for (const h of [...holes.filter((x) => x.lo < v + 0.1), { a: u1, c: u1 }]) {
-    const a = cur, c = Math.min(u1, h.a - (h.a < u1 ? 0.14 : 0)); cur = h.c + 0.14; if (c - a < 0.12) continue; I.put('paint', mid(a, c), v, 0, c - a, 0.13, 0.022, { tint: P, c: 0.007 }); if (!panel) continue;
+function foot(I, u0, u1, v, holes, { panel = 0, color = 'brown', tiled = null }) {
+  const P = PAINT[color], runs = []; let cur = u0; for (const h of [...holes.filter((x) => x.lo < v + 0.1), { a: u1, c: u1 }]) { runs.push([cur, Math.min(u1, h.a - (h.a < u1 ? 0.14 : 0))]); cur = h.c + 0.14; }
+  const p = new THREE.Vector3(), wet = (u) => { p.set(u, 0, 0.3).applyMatrix4(I.m); return p.x > tiled[0] && p.x < tiled[1] && p.z > tiled[2] && p.z < tiled[3]; }; // the kitchen has glazed tiles instead of panelling
+  if (tiled) for (const [a, c] of [...runs]) for (let u = a, from = a; u < c; u += 0.02) if (wet(u) !== wet(Math.min(c, u + 0.02)) || u + 0.02 >= c) { const e = Math.min(c, u + 0.02); runs.push([from, e, wet(u - 0.01)]); from = e; }
+  for (const [a, c, tiles] of tiled ? runs.filter((r) => r.length > 2) : runs) {
+    if (c - a < 0.12) continue; if (tiles) { I.add('walltile', new THREE.BoxGeometry(c - a, 1.02 - v, 0.014).translate(mid(a, c), v + (1.02 - v) / 2, 0.005), { uv: true }); I.moulding('walltile', a, c, 1.0, [[0, 0], [0.018, 0], [0.024, 0.012], [0.024, 0.03], [0.014, 0.042], [0, 0.045]], { tint: [0.13, 0.3, 0.2] }); I.put('walltile', mid(a, c), 0.9, 0, c - a, 0.03, 0.018, { c: 0, tint: [0.14, 0.32, 0.22], k: 0.02 }); continue; } I.put('paint', mid(a, c), v, 0, c - a, 0.13, 0.022, { tint: P, c: 0.007 }); if (!panel) continue;
     const n = I.plain ? 1 : Math.max(1, Math.round((c - a) / 0.62)), w = (c - a) / n; I.put('paint', mid(a, c), v + 0.12, 0, c - a, panel - 0.16, 0.012, { tint: P, c: 0 }); I.moulding('paint', a, c, v + panel - 0.06, [[0, 0], [0.028, 0.004], [0.032, 0.03], [0.045, 0.036], [0.045, 0.058], [0, 0.064]], { tint: P });
     if (!I.plain) for (let i = 0; i <= n; i++) I.put('paint', clamp(a + i * w, a + 0.045, c - 0.045), v + 0.12, 0.01, 0.09, panel - 0.17, 0.016, { tint: P, c: 0.006 }); if (!I.plain) I.put('paint', mid(a, c), v + panel - 0.15, 0.01, c - a, 0.09, 0.01, { tint: P, c: 0.004 });
   }
@@ -37,7 +40,7 @@ export function openHouse(ctx, name, h) {
     else {
       const I = F.sub(pose(0, 0, -T, 0, Math.PI, 0)), inner = holes.map((x) => ({ ...x, a: -x.c, c: -x.a })).reverse(), iu = W / 2 - T, lining = planks ? 'planks' : h.lining ?? w.mat;
       I.skin(lining, { u0: -iu, u1: iu, v0, v1, holes: inner, cutsV: [v0 + 0.5, v1 - 0.5], tint: planks ? [0.85, 0.82, 0.78] : [0.96, 0.95, 0.93], dirt: (u, v) => 0.6 * (1 - smooth(0, 0.7, v - v0)), shade: (u, v) => 1 - 0.18 * (1 - smooth(0, 0.6, v1 - v)) - 0.1 * (1 - smooth(0, 0.3, v - v0)) });
-      if (st.wainscot || st.skirting) foot(I, -iu, iu, v0 + 0.03, inner, { panel: st.wainscot ? 0.94 : 0, color: name === 'boettcherei' ? 'grey' : 'brown' });
+      if (st.wainscot || st.skirting) foot(I, -iu, iu, v0 + 0.03, inner, { panel: st.wainscot ? 0.94 : 0, color: name === 'boettcherei' ? 'grey' : 'brown', tiled: h.tiled });
       if (planks && !plain) for (let u = -iu + 0.05; u <= iu; u += (2 * iu - 0.1) / Math.round((2 * iu) / 1.45)) if (!inner.some((x) => u > x.a - 0.12 && u < x.c + 0.12)) I.put('timber', u, v0, 0, 0.13, w.h, 0.09, { c: 0.012 });
       for (const x of holes) opening(F, I, x, holes, { W, T, st, kind, planks, g: low(F, mid(x.a, x.c)), iu, name });
     }
@@ -54,7 +57,7 @@ export function openHouse(ctx, name, h) {
     const X = w.axis === 'x', c = mid(w.from, w.to), m = X ? pose(c, 0, w.at + s * w.t / 2, 0, s > 0 ? 0 : Math.PI, 0) : pose(w.at + s * w.t / 2, 0, c, 0, s > 0 ? Math.PI / 2 : -Math.PI / 2, 0), I = frame(b, m, plain), W = w.to - w.from, holes = turned(w, c, X ? s : -s), top = Math.max(w.h, 3.62);
     I.skin(w.mat, { u0: -W / 2, u1: W / 2, v0: 0, v1: top - 0.3, holes: holes.map((x) => ({ ...x, deep: s > 0 ? w.t : 0 })), cutsV: [0.5, 2.6], tint: [0.95, 0.94, 0.92], dirt: (u, v) => 0.6 * (1 - smooth(0, 0.7, v)), shade: (u, v) => 1 - 0.16 * (1 - smooth(0, 0.6, w.h - v)) });
     for (const x of holes) { const u = mid(x.a, x.c), wide = x.c - x.a, o = { c: 0.012, tint: PAINT.brown, k: 0.08 }; for (const k of [-1, 1]) I.put('paint', u + k * (wide / 2 + 0.055), 0.02, -0.02, 0.134, x.hi - 0.012, 0.055, o); I.put('paint', u, x.hi - 0.012, -0.02, wide + 0.3, 0.14, 0.062, o); if (x.kind === 'arch' && s > 0) for (const k of [-1, 1]) I.beam('timber', [u + k * wide / 2, x.hi - 0.62], [u + k * (wide / 2 - 0.62), x.hi], -w.t / 2 - 0.06, 0.13, 0.12, { open: false }); if (s > 0) I.put('sandstone', u, -0.02, -w.t - 0.01, wide, 0.062, w.t + 0.02, { c: 0.01, tint: [0.8, 0.78, 0.76] }); }
-    if (st.wainscot || st.skirting) foot(I, -W / 2, W / 2, 0.03, holes, { panel: st.wainscot ? 0.94 : 0, color: name === 'boettcherei' ? 'grey' : 'brown' });
+    if (st.wainscot || st.skirting) foot(I, -W / 2, W / 2, 0.03, holes, { panel: st.wainscot ? 0.94 : 0, color: name === 'boettcherei' ? 'grey' : 'brown', tiled: h.tiled });
   }
 }
 
