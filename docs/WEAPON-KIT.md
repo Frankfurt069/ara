@@ -50,7 +50,7 @@ Outlines are 2D lists. In `prism(outline, axis, a, b)` they mean (y, z) for `'x'
 | `bevel(o, w, seg=2, ang=35)` | edges. 0.3 to 0.8 mm on metal, 1 to 2 with `seg=3` on polymer |
 | `move turn orient copy flipx bend subdiv` | place and deform |
 
-- A bevel wider than about 40 % of the shallowest step cannot fit. The kit warns; use a smaller value or a deeper step.
+- A bevel wider than about 40 % of the shallowest step cannot fit, nor one wider than the corner radius of a hole. The kit warns; use a smaller value or a deeper step.
 - Never let two faces lie in one plane: sink parts at least 0.3 mm into each other. Buried faces are removed by themselves.
 - What stays hard after the bevel is rounded in the normal map (`edge=0.3` mm).
 
@@ -86,7 +86,7 @@ Materials: `anodised anodised_grey anodised_bronze phosphate nitride blued steel
 
 ## See it in three.js
 
-`tools/test/heavy.sh node tools/weapons/kit/view.mjs <folder with the glb and tex/> <file.glb> <outDir> --views hero,fp --res 4k --finish sand` draws the packed files with the plain material of the game, before anything is announced. `swatches.py` shows every material and relief pattern side by side. `turn:12` renders a turntable (sheet and animated WebP).
+`tools/test/heavy.sh node tools/weapons/kit/view.mjs <folder with the glb and tex/> <file.glb> <outDir> --views hero,fp --res 4k --finish sand` draws the packed files with the plain material of the game, before anything is announced. `swatches.py` shows every material and relief pattern side by side, `partsheet.py` every ready part. `turn:12` renders a turntable (sheet and animated WebP).
 
 ## Check the numbers
 

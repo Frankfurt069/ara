@@ -1,6 +1,6 @@
 // Numbers for the loadout screen, computed from the real weapon data. Pure functions, no DOM: also used by test.mjs.
 // Every bar means "longer is better"; the text next to it shows the real value.
-import { WEAPONS, ATTACHMENTS, resolveStats } from '../../weapons/data.js';
+import { WEAPONS, ATTACHMENTS, CATEGORIES, resolveStats } from '../../weapons/data.js';
 
 const RANGE = 60, HEALTH = 100; // metres shown in the distance strip; health of a soldier without armour
 const nf = (digits) => new Intl.NumberFormat('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -21,7 +21,7 @@ const METRICS = [
 ];
 const clamp = (v) => Math.min(1, Math.max(0.02, v));
 
-export const SLOTS = { muzzle: 'Mündung', barrel: 'Lauf', under: 'Vorderschaft', magazine: 'Magazin', trigger: 'Abzug' };
+export const SLOTS = Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.name]));
 export const PRIMARY = Object.keys(WEAPONS).filter((id) => WEAPONS[id].slot === 'primary'), SECONDARY = Object.keys(WEAPONS).filter((id) => WEAPONS[id].slot === 'secondary');
 export const ALL = [...PRIMARY, ...SECONDARY];
 export const isPrimary = (id) => WEAPONS[id]?.slot === 'primary';

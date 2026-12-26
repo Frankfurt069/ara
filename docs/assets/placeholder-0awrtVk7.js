@@ -1,0 +1,1 @@
+export{t as buildPlaceholder}from"./placeholder-CmF9v4OV.js";

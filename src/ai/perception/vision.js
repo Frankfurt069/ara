@@ -6,29 +6,17 @@ import { SIGHT, table } from './tuning.js';
 const BLOCKED = 0, CLEAR = 1, PANE = 2;
 
 export function createVision(ai) {
-  const { ctx, target } = ai, dir = new THREE.Vector3(), from = new THREE.Vector3(), point = new THREE.Vector3(), low = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  const smokes = [], result = { shot: false, exposure: 0, distance: 0, quality: 0, rate: 0 };
+  const { ctx, target } = ai, dir = new THREE.Vector3(), from = new THREE.Vector3(), point = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  const result = { shot: false, exposure: 0, distance: 0, quality: 0, rate: 0 };
   let light = 1, lightAt = -Infinity, flashAt = -Infinity;
 
   ctx.events?.on('weapon:fire', (e) => { if (!e?.suppressed) flashAt = ai.time; });
-  ctx.events?.on('smoke', (e) => { if (e?.pos) addSmoke(e.pos, e.radius, e.seconds); });
-  function addSmoke(pos, radius = 5, seconds = SIGHT.smokeTime) { smokes.push({ pos: new THREE.Vector3().copy(pos), radius, from: ai.time, until: ai.time + seconds }); }
-
-  /** Metres of smoke between a and b. */
-  function smokeBetween(a, b) {
-    let depth = 0;
-    for (const s of smokes) {
-      const r = s.radius * Math.min(1, 0.25 + (ai.time - s.from) / 1.5) * Math.min(1, (s.until - ai.time) / 3);
-      dir.subVectors(b, a); const length = dir.length(); if (length < 0.01) continue; dir.multiplyScalar(1 / length);
-      low.subVectors(a, s.pos); const m = low.dot(dir), h = m * m - (low.lengthSq() - r * r);
-      if (h > 0) depth += Math.max(0, Math.min(length, -m + Math.sqrt(h)) - Math.max(0, -m - Math.sqrt(h)));
-    }
-    return depth;
-  }
+  /** Kept for older callers; the clouds themselves live in ../smoke.js. */
+  const addSmoke = (pos, radius = 5, seconds = SIGHT.smokeTime) => ai.smoke?.add(pos, { radius, seconds });
 
   /** Sight goes through up to three panes of glass, rounds do not. */
   function line(a, b) {
-    if (smokes.length && smokeBetween(a, b) > SIGHT.smokeDepth) return BLOCKED;
+    if (ai.smoke?.hides(a, b)) return BLOCKED;
     if (!ctx.world?.raycast) return CLEAR;
     dir.subVectors(b, a); let left = dir.length() - 0.05; if (left <= 0) return CLEAR;
     dir.normalize(); from.copy(a);
@@ -42,9 +30,8 @@ export function createVision(ai) {
     return BLOCKED;
   }
 
-  /** Once per frame for everybody: old smoke, and how well lit the target stands. */
+  /** Once per frame for everybody: how well lit the target stands. */
   function refresh(now = false) {
-    for (let i = smokes.length - 1; i >= 0; i--) if (ai.time > smokes[i].until) smokes.splice(i, 1);
     if (!now && ai.time - lightAt < 0.25 && ai.time >= lightAt) return;
     lightAt = ai.time; light = 1;
     const { world } = ctx;
@@ -77,6 +64,8 @@ export function createVision(ai) {
     const movement = still + (1 + edge * 0.35 - still) * Math.min(1, moving) + Math.max(0, moving - 1) * 0.5;
     const flash = ai.time - flashAt < 0.35, size = (target.height / 1.8) ** 1.2;
     let quality = focus * Math.min(1, exposure) * size * movement * (flash ? 2 : d < 6 ? 1 : light);
+    // Thin smoke does not hide, but whoever stands in it is noticed late.
+    if (ai.smoke?.count) quality *= 1 - 0.8 * Math.min(1, ai.smoke.depth(eye, head ? target.eye : target.chest, SIGHT.smokeDepth) / SIGHT.smokeDepth);
     if (near) quality = Math.max(quality, target.height < 1.4 && speed < 1.2 ? 0.1 : 0.4);
     result.shot = head === CLEAR || chest === CLEAR; result.exposure = Math.min(1, exposure); result.distance = d; result.quality = quality;
     result.rate = (ai.difficulty.notice * quality) / (SIGHT.noticeBase + (d / SIGHT.noticeScale) ** SIGHT.noticePower * 1.15);

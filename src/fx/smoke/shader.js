@@ -1,0 +1,105 @@
+import { GLSL, MAX_FLASH } from '../core/shared.js';
+// The cloud is marched through as a real volume: no sprites. One draw per cloud, drawn into the reduced-resolution smoke layer.
+// Rules kept (docs/CONTRACT.md): fixed step count, no early exit inside the loop (finished rays skip the work with an if), only
+// textureLod in the loop, no component picked by a variable, no flat varyings.
+export const vertexShader = /* glsl */ `
+varying vec3 vWorld;
+void main(){ vec4 w = modelMatrix * vec4(position, 1.); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+
+const COMMON = /* glsl */ `
+varying vec3 vWorld;
+uniform vec3 uLo, uHi, uSun, uSunColor, uSky, uGround, uFogColor, uCenter; uniform float uFogDensity, uDense, uThin;
+uniform vec4 uFlashPos[${MAX_FLASH}], uFlashColor[${MAX_FLASH}];
+${GLSL.depth}
+// Where the ray enters and leaves a box.
+vec2 span(vec3 o, vec3 inv, vec3 lo, vec3 hi){ vec3 a = (lo - o) * inv, b = (hi - o) * inv, n = min(a, b), f = max(a, b); return vec2(max(n.x, max(n.y, n.z)), min(f.x, min(f.y, f.z))); }
+vec3 safeInverse(vec3 d){ return 1. / mix(d, vec3(1e-5), vec3(lessThan(abs(d), vec3(1e-5)))); }
+vec3 flashes(vec3 w){ vec3 v = (viewMatrix * vec4(w, 1.)).xyz, s = vec3(0.); for (int i = 0; i < ${MAX_FLASH}; i++) { vec3 d = uFlashPos[i].xyz - v; float r = dot(d, d) + .35, l = uFlashPos[i].w; s += uFlashColor[i].rgb * uFlashColor[i].w * max(0., 1. - r / (l * l + 1e-4)) * exp(-.45 * sqrt(r)) / r; } return s; }`;
+
+const FINISH = /* glsl */ `
+  gl_FragColor = vec4(light / max(shown, 1e-4), shown);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  gl_FragColor = vec4(gl_FragColor.rgb * shown, 1. - through * (1. - shade));`;
+
+export const fragmentShader = /* glsl */ `
+${COMMON}
+uniform highp sampler3D uGrid, uNoise; uniform vec3 uGridLo, uGridSize, uFlow, uFlow2, uPot, uJet; uniform float uPuff, uJetPower, uTime, uCell;
+#ifdef SHADOWS
+uniform highp sampler2DShadow uShadowMap; uniform mat4 uShadowMatrix; uniform float uHasShadow, uShadowBias;
+#endif
+// Thickness at a point: the grid gives the body, two sizes of billows cut its outline and its inside.
+float body(vec3 q, float d, float lod, out float big, out float small){
+  vec4 n = textureLod(uNoise, q * .205 + uFlow, max(lod, 0.));
+  small = textureLod(uNoise, q * .63 + uFlow2 + (n.gba - .5) * .2, max(lod + 1.6, 0.)).g; big = n.r;
+  return d * 1.55 - (1. - big) * .78 - (1. - small) * .34 - uThin * (.5 + 1.1 * (1. - big) + .5 * (1. - small));
+}
+void main(){
+  vec3 ro = cameraPosition, rd = normalize(vWorld - ro), inv = safeInverse(rd), fwd = -vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z);
+  float along = max(dot(rd, fwd), .05), scene = uHasDepth > .5 ? sceneViewZ(gl_FragCoord.xy / uRes) / along : 1e4;
+  vec2 hit = span(ro, inv, uLo, uHi); float end = min(hit.y, scene), start = max(hit.x, .04);
+  float pixel = 2. / (uProj[1][1] * uRes.y);
+  float t = start, last = 0., inside = 0., empty = 0., through = 1., depth = 0., weight = 0.; vec3 light = vec3(0.), sunward = uSun * .3;
+  float c = dot(rd, uSun), phase = .84 + .5 * pow(max(c, 0.), 4.) + .16 * max(-c, 0.); // brighter around the sun
+  for (int i = 0; i < STEPS; i++) {
+    if (t < end && through > .008) {
+      vec3 p = ro + rd * t; vec4 g = textureLod(uGrid, (p - uGridLo) / uGridSize, 0.);
+      if (inside < .5) { // empty air: long steps; on contact back to where the smoke begins, then short ones. No noise, so no grain and no bands
+        if (g.r > .1) { inside = 1.; empty = 0.; t = max(start, t - uCell * .9 * (g.r - .1) / max(g.r - last, .001)); } else { last = g.r; t += uCell * .9; }
+      } else {
+        float near = FINE * (1. + t * .045 + 1.6 * (1. - through)), ds = min(near, end - t), big, small, lod = min(log2(max(t * pixel, ds * .1) * 13. + 1e-3), 4.);
+        vec3 q = (p - uCenter) * uPuff; float b = body(q, g.r, lod, big, small), thick = smoothstep(0., .42, b);
+        if (thick > .001) {
+          #ifdef DETAIL
+            float b2, s2, ahead = smoothstep(-.05, 1.25, body(q + sunward * uPuff, g.r, lod + .5, b2, s2));
+          #else
+            float ahead = smoothstep(0., 1.25, b);
+          #endif
+          float crease = (.5 + .5 * smoothstep(.05, .9, small)) * (.62 + .38 * smoothstep(.1, .8, big)), low = smoothstep(-.4, 2.8, p.y - uPot.y), sun = g.g * g.a * mix(1.12, .06, ahead) * (.7 + .3 * crease);
+          vec3 lit = uSunColor * sun * phase + (uSky * (.08 + .92 * g.b) * (.45 + .55 * low) + uGround * (.1 + .4 * g.a * g.g)) * crease * mix(1.08, .5, ahead);
+          float a = 1. - exp(-thick * (.16 + 1.7 * smoothstep(.22, .85, small * .5 + big * .5)) * uDense * ds);
+          light += lit * (through * a); depth += t * through * a; weight += through * a; through *= 1. - a;
+        }
+        empty = g.r > .1 ? 0. : empty + 1.; if (empty > 3.) { inside = 0.; last = g.r; } t += near;
+      }
+    }
+  }
+  through = clamp((through - .008) / .992, 0., 1.); depth = weight > 1e-4 ? depth / weight : min(end, 100.);
+  vec3 tone = vec3(.76, .755, .745); light *= tone * (1. - through) / max(weight, 1e-4);
+  light += tone * flashes(ro + rd * depth) * .3 * (1. - through);
+
+  // The jet out of the pot, as the exact distance between the view ray and its axis.
+  if (uJetPower > .001) {
+    float len = length(uJet); vec3 ax = uJet / len, w = ro - uPot; float bb = dot(rd, ax), dd = dot(rd, w), ee = dot(ax, w), den = max(1. - bb * bb, 1e-3);
+    float u = clamp((ee - bb * dd) / den, 0., len), s = max(0., dot(uPot + ax * u - ro, rd)), wide = .022 + .24 * u * u + .12 * u; vec3 gap = ro + rd * s - (uPot + ax * u);
+    float n = textureLod(uNoise, (uPot + ax * u + gap) * vec3(1.5, 1., 1.5) - ax * uTime * 2.6, 0.).g, e = length(gap) / (wide * (.6 + .8 * n));
+    float a = uJetPower * exp(-e * e * 1.7) * (1. - smoothstep(.45, 1., u / len)) * (.55 + .45 * n) * smoothstep(0., .05, scene - s + .02);
+    vec4 g = textureLod(uGrid, (uPot + ax * u - uGridLo) / uGridSize, 0.); vec3 j = tone * (uSunColor * g.a * g.g * (.45 + .4 * n) + uSky * (.2 + .8 * g.b) * .8 + uGround * .2);
+    if (s < depth || through > .5) { light = light * (1. - a) + j * a; through *= 1. - a; } else { light += through * j * a; through *= 1. - a; }
+  }
+  // Shadow of the cloud on whatever stands behind it: sun that is left where the ray towards the sun reaches the grid.
+  float shade = 0.;
+  if (uHasDepth > .5 && through > .01 && scene < 120.) {
+    vec3 p = ro + rd * scene; vec2 h = span(p, safeInverse(uSun), uGridLo + uCell * .5, uGridLo + uGridSize - uCell * .5);
+    if (h.y > max(h.x, 0.)) {
+      vec4 g = textureLod(uGrid, (p + uSun * max(h.x, 0.) - uGridLo) / uGridSize, 0.); float lit = g.a;
+      #ifdef SHADOWS
+        if (uHasShadow > .5) { vec4 m = uShadowMatrix * vec4(p, 1.); m.xyz /= m.w; lit = m.x > 0. && m.x < 1. && m.y > 0. && m.y < 1. && m.z < 1. ? texture(uShadowMap, vec3(m.xy, m.z + uShadowBias)) : 1.; }
+      #endif
+      shade = (1. - g.g) * .74 * lit;
+    }
+  }
+  float shown = 1. - through, haze = exp(-uFogDensity * uFogDensity * depth * depth); light = mix(uFogColor * shown, light, haze);
+  ${FINISH}
+}`;
+
+/** Used when the graphics driver rejects the full version: one smooth ball of smoke without textures and loops. */
+export const plainShader = /* glsl */ `
+${COMMON}
+void main(){
+  vec3 ro = cameraPosition, rd = normalize(vWorld - ro), size = max((uHi - uLo) * .5, vec3(.05)), mid = (uLo + uHi) * .5, o = (ro - mid) / size, d = rd / size, fwd = -vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z);
+  float along = max(dot(rd, fwd), .05), scene = uHasDepth > .5 ? sceneViewZ(gl_FragCoord.xy / uRes) / along : 1e4, a = dot(d, d), b = dot(o, d), k = b * b - a * (dot(o, o) - .8), r = sqrt(max(k, 0.)), from = max(0., (-b - r) / a), to = min(scene, (-b + r) / a), l = max(0., to - from) * step(0., k);
+  float through = exp(-l * l * uDense * .5 * (1. - uThin)), shown = 1. - through, shade = 0.; vec3 n = o + d * from; float up = clamp(n.y * .5 + .5, 0., 1.), sun = clamp(dot(normalize(n + vec3(1e-4)), uSun) * .5 + .5, 0., 1.);
+  vec3 light = .85 * (uSunColor * sun * .8 + mix(uGround, uSky, up) + flashes(ro + rd * from) * .3) * shown; float haze = exp(-uFogDensity * uFogDensity * from * from); light = mix(uFogColor * shown, light, haze);
+  ${FINISH}
+}`;

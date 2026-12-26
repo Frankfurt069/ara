@@ -2,6 +2,7 @@
 export const WEAPONS = {
   falk7: { name: 'Falk 7', kind: 'Sturmgewehr' }, wespe9: { name: 'Wespe 9', kind: 'Maschinenpistole' }, brecher12: { name: 'Brecher 12', kind: 'Schrotflinte' },
   lanze338: { name: 'Lanze 338', kind: 'Präzisionsgewehr' }, amboss6: { name: 'Amboss 6', kind: 'Leichtes Maschinengewehr' }, dorn45: { name: 'Dorn 45', kind: 'Pistole' },
+  keiler762: { name: 'Keiler 762', kind: 'Sturmgewehr' }, natter57: { name: 'Natter 57', kind: 'Kompaktwaffe' }, marder308: { name: 'Marder 308', kind: 'Selbstladegewehr' }, hammer44: { name: 'Hammer 44', kind: 'Revolver' },
 };
 export const MODES = { wellen: { name: 'Brandung', text: 'Halte das Salzwerk gegen Wellen, die mit jeder Runde stärker werden.' } };
 /** Accepts an id, a weapon object, or nothing. */
