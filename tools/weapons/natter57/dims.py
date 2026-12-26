@@ -14,7 +14,7 @@ MAG = (0, -190, 88)         # pivot of the magazine: the rear lower edge, where 
 MAGY = (-211.0, 61.0)       # rear and front end of the magazine
 FACE = -128.0               # bolt face, end of the chamber
 FOLD = (0, 118, 38)         # hinge of the front grip: +90 degrees about X folds it forward under the barrel
-SHELL = (.054, .060, .045)  # polymer of the chassis, linear: dark olive grey
+SHELL = (.070, .076, .055)  # polymer of the chassis, linear: dark olive grey
 BLK = (.020, .021, .022)
 ROWS = (94.3, 101.0); PITCH_R = 8.6; FIRST = -157.0; PER_ROW = 20   # rounds in the magazine: height of the two layers, spacing, middle of the first round to be fired
 def stad(cx, cy, w, h, lean=0, n=6):
@@ -26,16 +26,7 @@ def stad(cx, cy, w, h, lean=0, n=6):
             if w > h: u, v = v, -u
             out.append((cx + u + lean * v / h, cy + v))
     return out
-def bevel(o, *a, **k):
-    """The kit's bevel; a warning names the line that asked for it."""
-    import io, sys, contextlib; from kit import geo
-    s = io.StringIO()
-    with contextlib.redirect_stdout(s): o = geo.bevel(o, *a, **k)
-    if s.getvalue(): f = sys._getframe(1); f = f if f.f_code.co_name != 'bevel_at' else f.f_back; print(f'{f.f_code.co_filename.split("/")[-1]}:{f.f_lineno} {s.getvalue().strip()[:70]}', flush=True)
-    return o
-def bevel_at(o, w, region, seg=2, ang=35):
-    """Bevel only the edges whose middle lies in region(x, y, z): for openings cut after the outside is finished."""
-    return bevel(o, w, seg, ang, only=lambda e: region(*((e.verts[0].co + e.verts[1].co) / 2)))
+from leanparts import bevel, bevel_at, screw, pin, qd, rail    # few triangles, same looks
 def split(o, *preds):
     """Take faces out of an object, one new object per pred(centre, normal): inside walls get their own, lower texel density. Returns [rest, first, ...]."""
     import bmesh; from kit import geo; out = []

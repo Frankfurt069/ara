@@ -194,6 +194,6 @@ class Wespe(Model):
         def write(path, j, name, d, T, tp=False):
             if tp: j = dict(j, pieces=[dict(p, node='body' if p['node'] in ('std_barrel', 'std_muzzle', 'std_stock', 'std_optic', 'sight') else p['node']) for p in j['pieces']])
             return old(path, j, name, d, T, tp)
-        glb.write = write; full = glb.run; glb.run = lambda m, o: (full(m, o), lean(m, std_barrel_mesh=.5, std_muzzle_mesh=.14, sight_mesh=.55, std_optic_mesh=.5, std_magazine_mesh=.75, bolt_mesh=1.3, **{'y128-264': .3})); super().run(build, argv)
+        glb.write = write; full = glb.run; glb.run = lambda m, o: (full(m, o), lean(m, std_barrel_mesh=.5, std_muzzle_mesh=.2, sight_mesh=.55, std_optic_mesh=.5, std_magazine_mesh=.75, bolt_mesh=1.3, **{'y128-264': .3})); super().run(build, argv)
 M = Wespe('wespe9', out=os.environ.get('OUT_DIR'))        # OUT_DIR: work in another folder, then move model and textures in place together
 if __name__ == '__main__': M.run(build)

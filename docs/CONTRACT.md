@@ -102,3 +102,10 @@ The person is away for the night and looks again at about 12:00 UTC. They asked 
 
 ### No NaN pixels (26 Dec)
 One pixel with an invalid number turns the whole picture black, because bloom spreads it. `src/core/safeNormals.js` guards the normals and tangents of all built-in materials. In your own shaders divide by `max(length(x), 1e-6)` instead of `normalize(x)` whenever `x` can be zero, and never export models with zero normals or tangents.
+
+### A calm picture (26 Dec)
+- `node tools/maps/coplanar.mjs map=<id>|all` finds surfaces that lie in each other (the cause of flicker) without a browser and names the source lines. Run it after every change of a map; Salzwerk has 0. Fix the shape at its source: end one body inside the other, never shift faces blindly.
+- Multisampling: `src/core/render/multisample.js` (4 samples from medium on, 2 above about 4.3 million pixels, none on weak cards, phones and from start level 1 on). Only the first composer buffer has samples; the weapon is drawn into it again. With 4 samples SMAA rests. `?samples=0|2|4` forces a number, also in software tests, which have none by themselves.
+- `src/core/steady.js` changes three built-in shader parts (fixed shadow taps, soft leaf edges, limit of 24 for tiny sun mirrors). Check its warnings after a three.js update.
+- The near plane of the world camera is 0.1 m. Resolution goes up at most one small step every 8 s.
+- Flicker test: tools/test/clock/flicker.mjs with `&samples=4` and `--size 960x540`; under 100 red pixels a view.

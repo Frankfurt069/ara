@@ -4,7 +4,7 @@ from dims import *
 from chassis import px, deep
 def body(m):
     y0, y1 = ARCH; o = prism(mirror([(0, 117.4), (20, 117.4), (28, 109), (28, 53), (0, 53)]), 'y', y0, y1)
-    o = cut(o, prism([(y0 - 9, 71), (92, 71), (103, 58), (103, 30), (y0 - 9, 30)], 'x', -50, 50), prism([(y0 - 9, 130), (-7, 130), (-9, 112), (y0 + 1.5, 88), (y0 + 1.5, 60), (y0 - 9, 60)], 'x', -50, 50), prism([(y1 + 5, 50), (y1 + 5, 60), (y1 - 9, 50)], 'x', -50, 50), prism([(y1 + 5, 122), (y1 - 6, 122), (y1 + 1, 108), (y1 + 5, 104)], 'x', -50, 50))
+    o = cut(o, prism([(y0 - 9, 71), (92, 71), (103, 58), (103, 30), (y0 - 9, 30)], 'x', -50, 50), prism([(y0 - 9, 130), (-7, 130), (-9, 112), (y0 + 1.5, 88), (y0 + 1.5, 60), (y0 - 9, 60)], 'x', -50, 50), prism([(y1 + 5, 50), (y1 + 5, 60), (y1 - 9, 50)], 'x', -50, 50), prism([(y1 + 5, 122), (y1 - 1.6, 122), (y1 - .6, 116), (y1 + 1, 111), (y1 + 5, 106)], 'x', -50, 50))
     o = cut(o, *sides(lambda s: prism([(s * 28.2, 66), (s * 22, 50), (s * 50, 50), (s * 50, 66)], 'y', -60, 200)))
     o = cut(o, *sides(lambda s: prism([(s * 28.5, y1 - 6), (s * 21, y1 + .6), (s * 21, y1 + 9), (s * 50, y1 + 9), (s * 50, y1 - 6)], 'z', 40, 130)))
     bevel(o, 1.0, 3, 25)
@@ -16,15 +16,15 @@ def body(m):
     o = cut(o, cyl(y1 - 3, y1 + 4, 14.8, 'y', (0, 0, B), 56))
     bevel_at(o, .5, lambda x, y, z: abs(x) > 23.0 and z > 60, 2, 40); bevel_at(o, .5, lambda x, y, z: y < -5 and z > 84 and abs(x) < 24.6, 2, 40)
     o, inn = split(o, lambda c, n: (abs(c.x) < 23.6 and c.y < 136.5 and c.z < 84) or (abs(c.x) < 24.1 and 84 < c.z < 110.7 and c.y < 62.8 and c.y > -16)); u = m.add('body', o, 'anodised', wear=.8, dens=1.15, label='upper'); m.add('body', inn, 'anodised', wear=.4, dens=.25, tp=False, label='upper_in')
-    m.add('body', rail(-11, 136.6, TOP, 5.6, first=slot(-6)), 'anodised', wear=.9, dens=1.35, label='rail')
-    r = rail(72, 134.5, 0, 3.8, first=slot(2)); m.add('body', move(turn(r, 'Y', 90), (34.4, 0, 97.4)), 'anodised', wear=.9, dens=.9, label='siderail')
-    for y in (slot(2), slot(6)): m.add('body', screw((31.6, y, 97.4), (1, 0, 0), 2.4, .8, 'torx', 'button', 28), 'steel_dark', twin='rs', tp=False)
+    m.add('body', rail(-7.8, 136.0, TOP, first=slot(-6), base=5.6), 'anodised', wear=.65, dens=1.35, label='rail')
+    r = rail(72, 127.4, 0, first=slot(2), base=3.8); m.add('body', move(turn(r, 'Y', 90), (34.4, 0, 97.4)), 'anodised', wear=.65, dens=.9, label='siderail')
+    for y in (slot(2), slot(6)): m.add('body', screw((31.6, y, 97.4), (1, 0, 0), 2.4, .8, 'torx', 'button'), 'steel_dark', twin='rs', tp=False)
     for y, z in ((-14, 77.5), (24, 109.4), (128, 78)):
-        for s in (-1, 1): m.add('body', screw((s * 27.8, y, z), (s, 0, 0), 2.9 if z < 100 else 1.9, 1.0, 'torx', 'button', 24), 'steel_dark', twin='us' if z < 100 else 'us2', wear=1.2, dens=1.2, tp=False, label='upperscrew')
+        for s in (-1, 1): m.add('body', screw((s * 27.8, y, z), (s, 0, 0), 2.9 if z < 100 else 1.9, 1.0, 'torx', 'button'), 'steel_dark', twin='us' if z < 100 else 'us2', wear=1.2, dens=1.2, tp=False, label='upperscrew')
     # nose: ring nut, guide rod ends, barrel lock
     a = (0, 0, B); m.add('body', bevel(cut(orient(gear((0, 0, 0), (0, 0, 1), 14.2, 7.5, 14, 1.5, .4), (0, 135.5, B), (0, 1, 0)), cyl(130, 150, 9.6, 'y', a, 48)), .3, 1, warn=False), 'phosphate', brush='ry', wear=1.1, dens=.9, label='barrelnut')
-    m.add('body', prism([(x, z) for x, z in rnd([(-22, 56), (22, 56), (23.4, 66), (23.4, 84), (-23.4, 84), (-23.4, 66)], 1)], 'y', 124, 135.6), 'phosphate', dens=.6, label='noseplate')
-    for s in (-1, 1): m.add('body', lathe([(134, 0), (134, 4.2), (138.8, 4.2), (138.8, 2.4), (137, 2), (137, 0)], 32, (s * 18.6, 0, 78.5), r=.4), 'steel', brush='ry', dens=.9, tp=False, label='rodend')
+    m.add('body', prism([(x, z) for x, z in rnd([(-22, 56), (22, 56), (23.4, 66), (23.4, 83.4), (-23.4, 83.4), (-23.4, 66)], 1)], 'y', 124, 135.6), 'phosphate', dens=.6, label='noseplate')
+    for s in (-1, 1): m.add('body', lathe([(134, 0), (134, 4.2), (138.8, 4.2), (138.8, 2.4), (137, 2), (137, 0)], 28, (s * 15.6, 0, 79.6), r=.4), 'steel', brush='ry', dens=.9, tp=False, label='rodend')
     m.mark(marks.text('S-NR 57-002318', 2.4), (-28, 108, 87.4), (-1, 0, 0), kind='laser', on=u); m.mark(marks.code(6.5, seed=57), (28, -8, 84.4), (1, 0, 0), kind='laser', on=u)
     for k in (-4, 0, 4): m.mark(marks.text(str(k // 4 + 2), 2.5, .12), (0, slot(k) + P / 2, TOP), (0, 0, 1), (0, 1, 0), kind='print', color=(.55, .53, .48), wear=1.2)
     return u
@@ -34,7 +34,7 @@ def charge(m):
     for s in (-1, 1):
         m.add('charge', bevel(px(rect(95, 78, 15, 6.0, 2.6), s, 14, 31), .5, 2), 'steel', wear=1.2, brush='x', dens=.9, label='chargestem')
         k = loft([[(s * x, 95 + u * w - dy, 78 + v * h) for u, v in rnd([(-8, -5), (8, -5), (8, 5), (-8, 5)], 2.4, 4)] for x, w, h, dy in ((29.2, 1.0, 1.0, 0), (31, 1.06, 1.12, 0), (38, 1.0, 1.1, 1.4), (45, .94, 1.0, 3.2))]); bevel(k, .8, 3, 40); k = cut(k, join([box((s * (34 + i * 2.9), 102.7 - i * .6, 78), (1.3, 3.4, 20)) for i in range(4)] + [box((s * (34 + i * 2.9), 86.3 - i * .6, 78), (1.3, 3.4, 20)) for i in range(4)])); m.add('charge', k, 'phosphate', wear=1.4, dens=1.3, label='chargeknob')
-        m.add('charge', screw((s * 44.8, 91.8, 78), (s, 0, 0), 2.6, .5, 'hex', 'button', 30), 'steel', twin='chs', dens=1.1, tp=False)
+        m.add('charge', screw((s * 44.8, 91.8, 78), (s, 0, 0), 2.6, .5, 'hex', 'button'), 'steel', twin='chs', dens=1.1, tp=False)
 def barrel(m):
     m.node('std_barrel', (0, SEAT, B), 'body'); a = (0, 0, B)
     m.add('std_barrel', lathe([(SEAT - 8, 0), (SEAT - 8, 9.4), (149, 9.4), (150.5, 8.4), (158, 8.4), (159, 9.2), (161, 9.2), (162, 8.4), (SHOULDER - 6, 8.4), (SHOULDER - 5, 9), (SHOULDER, 9), (SHOULDER, 0)], 56, a, r=[0, 0, .5, .4, .3, .3, .3, .3, .3, .3, .4, 0]), 'nitride', brush='ry', wear=.8, dens=1.1, label='barrel')
