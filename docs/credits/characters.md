@@ -15,3 +15,5 @@ Cloth simulation, pockets, boots, gloves, balaclava, vest, pouches, armour, helm
 ## Operators (26 Dec, common body)
 Heads, hands, shirt, trousers and boots start from the Microsoft Rocketbox avatars, https://github.com/microsoft/Microsoft-Rocketbox, MIT License, Copyright (c) 2020 Microsoft (Military_Male_03, _04, _05, Police_Male_02, _07, Sports_Male_01, Delivery_Male_01, Male_Adult_06). Reshaped to the ARA skeleton; flags, badges, names and camouflage are not used.
 Vests, belts, pouches, armour, radio, holster with pistol and pack of the operators (operators/vests): own work, procedural shapes and pictures, no scans, foreign models or logos.
+
+Heads of the operators: skin photographs of the Rocketbox men above, cleaned of light and painted over for ARA. Eyes, lashes, beard tufts, balaclava, half mask, hood, shemagh, dirt and sweat: own work, no foreign pictures.
