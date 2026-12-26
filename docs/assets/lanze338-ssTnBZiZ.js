@@ -1,0 +1,1 @@
+var e={model:!0,third:!0,sets:{main:4096},view:{hip:[.122,-.172,-.3]}};export{e as default};

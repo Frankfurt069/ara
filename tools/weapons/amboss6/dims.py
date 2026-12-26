@@ -1,0 +1,90 @@
+"""Amboss 6: measures shared by the gun and its parts (mm, gun space: x right, y muzzle, z up, origin in the palm)."""
+import math
+B = 77.0                    # bore
+TOP = 128.0                 # top of the rail on the feed cover; optics look along TOP + 38
+AIM = 146.0                 # line of sight of the gun's own sights
+P = 10.01
+slot = lambda k: 110 + k * P   # rail slots, k -4 .. 12
+RECV = (-58.0, 250.0)       # receiver
+PLATE = -66.0               # back of the end plate = sock_stock
+SEAT = 250.0                # sock_barrel
+SHOULDER = 652.0            # sock_muzzle: barrel shoulder, thread 652..667, radius 6.35
+MUZZLE = 704.0
+GAS = (482.0, 512.0)        # gas block; every barrel needs a journal of radius 10.4 there
+GZ = 51.5                   # middle of the gas tube
+FORE = (253.0, 470.0)       # handguard
+UNDER = (0, 405.0, 27.6)    # sock_under: lands of the lower rail
+MAG = (-26.0, 192.0, 40.0)  # pivot of the ammunition box
+HINGE = (0, 240.0, 103.0)   # feed cover turns about X here
+FRONT = (0, 495.0, 105.0)   # front sight folds about X
+REAR = (0, 13.0, 113.0)     # rear sight folds about X
+HANDLE = (0, 272.0, 105.0)  # carry handle turns about Y
+BUTT = -318.0
+BASE = 166.0                # y of the case bases on the belt
+PITCH = 10.75               # belt pitch
+GREEN = (.066, .074, .061)  # coat of handguard and handle
+GREENP = (.060, .066, .054) # polymer of stock, grip, box
+BLK = (.020, .0205, .022)
+CREAM = (.46, .44, .37)     # paint in the marks
+RED = (.50, .028, .014)
+def belt_path():
+    """Middle line of the belt in the plane (x, z), from the feeding position over the tray lip down into the box."""
+    r, cx, cz = 15.8, -41.5, 87.2; p = [(0, cz + r), (cx, cz + r)] + [(cx - r * math.sin(a), cz + r * math.cos(a)) for a in [math.radians(6 * i) for i in range(1, 15)]]
+    return p + [(-57.6, 80), (-58.4, 70), (-58.8, 58), (-58.0, 46), (-55.8, 34), (-52, 22), (-46, 11), (-38, 3), (-28, -2)]
+def belt_poses(n=16):
+    """(x, z, angle in degrees) of each round: the next one is PITCH away in a straight line, as stiff links demand."""
+    P_ = belt_path(); fine = []
+    for a, b in zip(P_, P_[1:]):
+        k = max(1, int(math.dist(a, b) / .05)); fine += [(a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k) for i in range(k)]
+    c = [fine[0]]
+    for q in fine:
+        if math.dist(q, c[-1]) >= PITCH: c.append(q)
+        if len(c) > n: break
+    return [(c[i][0], c[i][1], math.degrees(math.atan2(c[i + 1][1] - c[i][1], c[i + 1][0] - c[i][0]))) for i in range(len(c) - 1)]
+
+# ---------------------------------------------------------------- helpers around the kit
+def bevel(o, w=.6, seg=2, ang=35, only=None):
+    """The kit's bevel. One very short edge holds back the width of all others, so on a warning short edges are pulled together, then edges that end
+    in a cramped corner are left out. A warning that remains names the line that asked for it."""
+    import io, sys, contextlib; from kit import geo
+    keep = o.data.copy(); f = sys._getframe(1); f = f.f_back if f.f_code.co_name == 'bevel_at' else f; last = ''; lim = math.radians(ang)
+    roomy = lambda k: (lambda e: (only is None or only(e)) and e.calc_length() > w * k and all(q.calc_length() > w * k for v in e.verts for q in v.link_edges))
+    for short, o2 in ((0, only), (.4, only), (.9, only), (.4, roomy(1.05)), (.9, roomy(1.3)), (.9, roomy(2.2))):
+        if short or o2 is not only: old = o.data; o.data = keep.copy(); geo.bpy.data.meshes.remove(old); merge_short(o, w * short, ang, only)
+        s = io.StringIO()
+        with contextlib.redirect_stdout(s): geo.bevel(o, w, seg, ang, only=o2)
+        last = s.getvalue()
+        if not last: break
+    geo.bpy.data.meshes.remove(keep)
+    if last or o2 is not only: print(f'{f.f_code.co_filename.split("/")[-1]}:{f.f_lineno} {last.strip()[:60] or f"bevel {w}: cramped corners left sharp"}', flush=True)
+    return o
+def merge_short(o, length, ang=35, only=None):
+    import bmesh
+    for _ in range(5):
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); lim = math.radians(ang)
+        E = [e for e in bm.edges if len(e.link_faces) == 2 and e.calc_length() < length and any(q.calc_face_angle(0) > lim for v in e.verts for q in v.link_edges if len(q.link_faces) == 2) and (only is None or only(e))]
+        if not E: bm.free(); return
+        used = set()
+        for e in sorted(E, key=lambda e: e.calc_length()):
+            if any(v in used for v in e.verts): continue
+            used |= set(e.verts); q = max(e.verts, key=lambda v: sum(x.calc_face_angle(0) > lim for x in v.link_edges if len(x.link_faces) == 2)).co.copy()
+            for v in e.verts: v.co = q
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-4); bm.to_mesh(o.data); bm.free()
+def bevel_at(o, w, region, seg=2, ang=35):
+    """Bevel only the edges whose middle lies in region(x, y, z): for openings cut after the outside is finished."""
+    return bevel(o, w, seg, ang, only=lambda e: region(*((e.verts[0].co + e.verts[1].co) / 2)))
+def part(o, test):
+    """Takes the faces out of o for which test(middle, normal) is true and returns them as their own object: insides get fewer pixels."""
+    import bmesh; from kit import geo
+    out = geo.copy(o)
+    for q, inside in ((o, False), (out, True)):
+        bm = bmesh.new(); bm.from_mesh(q.data); bm.normal_update(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if bool(test(f.calc_center_median(), f.normal)) != inside], context='FACES'); bm.to_mesh(q.data); bm.free()
+    return out
+def tris(o):
+    """Triangulate now, so that turned copies keep the same triangles (needed for twin)."""
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='FIXED', ngon_method='BEAUTY'); bm.to_mesh(o.data); bm.free(); return o
+def rivet(at, axis, r=2.4, h=.9, n=20):
+    """Pressed rivet head."""
+    from kit import orient, lathe
+    return orient(lathe([(-.6, r), (.05, r), (h * .45, r * .9), (h * .8, r * .66), (h, r * .3), (h * 1.02, 0)], n, axis='z'), at, axis)

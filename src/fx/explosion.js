@@ -34,13 +34,13 @@ export async function create(fx, ctx) {
   }
   const puff = () => ATLAS.puffs[0] + ((rnd() * ATLAS.puffs[1]) | 0), free = new Float32Array(RAYS), dark = [0.12, 0.108, 0.098], mixed = [0, 0, 0], order = new Uint8Array(RAYS * 4), far = new Float32Array(RAYS * 4);
 
-  const push = new THREE.Vector3(); // away from close walls, so that the cloud stands in front of them
+  const side = new THREE.Vector3(), push = new THREE.Vector3(); // push: away from close walls, so that the cloud stands in front of them
   /** Free way in all directions, so that dust does not come out on the other side of a wall. Also finds the places for splinter marks. */
   function feel(at, s, scorchWalls) {
     let walls = 0; push.set(0, 0, 0);
     for (let i = 0; i < RAYS; i++) {
       const a = (i + rnd() * 0.6) / RAYS * 6.2832; V.set(Math.cos(a), i & 1 ? 0.04 + rnd() * 0.5 : 0.02, Math.sin(a)).normalize(); const h = ctx.world?.raycast?.(at, V, 9 * s); free[i] = h ? h.distance : 20; if (!h) continue; if (h.distance < 1.7 * s) push.addScaledVector(V, (h.distance - 1.7 * s) * 0.3);
-      if (scorchWalls && h.distance < 1.3 && walls < 2 && Math.abs(h.normal.y) < 0.4 && MARK[h.surface]) { walls++; fx.decal(h.point, h.normal, MARK[h.surface], { size: 2.1 - h.distance * 0.7, life: 70 }); } else later(h, h.distance / FRONT);
+      if (scorchWalls && h.distance < 1.3 && (!walls || (walls < 2 && h.normal.dot(side) < 0.7)) && Math.abs(h.normal.y) < 0.4 && MARK[h.surface]) { walls++; side.copy(h.normal); fx.decal(h.point, h.normal, MARK[h.surface], { size: 2.1 - h.distance * 0.7, life: 70 }); } else later(h, h.distance / FRONT);
     }
   }
   // Marks appear when the splinters arrive. A fixed list, no allocation.
@@ -51,7 +51,7 @@ export async function create(fx, ctx) {
     const s = Math.min(1.5, Math.max(0.6, Math.sqrt((o?.radius ?? 7) / 7))), under = ctx.world?.raycast?.(O.copy(pos).addScaledVector(UP, 0.12), DOWN, 1.35), grounded = under ? under.normal.y > 0.5 : !ctx.world && pos.y < 1.2;
     const surface = grounded ? under?.surface ?? 'concrete' : 'concrete', dust = DUST[surface] ?? DUST.concrete, gy = grounded ? under?.point.y ?? 0 : -1e4, floor = grounded ? gy : engine.floorBelow(pos); O.copy(pos); if (grounded) O.y = gy; HOT.copy(O); HOT.y += grounded ? 0.45 * s : 0;
     const lit = Math.max(0.05, engine.openness(HOT)), cam = ctx.camera.position, near = HOT.distanceTo(cam), wet = surface === 'water'; if (near > 140) return;
-    V.copy(HOT); V.y += 0.05; if (near < 60) feel(V, s, grounded); else { free.fill(20); push.set(0, 0, 0); } push.y = 0; if (push.lengthSq() > 1) push.normalize();
+    if (near < 60) feel(HOT, s, grounded); else { free.fill(20); push.set(0, 0, 0); } push.y = 0; if (push.lengthSq() > 1) push.normalize();
     V.copy(HOT); V.y += 0.75; // light: a hard flash and the short glow of the gas after it
     if (fx.tier.lights > 1) { fx.light(V, 0xffdcae, 260 * s, 0.075, 26 * s); V.y += 0.35; fx.light(V, 0xff8540, 34 * s, 0.26, 11 * s); } else fx.light(V, 0xffc080, 200 * s, 0.14, 20 * s);
 
@@ -66,7 +66,7 @@ export async function create(fx, ctx) {
     };
     for (let q = 0; q < lay; q++) {
       const i = order[q]; if (!shown && far[i] > 0) main(); const a = angle[i], slow = i < heavy, x = Math.cos(a), z = Math.sin(a), room = Math.max(0.15, free[Math.min(RAYS - 1, (a / 6.2832 * RAYS + RAYS) % RAYS | 0)] - 0.45); Object.assign(P, REST);
-      const drag = slow ? 3.4 : 5.5, way = Math.min(room, (slow ? 1.5 + rnd() * 1.1 : 3.2 + rnd() * 1.9) * s), r0 = Math.min(0.35, room * 0.5); P.life = slow ? 1.5 + rnd() * 1.1 : 0.5 + rnd() * 0.4; P.drag = drag; P.vx = x * way * drag; P.vz = z * way * drag; P.vy = slow ? 0.5 + rnd() * 0.9 : 0.15;
+      const drag = slow ? 3.4 : 5.5, way = Math.min(room, (slow ? (i % 4 ? 1.5 + rnd() * 1.1 : 0.3 + rnd() * 0.5) : 3.2 + rnd() * 1.9) * s), r0 = Math.min(0.35, room * 0.5); P.life = slow ? 1.5 + rnd() * 1.1 : 0.5 + rnd() * 0.4; P.drag = drag; P.vx = x * way * drag; P.vz = z * way * drag; P.vy = slow ? 0.5 + rnd() * 0.9 : 0.15;
       P.size0 = (slow ? 0.35 + rnd() * 0.3 : 0.3) * s; P.size1 = (slow ? 1.4 + rnd() * 1.4 : 1.6 + rnd() * 1.0) * s; P.alpha = (slow ? 0.74 : 0.25) * (0.75 + rnd() * 0.5); P.floor = floor; P.first = puff(); P.in = 0.04; P.out = slow ? 0.8 : 0.85; P.grow = slow ? 3.2 : 2.6; P.spin = 0.5; P.swirl = 0.12; P.rise = 0.05;
       const m = slow ? rnd() * 0.45 : rnd() * 0.15; for (let j = 0; j < 3; j++) mixed[j] = dust[j] + ((wet ? dust[j] : dark[j]) - dust[j]) * m; // some of it is mixed with soot
       picture(O.x + x * r0, O.y + 0.12, O.z + z * r0, mixed, lit);

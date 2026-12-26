@@ -14,16 +14,18 @@ def body(m):
     # flared mouth of the well
     a = cut(a, loft([[(x, y, z) for x, y in rect(0, 155, sx, sy, 3)] for z, sx, sy in ((-6, 41.0, 111), (6.2, 31.0, 101))], strip=False))
     # weight cuts: slanted pockets in the well, long recess above it, cuts in the slim part
-    a = cut(a, join([prism(slant(122 + i * 20, 29, 11.5, 27, 5, 2.6), 'x', s * 19.1, s * 26) for s in (-1, 1) for i in range(4)]), join([prism(rnd([(106, 52.4), (197, 52.4), (203, 58), (203, 61.6), (106, 61.6)], 1.8), 'x', s * 20.7, s * 26) for s in (-1, 1)]), join([prism(rnd([(-49, 41), (-23, 41), (-20, 45), (-20, 56), (-49, 56)], 3), 'x', s * 12.6, s * 26) for s in (-1, 1)]))
+    a = cut(a, join([prism(slant(122 + i * 20, 29, 11.5, 27, 5, 2.6, 3), 'x', s * 19.1, s * 26) for s in (-1, 1) for i in range(4)]), join([prism(rnd([(106, 52.4), (197, 52.4), (203, 58), (203, 61.6), (106, 61.6)], 1.8, 3), 'x', s * 20.7, s * 26) for s in (-1, 1)]), join([prism(rnd([(-49, 41), (-23, 41), (-20, 45), (-20, 56), (-49, 56)], 3, 3), 'x', s * 12.6, s * 26) for s in (-1, 1)]))
     a = cut(a, cyl(5, 30, 5.4, 'x', (0, -40, 48.5), 28), cyl(-30, -4, 5.4, 'x', (0, -34.5, 48.5), 28))
-    bevel(a, .6, 2); i = part(a, lambda c, n: abs(c.x) < 15.8 and 104 < c.y < 206 and c.z < 66 or abs(c.x) < 6 and 47 < c.y < 87 and c.z > 34 or n.z > .95 and abs(c.x) < 18 and c.y > -4); m.add('body', i, 'coat', color=OLIVE, dens=.35, wear=.8, keep=True, tp=False, label='chassis_inside'); c = m.add('body', a, 'coat', color=OLIVE, wear=1.05, label='chassis')
+    a = cut(a, prism(rnd([(-9.5, -53), (9.5, -53), (9.5, -22), (-9.5, -22)], 2.2, 3), 'z', 62.9, 70)); bevel(a, .6, 2); i = part(a, lambda c, n: abs(c.x) < 15.8 and 104 < c.y < 206 and c.z < 66 or abs(c.x) < 6 and 47 < c.y < 87 and c.z > 34 or n.z > .95 and abs(c.x) < 18 and c.y > -4); m.add('body', i, 'coat', color=OLIVE, dens=.35, wear=.8, keep=True, tp=False, label='chassis_inside'); c = m.add('body', a, 'coat', color=OLIVE, wear=1.05, label='chassis')
     for s in (-1, 1):
         m.add('body', screw((s * W, 232, 56), (s, 0, 0), 4.0, 2.2, 'torx', 'cap', 30), 'steel_dark', wear=1.2, dens=1.2, twin='bigscrew', label='chassis_screw'); m.add('body', screw((s * W, 90, 54), (s, 0, 0), 4.0, 2.2, 'torx', 'cap', 30), 'steel_dark', wear=1.2, dens=1.2, twin='bigscrew', label='chassis_screw')
-        for y in (54, 78): m.add('body', pin((s * W, y, 52), (s, 0, 0), 2.5, .4, False, n=24), 'steel', wear=1.3, dens=1.2, brush='rx', twin='trigpin', label='trigger_pin')
-        m.add('body', qd((s * 14.6, -40, 48.5) if s > 0 else (-12.6, -34.5, 48.5), (s, 0, 0), 6.4, 4.8, 7, 24), 'steel_dark', label='qd_rear')
+        for y in (54, 78): m.add('body', pin((s * W, y, 52), (s, 0, 0), 2.5, .4, False, n=24), 'steel_dark', wear=1.3, dens=1.2, brush='rx', twin='trigpin', label='trigger_pin')
+        m.add('body', cup((s * 14.6, -40, 48.5) if s > 0 else (-12.6, -34.5, 48.5), (s, 0, 0)), 'steel_dark', label='qd_rear')
     m.add('body', bevel(prism(rnd([(24, 46), (44, 46), (47, 49), (47, 59), (24, 59)], 1.5), 'x', -22.6, -21), .35, 2), 'anodised', wear=1.2, label='plate'); m.mark(marks.crystal(9), (-22.6, 35, 52.5), (-1, 0, 0), depth=.2)
     m.mark(marks.text('SALZWERK LS-9', 2.4, .1), (-20.7, 154, 57), (-1, 0, 0), kind='engrave', depth=.14, color=(.42, .40, .33), on=c); m.mark(marks.text('FAHRGESTELL 6061', 1.9, .1), (20.7, 154, 57), (1, 0, 0), kind='laser', on=c)
     m.mark(marks.symbol('warn', 4), (22, 216, 56.4), (1, 0, 0), kind='print', color=(.55, .30, .02), on=c)
+    for y in (-26.5, -48.5): m.add('body', screw((0, y, 62.8), (0, 0, 1), 2.7, .9, 'torx', 'cap', 24), 'steel_dark', wear=1.2, dens=1.3, tp=False, twin='tailscrew', label='tail_screw')
+    m.mark(marks.crystal(8.5), (0, -37.5, 62.9), (0, 0, 1), (0, 1, 0), depth=.16, on=c)
     # hinge: two knuckles on the chassis, pin with a turned head
     for z0, z1 in ((36.6, 43.2), (55.0, 62.4)):
         m.add('body', bevel(cyl(z0, z1, 6.0, 'z', (SX, HINGE - .5, 0), 36), .5, 2), 'coat', color=OLIVE, wear=1.3, label='knuckle')
@@ -32,7 +34,7 @@ def body(m):
     rl = m.add('body', bevel(box((9.5, HINGE + 6, 50), (12, 13, 13), 2), .5, 2), 'steel_dark', label='latch_block')
 def controls(m):
     m.node('trigger', (0, 66, 40), 'body')
-    t = prism(rnd([(61.5, 42), (70.5, 42), (70, 33), (66.5, 25), (65.2, 10), (66.6, 3.2), (63.4, 1.8), (60.8, 9), (61.0, 26)], [1.5, 1.5, 4, 6, 8, 1.2, 1.2, 8, 8], 5), 'x', -3.8, 3.8); t = cut(t, join([cyl(-9, 9, 1.35, 'x', (0, 63.4, 9 + i * 4.6), 20) for i in range(3)])); m.add('trigger', bevel(t, .8, 3, 40), 'aluminium', wear=.8, dens=1.3, brush='x', label='trigger')
+    t = prism(rnd([(61.5, 42), (70.5, 42), (70, 33), (66.5, 25), (65.2, 10), (66.6, 3.2), (63.4, 1.8), (60.8, 9), (61.0, 26)], [1.5, 1.5, 4, 6, 8, 1.2, 1.2, 8, 8], 5), 'x', -3.8, 3.8); t = cut(t, join([cyl(-9, 9, 1.35, 'x', (0, 63.4, 9 + i * 4.6), 14) for i in range(3)])); m.add('trigger', bevel(t, .8, 2, 40), 'aluminium', wear=.8, dens=1.3, brush='x', label='trigger')
     m.add('trigger', screw((0, 65.8, 6.4), (0, .97, -.1), 1.3, .3, 'hex', 'cap', 20), 'steel_dark', tp=False, label='trigger_screw')
     # paddle behind the magazine, reachable from both sides
     m.node('release', (0, 100, 13), 'body', moves=True)
@@ -42,7 +44,7 @@ def controls(m):
     for s in (-1, 1): m.add('release', pin((s * 11.0, 99.6, 12.6), (s, 0, 0), 1.8, .4, False, n=16), 'steel', tp=False, twin='relpin', label='release_pin')
 def grip_(m):
     S = [((0, 3.5, 40.5), 27.0, 60, 0), ((0, 5.0, 33), 27.6, 52, -4), ((0, 5.6, 23), 28.6, 44, -9), ((0, 4.0, 8), 30.4, 40.0, -13), ((0, 0.4, -10), 31.0, 39.4, -14), ((0, -4.4, -30), 30.0, 38.2, -14), ((0, -9.0, -50), 29.8, 39.4, -13), ((0, -12.6, -66), 31.4, 43.0, -9), ((0, -13.4, -74), 31.6, 44.4, -4)]
-    g = m.add('body', grip(S, 56), 'polymer', color=BLK, wear=.95, label='grip')
+    g = m.add('body', grip(S, 56), 'polymer', color=BLK, wear=.95, dens=.9, label='grip')
     side = [(-4, 22), (15, 22), (19, 10), (15, -12), (9, -34), (4, -56), (-14, -62), (-28, -57), (-22, -34), (-15, -12), (-9, 6)]
     for s in (-1, 1): g.pattern('cubes', rnd(side, 4), 'x', pitch=3.4, depth=.34, border=1.0, side=s)
     # back strap with a seam, finger ribs in front, shelf for the thumb

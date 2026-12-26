@@ -15,7 +15,7 @@ def handguard(m):
     outer = lambda x, z: max([z - 110.6] + [u * (abs(x) - a[0]) + v * (z - a[1]) for u, v, a in pl]) > -1.6; bevel_at(g, .55, lambda x, y, z: outer(x, z) or y < 161 or y > 475, 2, 38); g = cut(g, *[cyl(min(s * 16, s * 30), max(s * 16, s * 30), 5.4, 'x', (0, 188.5, 90.5), 26) for s in (-1, 1)]); g, inn, low = split(g, lambda c, n: n.x * c.x + n.z * (c.z - 86) < -.45 * math.hypot(c.x, c.z - 86), lambda c, n: c.z < 75.5 or c.x > 21)
     h = m.add('body', g, 'coat', color=TAN, wear=.75, dens=1.1, label='handguard'); m.add('body', inn, 'coat', color=TAN, wear=.3, dens=.3, tp=False, label='handguard_in'); h = [h, m.add('body', low, 'coat', color=TAN, wear=.8, dens=.75, label='handguard_low')]
     r = prism(mirror([(7.8, 109.1), (7.8, 110.9), (10.6, 113.7), (10.6, 114.4), (8.5, TOP)]), 'y', 162.8, y1, strip=False); r = bevel(cut(r, join([box((0, y, TOP), (28, 5.23, 6)) for y in slots_y(162.8, y1, slot(11))])), .35, 1)
-    m.add('body', r, 'coat', color=TAN, wear=.95, dens=1.2, label='hg_rail')
+    m.add('body', r, 'coat', color=TAN, wear=.55, dens=1.25, label='hg_rail')
     # clamp on the barrel nut: block below with two cross screws
     k = prism(rnd([(177.6, 58.0), (207, 58.0), (209, 61.5), (209, 66), (177.6, 66)], 1.6), 'x', -8.6, 8.6); k = cut(k, box((0, 193, 57), (1.6, 40, 8))); m.add('body', bevel(k, .6, 2), 'coat', color=TAN, wear=.9, label='clamp')
     for y in (184, 201):
@@ -38,7 +38,7 @@ def barrel(m):
     m.node('std_barrel', (0, SEAT, B), 'body'); fl = lambda i, n, y: -1.35 * max(0, math.cos(8 * TAU * i / n)) ** 1.3 if 420 < y < 470 else 0
     prof = [(SEAT - 6, 0), (SEAT - 6, 11), (184, 11), (188, 10.6), (232, 10.6), (238, 9.7), (380, 9.6), (412, 9.6), (414, 9.2)] + [(416 + i * 6, 9.2) for i in range(10)] + [(478, 9.2), (482, 9.4), (SHOULDER - 3.4, 9.4), (SHOULDER - 2, 9.1), (SHOULDER, 9.0), (SHOULDER, 0)]
     b, bk = split(lathe(prof, 56, (0, 0, B), wob=fl), lambda c, n: c.y < 482); m.add('std_barrel', b, 'phosphate', brush='ry', wear=.8, dens=1.0, label='barrel'); m.add('std_barrel', bk, 'phosphate', brush='ry', wear=.8, dens=.38, label='barrel_back'); m.add('std_barrel', thread(SHOULDER - 1, 565, 6.35, 1.5, n=28, at=(0, 0, B)), 'steel', dens=1.0, tp=False, label='thread')
-    m.add('std_barrel', lathe([(562.6, 0), (562.6, 5.5), (565.6, 5.5), (565.6, 3.5), (564.6, 2.85), (545, 2.85), (545, 0)], 44, (0, 0, B), r=[0, 0, .8, .4, 0, 0, 0], rn=4), 'steel', brush='ry', label='crown'); m.mark(marks.text('5.56 1/7', 2.4), (-9.4, 520, B), (-1, 0, 0), kind='engrave', depth=.14, wrap=9.4)
+    m.add('std_barrel', lathe([(562.6, 0), (562.6, 5.5), (565.6, 5.5), (565.6, 3.5), (564.6, 2.85), (545, 2.85), (545, 0)], 44, (0, 0, B), r=[0, 0, .8, .4, 0, 0, 0], rn=4), 'steel', brush='ry', label='crown'); m.mark(marks.text('5.56 1/7', 2.4), (-9.4, 520, B), (-1, 0, 0), kind='laser', wrap=9.4)
 def hider(m):
     m.node('std_muzzle', (0, SHOULDER, B), 'body'); m.add('std_muzzle', lathe([(549.8, 6), (549.8, 10.2), (551.2, 10.6), (552.2, 9.8), (552.8, 9.4), (552.8, 6)], 36, (0, 0, B), closed=True, r=.15), 'steel', brush='ry', label='washer')
     o = lathe([(552.6, 0), (552.6, 10.7), (566, 10.7), (568, 11.3), (596.5, 11.3), (600, 9.8), (600, 6.4), (597.5, 5.9), (596, 7.6), (570, 7.6), (566, 5), (566, 0)], 50, (0, 0, B), r=[0, .6, .3, .3, 1.2, .5, .3, .2, .2, .4, 0, 0]); o = cut(o, join([box((s * 14.2, 559, B), (9, 9.4, 30)) for s in (-1, 1)]))

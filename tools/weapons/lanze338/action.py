@@ -21,13 +21,13 @@ def foot(y0, y1, pockets, bev=.5):
     """Base between receiver or handguard and the rail, with slanted pockets in its flanks."""
     f = prism(rnd(mirror([(0, 109.4), (9.6, 109.4), (12.4, 105.5), (15.2, B + 14), (0, B + 14)]), [0, 1, 4, 0, 0, 0, 4, 1], 4), 'y', y0, y1); f = cut(f, join([prism(slant(y, 104.0, 15.4, 5.8, 3.0, 1.6, 2), 'x', s * 9.6, s * 30) for y in pockets for s in (-1, 1)])); return bevel(f, bev, 1)
 def top_rail(m):
-    m.add('body', foot(-4.5, 244.5, [slot(k) for k in range(-3, 19, 2)]), 'anodised', wear=1.0, label='rail_foot')
+    m.add('body', foot(-4.5, 244.5, [slot(k) for k in range(-3, 19, 2)]), 'anodised', wear=1.0, dens=.9, label='rail_foot')
     m.add('body', rail(-5.2, 245.4, TOP, 4.6, .4, first=slot(-5)), 'anodised', wear=1.3, dens=1.25, label='rail')
     for k in (-4, 2, 12, 18): m.add('body', screw((0, slot(k), TOP - 3.1), (0, 0, 1), 2.35, 1.1, 'torx', 'cap', 24, 12 + 31 * k), 'steel_dark', wear=1.1, dens=1.3, tp=False, twin='railscrew', label='rail_screw')
     for k in range(-5, 20):
         if k % 2 == 0: m.mark(marks.text(f'{k // 2 + 3}', 2.1, .1), (-7.6, slot(k) + 5, TOP), (0, 0, 1), (0, 1, 0), kind='print', color=(.42, .41, .37))
 def bolt(m):
-    n = 72; a, b = 24, 184
+    n = 60; a, b = 24, 184
     def flute(i, n, y):                                                                  # six spiral flutes that run out softly
         if not a < y < b: return 0
         t = 6 * (i / n + (y - a) / 520) % 1; u = abs(t - .5) / .27; f = min(1, (y - a) / 9, (b - y) / 9); return -1.35 * math.sqrt(max(0, 1 - u * u)) * math.sin(f * PI / 2) if u < 1 else 0
@@ -38,12 +38,12 @@ def bolt(m):
     m.add('charge', bevel(join(lug), .4, 2), 'steel', wear=1.4, brush='ry', label='lugs')
     m.add('charge', bevel(prism([(x, B + z) for x, z in arc(0, 0, 9.3, -6, 26, 6) + arc(0, 0, 7.6, 26, -6, 6)], 'y', 191.5, 212.6), .3, 2), 'steel_dark', tp=False, label='extractor')
     # handle: collar on the bolt, swept arm, turned knob
-    m.add('charge', lathe([(-1.5, 9), (-1.5, 11.25), (13.2, 11.25), (13.2, 9)], 64, (0, 0, B), closed=True, r=.3), 'steel', brush='ry', label='collar')
+    m.add('charge', lathe([(-1.5, 9), (-1.5, 11.25), (13.2, 11.25), (13.2, 9)], 64, (0, 0, B), closed=True, r=.3), 'steel_dark', brush='ry', label='collar')
     w = math.radians(-30); ax = Vector((math.cos(w), 0, math.sin(w))); pt = lambda r, y, dz=0: Vector((0, y, B + dz)) + ax * r
     path = [Vector(q) for q in zip(*[[v[0] for v in smooth2([(pt(r, y, dz)[k], 0) for r, y, dz in ((8, 6.4, 0), (16, 6.4, 0), (25, 5.4, 0), (35, 1.2, -.6), (45, -5.5, -2.6), (53, -10.5, -5.0))], 5)] for k in range(3)])]
-    arm = sweep(superellipse(0, 0, 9.4, 11.6, 3.0, 32), path, up=(0, 1, 0), scale=lambda t: 1.0 - .30 * min(1, t * 1.35)); m.add('charge', arm, 'steel', wear=1.4, dens=1.25, label='handle')
+    arm = sweep(superellipse(0, 0, 9.4, 11.6, 3.0, 32), path, up=(0, 1, 0), scale=lambda t: 1.0 - .30 * min(1, t * 1.35)); m.add('charge', arm, 'steel_dark', wear=1.2, dens=1.25, brush='x', label='handle')
     end = path[-1]; d = (path[-1] - path[-3]).normalized(); K = lambda p, **k: orient(lathe(p, 48, axis='z', **k), end - d * 1.5, d)
-    m.add('charge', K([(0, 0), (0, 5.4), (2.6, 5.6), (3.2, 7.4), (5.6, 8.8), (5.6, 0)], r=.5), 'anodised', brush=None, wear=1.4, dens=1.3, label='knob_neck'); m.add('charge', knurl(end + d * 3.6, d, 9.9, 17.5, 1.65, .5, 1.2), 'anodised', wear=1.6, dens=1.3, label='knob')
+    m.add('charge', K([(0, 0), (0, 5.4), (2.6, 5.6), (3.2, 7.4), (5.6, 8.8), (5.6, 0)], r=.5), 'anodised', brush=None, wear=1.4, dens=1.3, label='knob_neck'); m.add('charge', knurl(end + d * 3.6, d, 9.9, 17.5, 1.75, .5, 1.2), 'anodised', wear=1.15, dens=1.3, label='knob')
     m.add('charge', K([(21.5, 0), (21.5, 9.0), (24, 8.6), (26.4, 6.6), (27.0, 4.2), (26.4, 0)], r=1.2), 'anodised', wear=1.5, dens=1.3, brush=None, label='knob_end')
 def shroud(m):
     """Rear cap of the bolt; it slides but does not turn. Cocking piece in the middle, safety lever on the right."""
@@ -56,4 +56,4 @@ def shroud(m):
     m.node('safety', (12.4, -16.5, B - 1), 'bolt', moves=True); m.add('safety', lathe([(12.0, 0), (12.0, 4.7), (15.6, 4.7), (15.6, 0)], 40, (0, -16.5, B - 1), 'x', r=.4), 'steel_dark', dens=1.4, brush='rx', label='safety_hub')
     l = prism(rnd([(-20.0, B - 4.6), (-13.0, B - 4.6), (-13.2, B + 6), (-15.2, B + 16.8), (-22.4, B + 16.8), (-21.6, B + 9)], [2.6, 2.6, 6, 1.4, 1.4, 6]), 'x', 14.4, 17.8); l = cut(l, join([box((18.2, -19, B + 9.4 + i * 2.1), (1.8, 14, 1.0)) for i in range(4)])); m.add('safety', bevel(l, .4, 2), 'steel_dark', wear=1.5, dens=1.4, label='safety_lever')
     m.add('safety', screw((17.8, -16.5, B - 1), (1, 0, 0), 2.2, .5, 'slot', n=28), 'steel', dens=1.3, tp=False, label='safety_screw')
-    m.mark(marks.stripe(1.7, 1.7, .5), (13.9, -24.6, B + 7.5), (.88, 0, .47), kind='print', color=(.55, .02, .012)); m.mark(marks.stripe(1.7, 1.7, .5), (14.2, -11.4, B + 7.5), (.88, 0, .47), kind='print', color=(.62, .60, .54))
+    m.mark(marks.stripe(1.7, 1.7, .5), (12.2, -24.6, B + 7.4), (.86, 0, .51), kind='print', color=(.55, .02, .012)); m.mark(marks.stripe(1.7, 1.7, .5), (12.3, -10.2, B + 7.4), (.86, 0, .51), kind='print', color=(.62, .60, .54))

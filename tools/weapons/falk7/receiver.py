@@ -18,10 +18,10 @@ def upper(m):
     e = lathe([(147.5, 9.9), (147.5, 12.75), (163, 12.75), (163, 5), (153, 5), (152, 9.9)], 48, (0, 0, B), closed=True); e = cut(e, join([box((9.4 * math.cos(TAU * i / 8 + .39), 149, B + 9.4 * math.sin(TAU * i / 8 + .39)), (3.4, 5, 3.4)) for i in range(8)])); m.add('body', bevel(e, 0.25, 1), 'steel', wear=0.8, dens=0.8, brush='ry', label='extension')
     ramp = [bevel(prism([(141, 69.5), (150.5, 69.5), (150.5, 76.5), (148.5, 76.5)], 'x', s * 5.2 - 3.6, s * 5.2 + 3.6), .5, 2) for s in (-1, 1)]; m.add('body', join(ramp), 'steel', dens=0.6, tp=False)
     # case deflector, forward assist
-    d = prism(rnd([(62, 77.5), (82.6, 77.5), (82.6, 98.5), (77, 98.5), (62, 84)], [2, 1, 1, 3, 3]), 'x', 14, 23.4); d = cut(d, turn(box((27, 66, 90), (13, 46, 60)), 'Z', 23, (17, 62, 0))); m.add('body', bevel(d, 1.0, 3), 'anodised', wear=1.2, label='deflector')
+    d = prism(rnd([(15, 58), (15, 83.4), (20.5, 83.4), (24, 80), (24, 77)], [0, 0, 1.6, 2, 5]), 'z', 77.8, 99); d = cut(d, turn(box((22, 60, 106), (30, 80, 16)), 'X', 16, (22, 83, 97)), turn(box((26, 70, 74), (24, 60, 8)), 'Y', 24, (17, 70, 79))); m.add('body', bevel(d, .9, 3), 'anodised', wear=1.0, label='deflector')
     a = Vector((0.80, -0.60, 0.0)).normalized(); at = Vector((14.6, 45, 88.5))
     m.add('body', orient(lathe([(-10, 0), (-10, 8.4), (6.4, 8.4), (6.4, 6.2), (3, 6.2), (3, 0)], 32, axis='z', r=0.7), at, a), 'anodised', wear=.8, label='assist_house'); m.add('body', orient(cyl(2, 9.5, 4.2, 'z', n=40), at, a), 'steel', brush='ry', label='assist_rod')
-    m.add('body', knurl(at + a * 8.6, a, 6.9, 5.4, 1.45, 0.45, 0.9), 'phosphate', wear=1.4, dens=1.4, label='assist_knob'); m.add('body', rollpin((9.6, 37.5, 98.6), (.62, 0, .78), 1.3, .15), 'steel', twin='roll13')
+    m.add('body', knurl(at + a * 8.6, a, 6.9, 5.4, 1.45, 0.45, 0.9), 'phosphate', wear=1.1, dens=1.3, label='assist_knob'); m.add('body', lathe_x((0, 0, 0), 1, 4.4, at + a * 13.6, a), 'phosphate', wear=1.0, brush='rx', dens=1.2, tp=False, label='assist_dish'); m.add('body', rollpin((9.6, 37.5, 98.6), (.62, 0, .78), 1.3, .15), 'steel', twin='roll13')
     # hinge of the cover: rod, bosses, spring
     m.add('body', rod([(18.2, y, 77.2) for y in (82.5, 118, 153.8)], 1.25, 20), 'steel', brush='ry', label='cover_rod')
     for y, w in ((84.6, 3.4), (151.8, 3.2)): m.add('body', bevel(union(cyl(y - w / 2, y + w / 2, 2.5, 'y', (18.2, 0, 77.2), 28), box((16.6, y, 77.4), (3.4, w, 4.4))), 0.35, 2), 'anodised', wear=1.2, label='cover_boss')
@@ -52,7 +52,7 @@ def lower(m):
     bevel(o, 0.6, 2, 25); o = cut(o, prism(rnd(rect(0, 122.3, 23.6, 64.4), 2.6), 'z', -20, 90), loft([ring(z, w, a, b, 3) for z, w, a, b in ((22, 23.2, 90.4, 154.2), (1, 31, 86.4, 158.6))]))
     o = cut(o, box((0, 90, 60), (17, 12, 30))); bevel_at(o, .4, lambda x, y, z: z < 15.5 and abs(x) < 15 and 85.5 < y < 159.5); o, inn = split(o, lambda c, n: (abs(c.x) < 12 and 90 < c.y < 154.8) or c.z > 67.3); w = m.add('body', o, 'anodised', wear=0.6, dens=1.0, label='well'); m.add('body', inn, 'anodised', wear=1.0, dens=.4, tp=False, label='well_in'); l0, l = l, w
     # magazine-catch fence and bolt-catch bosses
-    f = prism(rnd(band(smooth2([(84, 56), (88, 50.5), (97, 49.5), (106.5, 49.5), (108, 43), (104, 36)], 5), 2.8), 1), 'x', 12, 16.6); m.add('body', bevel(f, .8, 3), 'anodised', wear=1.3, label='fence')
+    f = cut(prism(rect(97.5, 43, 21, 16.4, 5), 'x', 12, 16.0), prism(rect(97.5, 43, 14.6, 10.2, 3.6), 'x', 0, 30)); m.add('body', bevel(f, .7, 3), 'anodised', wear=1.0, label='fence')
     m.add('body', join([bevel(cyl(y - 2.6, y + 2.6, 3.3, 'y', (-14.6, 0, 58), 24), .5, 2) for y in (74.5, 86.5)]), 'anodised', wear=1.0, label='catch_boss'); m.add('body', rod([(-14.6, 71.2, 58), (-14.6, 90, 58)], 1.3, 20), 'steel', brush='ry')
     # trigger guard, part of the lower
     g = band(smooth2([(90, 30), (88.4, 17), (82, 5.5), (68, 1.2), (52, 1), (41, 4), (33, 13), (29, 26), (28, 36)], 5), 3.0); m.add('body', bevel(prism(g, 'x', -6.2, 6.2), .95, 3, 50), 'anodised', wear=1.0, label='guard')
@@ -68,15 +68,15 @@ def lower(m):
     k = 13.8; m.mark(marks.text('FALK 7', 6.0, 0.10), (-k, 122.5, 54.4), (-1, 0, 0), kind='engrave', depth=.22, color=(.62, .60, .54), on=l); m.mark(marks.crystal(9), (-k, 121, 44.6), (-1, 0, 0), depth=.2, on=l); m.mark(marks.text('ARA  F7-004182', 2.4), (-12.9, 60, 38.4), (-1, 0, 0), kind='engrave', depth=.16, color=(.30, .29, .27), on=l0)
     m.mark(marks.text('F7-004182', 2.6), (k, 122, 45), (1, 0, 0), kind='engrave', depth=.14, on=l); m.mark(marks.crystal(7), (k, 134, 55), (1, 0, 0), depth=.18, on=l)
     for s in (-1, 1):
-        for q, y, z, c in (('safe', 35.5, 52, (.72, .70, .64)), ('one', 20, 64.0, (.60, .03, .014)), ('auto', 4.6, 52, (.60, .03, .014))): m.mark(marks.symbol(q, 4.4), (s * 12.9, y, z), (s, 0, 0), depth=.16, color=c, on=l0)
+        for q, y, z, c in (('auto', 42.6 if s < 0 else 38.6, 52, (.60, .03, .014)), ('one', 20, 64.0, (.60, .03, .014)), ('safe', 6.4, 52, (.72, .70, .64))): m.mark(marks.symbol(q, 4.4), (s * 12.9, y, z), (s, 0, 0), depth=.16, color=c, on=l0)
     return l
-def lathe_x(at, s, r):
-    o = lathe([(-1, 0), (-1, r + .1), (.6, r + .1), (1.4, r - .4), (1.4, r * .62), (.7, r * .5), (.7, 0)], 24, axis='z', r=.15, rn=2); return orient(o, at, (s, 0, 0))
+def lathe_x(at, s, r, pos=None, ax=None):
+    o = lathe([(-1, 0), (-1, r + .1), (.6, r + .1), (1.4, r - .4), (1.4, r * .62), (.7, r * .5), (.7, 0)], 24, axis='z', r=.15, rn=2); return orient(o, pos or at, ax or (s, 0, 0))
 def controls(m):
     # selector on both sides, pointing back: automatic fire
     m.node('safety', (0, 20, 52), 'body', moves=True)
     for s in (-1, 1):
-        ln = 17 if s < 0 else 13; M_ = Matrix(((0, 0, s, s * 12.9), (-1, 0, 0, 20), (0, s, 0, 52), (0, 0, 0, 1))); up_ = lambda o: move(o, M_)     # lever drawn along +v, thickness away from the gun
+        ln = 17 if s < 0 else 13; M_ = Matrix(((0, 0, s, s * 12.9), (-1, 0, 0, 20), (0, s, 0, 52), (0, 0, 0, 1))); up_ = lambda o: (move(o, M_), o.data.flip_normals())[0]     # drawn with the lever along +v, thickness away from the gun; the matrix mirrors, so the faces are turned back
         hub = lathe([(-1, 0), (-1, 6.3), (2.4, 6.3), (3.2, 5.5), (3.2, 0)], 36, axis='z', r=.4); m.add('safety', up_(hub), 'phosphate', wear=1.3, dens=1.3, brush='rx', label='selhub')
         lv = loft([[(u, v, z) for u, v in rnd([(-3.6, -1), (-4.4, ln - 3), (-3, ln), (3, ln), (4.4, ln - 3), (3.6, -1)], 1.5, 4)] for z in (.8, 4.4)]); lv = cut(lv, turn(box((0, 4, 7.7), (30, 40, 6)), 'X', 5, (0, 9, 5))); bevel(lv, .55, 2); lv = cut(lv, join([box((0, ln - 2.4 - i * 2.1, 5.2), (14, .95, 2.2)) for i in range(5)])); lv = turn(lv, 'Z', 90)
         m.add('safety', up_(lv), 'phosphate', wear=1.3, dens=1.35, label='selector'); m.add('safety', screw((s * 15.9, 20, 52), (s, 0, 0), 2.2, .5, 'torx', 'button', 30), 'steel', twin='selscrew', dens=1.2, tp=False)

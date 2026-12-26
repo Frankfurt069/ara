@@ -1,0 +1,14 @@
+// node nade.mjs <url> <out> <smoke|frag>: a real throw with the key, pictures over the next seconds
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('/opt/node-tools/node_modules/playwright'), [url, out, kind] = process.argv.slice(2); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+try { const p = await b.newPage({ viewport: { width: 1120, height: 630 } }); p.on('pageerror', (e) => console.log('pageerror', e.message.slice(0, 200))); p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|KHR_par/.test(m.text())) console.log(m.type(), m.text().slice(0, 240)); });
+  await p.goto(url + '?autostart=1&noai=1'); await p.waitForFunction(() => window.__ARA?.ready && __ARA.state === 'playing', null, { timeout: 100000 }); await p.waitForTimeout(3000);
+  await p.evaluate(() => { __ARA.events.on('explosion', (e) => { window.boom = [__ARA.time, e.pos?.toArray?.() ?? e.pos, e.radius]; }); const f = __ARA.fx.smoke; if (f) __ARA.fx.smoke = (...a) => { window.boom = [__ARA.time, a[0].toArray(), a[1]]; return f.apply(__ARA.fx, a); }; window.t0 = __ARA.time; });
+  const key = kind === 'smoke' ? 'q' : 'g', n0 = await p.evaluate((k) => __ARA.weapons.grenades[k], kind); await p.keyboard.down(key); await p.waitForTimeout(3500); await p.screenshot({ path: `${out}/${kind}-hold.png`, timeout: 60000 }); await p.keyboard.up(key);
+  await p.waitForTimeout(2500); // the release needs one real frame
+  const run = (sec, stop) => p.evaluate(([sec, stop]) => { const a = __ARA; for (let t = 0; t < sec; t += 0.033) { a.time += 0.033; a.weapons.update(0.033, a.time); a.fx.update?.(0.033, a.time); if (stop && window.boom) return true; } return !!window.boom; }, [sec, stop]);
+  console.log(kind, 'went off', await run(9, true), await p.evaluate(() => JSON.stringify(window.boom))); let at = 0;
+  await p.evaluate(() => { const q = window.boom[1], c = __ARA.camera.position; window.away = Math.hypot(q[0] - c.x, q[2] - c.z).toFixed(1); }); console.log('distance', await p.evaluate(() => window.away));
+  for (const t of kind === 'smoke' ? [0.6, 2.5, 7] : [0.05, 0.35, 1.2]) { await run(t - at, false); at = t; await p.waitForTimeout(1300); await p.screenshot({ path: `${out}/${kind}-${t}.png`, timeout: 60000 }); }
+  if (kind === 'smoke') { await p.evaluate(() => { const q = window.boom[1]; __ARA.debug.view([q[0] + 1, q[1] + 1.6, q[2] + 1], [q[0] - 6, q[1] + 1.4, q[2] - 6]); }); await p.waitForTimeout(2500); await p.screenshot({ path: `${out}/smoke-inside.png`, timeout: 60000 }); }
+  console.log(JSON.stringify(await p.evaluate((k) => ({ left: __ARA.weapons.grenades[k], boom: !!window.boom, err: __ARA.errors, bad: __ARA.renderer.recorder.bad }), kind)), 'before', n0);
+} catch (e) { console.log('FAILED', e.message.slice(0, 200)); } finally { await b.close(); }

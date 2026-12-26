@@ -20,5 +20,12 @@ class Gun(Model):
         drop = super()._buried(dict(d, piece=pc))
         for p, x in zip(inner, mats): p.mat = x
         return drop
+    def run(s, build, argv=None):
+        """Soldiers carry the factory fit: barrel, brake and stock belong to `body` there, the magazine box to `magazine`, which keeps it at two draws."""
+        from kit import glb; write = getattr(glb.write, 'plain', glb.write); FIXED = dict(std_barrel='body', std_muzzle='body', std_stock='body', std_magazine='magazine')
+        def w(path, j, name, d, T, tp=False):
+            if tp: j = dict(j, pieces=[dict(p, node=FIXED.get(p['node'], p['node'])) for p in j['pieces']])
+            return write(path, j, name, d, T, tp)
+        w.plain = write; glb.write = w; super().run(build, argv)
 M = Gun('lanze338', density=7.0)
 if __name__ == '__main__': M.run(build)

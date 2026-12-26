@@ -17,7 +17,7 @@ HINGE = -60.0               # sock_stock: everything behind belongs to std_stock
 SX, SZ = -15.5, 48.0        # hinge pin (vertical) and its middle height
 BUTT = -314.0
 STROKE = 118.0              # travel of the bolt; it turns 60 degrees (node `charge`) before it slides (node `bolt`)
-OLIVE = (.105, .100, .062)  # coat of chassis and handguard, linear
+OLIVE = (.070, .076, .047)  # coat of chassis and handguard, linear
 BLK = (.022, .0225, .024)   # polymer and rubber
 GREY = (.040, .041, .042)
 def bevel(o, w=.6, seg=2, ang=35, only=None):
@@ -57,3 +57,7 @@ def merge_short(o, length, ang=35, only=None):
 def bevel_at(o, w, region, seg=2, ang=35):
     """Bevel only the edges whose middle lies in region(x, y, z): for openings cut after the outside is finished."""
     return bevel(o, w, seg, ang, only=lambda e: region(*((e.verts[0].co + e.verts[1].co) / 2)))
+def cup(at, axis, r=6.4, ri=4.8, depth=7, n=24):
+    """Push-button sling socket, sunk into a hole of its host."""
+    from kit import orient, lathe
+    return orient(lathe([(-depth, 0), (-depth, ri), (-2.2, ri), (-1.8, ri + .45), (-1.2, ri + .45), (-.8, ri), (.4, ri), (.75, ri + .35), (.75, r - .35), (.3, r), (-1.2, r)], n, axis='z'), at, axis)

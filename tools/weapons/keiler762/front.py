@@ -1,0 +1,76 @@
+"""Keiler 762: tangent sight, upper and lower handguard, gas tube, gas block with front sight, barrel, muzzle brake."""
+from kit import *
+from dims import *
+L, R = (-1, 0, 0), (1, 0, 0)
+def sightblock(m):
+    """Block on the barrel in front of the receiver: hinge of the cover, seat of the gas tube, ramp of the rear sight."""
+    side = [(176.5, 82), (176.5, 109), (180, 114), (187, 114), (192, 112.2), (206, 114.6), (222, 116.2), (237, 113.6), (237, 82)]; o = prism(rnd(side, [0, 2, 3, 3, 20, 30, 8, 1.5, 0], 5), 'x', -13, 13)
+    o = cut(o, cyl(170, 240, 9.4, 'y', (0, 0, GAS), 48), join([prism(rnd([(196, 95), (231, 95), (231, 103.5), (196, 103.5)], 3.6), 'x', s * 12.2, s * 20) for s in (-1, 1)]), prism(rnd([(-8.2, 111.4), (8.2, 111.4), (8.2, 130), (-8.2, 130)], .5), 'y', 187.4, 238)); m.add('body', bevel(o, .6, 2, 40), 'phosphate', wear=1.25, dens=1.0, label='sightblock')
+    # cheeks that guard the leaf
+    for s in (-1, 1): m.add('sight', bevel(prism(rnd([(208, 108), (208, 114), (216, 120.4), (232, 120.4), (238.4, 115), (238.4, 108)], [0, 5, 4, 4, 4, 0]), 'x', s * 8.1, s * 11.8), .6, 2), 'phosphate', wear=1.4, dens=1.3, label='cheek')
+    m.add('sight', pin((-11.8, 229, 115.4), L, 2.2, .5), 'steel', brush='rx', twin='leafpin', wear=1.2); m.add('sight', pin((11.8, 229, 115.4), R, 2.2, .5), 'steel', brush='rx', twin='leafpin', wear=1.2)
+    # leaf with range marks, slider, notch
+    z0 = 116.6; o = prism(rnd([(-6.4, 189), (6.4, 189), (6.4, 224), (7.7, 225.5), (7.7, 233), (-7.7, 233), (-7.7, 225.5), (-6.4, 224)], .8), 'z', z0, z0 + 2.6); o = cut(bevel(o, .3, 2), join([cyl(z0 - 1, z0 + 4, .55, 'z', (s * 6.45, 197.5 + i * 3.3, 0), 8) for s in (-1, 1) for i in range(8)])); lf = m.add('sight', o, 'steel_dark', wear=1.0, dens=1.9, brush='y', label='leaf')
+    for i in range(8): m.mark(marks.text(str(i + 1), 2.2, .12), (0 if i % 2 else 0, 199.0 + i * 3.3, z0 + 2.6), (0, 0, 1), (0, 1, 0), depth=.12, color=(.55, .53, .47), on=lf, reach=.6)
+    n = prism(rnd([(-6.6, 116.4), (6.6, 116.4), (6.6, 126.6), (5.6, 130.4), (2.3, 130.4), (2.3, 127.0), (-2.3, 127.0), (-2.3, 130.4), (-5.6, 130.4), (-6.6, 126.6)], [.4, .4, 2, 1.2, .15, 2.1, 2.1, .15, 1.2, 2], 7), 'y', 187.2, 190.6); m.add('sight', bevel(n, .28, 2, 40), 'nitride', wear=.7, dens=2.1, label='notch')
+    m.add('sight', bevel(prism([(y, x) if False else (x, y) for x, y in rect(0, 210, 17.6, 7.4, 1)], 'z', z0 - 1.4, z0 + 4), .6, 2), 'steel_dark', wear=1.4, dens=1.8, label='slider')
+    for s in (-1, 1): m.add('sight', knurl((s * 8.6, 210, z0 + 1.3), (s, 0, 0), 2.7, 2.6, .9, .3, .5, 'straight'), 'steel_dark', wear=1.5, dens=1.8, label='sliderknob')
+    m.add('sight', prism(band([(196, 113.2), (206, 115.9), (222, 115.6), (231, 112.4)], .8), 'x', -4, 4), 'steel', tp=False, dens=.8, label='leafspring')
+    # lever that frees the gas tube
+    m.add('body', lathe([(-16.2, 0), (-16.2, 3.4), (-15.4, 4.4), (-12.8, 4.4), (-12.8, 0)], 32, (0, 181.6, 92), 'x', r=.3), 'steel_dark', brush='rx', wear=1.3, dens=1.2, label='leverhub'); o = prism(rnd([(179, 88.4), (184.6, 88.4), (199, 97.4), (204, 98.2), (204, 103), (197, 102.6), (182, 96.4), (178, 95)], [3, 2, 6, 1.4, 1.4, 6, 4, 3]), 'x', -15.2, -13.1); m.add('body', bevel(o, .5, 2), 'steel_dark', wear=1.5, dens=1.2, label='lever')
+    # hinge of the cover
+    m.add('body', bevel(join([prism(rnd([(166, 103), (166, 112.4), (172, 115.4), (177.4, 112.4), (177.4, 103)], [0, 3, 4, 3, 0]), 'x', x - 2.4, x + 2.4) for x in (-9.4, 0, 9.4)]), .5, 2), 'phosphate', wear=1.2, dens=1.1, label='hinge_a'); m.add('body', bevel(join([prism(rnd([(181, 103), (181, 113.2), (173, 114.8), (168.6, 111.8), (168.6, 103)], [0, 3, 3, 3, 0]), 'x', x - 2, x + 2) for x in (-4.7, 4.7)]), .5, 2), 'phosphate', wear=1.2, dens=1.1, label='hinge_b')
+    for s in (-1, 1): m.add('body', pin((s * 11.8, 172, 110.8), (s, 0, 0), 2.2, .8), 'steel', brush='rx', wear=1.2, twin='hingepin')
+def upper(m):
+    y0, y1 = 237.6, 359.2; half = [(0, 116), (10, 116), (18.2, 106.5), (18.8, 98), (18.8, 88.7), (0, 88.7)]; out = flat(half, [0, 4, 7, 6, .6, 0], 6); o = prism(out, 'y', y0, y1); o = cut(o, prism(flat([(0, 112.8), (8.6, 112.8), (15.4, 104.6), (15.8, 80), (0, 80)], [0, 3, 6, 0, 0], 5), 'y', y0 - 3, y1 + 3))
+    v = join([move(turn(prism(slant(0, y, 7.4, 15.5, 5.0 * s, 3.2, 6), 'z', -8, 8), 'Y', s * 49), (s * 14.6, 0, 111)) for s in (-1, 1) for y in (258, 281, 304, 327)] ); v = [v]
+    o = cut(o, *v); g = join([prism(rect(0, y, 40, 1.8, 0), 'z', 115.1, 120) for y in linspace(247, 350, 14)]); o = cut(o, g); bevel(o, .7, 2, 38); o, q = part(o, lambda c, n: facing_in(0, 97, 19)(c, n) and y0 + 1 < c.y < y1 - 1 and (abs(c.x) < 15.9 and c.z < 112.9)); m.add('body', q, 'polymer', color=POLY, dens=.35, tp=False, label='upper_inside'); h = m.add('body', o, 'polymer', color=POLY, wear=1.1, dens=1.05, dirt=.8, label='upper')
+    for s in (-1, 1): h.pattern('stipple', rnd([(247, 90.5), (352, 90.5), (352, 99), (247, 99)], 2), 'x', depth=.3, border=.9, side=s)
+    m.mark(marks.crystal(6), (0, 353.5, 116), (0, 0, 1), (0, 1, 0), kind='emboss', depth=.3, on=h)
+    m.add('body', lathe([(232, 0), (232, 9.3), (380, 9.3), (380, 0)], 48, (0, 0, GAS), r=.2), 'phosphate', brush='ry', wear=1.2, dens=.5, label='gastube')
+def lower(m):
+    """Walnut half with a palm swell, finger groove and vents over a steel heat shield."""
+    y0, y1 = HG; half = [(0, 45.5), (12.5, 45.5), (20.8, 55.5), (21.2, 76), (18.9, 88.3), (0, 88.3)]; base = flat(half, [0, 9, 9, 9, 1.2, 0], 6); st = smooth2([(y0, 0), (195, 0), (230, 0), (275, 0), (320, 0), (y1, 0)], 5); K = [(.835, .93), (.90, .97), (.985, 1.02), (1.03, 1.035), (1.0, 1.0), (.915, .955)]; ks = smooth2(K, 5)
+    o = loft([[(x * (kx if z < 84 else 1 + (kx - 1) * .6), y, 88.3 - (88.3 - z) * kz) for x, z in base] for (y, _), (kx, kz) in zip(st, ks)]); m.kx = lambda y: next((ks[i][0] for i in range(len(st)) if st[i][0] >= y), 1)
+    # finger groove: an ellipsoid drawn along the side; vents in it
+    gr = [loft([[(s * (22.6 * kx + 3.4) + s * 5.2 * -math.cos(2 * PI * i / 40) * w, y, 72.5 + 8.6 * w * math.sin(2 * PI * i / 40)) for i in range(40)] for y, kx, w in ((196, .90, .04), (198, .905, .5), (203, .915, .82), (212, .94, 1), (240, 1.0, 1), (275, 1.03, 1), (310, 1.01, 1), (330, .985, 1), (339, .965, .82), (344, .955, .5), (346, .95, .04))]) for s in (-1, 1)]; o = cut(o, *gr)
+    vents = join([prism(rect(y, 72.5, 21, 6.2, 3.09, 7), 'x', s * 14.5, s * 40) for s in (-1, 1) for y in ((222, 252, 282, 312) if s < 0 else (212, ))]); plate_ = [prism(rect(311, 68, 74, 15, 3), 'x', 18.6, 40), prism([(x, y) for y, x in rect(300, 0, 86, 19, 3)], 'z', 30, 47.2)]; o = cut(o, vents, *plate_);
+    o, q = part(o, lambda c, n: (n.z > .9 and c.z > 87 and (c.y > 240 or abs(c.x) < 8)) or c.y > y1 - .3); m.add('body', q, 'wood', color=WOOD, dens=.2, tp=False, label='wood_top'); m.add('body', o, 'wood', color=WOOD, wear=1.2, dens=.95, edge=.7, label='lower')
+    # ventilated heat shield behind the openings
+    for s in (-1, 1): sh = cut(prism(rect(265, 72.5, 126, 9, 1), 'x', s * 14.2, s * 15.4), join([cyl(s * 12, s * 18, 1.25, 'x', (0, 208 + i * 5.2, 72.5 + (1.5 if i % 2 else -1.5)), 14) for i in range(23)])); m.add('body', sh, 'steel', wear=.6, dens=.7, tp=False, label='shield')
+    # rail on the right, plate with bolt slots underneath
+    r = move(turn(rail(277, 345, 29.4, 5.0, first=281), 'Y', 90), (0, 0, 68)); m.add('body', r, 'anodised', wear=1.3, dens=1.0, label='siderail'); m.add('body', bevel(prism(rect(311, 68, 73.4, 14.4, 2.8), 'x', 18.2, 22.1), .5, 2), 'phosphate', wear=1.2, dens=.9, label='sideplate')
+    for y in (291.0, 331.0): m.add('body', screw((26.5, y, 68), R, 2.6, 1.2, 'torx', 'flat'), 'steel_dark', twin='siderailscrew', tp=False, dens=1.1)
+    p = prism([(x, y) for y, x in rect(300, 0, 85.4, 18.4, 2.8)], 'z', 43.2, 48); p = cut(p, join([prism([(x, y) for y, x in rect(y, 0, 30, 7, 3.4, 6)], 'z', 40, 46) for y in (279, 321)])); m.add('body', bevel(p, .5, 2), 'phosphate', wear=1.3, dens=.9, label='underplate')
+    for y in (260.6, 300, 339.4): m.add('body', screw((0, y, 43.2), (0, 0, -1), 2.3, .9, 'torx', 'button'), 'steel_dark', twin='underscrew', tp=False)
+    # steel cap that holds the wood, with its cross lever; rear ferrule
+    a, b = CAP; ring = [(x * .955 * (1 if z < 84 else 1.0), 88.3 - (88.3 - z) * 1.0) for x, z in base]; o = prism(ring, 'y', a, b); o = cut(o, cyl(340, 390, 7.9, 'y', (0, 0, B), 48), prism(rnd([(-12, 80), (-15, 68), (-13, 58), (-10, 52.6), (-6, 52.6), (-6, 63), (-9.6, 72), (-8, 80)], 2), 'y', b - 1.6, b + 5), prism(rnd([(12, 80), (15, 68), (13, 58), (10, 52.6), (6, 52.6), (6, 63), (9.6, 72), (8, 80)], 2), 'y', b - 1.6, b + 5)); m.add('body', bevel(o, .9, 3, 40), 'phosphate', wear=1.35, dens=1.15, label='cap')
+    m.add('body', bevel(prism(rnd([(362, 88), (364, 90.4), (369, 90.4), (370.4, 88)], .8), 'x', -8.4, 8.4), .4, 2), 'phosphate', wear=1.2, tp=False, label='capbridge')
+    m.add('body', lathe([(-21.6, 0), (-21.6, 3), (-21, 3.8), (-19, 3.8), (19, 3.8), (20, 3.6), (20, 0)], 28, (0, 365.4, 77), 'x', r=.3), 'steel_dark', brush='rx', wear=1.3, dens=1.1, label='capaxle'); m.add('body', bevel(prism(rnd([(362, 74), (368.8, 74), (368.8, 81), (367, 88), (363.6, 88), (362, 81)], [3, 3, 3, 1.6, 1.6, 3]), 'x', -21.3, -19.6), .45, 2), 'steel_dark', wear=1.5, dens=1.1, label='caplever')
+def gasblock(m):
+    a, b = BLOCK; o = union(cyl(a, b, 12.2, 'y', (0, 0, B), 44), cyl(a, b, 12.2, 'y', (0, 0, GAS), 44), prism(rnd([(-8.8, 72), (8.8, 72), (8.8, 102), (-8.8, 102)], 0), 'y', a, b)); bevel(o, .9, 3, 60, only=lambda e: abs(e.verts[0].co.y - e.verts[1].co.y) < .01); o = cut(o, prism(rnd([(372, 84), (372, 90.4), (384, 90.4), (394, 87), (394, 84)], [0, 0, 4, 2, 0]), 'x', -30, 30), cyl(360, 430, 7.6, 'y', (0, 0, B), 48), join([prism(rnd([(388, 80), (406, 80), (406, 98), (396, 98), (388, 90)], 2.4), 'x', s * 7.6, s * 20) for s in (-1, 1)])); m.add('body', o, 'phosphate', wear=1.3, dens=1.15, edge=.5, label='gasblock')
+    m.add('body', lathe([(b - 2, 0), (b - 2, 9.8), (b + 3.6, 9.8), (b + 4.6, 9), (b + 4.6, 5.2), (b + 2.4, 4.6), (b + 2.4, 0)], 48, (0, 0, GAS), r=.35, rn=2), 'steel_dark', brush='ry', wear=1.2, dens=1.1, label='gasplug'); m.add('body', bevel(cut(prism(circle(0, GAS, 4.4, 24), 'y', b, b + 4.0), box((0, b + 5, GAS), (12, 5, 1.6))), .2, 1), 'steel', dens=1.1, tp=False)
+    m.add('body', lathe([(a - .6, 8), (a - .6, 11.2), (a - 5, 11.2), (a - 5.8, 10.4), (a - 5.8, 8)], 48, (0, 0, GAS), closed=True, r=.3), 'steel_dark', brush='ry', wear=1.2, label='tubering')
+    for s in (-1, 1):
+        for y in (384, 408.6): m.add('body', rollpin((s * 11.4, y, 70.6), (s, 0, -.2), 1.7), 'steel', twin='gasroll', tp=False)
+    # loop for the sling at the left
+    m.add('body', bevel(prism(rnd([(388, 64), (404, 64), (404, 70), (388, 70)], 2), 'x', -14.6, -8), .7, 2), 'phosphate', wear=1.3, label='slingbase'); lp = [(-14.6, 396 + 8.5 * math.cos(t), 64 + 0) for t in ()]; P = rnd([(-13, 386.6), (-21, 386.6), (-23.6, 390), (-23.6, 402), (-21, 405.4), (-13, 405.4)], [0, 3, 2.5, 2.5, 3, 0], 5); m.add('body', rod([(x, y, 66.6 - (abs(x) - 13) * .55) for x, y in P], 1.5, 12), 'steel_dark', wear=1.5, label='slingloop')
+    # tower: post between two wings, elevation thread
+    N = 'sight'; t = prism(rnd([(385, 104), (386.6, 113), (389.5, 118.6), (403.5, 118.6), (406, 113), (407.6, 104)], [0, 6, 2, 2, 6, 0]), 'x', -7.6, 7.6); m.add(N, bevel(t, .8, 3), 'phosphate', wear=1.25, dens=1.3, label='tower')
+    wing = rnd([(7.4, 112), (8.2, 119), (10.6, 126), (10.2, 134.4), (8.8, 135.4), (7.4, 134.4), (7.8, 126.6), (5.4, 120), (3, 117.4), (3, 112)], [0, 4, 6, 1.2, .9, 1, 6, 4, 2, 0], 6)
+    for s in (-1, 1): o = prism([(s * x, z) for x, z in wing], 'y', 389.6, 403.4); m.add(N, bevel(o, .45, 2, 40), 'phosphate', wear=1.45, dens=1.5, label='wing')
+    m.add(N, lathe([(117.4, 0), (117.4, 3.7), (119.4, 3.7), (120, 3.1), (120, 2.1), (121.6, 1.85), (129.9, 1.5), (130.2, 1.25), (130.2, 0)], 32, (0, 396.5, 0), 'z', r=.12), 'nitride', dens=1.7, wear=.6, label='post'); m.add(N, cyl(-1.95, -.6, .8, 'y', (0, 396.5, 128.4), 16), 'paint', color=(.78, .84, .60), wear=0, dens=1.6, tp=False, label='dot')
+    m.add('body', prism(rnd([(-3.2, 52), (3.2, 52), (4, 66), (-4, 66)], 2), 'y', 390, 402) if False else rollpin((0, 396, 62.9), (0, 0, -1), 1.8), 'steel', tp=False)
+def barrel(m):
+    N = 'std_barrel'; a = (0, 0, B); m.node(N, (0, SEAT, B), 'body', moves=False)
+    m.add(N, lathe([(170, 0), (170, 11.2), (192, 11.2), (195, 9.2), (372, 9.0), (416, 9.0), (420, 7.9), (533, 7.7), (533, 0)], 72, a, r=.6), 'phosphate', brush='ry', wear=1.15, dens=.62, label='barrel')
+    m.add(N, lathe([(528, 0), (528, 7.6), (529, 10.4), (543.6, 10.4), (SHOULDER, 9.6), (SHOULDER, 0)], 64, a, r=.5), 'phosphate', brush='ry', wear=1.3, dens=1.2, label='collar'); m.add(N, thread(SHOULDER - 1.2, 559.6, 7.0, 1.4, n=32, at=a), 'steel', wear=.9, dens=1.2, label='thread', tp=False); m.add(N, lathe([(558.4, 0), (558.4, 6.1), (562.4, 6.1), (563.2, 5.4), (562.4, 4.6), (540, 4.6), (540, 0)], 40, a, r=[0, 0, .5, .3, 0, 0, 0]), 'steel', brush='ry', label='crown')
+    m.add(N, lathe([(540, 0), (540, 1.7), (548.6, 1.7), (549.4, 1.0), (549.4, 0)], 20, (0, 0, B + 8.7), r=.2), 'steel', brush='ry', wear=1.2, tp=False, label='detent'); m.add(N, bevel(prism(rect(0, B + 8.4, 6, 5, 1.6), 'y', 529.4, 543), .5, 2), 'phosphate', wear=1.2, tp=False, label='detent_house')
+    # band with the accessory lug, cleaning rod
+    o = union(cyl(486, 504, 10.4, 'y', a, 56), prism(rnd([(-5.4, B), (-5.4, 56.4), (-3.4, 54), (3.4, 54), (5.4, 56.4), (5.4, B)], [0, 2, 1.6, 1.6, 2, 0]), 'y', 486, 504)); o = cut(o, cyl(480, 510, 2.9, 'y', (0, 0, 59.4), 28), join([prism(rnd([(490, 52), (490, 63), (500, 63), (500, 52)], 1.2), 'x', s * 3.6, s * 12) for s in (-1, 1)]), cyl(480, 510, 7.2, 'y', a, 40)); m.add(N, bevel(o, .55, 2, 40), 'phosphate', wear=1.4, dens=1.1, label='lug')
+    m.add(N, lathe([(352, 0), (352, 2.4), (524, 2.4), (525, 3.4), (529, 3.4), (530, 2.4), (533, 2.4), (534, 3.2), (538.4, 3.2), (539.2, 2.4), (539.2, 0)], 24, (0, 0, 59.4), r=.25, rn=2), 'steel_dark', brush='ry', wear=1.4, dens=.9, label='rod')
+def brake(m):
+    """Two-chamber brake with a slanted front lip, screwed on and held by the detent."""
+    N = 'std_muzzle'; a = (0, 0, B); m.node(N, (0, SHOULDER, B), 'body', moves=False); o = lathe([(545.3, 7.1), (545.3, 11), (546.4, 12.2), (559, 12.2), (560.4, 11.2), (562, 11.2), (563.4, 12.6), (592.6, 12.6), (MUZZLE, 11.4), (MUZZLE, 5.6), (591.6, 5), (587.6, 5), (587.6, 9.6), (578.6, 9.6), (578.6, 5), (575, 5), (575, 9.6), (564.6, 9.6), (564.6, 7.1)], 56, a, closed=True, r=[0, .5, .6, .6, .4, .4, .6, .8, .6, .5] + [0] * 9, rn=2)
+    ports = join([prism(slant(y, B + 1.5, 7.0, 15.5, 2.6, 2.6, 4), 'x', s * 7, s * 20) for s in (-1, 1) for y in (569.8, 583.1)] + [cyl(B + 7, B + 20, 1.9, 'z', (x, y, 0), 20) for y in (569.8, 583.1) for x in (-4.4, 4.4)]); o = cut(o, ports, join([box((s * 13.4, 552.8, B), (4.2, 8, 30)) for s in (-1, 1)]), join([turn(box((0, 545.6, B + 11.6), (3.6, 4.4, 5)), 'Y', 90 * i, a) for i in range(4)]))
+    o, q = part(o, lambda c, n: math.hypot(c.x, c.z - B) < 9.9 and c.y < 588); m.add(N, q, 'phosphate', brush='ry', dens=.6, wear=.5, tp=False, label='brake_inside'); m.add(N, o, 'phosphate', wear=1.4, brush='ry', dens=1.25, edge=.45, label='brake')
