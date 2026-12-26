@@ -13,7 +13,7 @@ export const minimapWidget = () => ({
     this.shots = pool(SHOTS); this.rings = pool(RINGS); this.lost = pool(LOST); this.bombs = pool(4); this.up = 0; this.stale = true; this.chart = null; this.last = { x: NaN, z: 0, yaw: 0, fov: 0 }; this.busy = false;
     const put = (list, pos, enemy = null) => { const m = oldest(list); m.t = 0; m.enemy = enemy; m.x = pos.x; m.y = pos.y; m.z = pos.z; return m; }, redo = () => { this.stale = true; };
     ui.on('enemy:fire', (e) => { const at = e?.enemy?.pos ?? e?.pos; if (!at || e.enemy?.team === 'own') return; for (const m of this.shots) if (e.enemy && m.enemy === e.enemy && m.t < Infinity) { if (m.t > 0.35) m.r = 0; m.t = 0; m.x = at.x; m.y = at.y; m.z = at.z; return; } put(this.shots, at, e.enemy).r = 0; });
-    ui.on('kill', (e) => { const at = e?.enemy?.pos ?? e?.point; for (const m of this.shots) if (m.enemy && m.enemy === e?.enemy) { m.t = Infinity; m.enemy = null; } if (at) put(this.lost, at); });
+    for (const name of ['kill', 'bot:kill']) ui.on(name, (e) => { const at = e?.enemy?.pos ?? e?.point; for (const m of this.shots) if (m.enemy && m.enemy === e?.enemy) { m.t = Infinity; m.enemy = null; } if (at) put(this.lost, at); });
     ui.on('explosion', (e) => { if (e?.pos) put(this.rings, e.pos).r = e.radius || 6; }); ui.on('enemy:grenade', (e) => { if (e?.pos) { const m = put(this.bombs, e.pos); m.live = e.pos; m.fuse = e.fuse ?? 3; } });
     for (const name of ['mode:start', 'player:respawn']) ui.on(name, () => { for (const list of [this.shots, this.rings, this.lost, this.bombs]) for (const m of list) { m.t = Infinity; m.enemy = null; } redo(); });
     for (const name of ['resize', 'settings:changed']) ui.on(name, redo);
@@ -40,14 +40,19 @@ export const minimapWidget = () => ({
     this.grain(r); g.lineWidth = 0.22 * u; g.strokeStyle = this.ink; g.stroke(); g.fillStyle = this.foe; g.fill(); if (far || Math.abs(dy) < this.storey) return;
     const s = dy > 0 ? -1 : 1, y0 = this.sy + s * 0.78 * u; g.beginPath(); g.moveTo(this.sx - 0.36 * u, y0); g.lineTo(this.sx, y0 + s * 0.34 * u); g.lineTo(this.sx + 0.36 * u, y0); g.strokeStyle = this.ink; g.lineWidth = 0.34 * u; g.stroke(); g.strokeStyle = this.foe; g.lineWidth = 0.17 * u; g.stroke();
   },
+  /** Comrade: an arrow that shows where he looks. */
+  mate(m) {
+    const g = this.g, u = this.u, far = this.at(m.pos.x, m.pos.z, 0.6), s = (far ? 0.5 : 0.72) * u, a = this.yaw - m.yaw, c = Math.cos(a), n = Math.sin(a), x = this.sx, y = this.sy; g.globalAlpha = Math.abs(m.pos.y - this.y) < this.storey ? 1 : 0.55;
+    g.beginPath(); g.moveTo(x + n * s, y - c * s); g.lineTo(x + c * s * 0.72 - n * s * 0.75, y + n * s * 0.72 + c * s * 0.75); g.lineTo(x - c * s * 0.72 - n * s * 0.75, y - n * s * 0.72 + c * s * 0.75); g.closePath(); g.lineWidth = 0.24 * u; g.strokeStyle = this.ink; g.stroke(); g.fillStyle = this.good; g.fill();
+  },
   update(dt) {
     const { ctx } = this.ui, p = ctx.player, g = this.g; if (!p?.pos) return; if (this.stale) this.layout(); else if (!this.chart && ctx.world?.layout) this.layout();
     const fov = ctx.camera?.fov ?? 60, yaw = p.yaw ?? 0, l = this.last, foes = ctx.ai?.enemies, hud = ctx.mode?.hud, few = !!foes && hud?.phase === 'wave' && hud.enemiesLeft > 0 && hud.enemiesLeft <= 2;
-    let live = few; for (const list of [this.shots, this.rings, this.lost, this.bombs]) for (let i = 0; i < list.length; i++) if (list[i].t < 9) { list[i].t += dt; live = true; }
+    const mates = ctx.ai?.sides ? ctx.ai.friends?.enemies : null; let live = few || mates?.length > 0; for (const list of [this.shots, this.rings, this.lost, this.bombs]) for (let i = 0; i < list.length; i++) if (list[i].t < 9) { list[i].t += dt; live = true; }
     const target = p.pos.y > this.storey ? 1 : 0, wasUp = this.up; this.up = this.calm ? target : Math.min(1, Math.max(0, this.up + Math.sign(target - this.up) * Math.min(Math.abs(target - this.up), dt * 5)));
     if (!live && !this.busy && l.x === p.pos.x && l.z === p.pos.z && l.yaw === yaw && l.fov === fov && l.px === this.px && wasUp === this.up && l.chart === this.chart) return; // nothing moved
     this.busy = live; l.x = p.pos.x; l.z = p.pos.z; l.yaw = yaw; l.fov = fov; l.px = this.px; l.chart = this.chart;
-    this.x = p.pos.x; this.y = p.pos.y; this.z = p.pos.z; this.cos = Math.cos(yaw); this.sin = Math.sin(yaw); const { px, u, k, cx, cy } = this;
+    this.x = p.pos.x; this.y = p.pos.y; this.z = p.pos.z; this.cos = Math.cos(yaw); this.sin = Math.sin(yaw); this.yaw = yaw; const { px, u, k, cx, cy } = this;
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, px, px); g.fillStyle = this.back; g.fillRect(0, 0, px, px);
     const c = this.chart; if (c) {
       const s = k / c.scale, AREA = c.area; g.setTransform(this.cos * s, this.sin * s, -this.sin * s, this.cos * s, cx + (this.cos * (AREA.x - this.x) - this.sin * (AREA.z - this.z)) * k, cy + (this.sin * (AREA.x - this.x) + this.cos * (AREA.z - this.z)) * k);
@@ -61,6 +66,8 @@ export const minimapWidget = () => ({
     for (let i = 0; i < this.bombs.length; i++) { const m = this.bombs[i]; if (m.t >= m.fuse) continue; this.at(m.live.x, m.live.z, -99); g.globalAlpha = 0.26; g.fillStyle = this.foe; g.beginPath(); g.arc(this.sx, this.sy, 6.5 * k, 0, 7); g.fill(); g.globalAlpha = this.calm || Math.sin(m.t * m.t * 9) > -0.3 ? 1 : 0.35; g.strokeStyle = this.foe; g.lineWidth = 0.14 * u; g.stroke(); }
     if (few) for (let i = 0; i < foes.length; i++) { const f = foes[i]; if (f.alive !== false && f.pos) this.enemy(f.pos.x, f.pos.y, f.pos.z, 1, 1); }
     else for (let i = 0; i < SHOTS; i++) { const m = this.shots[i]; if (m.t >= HOLD + FADE) continue; m.r += dt; this.enemy(m.x, m.y, m.z, Math.min(1, (HOLD + FADE - m.t) / FADE), m.r / 0.45); }
+
+    if (mates) for (let i = 0; i < mates.length; i++) if (mates[i].alive) this.mate(mates[i]);
 
     // North on the edge, then the player: a grain cut open towards the back.
     this.at(this.x, this.z - 500, 0.85); g.globalAlpha = 1; g.fillStyle = this.salt; g.fillRect(this.sx - 0.6 * u, this.sy - 0.6 * u, 1.2 * u, 1.2 * u); g.font = this.font; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = this.ink; g.fillText('N', this.sx, this.sy + 0.29 * u);

@@ -39,7 +39,7 @@ def barrel(m):
     m.node('std_barrel', (0, SEAT, B), 'body'); a = (0, 0, B)
     m.add('std_barrel', lathe([(SEAT - 8, 0), (SEAT - 8, 9.4), (149, 9.4), (150.5, 8.4), (158, 8.4), (159, 9.2), (161, 9.2), (162, 8.4), (SHOULDER - 6, 8.4), (SHOULDER - 5, 9), (SHOULDER, 9), (SHOULDER, 0)], 56, a, r=[0, 0, .5, .4, .3, .3, .3, .3, .3, .3, .4, 0]), 'nitride', brush='ry', wear=.8, dens=1.1, label='barrel')
     m.add('std_barrel', thread(SHOULDER - 1, 200, 6.35, 1.3, n=28, at=a), 'steel', dens=1.0, tp=False, label='thread'); m.add('std_barrel', lathe([(196, 0), (196, 5.5), (200.6, 5.5), (200.6, 3.6), (199.6, 2.85), (182, 2.85), (182, 0)], 44, a, r=[0, 0, .8, .4, 0, 0, 0], rn=4), 'steel', brush='ry', label='crown')
-    m.mark(marks.text('5.7x28', 2.4), (-8.4, 171, B), (-1, 0, 0), kind='laser', wrap=8.4)
+    m.mark(marks.text('5.7x28', 2.4), (-8.4, 170.6, B), (-1, 0, 0), kind='laser')
 def hider(m):
     """Birdcage of its own: six slanted slots, closed underneath, stepped ring behind."""
     m.node('std_muzzle', (0, SHOULDER, B), 'body'); a = (0, 0, B)

@@ -52,9 +52,10 @@ export function createGrenades(ai) {
     g.active = false; if (g.mesh) g.mesh.visible = false;
     ctx.fx?.explosion?.(pos);
     const p = ai.target, d = Math.min(p.chest.distanceTo(pos), p.pos.distanceTo(pos));
-    if (p.alive && d < radius && (ai.sight.clear(pos, p.chest) || ai.sight.clear(pos, p.eye))) ctx.player?.damage?.(damage * ai.difficulty.damage * (1 - d / radius) ** 1.2, pos, { weapon: 'granate', enemy: g.owner });
-    if (p.alive && d < radius * 3) ctx.player?.shake?.(1 - d / (radius * 3));
-    ai.damageRadius(pos, radius, damage * 0.6, { source: 'enemy', weapon: 'granate' });
+    const own = ai.side === 'own'; // comrades of the player never hurt him
+    if (!own && p.alive && d < radius && (ai.sight.clear(pos, p.chest) || ai.sight.clear(pos, p.eye))) ctx.player?.damage?.(damage * ai.difficulty.damage * (1 - d / radius) ** 1.2, pos, { weapon: 'granate', enemy: g.owner });
+    if (!own && p.alive && d < radius * 3) ctx.player?.shake?.(1 - d / (radius * 3));
+    if (ai.sides) ai.sides.blast(ai, pos, radius, damage, g.owner); else ai.damageRadius(pos, radius, damage * 0.6, { source: 'enemy', weapon: 'granate' });
     ctx.events?.emit('explosion', { pos, radius, source: 'enemy' });
   }
 
@@ -108,7 +109,7 @@ export function createGrenades(ai) {
           if (g.done) { if (g.fuse <= 0) { g.active = false; if (g.mesh) g.mesh.visible = false; } } else if (g.fuse <= 0 && (g.lean > 0 || g.fuse < SMOKE_FUSE - LATEST)) release(g);
           continue;
         }
-        if (g.fuse < 1.6 && !g.warned) { g.warned = true; ai.warnDanger(g.pos, tuning.grenade.radius); }
+        if (g.fuse < 1.6 && !g.warned) { g.warned = true; ai.warnDanger(g.pos, tuning.grenade.radius); ai.sides?.warn(ai, g.pos, tuning.grenade.radius); }
         if (g.fuse <= 0) explode(g);
       }
       ai.smoke.update();

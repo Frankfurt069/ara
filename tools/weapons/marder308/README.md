@@ -13,3 +13,5 @@ Look: titanium-grey receivers and tube, bright fluted stainless barrel, black po
 - The cheek rest (`cheek_rest`, `cheek_pad`) belongs to `std_stock` and does not move in the game.
 - The soldiers' file joins barrel and stock with the body (`light` in `marder308.py`).
 - `part()` in `dims.py` gives inside walls their own low texel density.
+
+Soldier file: labels in `SMALL` (marder308.py) are left out there. Keep the default `glb` limit: with `--tp 5950` the thinning tears holes and ends above 6000. After `cut()` on a flat face with many openings use `carve()` (dims.py), otherwise openings are closed again.

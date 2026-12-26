@@ -25,13 +25,21 @@ Every function is optional. `needsEnemies`: without an AI system (or with ?noai=
 - `respawnPlayer({ spawn, protection })`, `resupply(share, { grenades, armor })`, `finish({ won, title, ... })`
 - `spawns.enemy(time, { near, ideal, points })`, `spawns.player(false, enemies)`, `spawns.sees(a, b)`
 - `squad.spawn({ kit, toughness, alerted, point, ...options of ai.spawn })`, `squad.alive`, `squad.count`, `squad.urge(exact)`, `squad.relocate(enemy)`
-Kills of the player are already counted and scored in `stats.js`. The AI system knows only one target, the player: bots that fight each other need an extension there.
+Kills of the player are already counted and scored in `stats.js`.
+
+## `tdm.js`: "Schichtwechsel", five against five
+Own team "Frühschicht" (the player and four soldiers) against "Nachtschicht". `prep` 5 s (nobody can be hurt), `fight` (10 minutes at most, first to 50), `end` 5.5 s with the scoreboard, then the results. Respawn after 4 s.
+- Two teams of soldiers: `ctx.ai.startSides({ goal })` / `endSides()`, see `src/ai/sides.js`. `ctx.ai.enemies` stays the list of the player's opponents, his comrades are in `ctx.ai.friends.enemies`. `soldier.team` is `own` or `foe`, `soldier.name` the name.
+- Events: `bot:kill { killer, enemy, weapon, headshot, point }` when a soldier brings down a soldier; comrades use `ally:fire`, `ally:reload`, `ally:grenade`, `ally:callout` ... instead of `enemy:*`, so that nothing marks them as enemies. `kill` and `hit` stay the player's own.
+- `hud.board`: `{ version, title (at the end), rows: [{ name, team, kills, deaths, assists, me, alive }] }` for the scoreboard (`src/ui/feed/board.js`: Tab, at the end, on a phone a tap on the map). `result.teams` and `result.board` hold the final state.
+- `teamSpawns.js` uses all spawn points of a map for both teams: out of sight of every opponent, not closer than `layout.play.near`, near the own people. A new map needs nothing extra.
+- Options for tests: `ui:start { mode: 'tdm', options: { limit, size, time } }`.
 
 ## `progress.js`
     export function create(mode, ctx) { return { points(reason, base, data) { return base; }, matchStart(match) {}, update(dt) {}, matchEnd(match, result) {} }; }
 All optional. The returned object is `ctx.mode.progress.own`. `points` sees every score before it counts. `matchEnd` runs before the results screen, so add fields such as `xp`, `medals`, `best` to `result`. Listen to `ctx.events` for everything else. Kills with weapon `debug` come from tests: do not reward them.
 
 ## Tests
-`node src/modes/test/run.mjs` plays matches without a browser. `node src/modes/test/browser.mjs [outDir]` checks the real game.
+`node src/modes/test/run.mjs` plays matches without a browser. `node src/modes/test/team.mjs map=all` plays whole team matches on the real maps in seconds and checks spawns, balance and score; `teamshots.mjs` takes pictures in the real game; `node src/ai/test/sides.mjs` tests soldiers against soldiers alone. `node src/modes/test/browser.mjs [outDir]` checks the real game.
 URL: `?autostart=1&mode=wellen&round=5&god=1&noai=1&skirmish=5` (`skirmish` starts free roam with the loose enemies of the AI system). Console: `__ARA.debug.round(8)`, `.killAll()`, `.god`.
 While `ctx.debug.view` has pinned the camera, the match clock stands still.

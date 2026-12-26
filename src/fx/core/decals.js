@@ -42,6 +42,7 @@ vMetalnessMapUv = duv;
     if (this.from < 0) { this.from = i; this.to = i + 1; } else { this.from = Math.min(this.from, i); this.to = Math.max(this.to, i + 1); }
   }
   sync(time) {
+    if (!this.ready) { this.ready = true; this.mesh.count = 0; this.mesh.visible = true; return; } // visible for one frame without a quad: compiles the shader before play starts
     const live = this.until > time; this.mesh.visible = live; if (!live) { this.used = this.head = 0; this.from = -1; return; } this.mesh.count = this.used; if (this.from < 0) return;
     for (let j = 0; j < 3; j++) { const a = this.attributes[j], s = this.slots[j]; s.start = this.from * a.itemSize; s.count = (this.to - this.from) * a.itemSize; a.updateRanges.length = 0; a.updateRanges.push(s); a.needsUpdate = true; } this.from = -1;
   }

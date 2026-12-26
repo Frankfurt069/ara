@@ -20,7 +20,7 @@ export const kinds = {
   booth: [2.4, 2.2, 2, 'plasterTeal'],               // time keeping
   chairs: [1.2, 1.1, 0.6, 'paintGrey'],                 // stacked folding chairs
   // Plant
-  filter: [1.7, 2.4, 1.7, 'paintGrey', 'round'], pumps: [2, 1.1, 0.9, 'paintOchre'], exchanger: [1.5, 2.1, 1.5, 'steel', 'round'], dosing: [1.1, 1.6, 1.1, 'paintWhite', 'round'],
+  filter: [1.7, 2.4, 1.7, 'paintGrey', 'round'], pumps: [2, 1.1, 0.9, 'paintOchre'], exchanger: [1.5, 2.1, 1.5, 'paintGrey', 'round'], dosing: [1.1, 1.6, 1.1, 'paintWhite', 'round'],
   workbench: [2.4, 0.95, 0.7, 'wood'], shelf: [2, 1.9, 0.6, 'steel'],
   // The building site
   scaffold: [2.6, 3.4, 1.5, 'paintOchre'],               // rolling tower up to the leak in the roof; the lower two storeys are wrapped in sheeting
@@ -44,7 +44,7 @@ export const props = [
   // Entrance: the cashier sits between the turnstiles and the door to the hall and sees both
   m.counter(-14, 0.1, Q), m.turnstile(-15.75, -1.45), m.turnstile(-13.68, -1.45), m.vending(-13.68, 2.4, Q), m.planter(-15.4, 5.7), m.tilepallet(-15.6, -3.5, Q),
   // Changing rooms: lockers for classes in the west, cabins in the east
-  m.lockers(-17.45, -10, Q), m.lockers(-12.4, -11.46), m.lockers(-7.3, -11.46), m.bench(-7.3, -10.6), m.lockers(-3.1, -8.53), m.bench(-12.2, -8.5), m.cabins(2.7, -8.78), m.cabins(7.4, -11.22), m.dryers(12.4, -11.49), m.bench(12.2, -8.5), m.lockers(17.45, -10, Q),
+  m.lockers(-17.45, -10, Q), m.lockers(-12.4, -11.46), m.lockers(-7.3, -11.46), m.bench(-6.9, -10.6), m.lockers(-3.1, -8.53), m.bench(-12.2, -8.5), m.cabins(2.7, -8.78), m.cabins(7.4, -11.22), m.dryers(12.4, -11.49), m.bench(12.2, -8.5), m.lockers(17.45, -10, Q),
   // Supervisor and first aid
   m.desk(13.64, 2, Q), m.couch(15.7, 4.1), m.cabinet(14.6, 7.46),
   // Plant corridor. West: store and workshop. Middle: filters and pumps. East: heat and chlorine.

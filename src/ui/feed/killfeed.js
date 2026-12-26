@@ -7,7 +7,7 @@ export const killfeedWidget = () => ({
   mount(el, ui) {
     const { h } = ui.dom; this.ui = ui; el.classList.add('feed'); el.setAttribute('role', 'log');
     this.rows = Array.from({ length: ROWS }, () => { const line = h('div', { class: 'feed__line' }), box = h('div', { class: 'feed__row' }, line); box.hidden = true; el.append(box); return { box, line, t: 0, on: false, at: -1, out: false }; });
-    ui.on('kill', (e) => this.kill(e ?? {})); ui.on('player:death', (e) => this.death(e ?? {})); ui.on('mode:start', () => this.clear());
+    ui.on('kill', (e) => this.kill(e ?? {})); ui.on('bot:kill', (e) => e?.killer && this.kill(e)); ui.on('player:death', (e) => this.death(e ?? {})); ui.on('mode:start', () => this.clear());
   },
   /** A mode with teams may send { killer: { name, team }, enemy: { name, team } }; without a killer it was the player. */
   kill(e) {

@@ -18,7 +18,7 @@ const phone = isPhone ? await import('./mobile/index.js') : null; await phone?.p
 const canvas = document.getElementById('game');
 const renderer = createRenderer(THREE, canvas);
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.info.autoReset = false;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
 const settings = loadSettings(), gpu = gpuName(renderer.getContext());
 firstQuality(settings, gpu); phone?.phoneSettings(settings);
 const ctx = { THREE, renderer, canvas, uiRoot: document.getElementById('ui'), settings, events: new Events(), input: new Input(canvas),
@@ -39,7 +39,7 @@ if (ctx.state === 'loading') { ctx.state = 'menu'; ctx.events.emit('state', { st
 ctx.ready = true;
 let last = performance.now();
 renderer.setAnimationLoop((now) => {
-  const ms = now - last; last = now; const dt = Math.min(ms / 1000, 0.05);
+  const ms = now - last; last = now; const dt = Math.max(0, Math.min(ms / 1000, 0.05));
   ctx.dt = dt; if (ctx.state === 'playing') ctx.time += dt; ctx.frameMs = ms; renderer.info.reset();
   dyn.update(ms, dt); // before drawing: a new size empties the canvas, after drawing that would be a black flash
   for (const [name, sys] of active) { try { sys.update(dt, ctx.time); } catch (e) { if (!sys.__err) { sys.__err = 1; console.error(`[update ${name}]`, e); ctx.errors.push({ name, message: String(e?.stack || e) }); } } }

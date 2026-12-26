@@ -10,3 +10,5 @@
 - **Magazine** `gross`, `schnell` replace `std_magazine`, the cap in front of the clamp. `sock_mag` = y 622 on the tube axis; tube radius 12.9 ends at y 640 inside the cap. A longer tube may reach y 705.
 - **Stocks** `leicht`, `schwer`: `sock_stock` = rear face of the steel collar (y -60, z 62), a plate 34.8 wide from z 42 to 87.6. The wooden grip stays.
 - **Sights:** the own ghost ring looks along z 114, optics along z 141. The rear ring (`std_optic`) disappears with an optic, the front blade stays.
+
+`wood.py`: walnut figure for grip, stock and fore-end, on top of the kit veneer.

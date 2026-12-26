@@ -5,7 +5,7 @@ from dims import *
 from chassis import px
 def round57(at, n=18):
     """5.7x28, light: rim, body, shoulder, neck; bullet to the left, as they lie in the magazine."""
-    c = lathe([(.25, 0), (.25, 1.9), (0, 2.3), (.1, 3.9), (1.2, 3.95), (1.5, 3.4), (2.9, 3.95), (22.8, 3.95), (25, 3.2), (28.8, 3.2)], n, axis='z'); b = lathe([(28.4, 2.85), (31.5, 2.8), (34.5, 2.35), (37.5, 1.55), (39.8, .65), (40.5, 0)], n, axis='z'); return [orient(q, (20.2 + at[0], at[1], at[2]), (-1, 0, 0)) for q in (c, b)]
+    c = lathe([(.25, 0), (.25, 1.9), (0, 2.3), (.1, 3.9), (1.2, 3.95), (1.5, 3.4), (2.9, 3.95), (22.8, 3.95), (25, 3.2), (28.8, 3.2)], n, axis='z'); b = lathe([(28, 0), (28, 2.85), (31, 2.85), (34, 2.45), (37.2, 1.6), (39.8, .6), (40.5, 0)], n, axis='z'); return [orient(q, (20.2 + at[0], at[1], at[2]), (-1, 0, 0)) for q in (c, b)]
 def magazine(m):
     y0, y1 = MAGY; m.node('magazine', MAG, 'body'); m.node('std_magazine', MAG, 'magazine'); m.sock('sock_mag', MAG, 'magazine'); N = 'std_magazine'
     # clear shell with flat cross ribs and rolled lower edge

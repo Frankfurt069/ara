@@ -1,0 +1,1 @@
+import{t}from"./graph-D0XMkDLb.js";async function e(e){let n=await t(e);return n?{update:(t,e)=>n.upper(t,e),play:n.play}:{}}export{e as create};

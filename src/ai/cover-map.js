@@ -4,10 +4,18 @@ import * as THREE from 'three';
 
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]].map(([x, z]) => { const l = Math.hypot(x, z); return [x, z, x / l, z / l, l]; });
 const HEIGHTS = [1.05, 1.2, 1.35, 1.5, 1.7], STEP = 0.46, KEY = 65536;
+const built = new WeakMap();
 export const HIGH = 1.5; // from here on a soldier can stand behind it
 
 /** lowest: cover shorter than this hides nobody. Null when the world has no navigation or no raycast. */
 export function buildCoverMap(world, lowest = 0.95) {
+  if (typeof world !== 'object' || !world) return null;
+  const known = built.get(world)?.[lowest]; if (known) return known; // both teams of a team fight use one map; every search is finished before the next begins
+  const map = build(world, lowest); if (map) built.set(world, { ...built.get(world), [lowest]: map });
+  return map;
+}
+
+function build(world, lowest) {
   const nav = world?.nav, seed = nav && world.raycast && (nav.nearest?.(world.spawns?.player?.[0]?.pos ?? { x: 0, y: 0, z: 0 }) ?? nav.randomPoint?.());
   if (!seed || !(nav.nearest || nav.isFree)) return null;
   const t0 = performance.now(), size = nav.cell ?? 1, X = [], Y = [], Z = [], next = [], links = [], first = new Map(), probe = new THREE.Vector3(), dir = new THREE.Vector3();

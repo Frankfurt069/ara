@@ -35,12 +35,12 @@ export function create(ai) {
     // Average over about 1.5 s, in damage per second.
     pressure *= Math.exp(-ai.dt / 1.5);
     // How much the player has moved lately: 0 = stands, 1 = keeps moving at walking pace.
-    agility += (Math.min(1, Math.hypot(target.vel.x, target.vel.z) / 3.5) - agility) * (1 - Math.exp(-ai.dt / 0.8));
+    if (!target.who) agility += (Math.min(1, Math.hypot(target.vel.x, target.vel.z) / 3.5) - agility) * (1 - Math.exp(-ai.dt / 0.8));
   }
 
   /** Is the soldier outside the player's view? */
   function behind(enemy) {
-    const yaw = ai.ctx.player?.yaw;
+    const yaw = target.who ? NaN : ai.ctx.player?.yaw; // this rule is a favour to the player
     return Number.isFinite(yaw) && Math.abs(wrapAngle(yawTo(target.pos, enemy.pos) - yaw)) > 0.95;
   }
 
@@ -165,11 +165,11 @@ export function create(ai) {
       let factor = gun.skill * (1 + Math.min(1.3, speed / 4) * FIRE.moving + mind.suppression * FIRE.suppression);
       if (enemy.crouched && speed < 0.5) factor *= FIRE.crouch;
       if (behind(enemy)) factor *= FIRE.behind;
-      factor *= 1 + Math.max(0, pressure / t.pressure - 1) * lerp(FIRE.mercy[0], FIRE.mercy[1], agility);
+      if (!target.who) factor *= 1 + Math.max(0, pressure / t.pressure - 1) * lerp(FIRE.mercy[0], FIRE.mercy[1], agility);
       const across = Math.abs(target.vel.x * right.x + target.vel.z * right.z);
       const scatter = (t.error * kit.spread + (mind.sees ? across * FIRE.lateral + t.grip : FIRE.blind) / d) * factor;
 
-      const walk = mind.sees ? Math.min(FIRE.maxWalkIn / d, t.walkIn * kit.spread) * Math.max(gun.walk, ai.time < graceUntil ? 1 : 0) : 0;
+      const walk = mind.sees ? Math.min(FIRE.maxWalkIn / d, t.walkIn * kit.spread) * Math.max(gun.walk, ai.time < graceUntil && !target.who ? 1 : 0) : 0;
       const sway = t.error * 0.35;
       const x = Math.cos(gun.walkAngle) * walk + gun.drift + Math.sin(ai.time * 1.7 + enemy.id * 2.4) * sway + bell() * scatter;
       const y = Math.sin(gun.walkAngle) * walk + gun.climb + Math.sin(ai.time * 2.3 + enemy.id) * sway * 0.5 + bell() * scatter * 0.6;
@@ -180,7 +180,7 @@ export function create(ai) {
     damage(enemy, distance, part) {
       const [near, far, low] = enemy.kit.falloff, k = clamp((distance - near) / (far - near), 0, 1);
       const amount = enemy.kit.damage * (1 + (low - 1) * k) * tier().damage * (part === 'head' ? FIRE.head : 1);
-      pressure += amount / 1.5; // asked once for every round that hits
+      if (!target.who) pressure += amount / 1.5; // asked once for every round that hits
       return amount;
     },
 

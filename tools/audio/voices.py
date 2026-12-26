@@ -253,7 +253,7 @@ def calls_into(p, only):
     keep = lambda l: [f for f in l if f]; own = dict(bus="voice", reverb=.1, max=1, load="idle"); en = dict(bus="voice", near=3, far=80, reverb=.5, gainVar=1, rate=[.98, 1.02], load="idle")
     for kind, lines in PLAYER.items():
         f = keep([make(f"voices/player_call_{kind}_{i + 1}.ogg", f"player_{kind}_{i + 1}", lambda i=i: call("player", kind, f"player_{kind}_{i + 1}")) for i in range(len(lines))])
-        if f: p.sound(f"voice.player.call.{kind}", **own, gain=-8, files=f)
+        if f: p.sound(f"voice.player.call.{kind}", **own, gain=-6, files=f)
     for kind, lines in ENEMY.items():
         for w in "abc":
             f = keep([make(f"voices/call_{w}_{kind}_{i + 1}.ogg", f"{w}_{kind}_{i + 1}", lambda i=i: call(w, kind, f"{w}_{kind}_{i + 1}")) for i in range(len(lines))])

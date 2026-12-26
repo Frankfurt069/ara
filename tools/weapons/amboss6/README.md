@@ -10,7 +10,7 @@ Finishes: `paint:sand paint:salz`, announced in `src/weapons/arms/amboss6/finish
 
 ## For the movements
 
-Directions are those of this script; in the game y is -Z and z is +Y.
+Directions are those of this script; in the game y is -Z and z is +Y. Seen working in the game: cover, bipod legs (down, without spreading), folding sights, belt running out. The other values follow from the model and are not tried yet.
 
 | Node | Rest | Travel |
 |---|---|---|

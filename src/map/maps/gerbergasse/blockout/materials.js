@@ -1,35 +1,75 @@
 // Materials that only the Gerbergasse uses. Every part calls materials(ctx) before it builds; the first call registers them, later ones do nothing.
-// Pictures: public/maps/gerbergasse/textures/<set>/{color,normal,orm}.webp (CC0, docs/credits/gerbergasse.md) or a set of the Salzwerk.
+// Pictures: public/maps/gerbergasse/textures/<set>/{color,normal,orm}: WebP 1K, KTX2 2K and 4K (tools/maps/gerbergasse/{textures.py,encode.mjs}, docs/credits/gerbergasse.md).
 // The layout names them like the shared ones: wall('limeOchre', ...).
+//
+// Many names, few draws: the names below MIX share one material each. What differs is a colour per vertex, so ten colours of plaster are one draw call.
+//   b.add/box/cyl/lathe(name, ..., { tint: [r, g, b] })          multiplies the colour of that name, 1 = unchanged
+//   b.add(..., { paint: (x, y, z, nx, ny, nz) => [r, g, b, dirt] })   per vertex, world space; dirt 0..1 brings damp, moss and crumbling plaster
 import * as THREE from 'three';
 import { buildSurface } from '../../../../core/assets/surface.js';
+import { build as buildOld } from '../arch/surface.js';
+import { ktx2Loader } from '../../../../core/compressed.js';
 
 const OWN = 'maps/gerbergasse/textures/', BUILDER_TILE = 3.5; // the builder lays unknown materials out for 3.5 m, the rest is texture.repeat
-// name: [set, metres per tile, colour, surface, own folder]
-const SETS = {
-  cobble: ['cobble', 2, 0xe6ddd0, 'concrete', 1], paving: ['paving', 2.1, [1.75, 1.68, 1.55], 'concrete', 1], fieldstone: ['fieldstone', 2, 0xf4ece0, 'concrete', 1], rooftile: ['rooftile', 2.5, [0.62, 0.72, 0.85], 'concrete', 1],
-  limeOchre: ['plaster', 2.6, [1.12, 0.78, 0.4], 'concrete', 1], limeSand: ['plaster', 2.6, [1.12, 0.96, 0.7], 'concrete', 1], limeWhite: ['plaster', 2.6, [1.25, 1.18, 1.04], 'concrete', 1], limeRose: ['plaster', 2.6, [0.98, 0.55, 0.34], 'concrete', 1], limeSage: ['plaster', 2.6, [0.74, 0.78, 0.55], 'concrete', 1], limeBlue: ['plaster', 2.6, [0.62, 0.72, 0.68], 'concrete', 1],
-  boards: ['boards', 2.2, [0.52, 0.56, 0.6], 'wood', 1], planks: ['planks', 2, [2.1, 1.85, 1.6], 'wood', 1], timber: ['Wood095', 1.8, [0.3, 0.33, 0.36], 'wood'], sandstone: ['plaster', 2.2, [1.02, 0.86, 0.64], 'concrete', 1], earth: ['Ground103', 2.6, [1.15, 0.98, 0.8], 'dirt'], silt: ['silt', 2.4, [2.1, 1.75, 1.35], 'dirt', 1], leather: ['plaster', 1.6, [0.52, 0.27, 0.13], 'fabric', 1], glaze: ['plaster', 1.2, [0.16, 0.34, 0.25], 'concrete', 1], shutter: ['Wood094', 1.8, 0x5f7a62, 'wood'],
-  cloth: ['plaster', 1.4, [1.3, 1.28, 1.22], 'fabric', 1], clothBlue: ['plaster', 1.4, [0.2, 0.32, 0.6], 'fabric', 1], clothRed: ['plaster', 1.4, [0.75, 0.16, 0.12], 'fabric', 1], leaf: ['plaster', 1.2, [0.3, 0.46, 0.09], 'dirt', 1],
+const RANGE = 2.4; // brightest tint a vertex colour can hold
+const LARGE = { plaster: 2, brick: 2, rooftile: 2, fieldstone: 2, sandstone: 2, timber: 2, planks: 2, boards: 2, paint: 2, cobble: 4, paving: 4 }; // KTX2 files that exist, in K
+// material: { set, tile in metres, kind of surface, sides }. kind: lime (damage down to the brick), stone (moss in the joints), roof, plain. Tiles are the size of the scan or a little more.
+const BASE = {
+  lime: { set: 'plaster', tile: 2.3, kind: 'lime' }, soft: { set: 'plaster', tile: 1.1, kind: 'plain', side: THREE.DoubleSide }, brickwork: { set: 'brick', tile: 1.9, kind: 'wall' }, cobble: { set: 'cobble', tile: 2.4, kind: 'stone' }, paving: { set: 'paving', tile: 2.9, kind: 'stone' },
+  rooftile: { set: 'rooftile', tile: 3.4, kind: 'roof' }, fieldstone: { set: 'fieldstone', tile: 2, kind: 'wall' }, sandstone: { set: 'sandstone', tile: 1.7, kind: 'wall' }, timber: { set: 'timber', tile: 0.9, kind: 'plain' }, paint: { set: 'paint', tile: 0.9, kind: 'plain' }, planks: { set: 'planks', tile: 2, kind: 'plain' }, boards: { set: 'boards', tile: 2.2, kind: 'plain' },
 };
-const PLAIN = { pane: { color: 0x141b1f, roughness: 0.12, metalness: 0.2 }, dark: { color: 0x050506, roughness: 1 }, glow: { color: 0xffe2b0, emissive: 0xffc070, emissiveIntensity: 3, roughness: 0.6 } };
+// name in the layout: [material, colour (multiplies the scan), what a boot or a bullet hits]
+const MIX = {
+  limeOchre: ['lime', [1.55, 1.0, 0.44], 'concrete'], limeSand: ['lime', [1.66, 1.34, 0.86], 'concrete'], limeWhite: ['lime', [1.86, 1.72, 1.42], 'concrete'], limeRose: ['lime', [1.5, 0.86, 0.56], 'concrete'], limeSage: ['lime', [1.1, 1.14, 0.76], 'concrete'], limeBlue: ['lime', [0.8, 1.0, 1.04], 'concrete'],
+  leather: ['soft', [0.62, 0.3, 0.13], 'fabric'], cloth: ['soft', [1.8, 1.74, 1.6], 'fabric'], clothBlue: ['soft', [0.17, 0.32, 0.66], 'fabric'], clothRed: ['soft', [0.92, 0.13, 0.08], 'fabric'], glaze: ['soft', [0.13, 0.36, 0.24], 'concrete'],
+  sandstone: ['sandstone', [1.42, 1.18, 0.86], 'concrete'], fieldstone: ['fieldstone', [1.25, 1.14, 0.98], 'concrete'], cobble: ['cobble', [1.32, 1.24, 1.14], 'concrete'], paving: ['paving', [1.5, 1.38, 1.22], 'concrete'], rooftile: ['rooftile', [1.62, 1.36, 1.16], 'concrete'],
+  brick: ['brickwork', [1.25, 1.12, 1.02], 'concrete'], brickOld: ['brickwork', [1.0, 0.94, 0.9], 'concrete'], timber: ['timber', [0.78, 0.6, 0.46], 'wood'], planks: ['planks', [1.7, 1.42, 1.16], 'wood'], boards: ['boards', [1.75, 1.5, 1.24], 'wood'], shutter: ['paint', [0.16, 0.3, 0.2], 'wood'], paint: ['paint', [1.5, 1.42, 1.24], 'wood'],
+};
+// Own materials without a mix: [set, metres per tile, colour, surface, own folder]
+const SETS = { earth: ['Ground103', 2.6, [1.15, 0.98, 0.8], 'dirt'], silt: ['silt', 2.4, [2.1, 1.75, 1.35], 'dirt', 1], leaf: ['plaster', 1.2, [0.42, 0.66, 0.12], 'dirt', 1] };
+const PLAIN = { pane: { color: 0x141b1f, roughness: 0.12, metalness: 0.2 }, dark: { color: 0x050506, roughness: 1 }, glow: { color: 0xffe2b0, emissive: 0xffc070, emissiveIntensity: 3, roughness: 0.6 }, iron: { color: 0x26241f, roughness: 0.58, metalness: 0.55 } };
 const done = new WeakSet();
 
 export function materials(ctx) {
-  const kit = ctx.map, { assets } = ctx; if (done.has(kit.materials)) return kit; done.add(kit.materials); if (kit.builder) kit.builder = frugal(kit.builder, ctx.mobile);
-  for (const [name, [set, tile, color, surface, own]] of Object.entries(SETS)) {
-    const texture = (url, o = {}) => assets.texture(own ? url.replace('textures/', OWN) : url, { ...o, repeat: +(BUILDER_TILE / tile).toFixed(3) }), def = { set, tile, metalness: 0 };
-    const m = assets.hooks?.call?.('materials', 'build', name, def, { ...assets, texture }) ?? buildSurface(name, def, { texture });
-    if (Array.isArray(color)) m.color.setRGB(...color); else m.color.set(color); m.name = name; if (name === 'leaf') m.side = THREE.DoubleSide; assets.hooks?.call?.('materials', 'finish', m, name, def); kit.materials.set(name, m, surface);
+  const kit = ctx.map, { assets } = ctx; if (done.has(kit.materials)) return kit; done.add(kit.materials); compressed(ctx);
+  const own = (tile) => (url, o = {}) => assets.texture(url.replace('textures/', OWN), { ...o, repeat: +(BUILDER_TILE / tile).toFixed(3) }), shared = {};
+  for (const [name, { set, tile, kind, side }] of Object.entries(BASE)) {
+    const texture = own(tile), def = { set, tile, metalness: 0 }, under = kind === 'lime' && (([color, normal]) => ({ color, normal }))(['color', 'normal'].map((f) => assets.texture(`${OWN}brick/${f}.webp`, { srgb: f === 'color', repeat: +(BUILDER_TILE / BASE.brickwork.tile).toFixed(3) })));
+    const m = ctx.mobile ? assets.hooks?.call?.('materials', 'build', name, def, { ...assets, texture }) ?? buildSurface(name, def, { texture }) : buildOld({ set, kind, texture, under, ratio: tile / BASE.brickwork.tile, detail: ctx.tier?.detail !== false });
+    m.name = `alt ${name}`; m.vertexColors = true; m.color.setScalar(RANGE); if (side) m.side = side; shared[name] = m; kit.materials.set(`=${name}`, m, 'concrete');
   }
-  for (const [name, o] of Object.entries(PLAIN)) { const m = new THREE.MeshStandardMaterial(o); m.name = name; kit.materials.set(name, m, name === 'pane' ? 'glass' : 'concrete'); }
-  return kit;
+  // ctx.map.material(name) is for own meshes, which have no colour per vertex: the same surface with the colour in the material.
+  const single = new Map(), known = kit.material; for (const [name, [base, , surface]] of Object.entries(MIX)) kit.materials.set(name, shared[base], surface);
+  kit.material = (name) => { const mix = MIX[name]; if (!mix) return known(name); if (!single.has(name)) { const from = shared[mix[0]], m = from.clone(); Object.assign(m, { name: `alt ${name}`, vertexColors: false, onBeforeCompile: from.onBeforeCompile, customProgramCacheKey: from.customProgramCacheKey }); m.color.setRGB(...mix[1]); single.set(name, m); } return single.get(name); };
+  for (const [name, [set, tile, color, surface, mine]] of Object.entries(SETS)) {
+    const texture = mine ? own(tile) : (url, o = {}) => assets.texture(url, { ...o, repeat: +(BUILDER_TILE / tile).toFixed(3) }), def = { set, tile, metalness: 0 }, m = assets.hooks?.call?.('materials', 'build', name, def, { ...assets, texture }) ?? buildSurface(name, def, { texture });
+    m.color.setRGB(...color); m.name = name; if (name === 'leaf') m.side = THREE.DoubleSide; assets.hooks?.call?.('materials', 'finish', m, name, def); kit.materials.set(name, m, surface);
+  }
+  for (const [name, o] of Object.entries(PLAIN)) { const m = new THREE.MeshStandardMaterial(o); m.name = name; kit.materials.set(name, m, name === 'pane' ? 'glass' : name === 'iron' ? 'metal' : 'concrete'); }
+  // Window glass: a thin film of sky over whatever lies behind it. On a phone the dark pane does the same job without blending.
+  const glass = ctx.mobile ? kit.material('pane') : new THREE.MeshStandardMaterial({ color: 0xb8c4c8, metalness: 0.9, roughness: 0.07, transparent: true, opacity: 0.32, depthWrite: false }); if (!ctx.mobile) glass.name = 'window glass'; kit.materials.set('glazing', glass, 'glass');
+  if (kit.builder) kit.builder = frugal(kit.builder, ctx.mobile); return kit;
 }
 
-// The houses reach a little over the edge of the map. Without this every material would get extra 30 m cells out there, so four quarters hold everything.
-// On a phone edges stay square and one batch carries both the pieces with and without a shadow.
+/** 2K and 4K pictures of this map as KTX2, 1 byte per pixel on the card. The library tries them first and falls back to WebP by itself. */
+function compressed(ctx) {
+  const library = ctx.assets?.library; if (!library || ctx.mobile) return; const { files } = library.manifest; if (!files) return;
+  for (const [set, k] of Object.entries(LARGE)) for (const map of ['color', 'normal', 'orm']) { const f = `${OWN}${set}/${map}`; files[f] = [[`${f}.webp`, 1024], [`${f}.2k.ktx2`, 2048], ...(k > 2 && map !== 'orm' ? [[`${f}.4k.ktx2`, 4096]] : [])]; }
+  const { ktx2 } = library, plain = ktx2.loadAsync.bind(ktx2); ktx2.loadAsync = (url, progress) => (url.includes(OWN) ? ktx2Loader(ctx.renderer).loadAsync(url, progress) : plain(url, progress));
+}
+
+// The builder of this map. Names of MIX become their shared material plus a colour per vertex. The houses reach a little over the edge of the map: without the four quarters
+// every material would get extra 30 m cells out there. On a phone edges stay square and one batch carries both the pieces with and without a shadow.
 const frugal = (make, mobile) => () => {
-  const b = make(), { box, result } = b; if (mobile) b.box = (mat, x, y, z, w, h, d, o) => box.call(b, mat, x, y, z, w, h, d, { ...o, bevel: 0 });
+  const b = make(), { add, box, result } = b, mats = b.materials;
+  b.add = (name, geo, o = {}) => {
+    const mix = MIX[name]; if (!mix) return add.call(b, name, geo, o);
+    const g = add.call(b, `=${mix[0]}`, geo, { ...o, surface: o.surface ?? mats.surface(name) }), n = g.attributes.position.count, c = new Uint8Array(n * 4), { position: p, normal: q } = g.attributes, t = o.tint ?? [1, 1, 1], put = (v) => Math.max(0, Math.min(255, Math.round(v * 255 / RANGE)));
+    if (o.paint) for (let i = 0; i < n; i++) { const [r, s, u, dirt = 0] = o.paint(p.getX(i), p.getY(i), p.getZ(i), q.getX(i), q.getY(i), q.getZ(i)); c[i * 4] = put(mix[1][0] * t[0] * r); c[i * 4 + 1] = put(mix[1][1] * t[1] * s); c[i * 4 + 2] = put(mix[1][2] * t[2] * u); c[i * 4 + 3] = Math.max(0, Math.min(255, dirt * 255)); }
+    else { const v = [put(mix[1][0] * t[0]), put(mix[1][1] * t[1]), put(mix[1][2] * t[2]), (t[3] ?? 0) * 255]; for (let i = 0; i < n; i++) c.set(v, i * 4); }
+    g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); return g;
+  };
+  if (mobile) b.box = (mat, x, y, z, w, h, d, o) => box.call(b, mat, x, y, z, w, h, d, { ...o, bevel: 0 });
   b.result = (extra) => { const all = new Map(); for (const [key, list] of b.batches) { const [mat, x, z, cast] = key.split('|'), k = `${mat}|${x < 0 ? -1 : 0}|${z < 0 ? -1 : 0}|${mobile ? 1 : cast}`; all.set(k, [...(all.get(k) ?? []), ...list]); } b.batches = all; return result.call(b, extra); };
   return b;
 };

@@ -76,6 +76,6 @@ void main(){ float s = seed.x * 6.283; vec3 q = place * uSize + vec3(sin(uTime *
   q = uMin + mod(q, uSize); vec4 h = vec4(q, 1.); vec2 e = 1. - abs(vec2(dot(uU, h), dot(uV, h))); float lit = smoothstep(0., .1, e.x) * smoothstep(0., .1, e.y);
   vec4 mv = viewMatrix * h; float d = -mv.z, px = (.0022 + seed.y * .0034) * uH * projectionMatrix[1][1] * .5 / max(d, .1); gl_Position = projectionMatrix * mv;
   float grow = max(px, 1.6 * uH / 1080.); vA = lit * min(1., px * px / (grow * grow)) * (.55 + .45 * sin(uTime * (.8 + seed.y) + s * 3.)) * smoothstep(.5, 1.6, d); vP = position.xy; gl_Position.xy += position.xy * grow / vec2(uH * uAspect, uH) * gl_Position.w; }`,
-    fragmentShader: 'uniform vec3 uColor; varying float vA; varying vec2 vP; void main(){ float d = length(vP); float a = smoothstep(1., .1, d) * vA; if (a < .004) discard; gl_FragColor = vec4(uColor * a, a); }' });
+    fragmentShader: 'uniform vec3 uColor; varying float vA; varying vec2 vP; void main(){ float d = length(vP); float a = (1. - smoothstep(.1, 1., d)) * vA; if (a < .004) discard; gl_FragColor = vec4(uColor * a, a); }' });
   const points = new THREE.Mesh(g, m); points.frustumCulled = false; points.name = 'menu dust'; return points;
 }

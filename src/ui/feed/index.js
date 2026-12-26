@@ -3,8 +3,10 @@ import { killfeedWidget } from './killfeed.js';
 import { popupsWidget } from './popups.js';
 import { announceWidget } from './announce.js';
 import { minimapWidget } from './minimap.js';
-// Kill feed, points, announcements and the minimap. They listen to events and read ctx; nothing here changes the game.
-const PARTS = { killfeed: killfeedWidget, points: popupsWidget, announce: announceWidget, minimap: minimapWidget };
+import { boardWidget } from './board.js';
+import { tagsWidget } from './tags.js';
+// Kill feed, points, announcements, the minimap, and for team modes the scoreboard and the names over comrades. They listen to events and read ctx; nothing here changes the game.
+const PARTS = { killfeed: killfeedWidget, points: popupsWidget, announce: announceWidget, minimap: minimapWidget, tags: tagsWidget, board: boardWidget };
 export function create(ui) {
   const made = {}, parts = {};
   for (const [name, part] of Object.entries(PARTS)) { const w = (parts[name] = part()); made[name] = ui.widget(name, { ...w, mount: w.mount.bind(w), update: w.update.bind(w) }); }

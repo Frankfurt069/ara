@@ -4,10 +4,11 @@ voices.py writes them into voices.json together with the cries; wiring: src/audi
 
   $PV tools/audio/callouts.py say [seconds] [name]   speak what is still missing into WORK/raw, stops after some seconds, call it again to go on
   $PV tools/audio/callouts.py hear                   let the recogniser listen to the finished files again
-  $PY tools/audio/voices.py calls                    shape the takes into the finished files, then the lists
+  $PV tools/audio/voices.py calls                    shape the takes into the finished files, then the lists
 
 Nobody was recorded or copied. Kokoro-82M (Apache-2.0) speaks the IPA below with mixtures of its synthetic speakers; whisper is only the listener that picks
-the take which is understood best. A spoken sentence is not a shout: `shout` raises and widens the melody, opens the throat, pushes 1 to 4 kHz and evens the level.
+the take which is understood best. $PV: a venv with onnxruntime, faster-whisper, pyworld, scipy; the listener's
+model (npm @tabatajahoda/clapia-whisper-small-p0..3, parts joined to model.bin) lies in NIGHT/w/p0/package. `voices.py calls` needs $PV as well (pyworld). A spoken sentence is not a shout: `shout` raises and widens the melody, opens the throat, pushes 1 to 4 kHz and evens the level.
 """
 import json, re, sys, time
 from pathlib import Path

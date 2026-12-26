@@ -5,16 +5,15 @@
 //   supply   event mode:supply: a short grab to the belt with the left hand, only while the weapon rests
 // acts.plate is the mesh in the hand; acts.use() starts the grab for other things (a door, a switch).
 import * as THREE from 'three';
-import { clip, palm, near, hold, inHand, off, GRIP } from './clips.js';
+import { clip, palm, near, at, hold, carried, off, GRIP } from './clips.js';
 import { MELEE } from '../data.js';
-import { ease } from './moves.js';
 const HIT = MELEE.hitAt, REST = [1, 0, 0, 0, 0, 0, 0], ZERO = [0, 0, 0, 0, 0, 0, 0], LOOK = [0, 0, 0, 0];
 const LOW = palm([-0.17, -0.44, -0.2], [0.25, -0.35, -1], [-0.8, 0.6, 0], 'relaxed'); // at the vest, out of the picture
 
 // ---------------------------------------------------------------- strikes
 /** The stock comes round from the right, straight through the middle of the picture. */
 const stock = clip({
-  gun: [ZERO, [0.12, 0.035, -0.012, 0.06, 9, -20, -16], [HIT, -0.13, 0.085, -0.1, 4, 104, -16], [HIT + 0.1, -0.165, 0.075, -0.085, 1, 116, -10], [0.62, -0.05, -0.05, 0.02, -6, 46, -14], [0.86, 0.002, -0.008, 0.003, -2, 3, 2], REST],
+  gun: [ZERO, [0.12, 0.035, -0.012, 0.06, 9, -20, -16], [HIT, -0.165, 0.088, -0.125, 3, 118, -14], [HIT + 0.1, -0.195, 0.078, -0.105, 0, 128, -9], [0.62, -0.05, -0.05, 0.02, -6, 46, -14], [0.86, 0.002, -0.008, 0.003, -2, 3, 2], REST],
   head: [LOOK, [0.12, 0.7, -2, -1.6], [HIT + 0.03, -1.6, 3, 3.4], [0.5, -0.6, 1.4, 1.2], [0.85, 0.1, -0.1, -0.2], LOOK.with(0, 1)],
 });
 /** A straight thrust with the muzzle, the whole body behind it. */
@@ -45,18 +44,18 @@ const raise = { // the left hand meets the weapon on its way up
 
 // ---------------------------------------------------------------- a look at the weapon: left side, a tug at the magazine, over to the right side
 const MAG = hold('magazine'), looks = (side, mag) => clip({
-  gun: [ZERO, [0.13, -0.075, 0.075, -0.03, 15, -30, -16], [0.24, -0.08, 0.08, -0.035, 18, -34, -22], [0.29, -0.08, 0.071, -0.033, 16.5, -33, -21], [0.4, -0.075, 0.082, -0.03, 14, -28, -12], [0.56, -0.05, 0.085, -0.075, 12, 62, 20], [0.74, -0.045, 0.078, -0.08, 3, 70, 30], [0.92, 0, -0.008, 0.002, -2, 3, -3], REST],
+  gun: [ZERO, [0.13, -0.07, 0.075, -0.03, 18, 15, -40], [0.24, -0.082, 0.092, -0.035, 24, 19, -54], [0.29, -0.082, 0.083, -0.033, 22.5, 18, -52], [0.4, -0.078, 0.092, -0.03, 20, 24, -40], [0.56, -0.05, 0.085, -0.075, 12, 62, 20], [0.74, -0.045, 0.078, -0.08, 3, 70, 30], [0.92, 0, -0.008, 0.002, -2, 3, -3], REST],
   head: [LOOK, [0.14, -0.7, 0.6, 1], [0.4, -0.5, 0.3, 0.6], [0.58, -0.7, -0.5, -1.2], [0.74, -0.8, -0.4, -1], LOOK.with(0, 1)],
   l: mag ? [[0, GRIP], [0.14, GRIP], [0.225, MAG], [0.31, MAG], [0.4, GRIP], [1, GRIP]] : undefined, parts: mag ? { magazine: [[0, off()], [0.25, off()], [0.29, off(0, -0.0016, 0)], [0.33, off()], [1, off()]] } : undefined,
 }), LOOKS = [looks('l', true), looks('l', false)];
 
 // ---------------------------------------------------------------- armour plate
-const POUCH = palm([-0.2, -0.46, -0.14], [0.1, -0.75, -0.6], [-0.9, 0.2, 0.2], 'pinch'), PLATE = inHand(0.012, -0.03, -0.165, 98, 0, 4);
+const SHOW = palm([-0.075, -0.15, -0.43], [0.5, 0.82, -0.2], [0.12, 0.1, -1], 'open'), PLATE = carried(SHOW, at(-0.045, -0.145, -0.395, -14, 12, 5)), POUCH = palm([-0.23, -0.5, -0.2], [0.5, 0.55, -0.6], [-0.4, 0.5, -0.8], 'open');
 const plate = clip({
   gun: [ZERO, [0.16, 0.05, -0.05, 0.035, 20, -14, -20], [0.5, 0.058, -0.056, 0.04, 23, -16, -24], [0.76, 0.054, -0.058, 0.045, 21, -13, -20], [0.88, 0.05, -0.066, 0.05, 18, -12, -18], [1, 0.05, -0.052, 0.036, 20, -13, -19]],
   head: [LOOK, [0.2, -1.4, 1.8, 1.4], [0.5, -1.2, 0.6, 0.6], [0.78, -2.4, 0.2, -0.4], [0.88, -3, 0, -0.6], [1, -1, 0.6, 0.4]],
-  l: [[0, GRIP], [0.19, POUCH], [0.24, POUCH], [0.46, palm([-0.09, -0.075, -0.33], [0.5, -0.72, -0.42], [-0.42, 0.25, -0.85], 'pinch')], [0.6, palm([-0.055, -0.085, -0.29], [0.3, -0.85, -0.3], [-0.3, 0.2, -0.93], 'pinch')], [0.84, palm([-0.035, -0.27, -0.22], [0.15, -0.95, -0.15], [-0.15, 0.1, -0.98], 'pinch')], [0.88, palm([-0.035, -0.255, -0.24], [0.2, -0.75, 0.3], [-0.1, 0.4, -0.9], 'flat')], [0.94, palm([-0.035, -0.31, -0.2], [0.2, -0.75, 0.3], [-0.1, 0.4, -0.9], 'flat')], [1, palm([-0.08, -0.32, -0.2], [0.2, -0.75, 0], [-0.4, 0.4, -0.8], 'relaxed')]],
-  things: { plate: [[0, null], [0.2, PLATE], [0.87, null]] }, jolts: [[0.84, -0.003, -0.012, -0.004, 1.2], [0.94, -0.003, -0.01, 0.004, 1.2]],
+  l: [[0, GRIP], [0.19, POUCH], [0.21, POUCH], [0.44, SHOW], [0.58, palm([-0.07, -0.145, -0.41], [0.45, 0.85, -0.2], [0.05, 0.16, -1], 'open')], [0.83, palm([-0.045, -0.36, -0.27], [0.4, 0.85, -0.3], [0.0, 0.5, -0.9], 'open')], [0.87, palm([-0.05, -0.27, -0.33], [0.6, 0.55, -0.4], [-0.2, 0.55, -0.8], 'flat')], [0.94, palm([-0.05, -0.33, -0.27], [0.6, 0.55, -0.4], [-0.2, 0.55, -0.8], 'flat')], [1, palm([-0.1, -0.37, -0.255], [0.5, 0.47, -0.6], [-0.4, 0.55, -0.7], 'relaxed')]],
+  things: { plate: [[0, null], [0.2, PLATE], [0.85, null]] }, jolts: [[0.84, -0.003, -0.012, -0.004, 1.2], [0.94, -0.003, -0.01, 0.004, 1.2]],
 });
 const CUES = [[0.03, 'weapon.pouch', 0.9, 1], [0.4, 'weapon.lower', 0.7, 0.9], [0.68, 'weapon.mag_slide', 0.6, 0.72], [0.84, 'weapon.melee_hit', 0.32, 0.8], [0.94, 'step.gear', 0.9, 0.9]];
 const grab = clip({ gun: [ZERO, [0.3, 0.012, -0.014, 0.01, 4, -3, -7], [0.7, 0.01, -0.012, 0.008, 3, -2, -6], REST], head: [LOOK, [0.35, -0.9, 0.7, 0.7], LOOK.with(0, 1)], l: [[0, GRIP], [0.4, LOW], [0.55, LOW], [0.95, GRIP], [1, GRIP]] }), GRAB = 0.85;
@@ -85,7 +84,7 @@ function cloth(S) {
   for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(70,58,38,${0.1 + rnd() * 0.25})`; g.fillRect(x0 + rnd() * w0, y0 + rnd() * h0, (2 + rnd() * 12) * k, (1 + rnd() * 3) * k); }
   const seam = (inset, color, wide) => { g.lineWidth = wide * k; g.strokeStyle = color; g.setLineDash([13 * k, 7 * k]); path(inset * k); g.stroke(); g.setLineDash([]); }; seam(38, '#2b261b', 8); seam(38, '#8d8263', 4.5); seam(52, '#2b261b', 7); seam(52, '#837958', 4); g.lineWidth = 3.5 * k; g.strokeStyle = '#6e654a'; g.setLineDash([9 * k, 5 * k]); g.strokeRect(x0 - 8 * k, y0 - 8 * k, w0 + 16 * k, h0 + 16 * k); g.setLineDash([]);
   // Height: weave of the cloth, seams pulled in. From it the normals; from colour and height the roughness.
-  const img = g.getImageData(0, 0, S, S), d = img.data, P = 8 * Math.max(k, 0.75), n = new Uint8ClampedArray(S * S * 4), o = new Uint8ClampedArray(S * S * 4), blur = document.createElement('canvas'); blur.width = blur.height = S; const bg = blur.getContext('2d', { willReadFrequently: true }); bg.fillStyle = '#fff'; bg.fillRect(0, 0, S, S); bg.lineJoin = 'round'; for (const [i, w, a] of [[45, 46, 0.16], [45, 32, 0.2], [45, 18, 0.24], [10, 8, 0.4]]) { const keepG = g.lineWidth; void keepG; bg.lineWidth = w * k; bg.strokeStyle = `rgba(0,0,0,${a})`; const ww = 0.392 * S - i * k, t = 0.49 * S - i * k, cut = 0.128 * S - i * k * 0.4, m = S / 2; bg.beginPath(); bg.moveTo(m - ww + cut, m - t); bg.lineTo(m + ww - cut, m - t); bg.lineTo(m + ww, m - t + cut); bg.lineTo(m + ww, m + t); bg.lineTo(m - ww, m + t); bg.lineTo(m - ww, m - t + cut); bg.closePath(); bg.stroke(); } const fold = bg.getImageData(0, 0, S, S).data;
+  const img = g.getImageData(0, 0, S, S), d = img.data, P = 8 * Math.max(k, 0.75), n = new Uint8ClampedArray(S * S * 4), o = new Uint8ClampedArray(S * S * 4), blur = document.createElement('canvas'); blur.width = blur.height = S; const bg = blur.getContext('2d', { willReadFrequently: true }); bg.fillStyle = '#fff'; bg.fillRect(0, 0, S, S); bg.lineJoin = 'round'; for (const [i, w, a] of [[45, 46, 0.16], [45, 32, 0.2], [45, 18, 0.24], [10, 8, 0.4]]) { bg.lineWidth = w * k; bg.strokeStyle = `rgba(0,0,0,${a})`; const ww = 0.392 * S - i * k, t = 0.49 * S - i * k, cut = 0.128 * S - i * k * 0.4, m = S / 2; bg.beginPath(); bg.moveTo(m - ww + cut, m - t); bg.lineTo(m + ww - cut, m - t); bg.lineTo(m + ww, m - t + cut); bg.lineTo(m + ww, m + t); bg.lineTo(m - ww, m + t); bg.lineTo(m - ww, m - t + cut); bg.closePath(); bg.stroke(); } const fold = bg.getImageData(0, 0, S, S).data;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x, a = Math.sin((x / P) * Math.PI), b = Math.sin((y / P) * Math.PI), over = (Math.floor(x / P) + Math.floor(y / P)) & 1, weave = over ? Math.abs(a) * (0.55 + 0.45 * Math.abs(b)) : Math.abs(b) * (0.55 + 0.45 * Math.abs(a)), label = x > x0 && x < x0 + w0 && y > y0 && y < y0 + h0; h[i] = (label ? 0.75 + weave * 0.12 : weave * 0.55) + (fold[i * 4] / 255) * 5.5; const shade = label ? 1 : 0.72 + weave * 0.42; for (let j = 0; j < 3; j++) d[i * 4 + j] *= shade; o[i * 4] = 150 + 105 * (fold[i * 4] / 255); o[i * 4 + 1] = label ? 150 + rnd() * 10 : 205 + weave * 25 + rnd() * 12; o[i * 4 + 2] = 0; o[i * 4 + 3] = 255; }
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = y * S + x, dx = h[y * S + Math.max(0, x - 1)] - h[y * S + Math.min(S - 1, x + 1)], dy = h[Math.min(S - 1, y + 1) * S + x] - h[Math.max(0, y - 1) * S + x], l = 1 / Math.hypot(dx, dy, 2.2); n[i * 4] = (dx * l * 0.5 + 0.5) * 255; n[i * 4 + 1] = (dy * l * 0.5 + 0.5) * 255; n[i * 4 + 2] = (2.2 * l * 0.5 + 0.5) * 255; n[i * 4 + 3] = 255; }
   g.putImageData(img, 0, 0); const tex = (canvas, srgb) => { const t = new THREE.CanvasTexture(canvas); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }, from = (data) => { const e = document.createElement('canvas'); e.width = e.height = S; e.getContext('2d').putImageData(new ImageData(data, S, S), 0, 0); return tex(e); }, orm = from(o);
@@ -121,4 +120,3 @@ export function createActs(w, ctx, k) {
   };
   return api;
 }
-void ease;

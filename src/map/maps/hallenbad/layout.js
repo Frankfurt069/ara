@@ -41,7 +41,7 @@ const halle = {
     // Gallery: a fire door at each end, away from the railing, so nobody shoots along all of it or from the stairs into the hall.
     ...[-EX, EX].map((x) => wall('plaster', 'z', x, -11.8, -7.85, TOP - GALLERY, [[-11.5, -9.8, 0, 2.5, 'door']], upper(GALLERY, inner))),
     // Changing rooms: fire walls, the way swings from side to side.
-    wall('tileWhite', 'z', -9.6, -11.8, -8.15, 3.1, [door(-10.9, 1.4)], { t: 0.15 }), wall('tileWhite', 'z', 0, -11.8, -8.15, 3.1, [door(-11.6, 1.4)], { t: 0.15 }), wall('tileWhite', 'z', 9.6, -11.8, -8.15, 3.1, [door(-10.9, 1.4)], { t: 0.15 }),
+    wall('tileWhite', 'z', -9.6, -11.8, -8.15, 3.1, [door(-9.75, 1.4)], { t: 0.15 }), wall('tileWhite', 'z', 0, -11.8, -8.15, 3.1, [door(-11.6, 1.4)], { t: 0.15 }), wall('tileWhite', 'z', 9.6, -11.8, -8.15, 3.1, [door(-9.75, 1.4)], { t: 0.15 }),
     // Showers: three stalls, the closed escape stairs behind them, a door to the supervisor.
     ...[-6.4, -5, -3.6].map((z) => wall('tileTeal', 'x', z, 14.9, 16.04, 2, [], thin)), wall('tileTeal', 'z', 16.1, -7.85, 0.4, TOWER, [], thin), wall('tileTeal', 'x', 0.4, EX + 0.15, 16.16, 3.4, [door(14.4, 1.5)], { t: 0.15 }), wall('plaster', 'x', -7.9, EX + 0.15, 16.1, TOWER - GALLERY, [], upper(GALLERY, thin)), wall('plaster', 'x', -7.92, -16.25, -EX - 0.15, 1.05, [], upper(GALLERY, thin)),
     // Screens beside the doors of the changing rooms, so that nobody looks in from the deck.
@@ -94,7 +94,7 @@ export const layout = makeLayout({
   // Flat roofs; the hollow below the upper ends of ramp and stair, so that nobody gets stuck under them.
   clips: [[0, LOW, 12, 37, 6, 0.6], ...[-3.25, 3.25].flatMap((z) => [[7.25, DEEP - 0.1, z, 2.2, 0.85, 1.3], [7.85, DEEP - 0.1, z, 1, 1.3, 1.3]])],
   lanes: {
-    umkleiden: [[-14.5, -5], [-14.5, -9.9], [-9.6, -10.2], [-8, -9.7], [-5.6, -9.7], [-1, -10.8], [1, -10.8], [4.6, -10], [6, -9.9], [9.6, -10.2], [14.5, -9.6], [14.5, -7.4], [13.9, -6.8], [13.9, -2.9], [12.2, -2.9]],
+    umkleiden: [[-14.5, -5], [-14.5, -9.6], [-9.6, -9.05], [-8, -9.3], [-5.6, -9.7], [-1, -10.8], [1, -10.8], [4.6, -10], [6, -9.9], [9.6, -9.05], [14.5, -9.6], [14.5, -7.4], [13.9, -6.8], [13.9, -2.9], [12.2, -2.9]],
     halle: [[-15.2, 3.4], [-14.6, 4.2], [-12.4, 4.2], [-9.4, 3], [-8, 0.8], [-5.8, 0.5], [-4.4, 0.5], [-2.5, 0.7], [-1.8, 2.05], [2, 2.05], [3.2, 0.5], [3.3, -2.9], [4.1, -3.25], [8.6, -3.25], [9.6, -3.2], [12.2, -3], [14, -3]],
     technik: [[-15.2, 7.2], [-15.2, 9.6], [-11.5, 10], [-10.4, 10.9], [-8.2, 10.9], [-6.4, 9.1], [1.6, 9.1], [2.8, 10.2], [5.4, 10.2], [7.6, 9.2], [9.9, 9.1], [10.6, 10.5], [13, 10.4], [15.9, 9.6], [16.7, 8.8], [16.7, 6.6]],
   },
@@ -102,7 +102,7 @@ export const layout = makeLayout({
   surfaces: [['deck', -11.4, 2, 3.4, 'concrete'], ['basin', -4.8, 1, 0, 'concrete'], ['gallery', 3.4, 6, -9.3, 'concrete'], ['filter', -1.6, 3.2, 10.9, 'metal'], ['ramp', 6, 1, -3.25, 'wood']],
   spawns: {
     player: [[-17, 7.1, -0.35], [16.6, 1.5, 2.6], [-16.2, -11, -1.57], [16.8, 9.1, 1.57]],
-    enemy: [[16.4, -11], [16.9, 6.2], [14, -6.9], [14.4, 9], [8, 10.9], [-7.9, 8.9], [-10.2, 8.9], [-8.5, -8.9], [0.8, -9.8], [8.4, -9.2], [-15.7, -11.2, 0, GALLERY], [15.7, -11.2, 0, GALLERY], [2, -11, 0, GALLERY], [-3, -9.1, 0, GALLERY]],
+    enemy: [[16.4, -11], [16.9, 6.2], [14, -6.9], [14.4, 9], [8, 10.9], [-7.9, 8.9], [-10.2, 8.9], [-8.6, -10.3], [0.8, -9.8], [8.4, -9.2], [-15.7, -11.2, 0, GALLERY], [15.7, -11.2, 0, GALLERY], [2, -11, 0, GALLERY], [-3, -9.1, 0, GALLERY]],
   },
   rules: { sight: 30, share: 0.01, cover: 5, meet: [2, 7] },
   views: {

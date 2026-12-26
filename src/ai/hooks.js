@@ -4,6 +4,8 @@
 // `ai` (see core.js): ctx, time, dt, enemies, target, sight, nav, difficulty, tuning, hooks, go(enemy, state, arg), random().
 // `enemy` (see enemy.js): pos (feet), eye, yaw, crouched, health, maxHealth, gun, kit, mind, cover, squad, state, stateTime.
 //
+// In a team fight (sides.js) `target` is the opponent of the soldier whose turn it is, a soldier or the player; target.who is null for the player.
+//
 // perception  update(enemy, dt)            about 10 times a second; writes enemy.mind (fields in enemy.js)
 //             noise(pos, radius, kind)     kind: shot | step | land | explosion | shout; once per noise, for all enemies
 //             alert(enemy, pos, amount)    enemy was hit, or a bullet passed; amount 0..1 is added to awareness

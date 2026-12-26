@@ -6,9 +6,9 @@ const point = new THREE.Vector3(), spot = new THREE.Vector3();
 /** Pulls the trigger when everybody agrees: token, facing, no comrade in the way, rounds left. Call every frame. Returns true while shooting is allowed. */
 export function shootAt(ai, enemy, aim, dt) {
   const { gun } = enemy, { combat, squad } = ai.hooks;
-  if (gun.reloading) return false;
+  if (gun.reloading || ai.sides?.peace) return false;
   if (gun.ammo <= 0) { reload(ai, enemy); return false; }
-  if (enemy.facingError > 0.3 || !squad.mayFire(enemy)) return false;
+  if (enemy.facingError > 0.3 || !(squad.mayFire(enemy) || ai.target.who)) return false; // tokens protect the player, not other soldiers
   let rounds = combat.trigger(enemy, dt, aim);
   if (rounds > 0 && ai.shooting.comradeInLine(enemy, aim)) return false;
   while (rounds-- > 0 && gun.ammo > 0) ai.shooting.fireAt(enemy, aim);

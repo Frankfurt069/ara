@@ -41,6 +41,7 @@ export function createLocomotion(ai) {
   function separate(enemy) {
     for (const other of ai.enemies) if (other !== enemy) push(enemy, other.pos, 0.95, 2.6);
     if (ai.target.alive) push(enemy, ai.target.pos, 0.9, 3.5);
+    if (ai.side === 'own' && ai.sides?.player.alive) push(enemy, ai.sides.player.pos, 1.1, 4); // makes room for the player
   }
   function push(enemy, from, range, strength) {
     offset.set(enemy.pos.x - from.x, 0, enemy.pos.z - from.z);

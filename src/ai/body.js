@@ -1,6 +1,7 @@
 // The visible soldier. Uses ctx.characters when it is there; otherwise a plain stand-in, so that the AI can be tested alone.
 import * as THREE from 'three';
 import { rayCapsule, raySphere } from './geometry.js';
+import { dress } from './dress.js';
 
 const low = new THREE.Vector3(), high = new THREE.Vector3(), c1 = new THREE.Vector3(), shared = {};
 
@@ -13,6 +14,7 @@ export function createBody(ai, enemy, options) {
       if (body.gone) { character.dispose?.(); return; }
       body.removeStandIn(); body.character = character; body.root = character.root ?? null;
       if (body.root && !body.root.parent) ctx.scene?.add(body.root);
+      if (ai.sides) attempt(() => { body.undress = dress(body.root, enemy.team); });
       body.sync(0);
     },
     removeStandIn() { if (body.standIn) { body.standIn.parent?.remove(body.standIn); body.standIn = null; } },
@@ -48,6 +50,7 @@ export function createBody(ai, enemy, options) {
     },
     dispose() {
       body.gone = true; body.removeStandIn();
+      if (body.undress) { attempt(body.undress); body.undress = null; }
       if (body.character) { attempt(() => body.character.dispose?.()); body.root?.parent?.remove(body.root); }
       body.character = body.root = null;
     },

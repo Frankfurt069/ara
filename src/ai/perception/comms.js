@@ -32,7 +32,7 @@ export function createComms(ai, memory, vision) {
 
   // Comrades who see somebody fall know that something is wrong, though not where it came from.
   events?.on('kill', (e) => {
-    const fallen = e?.enemy; if (!fallen?.pos) return;
+    const fallen = e?.enemy; if (!fallen?.pos || (fallen.ai && fallen.ai !== ai)) return;
     let told = false;
     for (const enemy of ai.enemies) {
       if (enemy === fallen || !vision.inView(enemy, fallen.pos, 1, 24)) continue;

@@ -6,7 +6,7 @@ const place = new THREE.Vector3();
 
 export const search = {
   enter(ai, enemy) {
-    enemy.crouched = false; enemy.lookFree(); ai.locomotion.stop(enemy); enemy.memo.left = 3 + (enemy.id % 2); enemy.memo.wait = 0.3; enemy.memo.yaw = enemy.yaw;
+    enemy.crouched = false; enemy.lookFree(); ai.locomotion.stop(enemy); enemy.memo.left = ai.sides ? 1 : 3 + (enemy.id % 2); enemy.memo.wait = 0.3; enemy.memo.yaw = enemy.yaw;
     const { mind } = enemy;
     mind.alert = 'suspicious'; mind.awareness = Math.min(mind.awareness, 0.6); mind.reachedLastKnown = false;
     if (enemy.gun.ammo < enemy.kit.magazine * 0.6) reload(ai, enemy);

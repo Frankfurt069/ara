@@ -25,3 +25,16 @@
 
 /* Minimap: one canvas under a notched frame */
 .map { position: relative; width: 13.5rem; height: 13.5rem; contain: strict; } .map__view { display: block; width: 100%; height: 100%; clip-path: polygon(0 0, calc(100% - .75rem) 0, calc(100% - .75rem) .75rem, 100% .75rem, 100% 100%, 0 100%); }
+
+/* Team modes: scoreboard, signs over comrades, name of the opponent in sight */
+.tally { position: absolute; left: 50%; top: 50%; width: min(68rem, 94vw); translate: -50% -42%; text-shadow: none; opacity: 0; visibility: hidden; transition: opacity .12s, visibility .12s; contain: layout style; } .tally.is-on { opacity: 1; visibility: visible; }
+.tally__top { display: flex; align-items: baseline; gap: 1.25rem; margin: 0; padding: .75rem 1.5rem; background: var(--salt); color: var(--ink); font-size: 1.125rem; font-weight: 560; clip-path: polygon(0 0, calc(100% - .875rem) 0, calc(100% - .875rem) .875rem, 100% .875rem, 100% 100%, 0 100%); } .tally__top b { font-size: 1.625rem; font-weight: 780; font-stretch: 118%; } .tally__top .num { margin-left: auto; margin-right: .75rem; font-weight: 700; }
+.tally__sides { display: grid; grid-template-columns: 1fr 1fr; gap: .375rem; margin-top: .375rem; }
+.tally__side { background: rgb(8 20 22 / .88); padding-bottom: .625rem; } :root[data-contrast] .tally__side { background: #000; }
+.tally__side header { display: flex; justify-content: space-between; align-items: center; padding: .5rem 1.25rem; border-top: .25rem solid var(--side); color: var(--side); } .tally__side.is-own { --side: var(--good); } .tally__side.is-foe { --side: var(--foe); }
+.tally__team { font-size: 1.375rem; font-weight: 760; font-stretch: 114%; } .tally__score { font-size: 3rem; line-height: 1.1; font-weight: 800; }
+.tally table { width: 100%; border-collapse: collapse; font-size: 1.125rem; } .tally th { text-align: left; font-weight: 640; } .tally td, .tally thead th + th { text-align: right; width: 6.25rem; } .tally thead th { font-size: .9375rem; font-weight: 560; color: var(--text-2); } .tally th, .tally td { padding: .4375rem 0; } .tally tr > :first-child { padding-left: 1.25rem; } .tally tr > :last-child { padding-right: 1.25rem; }
+.tally tbody tr { border-top: 1px solid rgb(234 240 238 / .12); } .tally tbody tr.is-down { color: var(--text-2); opacity: .62; } .tally tbody tr.is-me { background: var(--good); color: var(--ink); opacity: 1; } .tally tbody tr.is-me th { font-weight: 800; }
+.mate { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; } .mate b { position: absolute; bottom: .75rem; translate: -50% 0; white-space: nowrap; font-size: .9375rem; line-height: 1.2; font-weight: 700; color: var(--good); text-shadow: 0 0 .1875rem #000, 0 1px 2px #000; }
+.mate i { position: absolute; left: -.4375rem; bottom: 0; width: .875rem; height: .5625rem; background: var(--good); clip-path: polygon(0 0, 50% 45%, 100% 0, 50% 100%); filter: drop-shadow(0 0 1px #000); } .mate.is-hidden b { opacity: .5; } .mate.is-hidden i { opacity: .7; } .mate.is-far b { display: none; }
+.foe-name { position: absolute; left: 50%; top: calc(50% + 3.25rem); translate: -50% 0; font-size: 1.125rem; font-weight: 700; color: var(--foe); text-shadow: 0 0 .1875rem #000, 0 1px 2px #000; opacity: 0; transition: opacity .15s; } .foe-name.is-on { opacity: 1; transition: none; }

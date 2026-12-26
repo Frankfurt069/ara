@@ -49,7 +49,7 @@ export class FxPass extends Pass {
       if (soft) this.draw(r, this.soft, 'soft', true); if (haze) this.draw(r, this.haze, 'distort', true);
       let out = input;
       if (soft || haze) {
-        this.uniforms.uHasSoft.value = soft ? 1 : 0; this.uniforms.uScene.value = haze ? input.texture : null; this.quad.material = haze ? this.bend : this.blend;
+        this.uniforms.uHasSoft.value = soft ? 1 : 0; this.uniforms.uScene.value = haze ? input.texture : null; if (first) { r.setRenderTarget(input); for (const m of [this.bend, this.blend]) { this.quad.material = m; r.compile(this.joinScene, this.joinCamera); } } this.quad.material = haze ? this.bend : this.blend;
         if (haze) { out = output; this.needsSwap = true; } r.setRenderTarget(out); r.render(this.joinScene, this.joinCamera);
       }
       if (sharp) this.draw(r, out, 'sharp', false);

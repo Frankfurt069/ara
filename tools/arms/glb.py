@@ -6,6 +6,9 @@ OUT = '/home/user/ara/public/models/arms'; Y = lambda v: np.stack([v[..., 0], v[
 NAME = dict(forearm='lowerarm', twist='lowerarm_twist_01')  # bone names of src/characters/rig.js, read by src/weapons/hands
 def quat(m):
     w, V = np.linalg.eigh(np.array([[m[0, 0] - m[1, 1] - m[2, 2], 0, 0, 0], [m[0, 1] + m[1, 0], m[1, 1] - m[0, 0] - m[2, 2], 0, 0], [m[0, 2] + m[2, 0], m[1, 2] + m[2, 1], m[2, 2] - m[0, 0] - m[1, 1], 0], [m[2, 1] - m[1, 2], m[0, 2] - m[2, 0], m[1, 0] - m[0, 1], m[0, 0] + m[1, 1] + m[2, 2]]]) / 3); return V[:, -1]
+def sound(X, N):  # tangents of length zero (or along the normal) give invalid pixels: any direction across the normal does
+    X = X.copy(); t = X[:, :3] - N * (X[:, :3] * N).sum(1, keepdims=True); bad = ~(np.linalg.norm(t, axis=1) > 1e-3)
+    n = N[bad]; axis = np.eye(3)[np.abs(n).argmin(1)]; X[bad, :3] = norm(np.cross(n, axis)); X[~np.isfinite(X[:, 3]) | (X[:, 3] == 0), 3] = 1; return X
 def main():
     g = pickle.load(open(f'{WORK}/glove-done.pkl', 'rb')); s = pickle.load(open(f'{WORK}/sleeve-done.pkl', 'rb')); bones = ['upperarm', 'forearm', 'twist', 'hand'] + [f'{f}_{i}' for f in FINGERS for i in (1, 2, 3)]
     bind = dict(g['bind']); el = g['elbow']; u = unit([-.74, -.66, .05]); bind['upperarm'] = (el + u * 270, np.stack([np.cross(-u, unit(np.array([0, 0, 1.]) - u * u[2])), -u, unit(np.array([0, 0, 1.]) - u * u[2])], 1)); M3 = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0.]])

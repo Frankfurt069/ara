@@ -84,7 +84,7 @@ def join(name, res):
         if not i: img = {k: f[k] for k in ('color', 'normal', 'orm', 'on')}; d = q; continue
         for k in ('color', 'normal', 'orm'): img[k][f['on']] = f[k][f['on']]
         img['on'] |= f['on']
-        for a, b in zip(d['atlas'], q['atlas']): a.update({'tan': b['tan']} if 'tan' in b and 'tan' not in a else {})
+        d = dict(q, atlas=[b if b['side'] == i else a for a, b in zip(d['atlas'], q['atlas'])])  # side 1 was painted last and has the newest pieces
     img = {k: v if k == 'on' else v.astype('f4') for k, v in img.items()}; save(name, img, OUT + f'/tex/{name}'); pickle.dump(d, open(f'{WORK}/{name}-done.pkl', 'wb'))
 def main(name, res, only=None):
     t0 = time.time(); d = pickle.load(open(f'{WORK}/{name}-uv.pkl', 'rb')); pcs = d['pieces']; fl = Fields(Rig(Source())); img = dict(color=np.zeros((res, res, 3), 'f4'), normal=np.zeros((res, res, 3), 'f4'), orm=np.zeros((res, res, 3), 'f4'), on=np.zeros((res, res), bool)); img['normal'][:] = [.5, .5, 1]; px = d['px'] * res / 4096

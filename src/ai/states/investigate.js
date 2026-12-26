@@ -11,6 +11,6 @@ export const investigate = {
     if (!halted(enemy)) return;
     if (!memo.arrived) { memo.arrived = ai.time; memo.yaw = enemy.yaw; }
     lookAround(ai, enemy, memo.yaw, 1.5);
-    if (ai.time - memo.arrived > 3.5) { mind.lastKnown.copy(enemy.pos); ai.go(enemy, 'search'); }
+    if (ai.time - memo.arrived > (ai.sides ? 1.2 : 3.5)) { mind.lastKnown.copy(enemy.pos); ai.go(enemy, 'search'); }
   },
 };

@@ -50,7 +50,7 @@ export function createHearing(ai, memory) {
   events?.on('weapon:empty', handling(4));
   // A comrade is shooting: the others look where the rounds go.
   events?.on('enemy:fire', (e) => {
-    if (!e?.enemy?.mind || ctx.state !== 'playing') return;
+    if (!e?.enemy?.mind || e.enemy.ai !== ai || ctx.state !== 'playing') return;
     for (const enemy of ai.enemies) {
       if (enemy === e.enemy || enemy.mind.alert === 'combat') continue;
       const s = senses(enemy), d = enemy.pos.distanceTo(e.enemy.pos);

@@ -14,17 +14,23 @@ import { createBrain } from './brain.js';
 import { createSkirmish } from './skirmish.js';
 import { listen } from './listeners.js';
 import { STATES } from './states/index.js';
+import { createSides } from './sides.js';
 import { rayPointDistance } from './geometry.js';
 
 export function createAI(ctx, specialists = {}, options = {}) {
+  let link = null; // two teams, made for the first match that needs them
   const disabled = !!ctx.params?.has?.('noai'), corpses = [], centre = new THREE.Vector3(), away = new THREE.Vector3();
   const ai = {
-    ctx, hooks: {}, enemies: [], corpses, time: 0, dt: 0, tuning: TUNING, disabled,
+    ctx, hooks: {}, enemies: [], corpses, time: 0, dt: 0, tuning: TUNING, disabled, sides: null, side: 'foe', maxCorpses: TUNING.maxCorpses,
     random: options.random ?? Math.random, states: { ...STATES }, stats: { shots: 0, hits: 0, kills: 0, spawned: 0 },
     difficultyName: DEFAULT_DIFFICULTY, difficulty: DIFFICULTY[DEFAULT_DIFFICULTY],
     setDifficulty(name) { if (DIFFICULTY[name]) { ai.difficultyName = name; ai.difficulty = DIFFICULTY[name]; } },
 
-    /** point: { pos, yaw } or a Vector3. options: { kit, variant, health, patrol: Vector3[], alerted }. Null with ?noai=1. */
+    /** Team fight: comrades of the player in ai.friends, soldiers of both teams fight each other. See sides.js. */
+    startSides(opts) { link ??= createSides(ai, (own) => createAI(own, specialists, options)); return link.start(opts); },
+    endSides() { link?.stop(); },
+
+    /** point: { pos, yaw } or a Vector3. options: { kit, variant, health, patrol: Vector3[], alerted, name, team }. Null with ?noai=1. */
     spawn(point, opts = {}) {
       if (disabled) return null;
       const enemy = new Enemy(ai, point, { ...opts, kit: opts.kit ?? pickKit(ai.random) });
@@ -84,8 +90,9 @@ export function createAI(ctx, specialists = {}, options = {}) {
       ai.enemies.splice(ai.enemies.indexOf(enemy), 1); corpses.push(enemy);
       ai.nav.cancel(enemy); ai.hooks.cover.release(enemy); ai.hooks.squad.leave(enemy);
       enemy.body.die(info.dir ?? new THREE.Vector3(Math.sin(enemy.yaw), 0, Math.cos(enemy.yaw)));
-      while (corpses.length > TUNING.maxCorpses) corpses.shift().body.dispose();
-      if (info.source !== 'enemy') { ai.stats.kills++; ctx.events?.emit('kill', { enemy, weapon: info.weapon ?? ctx.weapons?.current?.id ?? ctx.weapons?.current, headshot: info.part === 'head', point: info.point }); }
+      while (corpses.length > ai.maxCorpses) corpses.shift().body.dispose();
+      if (info.by) ctx.events?.emit('bot:kill', { killer: info.by, enemy, weapon: info.weapon, headshot: info.part === 'head', point: info.point });
+      else if (info.source !== 'enemy') { ai.stats.kills++; ctx.events?.emit('kill', { enemy, weapon: info.weapon ?? ctx.weapons?.current?.id ?? ctx.weapons?.current, headshot: info.part === 'head', point: info.point }); }
     },
 
     /** Short overview for tests and the console. */
@@ -95,19 +102,23 @@ export function createAI(ctx, specialists = {}, options = {}) {
       for (const e of [...ai.enemies]) { ai.nav.cancel(e); ai.hooks.cover.release(e); ai.hooks.squad.leave(e); e.alive = false; e.body.dispose(); }
       for (const e of corpses) e.body.dispose();
       ai.enemies.length = corpses.length = 0; ai.grenades.clear();
+      if (link?.friends) { link.stop(); link.friends.clear(); }
     },
 
     update(dt) {
       if (ctx.state !== 'playing' || !(dt > 0)) return;
-      ai.time += dt; ai.dt = dt; ai.target.refresh(); ai.skirmish.update(dt);
+      ai.time += dt; ai.dt = dt; ai.sides?.begin(); ai.target.refresh(); ai.skirmish.update(dt);
       ai.hooks.squad.update(dt); ai.nav.update(TUNING.pathsPerFrame);
       for (let i = ai.enemies.length - 1; i >= 0; i--) { const e = ai.enemies[i]; if (e) step(e, dt); }
+      if (ai.sides) ai.target.refresh();
       ai.grenades.update(dt);
       while (corpses.length && ai.time - corpses[0].deadAt > TUNING.corpseTime) corpses.shift().body.dispose();
+      if (ai.sides && ai.side === 'foe') ai.friends.update(dt);
     },
   };
 
   function step(enemy, dt) {
+    if (ai.sides) ai.sides.turn(ai, enemy);
     enemy.stateTime += dt;
     enemy.mind.suppression = Math.max(0, enemy.mind.suppression - dt * 0.32);
     if (ai.time >= enemy.thinkAt) {

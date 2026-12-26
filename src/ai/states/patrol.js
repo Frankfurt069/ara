@@ -8,6 +8,7 @@ export const patrol = {
   enter(ai, enemy) { enemy.crouched = false; enemy.lookFree(); ai.locomotion.stop(enemy); enemy.memo.wait = 0.4 + ai.random() * 1.6; enemy.memo.yaw = enemy.yaw; },
   update(ai, enemy, dt) {
     const { memo } = enemy;
+    if (ai.sides) { ai.go(enemy, 'advance'); return; } // team fight
     if (memo.walking) {
       if (!halted(enemy)) return;
       memo.walking = false; memo.wait = 1.6 + ai.random() * 3.4; memo.yaw = enemy.yaw;

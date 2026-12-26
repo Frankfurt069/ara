@@ -17,6 +17,8 @@
 // Times are shares of the action, so attachments that make it faster need nothing. Marks drive the sounds (src/audio/parts/mechanics.js) and must fit data.js: magazine in before `commit`.
 // Poses of a part:  off(x,y,z, pitch,yaw,roll)  moved from its place, axes of the weapon, about its pivot     at(x,y,z, ...)  place in front of the eye (camera space)     null  not there until the next key
 // Poses of a hand:  GRIP  on the weapon    hold('magazine')  on that part, wherever it is (HOLDS in grips.js)    palm(point, fingers, back, shape, mix)  middle of the palm in camera space,
+//                   pinchAt(point, ...): the same for the fingertips, with pinched(station) for the thing between them;
+//                   carried(station, pose) for what lies in the hand
 //                   direction of the fingers, direction of the back of the hand, free shape of grips.js            near(...)  the same in weapon space, moves with the weapon
 // Poses of a thing: inHand(x,y,z, pitch,yaw,roll)  from the wrist (-Z along the fingers, +Y out of the back; the right hand's for things in clip.right)    onGun(...)  weapon space     null  not there
 // Between two keys everything runs on a smooth curve that never swings past a key; at a turning point it comes to rest. Two equal keys make a pause.
@@ -29,6 +31,13 @@ const euler = new THREE.Euler(), turn = (p, y, r) => new Q().setFromEuler(euler.
 const pose = (kind) => (x = 0, y = 0, z = 0, pitch = 0, yaw = 0, roll = 0) => ({ in: kind, pos: new V(x, y, z), quat: turn(pitch, yaw, roll) });
 const spread = (kind) => (point, fingers, back, shape = 'relaxed', mix = 1) => ({ in: kind, pos: new V(...point), quat: frame(new V(...fingers), new V(...back)).clone(), shape, mix });
 export const off = pose('off'), at = pose('view'), inHand = pose('hand'), onGun = pose('gun'), palm = spread('view'), near = spread('gun'), GRIP = { in: 'grip' }, hold = (name) => ({ in: 'hold', name });
+const PALM = new V(0.002, -0.017, -0.06), TIPS = new V(0.0035, -0.069, -0.092); // seen from the wrist: middle of the palm; between thumb and first two fingers in the shape 'pinch' (left hand, x mirrored on the right)
+/** Like near(), but given by the point between the fingertips: takes hold of something small there. */
+export const pinchAt = (point, fingers, back, shape = 'pinch') => { const n = near(point, fingers, back, shape); n.pos.sub(TIPS.clone().sub(PALM.clone().setX(-PALM.x)).applyQuaternion(n.quat)); return n; };
+/** A thing that is at `pose` (at or onGun) while the left hand is at `station` (palm or near, the same space). For anything that is carried. */
+export const carried = (station, pose) => { const h = inHand(), back = station.quat.clone().invert(), wrist = PALM.clone().setX(-PALM.x).applyQuaternion(station.quat).negate().add(station.pos); h.pos.copy(pose.pos).sub(wrist).applyQuaternion(back); h.quat.copy(back).multiply(pose.quat); return h; };
+/** A thing between the fingertips that lies straight along the weapon when the hand is at `station` (made by pinchAt). grip: the point of the thing the fingers hold, in its own space. */
+export const pinched = (station, grip = [0, 0, 0]) => { const h = inHand(); h.quat.copy(station.quat).invert(); h.pos.copy(TIPS).sub(new V(...grip).applyQuaternion(h.quat)); return h; };
 
 // ---------------------------------------------------------------- curves
 /** Slope that never leads past a key (Fritsch and Butland). a, b: slopes before and after; ha, hb: lengths of the two pieces. */
@@ -46,19 +55,23 @@ export function clip(c) { return { calm: 1, marks: [], jolts: [], ...c, gunTrack
 const made = new WeakMap();
 export const clipsOf = (w, ctx) => { let k = made.get(w); if (!k) made.set(w, (k = create(w, ctx))); return k; };
 function create(w, ctx) {
-  const rig = w.rig, moves = movesOf(w, ctx), P = Array.from({ length: 4 }, () => new Float64Array(7)), res = new Float64Array(7), row = [0, 0, 0, 0, 0, 0], head = [0, 0, 0], one = new V(1, 1, 1);
-  const v = new V(), v2 = new V(), q = new Q(), q2 = new Q(), m = new M(), viewMount = new M(), viewPart = new M(), mountInv = new M(), things = new Map(), PALM = new V(0.002, -0.017, -0.06); // middle of the palm seen from the wrist
+  const rig = w.rig, moves = movesOf(w, ctx), KEYS = Array.from({ length: 2 }, () => Array.from({ length: 4 }, () => new Float64Array(7))), res = new Float64Array(7), row = [0, 0, 0, 0, 0, 0], head = [0, 0, 0], one = new V(1, 1, 1);
+  const v = new V(), v2 = new V(), q = new Q(), q2 = new Q(), m = new M(), viewMount = new M(), viewPart = new M(), mountInv = new M(), things = new Map();
   const hands = { l: { pos: new V(), quat: new Q(), from: new V(), fromQ: new Q(), on: false }, r: { pos: new V(), quat: new Q(), from: new V(), fromQ: new Q(), on: false } }, gun = { pos: new V(), quat: new Q(), from: new V(), fromQ: new Q() }, look = [0, 0, 0], lookFrom = [0, 0, 0];
   const nod = new Spring(16, 0.5), tilt = new Spring(13, 0.45), fall = { on: false, t: 0, node: null, vel: new V(), spin: new V(), group: new THREE.Group(), copies: new WeakMap() }; fall.group.name = 'old magazine'; rig.view.add(fall.group);
-  let viewIn = viewMount, source = null, last = 0, dropped = false, blend = 1, over = 0.14, scale = 1, idle = true, seated = false; const hidden = new Set(), extra = new Set(), camIs = new Q(), camWas = new Q();
+  let viewIn = viewMount, depth = 0, tracks = null, source = null, last = 0, dropped = false, blend = 1, over = 0.14, scale = 1, idle = true, seated = false; const hidden = new Set(), extra = new Set(), nowP = new V(), nowQ = new Q(), camIs = new Q(), camWas = new Q();
 
   /** One key pose as position and quaternion in `out`. side: hand it is for; part: node it is for (then in the space of its parent, otherwise in weapon space). */
-  function resolve(k, out, side, part) {
+  function resolve(k, out, side, part, time) {
     if (k.in === 'off') { v.copy(k.pos).add(part.position); q.copy(k.quat).multiply(part.quaternion); }
     else if (k.in === 'grip' || k.in === 'hold') {
-      const set = w.hooks?.arms?.grips?.set, g = set?.[side]?.wrist, rest = rig.model.local['hand_' + side], h = k.in === 'hold' ? set?.holds[k.name] : null;
-      if (h && h.side === side) { h.node.updateWorldMatrix(true, false); m.compose(h.rel.pos, h.rel.quat, one).premultiply(h.node.matrixWorld).premultiply(mountInv).decompose(v, q, v2); }
-      else { v.copy((g ?? rest).pos); q.copy((g ?? rest).quat); if (k.in === 'hold') { const n = rig.model.parts[k.name]; n.updateWorldMatrix(true, false); v2.setFromMatrixPosition(n.matrixWorld).applyMatrix4(mountInv); v.add(v2).sub(rest.pos); } }
+      const set = w.hooks?.arms?.grips?.set, g = set?.[side]?.wrist, rest = rig.model.local['hand_' + side], h = k.in === 'hold' ? set?.holds[k.name] : null; v.copy((g ?? rest).pos); q.copy((g ?? rest).quat);
+      if (k.in === 'hold') {
+        const own = h && h.side === side, n = own ? h.node : rig.model.parts[k.name], moved = time !== undefined && depth === 0 && tracks?.[k.name] ? at4(k.name, time) : false; n.updateWorldMatrix(true, false);
+        if (own) m.compose(h.rel.pos, h.rel.quat, one).premultiply(n.matrixWorld).premultiply(mountInv).decompose(v, q, v2); // solved on the real surface
+        else { v.copy((g ?? rest).pos); q.copy((g ?? rest).quat); v.add(v2.setFromMatrixPosition(n.matrixWorld).applyMatrix4(mountInv)).sub(k.name === 'pump' ? rig.model.local.pump.pos : rest.pos); }
+        if (moved) { n.position.copy(nowP); n.quaternion.copy(nowQ); }
+      }
     } else if (k.in === 'hand') { const h = hands[side]; v.copy(k.pos).applyQuaternion(h.quat).add(h.pos); q.copy(h.quat).multiply(k.quat); }
     else {
       v.copy(k.pos); q.copy(k.quat); if (k.shape) v.sub(v2.set(side === 'r' ? PALM.x : -PALM.x, PALM.y, PALM.z).applyQuaternion(q)); // from the palm back to the wrist
@@ -66,12 +79,17 @@ function create(w, ctx) {
     }
     out[0] = v.x; out[1] = v.y; out[2] = v.z; out[3] = q.x; out[4] = q.y; out[5] = q.z; out[6] = q.w; return out;
   }
+  /** Puts a part to where its track has it at another time; the old place is kept in nowP and nowQ. A hand on its way to a part heads for the place where they will meet. */
+  function at4(name, time) {
+    const n = rig.model.parts[name]; nowP.copy(n.position); nowQ.copy(n.quaternion); const r = n.userData.rest; n.position.copy(r.pos); n.quaternion.copy(r.quat); const old = viewIn; viewIn = viewPart; partSpace(n); depth++; const i = path(tracks[name], time, 'l', n); depth--; viewIn = old; if (i > -2) { n.position.copy(v); n.quaternion.copy(q); } return true;
+  }
+  const partSpace = (n) => { if (n.parent === rig.mount) { viewPart.copy(viewMount); return; } n.parent.updateWorldMatrix(true, false); viewPart.copy(n.parent.matrixWorld).invert().multiply(rig.view.matrixWorld); };
   const near4 = (a, b) => { if (a[3] * b[3] + a[4] * b[4] + a[5] * b[5] + a[6] * b[6] < 0) for (let j = 3; j < 7; j++) b[j] = -b[j]; };
   /** Writes the pose at time t to v and q. Returns the piece number; -1 while the thing is not there (then the pose it comes back with), -2 when it stays away. */
   function path(keys, t, side, part) {
-    let i = 0; while (i < keys.length - 1 && t >= keys[i + 1][0]) i++; const a = keys[i], b = keys[i + 1]; if (!a[1]) { if (!b?.[1]) return -2; resolve(b[1], res, side, part); v.fromArray(res); q.set(res[3], res[4], res[5], res[6]); return -1; }
+    const P = KEYS[depth]; let i = 0; while (i < keys.length - 1 && t >= keys[i + 1][0]) i++; const a = keys[i], b = keys[i + 1]; if (!a[1]) { if (!b?.[1]) return -2; resolve(b[1], res, side, part, b[0]); v.fromArray(res); q.set(res[3], res[4], res[5], res[6]); return -1; }
     if (!b?.[1] || t <= a[0] || a[1] === b[1]) { resolve(a[1], res, side, part); v.fromArray(res); q.set(res[3], res[4], res[5], res[6]); return i; }
-    const z = i > 0 ? keys[i - 1] : null, c = keys[i + 2], A = resolve(a[1], P[1], side, part), B = resolve(b[1], P[2], side, part), h = b[0] - a[0], s = clamp01((t - a[0]) / h); near4(A, B); const Z = z?.[1] ? resolve(z[1], P[0], side, part) : null, C = c?.[1] ? resolve(c[1], P[3], side, part) : null; if (Z) near4(A, Z); if (C) near4(B, C);
+    const z = i > 0 ? keys[i - 1] : null, c = keys[i + 2], A = resolve(a[1], P[1], side, part, a[0]), B = resolve(b[1], P[2], side, part, b[0]), h = b[0] - a[0], s = clamp01((t - a[0]) / h); near4(A, B); const Z = z?.[1] ? resolve(z[1], P[0], side, part, z[0]) : null, C = c?.[1] ? resolve(c[1], P[3], side, part, c[0]) : null; if (Z) near4(A, Z); if (C) near4(B, C);
     for (let j = 0; j < 7; j++) { const d = (B[j] - A[j]) / h, ma = Z ? slope((A[j] - Z[j]) / (a[0] - z[0]), d, a[0] - z[0], h) : 0, mb = C ? slope(d, (C[j] - B[j]) / (c[0] - b[0]), h, c[0] - b[0]) : 0; res[j] = hermite(A[j], B[j], ma, mb, h, s); }
     v.fromArray(res); q.set(res[3], res[4], res[5], res[6]).normalize(); return i;
   }
@@ -135,10 +153,10 @@ function create(w, ctx) {
     if (c?.headTrack) c.headTrack.read(p, head); else head.fill(0); for (let j = 0; j < 3; j++) look[j] = lookFrom[j] * (1 - e) + head[j] * (blend < 1 ? e : 1) * k; if (blend >= 1) lookFrom.fill(0);
     if (c) for (const j of c.jolts) if (last < j[0] && p >= j[0]) api.jolt(j[1], j[2], j[3], j[4]);
     spaces();
-    if (c) {
+    tracks = c?.parts ?? null; if (c) {
       for (const [name, keys] of c.partList) {
         const n = rig.model.parts[name] ?? rig.model.by[name]; if (!n) continue; if (!rig.model.parts[name]) { n.userData.rest ??= { pos: n.position.clone(), quat: n.quaternion.clone(), scale: n.scale.clone() }; extra.add(n); } // the rig only resets the nodes of PARTS
-        if (name === 'magazine' && c.drop !== undefined && p >= c.drop && !dropped && last < c.drop + 0.25) release(n); if (n.parent !== rig.mount) { n.parent.updateWorldMatrix(true, false); viewPart.copy(n.parent.matrixWorld).invert().multiply(rig.view.matrixWorld); viewIn = viewPart; }
+        if (name === 'magazine' && c.drop !== undefined && p >= c.drop && !dropped && last < c.drop + 0.25) release(n); partSpace(n); viewIn = viewPart;
         const i = path(keys, p, 'l', n); viewIn = viewMount; if (i > -2) { n.position.copy(v); n.quaternion.copy(q); } if (i < 0 && n.visible) { n.visible = false; hidden.add(n); }
       }
     }

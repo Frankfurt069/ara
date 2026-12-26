@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { WEAPONS } from './data.js';
 import { buildWeapon, quickWeapon, PARTS } from './attachments/weapon.js';
 import { finishOf } from './attachments/loadout.js';
+import { createLook } from './look/index.js';
 export const NODES = PARTS;
 const LAYERS = ['ads', 'sway', 'recoil', 'action'];
 export class Viewmodel {
@@ -21,6 +22,7 @@ export class Viewmodel {
     this.flashT = 0; this.flash = null; if (!ctx.fx?.light) { this.flash = new THREE.PointLight(0xffb060, 0, 2.5, 2); this.view.add(this.flash); } // the fx system brings its own viewmodel light
     this.models = new Map(); this.loads = new Map(); this.model = null; this.probeT = 0; this.sunVis = 1; this.sky = 1; this.sunGoal = 1; this.skyGoal = 1; this.upDir = new THREE.Vector3(0, 1, 0); this.v = new THREE.Vector3(); this.q = new THREE.Quaternion();
     ctx.events.on('resize', ({ w, h }) => { this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); });
+    this.look = createLook(ctx, this); // reflections of the surroundings, own shadows; final materials: look/index.js
   }
   get parts() { return this.model.parts; }
   /** true while the picture is seen through a magnifying scope: hands and arms stay hidden then */
@@ -40,7 +42,11 @@ export class Viewmodel {
     if (this.model) this.model.root.visible = false; this.model = this.models.get(id); this.model.root.visible = true; this.def = WEAPONS[id]; this.side = 0;
   }
   /** Compiles shaders of all loaded weapons so the first switch does not stutter. */
-  async warm() { this.syncLight(1, true); const vis = [...this.models.values()].map((m) => [m, m.root.visible]); for (const [m] of vis) m.root.visible = true; try { const p = this.ctx.renderer.compileAsync(this.scene, this.camera); for (const [m, v] of vis) m.root.visible = v; await p; } catch (e) { console.warn('[weapons] warm', e); } finally { for (const [m, v] of vis) m.root.visible = m === this.model ? true : v; } }
+  async warm() {
+    this.syncLight(1, true); const vis = [...this.models.values()].map((m) => [m, m.root.visible]); for (const [m] of vis) m.root.visible = true; const flash = this.ctx.fx?.engine?.layers.view; if (flash && flash.parent !== this.scene) this.scene.add(flash);
+    const r = this.ctx.renderer, tone = r.toneMapping, plain = this.ctx.safeLevel > 1; // plain start levels draw straight to the canvas, the others into a linear target
+    try { if (plain) { r.toneMapping = THREE.AgXToneMapping; const p = r.compileAsync(this.scene, this.camera); r.toneMapping = tone; for (const [m, v] of vis) m.root.visible = v; await p; } else await this.look.warm(); } catch (e) { console.warn('[weapons] warm', e); } finally { for (const [m, v] of vis) m.root.visible = m === this.model ? true : v; }
+  }
   /** Start of frame: camera orientation, and layers, parts and hands back to rest. */
   reset() {
     this.camera.quaternion.copy(this.ctx.camera.quaternion); this.view.quaternion.copy(this.camera.quaternion);
@@ -61,7 +67,7 @@ export class Viewmodel {
     const { world, scene, camera } = this.ctx, S = this.scene; if (S.environment !== scene.environment) S.environment = scene.environment; S.environmentRotation.copy(scene.environmentRotation);
     if ((this.probeT -= dt) <= 0 && world?.raycast && world.sunDir) { this.probeT = 0.125; this.sunGoal = world.raycast(camera.position, world.sunDir, 90) ? 0 : 1; this.skyGoal = world.raycast(camera.position, this.upDir, 40) ? 0.55 : 1; }
     const k = now ? 1 : 1 - Math.exp(-9 * dt); this.sunVis += (this.sunGoal - this.sunVis) * k; this.sky += (this.skyGoal - this.sky) * k;
-    if (world?.sun) { this.sun.color.copy(world.sun.color); this.sun.position.copy(world.sunDir ?? world.sun.position); this.sun.intensity = world.sun.intensity * 0.8 * this.sunVis; } S.environmentIntensity = (scene.environmentIntensity ?? 1) * 1.15 * this.sky;
+    if (world?.sun) { this.sun.color.copy(world.sun.color); this.sun.position.copy(world.sunDir ?? world.sun.position); this.sun.intensity = world.sun.intensity * 0.8 * this.sunVis; } S.environmentIntensity = (scene.environmentIntensity ?? 1) * 1.15 * this.sky; this.look?.light(dt);
   }
   toView(node, out) { node.getWorldPosition(out); return out.applyQuaternion(this.q.copy(this.view.quaternion).invert()); }
   /** World position that appears at the same screen point as a viewmodel node (the two cameras have different fields of view). */

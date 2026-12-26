@@ -1,0 +1,1 @@
+import{t}from"./graph-D0XMkDLb.js";async function e(e){let n=await t(e);return n?(n.on(`step`,t=>e.ctx.events?.emit(`soldier:step`,t)),{attach:n.attach,update:(t,e)=>n.base(t,e)}):{}}export{e as create};

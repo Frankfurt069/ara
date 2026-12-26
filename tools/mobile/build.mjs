@@ -14,7 +14,7 @@ const RULES = [
   [/^models\/(equipment|attachments|arms)\/.*\/(1k|2k)\/[^/]+\.webp$/, pic(512)], [/^models\/arms\/.*\.webp$/, pic(1024)],
   [/^models\/characters\/textures\/(2k|shared)\/.*\.webp$/, pic(512)],
   [/^models\/weapons\/([^/]+)\/\1\.glb$/, glb(16000)], [/^models\/weapons\/.*\.tp\.glb$/, glb(1800, 0.04)], [/^models\/characters\/gear_\w+\.glb$/, glb(3600, 0.04)], [/^models\/characters\/[^/]+\.glb$/, glb(2000, 0.04)],
-  [/^models\/(equipment|attachments|arms)\/.*\.glb$/, glb(5000, 0.03)],
+  [/^models\/arms\/.*\.glb$/, null], [/^models\/(equipment|attachments)\/.*\.glb$/, glb(5000, 0.03)], // the arms bring their own light model
   [/^hdri\/.*puresky.*\.hdr$/, { kind: 'hdr', edge: 1024 }], [/^hdri\/.*\.hdr$/, { kind: 'hdr', edge: 512 }],
   [/^fx\/explosion\/(blast)\.[^/]*2k\.webp$/, pic(1024)], [/^fx\/explosion\/marks\.[^/]*2k\.webp$/, pic(512)],
   [/^vista\/[^/]+\/[^/]*\.webp$/, pic(1024)],

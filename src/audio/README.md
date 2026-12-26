@@ -51,7 +51,9 @@ Positioned sounds should be mono files, own weapon, beds and music stereo. A fla
 - explosions: `explosion` (close, mid, far as layers), `explosion.debris`, `ear.ring`, `smoke.hiss`, `grenade.bounce`
 - ambience: `amb.<zone>` (siedehalle kontor pumpenhaus kristallhof verladestrasse kai foerderbruecke), `amb.gull amb.creak amb.drip amb.gust`
 - ui: `ui.hover click back open error hitmarker headshot kill round_start round_end`
-- voices: `voice.player.hurt effort death breath`, `voice.enemy.hurt death`; music: `music.menu`, `music.combat`
+- voices: `voice.player.hurt effort death breath`, `voice.enemy.hurt death`; words: `voice.enemy.<a|b|c>.call.<kind>`, `voice.enemy.radio.<kind>`, `voice.player.call.<kind>`, control room `voice.radio.<id>`
+  (texts: `tools/audio/callouts.py`, who speaks when: `voices/speech.js`, test: `node src/audio/voices/test/run.mjs`). A mode can ask for a line: `events.emit('radio:say', { id: 'ahead' })`
+- music: `music.menu`, `music.combat`
 
 ## Making files: tools/audio
 `PY=/tmp/claude-0/s/922367658858/scratchpad/venv/bin/python`. `tools/audio/build.py` has loading, filters, layering, loops, levelling (`TARGET` per kind of sound) and the `Part` writer:

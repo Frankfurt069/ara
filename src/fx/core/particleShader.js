@@ -19,9 +19,9 @@ float sunShadow(vec3 w){
   if (uHasShadow < .5) return 1.; vec4 c = uShadowMatrix * vec4(w, 1.); c.xyz /= c.w; c.z += uShadowBias;
   if (c.x < 0. || c.x > 1. || c.y < 0. || c.y > 1. || c.z > 1.) return 1.;
   #if SHADOW_TAPS > 1
-  float r = .0022; return .25 * (textureLod(uShadowMap, vec3(c.xy + vec2(r, r*.4), c.z), 0.) + textureLod(uShadowMap, vec3(c.xy + vec2(-r*.4, r), c.z), 0.) + textureLod(uShadowMap, vec3(c.xy + vec2(-r, -r*.4), c.z), 0.) + textureLod(uShadowMap, vec3(c.xy + vec2(r*.4, -r), c.z), 0.));
+  float r = .0022; return .25 * (texture(uShadowMap, vec3(c.xy + vec2(r, r*.4), c.z)) + texture(uShadowMap, vec3(c.xy + vec2(-r*.4, r), c.z)) + texture(uShadowMap, vec3(c.xy + vec2(-r, -r*.4), c.z)) + texture(uShadowMap, vec3(c.xy + vec2(r*.4, -r), c.z)));
   #else
-  return textureLod(uShadowMap, c.xyz, 0.);
+  return texture(uShadowMap, c.xyz);
   #endif
 #else
   return 1.;
@@ -83,7 +83,7 @@ float sixWay(vec3 d, vec3 pos, vec3 neg){ vec3 w = d * d; return dot(w, vec3(d.x
 void main(){
   float r2 = dot(vQuad, vQuad);
 #ifdef DISTORT
-  float m = vColor.a * smoothstep(1., 0., r2); if (m <= 0.) discard; m *= softFade(vZ, .1);
+  float m = vColor.a * (1. - smoothstep(0., 1., r2)); if (m <= 0.) discard; m *= softFade(vZ, .1);
   vec2 q = vQuad * 2.6 + vInfo.w * 60.; float t = vAnim.w * 3.;
   vec2 o = vec2(fxNoise(q + vec2(0., -t)) + .5 * fxNoise(q * 2.3 + vec2(3., -t * 1.7)), fxNoise(q.yx + vec2(9., -t)) + .5 * fxNoise(q.yx * 2.3 + vec2(5., -t * 1.7))) - .75;
   gl_FragColor = vec4(o * m * .02, 0., 0.); return;

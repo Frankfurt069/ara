@@ -1,13 +1,15 @@
 // What the enemies fight: the player, read fresh every frame. Works without a player (then never alive).
+// In a team fight (sides.js) refresh(soldier) points it at the opponent of the soldier whose turn it is; `who` is that opponent, null = the player.
 import * as THREE from 'three';
 import { rayCapsule, raySphere } from './geometry.js';
 
 export function createTarget(ctx) {
   const low = new THREE.Vector3(), high = new THREE.Vector3(), head = new THREE.Vector3();
   const target = {
-    pos: new THREE.Vector3(), vel: new THREE.Vector3(), eye: new THREE.Vector3(), chest: new THREE.Vector3(), height: 1.8, alive: false,
-    refresh() {
-      const p = ctx.player;
+    pos: new THREE.Vector3(), vel: new THREE.Vector3(), eye: new THREE.Vector3(), chest: new THREE.Vector3(), height: 1.8, alive: false, who: null, fallback: null,
+    refresh(who = null) {
+      if (!who && target.fallback) who = target.fallback(); // comrades never fight the player
+      const p = who ?? (target.fallback ? null : ctx.player); target.who = who;
       if (!p?.pos) { target.alive = false; return; }
       target.pos.copy(p.pos); if (p.vel) target.vel.copy(p.vel);
       target.height = p.height ?? 1.8; target.alive = p.alive !== false;

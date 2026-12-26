@@ -35,6 +35,7 @@ def frame(m):
     rings = []
     for i, (y, z) in enumerate(P): t = (Vector(P[min(i + 1, len(P) - 1)]) - Vector(P[max(i - 1, 0)])).normalized(); rings.append([(u, y + v * t.y, z - v * t.x) for u, v in sec])
     m.add('body', bevel(loft(rings), 0.12, 1, 60, warn=False), STEEL_, wear=0.9, rough=0.06, brush='z', smooth=40, label='backstrap')
+    for kd, co in (('engrave', None), ('print', INK)): m.mark(marks.crystal(7.4, 0.05), (0, -27.7, 58.0), (0, -0.64, 0.77), (0, 0.77, 0.64), kind=kd, depth=0.2, on=f, color=co, wear=0.1)
     # firing pin bushing, cylinder stop
     m.add('body', lathe([(20, 0), (20, 3.6), (SHIELD + 0.12, 3.6), (SHIELD + 0.12, 1.4), (SHIELD - 0.8, 1.0), (SHIELD - 0.8, 0)], 40, (0, 0, B), r=[0, 0, .15, .1, 0, 0]), 'steel_dark', brush='ry', label='bushing')
     m.add('body', bevel(box((4.4, 40, 42.4), (3.0, 6.5, 3.6)), 0.5, 2), 'steel_dark', tp=False, label='cyl_stop')
