@@ -4,7 +4,7 @@ const W = 720, H = 220;
 export function createSilhouettes(ctx, models) {
   const done = new Map(); let target = null; const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 4);
   // Alpha carries a little shading: tops are solid, undersides thinner. The colour comes from CSS.
-  scene.overrideMaterial = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 n;void main(){vec3 k=normalize(n);gl_FragColor=vec4(clamp(.62+.38*k.y+.1*abs(k.z),.32,1.));}' });
+  scene.overrideMaterial = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying vec3 n;void main(){n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 n;void main(){vec3 k=n/max(length(n),1e-4);gl_FragColor=vec4(clamp(.62+.38*k.y+.1*abs(k.z),.32,1.));}' });
   async function make(id) {
     const m = await models.shape(id), r = ctx.renderer, copy = m.pivot.clone(true); copy.rotation.set(0, 0, 0); copy.scale.setScalar(1); copy.position.set(0, 0, 0); scene.clear(); scene.add(copy);
     // All long guns share one scale, so their real difference in size is visible in the list.

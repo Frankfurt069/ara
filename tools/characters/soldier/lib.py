@@ -18,3 +18,6 @@ def bisect(ob, co, no, clear=True):
 def rim_distance(ob):
     from scipy.spatial import cKDTree
     b = np.unique(boundary(ob)); c = coords(ob); return cKDTree(c[b]).query(c)[0]
+def hard(ob, deg=58):
+    """The light kit is shaded smooth except across box edges: averaged normals there make dark patches that no normal map can take back. Same rule in bake.py and export.py."""
+    ob.data.shade_smooth(); ob.data.set_sharp_from_angle(angle=math.radians(deg)); return ob

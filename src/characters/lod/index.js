@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 const NEAR = 11, FAR = 30, KEEP = 1.12, eye = new THREE.Vector3(); // metres at a field of view of 60 degrees; KEEP: a level is left later than it is entered
 export function create({ ctx }) {
-  const least = ctx.mobile ? 1 : 0, far = ctx.mobile ? 10 : FAR, show = (c, level) => { c.level = level; for (const m of c.meshes) if (m.userData.levels !== false) m.visible = m.userData.lod === Math.min(level, c.levels); };
+  const least = ctx.mobile ? 1 : 0, far = ctx.mobile ? 8 : FAR, show = (c, level) => { c.level = level; for (const m of c.meshes) if (m.userData.levels !== false) m.visible = m.userData.lod === Math.min(level, c.levels); };
   return {
     attach(c) { c.levels ??= Math.max(...c.meshes.map((m) => m.userData.lod ?? 0)); c.level = -1; },
     tick(c, dt) {

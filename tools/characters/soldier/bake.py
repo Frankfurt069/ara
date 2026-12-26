@@ -4,6 +4,7 @@ from lib import *
 NAME = sys.argv[1]; S = int(sys.argv[2]) if len(sys.argv) > 2 else 2048
 CAGE = {'base': {0: .013, 1: .005, 2: .0035, 3: .006}, 'kit': {0: .006}}[NAME]
 bpy.ops.wm.open_mainfile(filepath=f'{W}/{NAME}.blend'); lo, hi = bpy.data.objects[NAME], bpy.data.objects[NAME + '_hi']; grp = lambda o: (lambda a: (o.data.attributes['grp'].data.foreach_get('value', a), a)[1])(np.zeros(len(o.data.polygons), np.int32))
+if NAME == 'kit': hard(lo)
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.render.threads_mode = 'FIXED'; sc.render.threads = 4; sc.cycles.use_denoising = False
 im = {k: bpy.data.images.new(k, n, n, float_buffer=True, is_data=True) for k, n in (('NORMAL', S), ('AO', S // 2))}; im['NORMAL'].generated_color = (.5, .5, 1, 1); im['AO'].generated_color = (1, 1, 1, 1)
 mt = bpy.data.materials.new('bake'); mt.use_nodes = True; node = mt.node_tree.nodes.new('ShaderNodeTexImage'); mt.node_tree.nodes.active = node; hm = bpy.data.materials.new('hi')

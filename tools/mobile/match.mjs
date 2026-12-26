@@ -19,7 +19,7 @@ try {
         if (best && a.turnIn < 0) { a.turnIn = 0.4; const dx = best.x - eye.x, dz = best.z - eye.z; q.yaw = Math.atan2(-dx, -dz); q.pitch = Math.atan2(best.y + 1.2 - eye.y, Math.hypot(dx, dz)); } a.hold = best && far < 25 && (a.time % 1.4) < 0.7; }
       for (const n of ['phone', 'audio', 'ui', 'world', 'fx', 'characters', 'player', 'weapons', 'ai', 'mode']) { const y = n === 'phone' ? a.phone.touch : a[n]; if (!y?.update) continue; try { y.update(1 / 30, a.time); } catch (e) { a.fail[n] ??= String(e.stack).slice(0, 400); } } a.input.endFrame(); } };
     const down = a.input.down.bind(a.input); a.input.down = (n) => n === 'fire' ? !!a.hold || down(n) : n === 'forward' ? (a.time % 9 < 5 ? 1 : 0) || down(n) : down(n);
-  }); say('menu', JSON.stringify(await p.evaluate(() => __ARA.draw())));
+  }); say('menu', JSON.stringify(await p.evaluate(() => __ARA.draw()))); const lost = await p.evaluate(() => { const s = __ARA.seen; return s ? s.unknown / s.before : 1; }); say(`hidden triangles list: ${(100 - lost * 100).toFixed(0)} % of the level known${lost > 0.15 ? ' - the map changed, run tools/mobile/seen.mjs again' : ''}`);
   const begin = async (m) => { await p.evaluate((x) => __ARA.ui.flow.start({ mode: x }), m); await p.waitForFunction(() => __ARA.state === 'playing', null, { timeout: 30000 }); await p.evaluate(() => { __ARA.renderer.setAnimationLoop(null); __ARA.fps0 = 1; }); };
   await begin(mode); say('playing', await p.evaluate(() => __ARA.mode.current?.id ?? __ARA.mode.id ?? '?')); let most = 0, worst = 0, known = null; const views = await p.evaluate(() => Object.keys(__ARA.world.layout?.views ?? {}).length);
   for (let t = 0, i = 0; t < +seconds && Date.now() - from < 78000; t += 5, i++) {

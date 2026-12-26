@@ -82,3 +82,8 @@
 :root[data-phone] .ara :is(.spec__value, .ammo-facts dd, .hits__strip) { font-size: max(12px, 1.1875rem); } :root[data-phone] .ara .kit__name { font-size: max(12px, 1.125rem); } :root[data-phone] .ara .kit__gun--main .kit__name { font-size: max(15px, 1.75rem); }
 :root[data-phone] .ara .mode__name { font-size: max(13px, 1.375rem); } :root[data-phone] .ara .hud-round > * { font-size: max(12px, 1.125rem); } :root[data-phone] .ara .feed * { font-size: max(11.5px, 1.0625rem); } :root[data-phone] .lo__foot .btn { min-height: 38px; }
 :root[data-phone] .lo > * { touch-action: none; } :root[data-phone] .lo :is(.rack, .rack *, .spec-sheet, .spec-sheet *) { touch-action: pan-y; } :root[data-phone] .lo :is(.parts, .parts *) { touch-action: pan-x pan-y; }
+/* Eight places on a weapon: readable names in a row that slides, instead of eight cut-off words. The last visible one is cut on purpose, so everybody sees that there is more. */
+:root[data-phone] .lo .slots { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding: 0 40px; mask-image: linear-gradient(90deg, #000 calc(100% - 28px), rgb(0 0 0 / .25)); padding-right: 24px; } :root[data-phone] .lo .slots::-webkit-scrollbar { display: none; }
+:root[data-phone] .lo .slot { flex: 1 0 auto; max-width: 132px; min-height: 38px; }
+:root[data-phone] .lo .parts__row { overflow-x: auto; scrollbar-width: none; } :root[data-phone] .lo .part { flex: 1 0 84px; }
+:root[data-phone] .ara .duty footer .num { font-size: max(12px, 1.125rem); }

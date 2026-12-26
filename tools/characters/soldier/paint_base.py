@@ -32,13 +32,7 @@ A.rough[b] = .84 - .20 * pal; gb = b
 # balaclava, skin, eyes: the cloth edge is drawn per texel
 b = mk((7, 8)); Q = P[b]; ex, ez = abs(eye[0]), eye[2]; qx = Q[:, 0] / (ex + .030); qz = (Q[:, 2] - ez - .002 - .010 * np.exp(-(Q[:, 0] / .018) ** 2) * (Q[:, 2] < ez)) / .021; rr = (np.abs(qx) ** 3.2 + np.abs(qz) ** 3.2) ** (1 / 3.2); knit = np.maximum(ss(1.045, 1.075, rr), (Q[:, 1] < eye[1] - .035) * 1.)
 k = knit > .5; kb = b[k]; hem = np.exp(-((rr[k] - 1.32) / .02) ** 2) * (P[kb, 1] > eye[1] - .035); A.weave(kb, .0016, .0003, 'knit'); A.h[kb] -= .0004 * hem; sb = b[~k]
-# skin: own tones laid out from the lid opening (front view, x-z); only the eyebrows come from the photo-like body texture. Metalness .4 marks skin for the pores in src/characters/materials.js
-import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector
-d = np.load('/tmp/claude-0/s/922367658858/scratchpad/work/arsenal/body/shape/a.npz'); V, T, LT, UV = d['V'], d['T'], d['LT'], d['UV']; sc = 1 if V[:, 2].max() < 10 else .001; top = V[:, 2].max() * sc; V = V * sc; near = np.linalg.norm(V[T].mean(1) - [0, eye[1], eye[2]], axis=1) < .13; T, LT = T[near], LT[near]; bt = BVHTree.FromPolygons(V.tolist(), T.tolist()); tx = np.asarray(Image.open('/tmp/claude-0/s/922367658858/scratchpad/work/arsenal/body/tex/2k/skin_a/color.webp').convert('RGB'), 'f4') / 255; suv = np.zeros((len(sb), 2))
-from mathutils.interpolate import poly_3d_calc
-for i, p in enumerate(P[sb].astype(float)):
-    h = bt.find_nearest(Vector(p)); f = h[2]; w = poly_3d_calc([Vector(V[j]) for j in T[f]], h[0]); suv[i] = np.array(w) @ UV[LT[f]]
-px = np.stack([map_coordinates(tx[..., k2], [(1 - suv[:, 1]) * tx.shape[0] - .5, suv[:, 0] * tx.shape[1] - .5], order=1, mode='nearest') for k2 in range(3)], 1); lin = px ** 2.2; lum = lin[:, 1] / np.median(lin[:, 1])
+# skin: own tones and brows laid out from the lid opening (front view, x-z). Metalness .4 marks skin for the pores in src/characters/materials.js
 RES = .00025; e = mk(9); BR = (P[e, 2].max() - P[e, 2].min()) / 2; ball = lambda p: P[e, 1].max() - BR + np.sqrt(np.maximum(BR ** 2 - (np.abs(p[:, 0]) - ex) ** 2 - (p[:, 2] - ez) ** 2, 0))     # front of the eyeball
 def opening(k):
     """distance to the rim of the lid opening of one eye (+ on skin, - inside) and the row of the rim, on a front grid of 4 cells per mm"""
@@ -53,14 +47,16 @@ def rim(p):
     for k in (1, -1): s = p[:, 0] * k > 0; g = [(p[s, 2] - ez) / RES + 80, x[s] / RES + 100]; d[s] = map_coordinates(OP[k][0], g, order=1, mode='nearest') + np.hypot(*(np.maximum(np.maximum(-q, q - n), 0) for q, n in zip(g, (159, 199)))) * .25; t[s], u[s] = ((p[s, 2] - ez - map_coordinates(OP[k][i], [g[1]], order=1, mode='nearest')) * 1000 for i in (1, 2))
     return d, t, u, x * 1000
 S0 = P[sb]; rd, rt, rb, rx = rim(S0); mid = (rt + rb) / 2; upper = ss(-1.5, 1.5, mid); near = np.exp(-(np.maximum(rd, 0) / 7) ** 2); gs = lambda v, w: np.exp(-(v / w) ** 2)
-tone = np.array([.455, .262, .176], 'f4') * (.93 + .14 * fbm(S0, .009, 3, 21))[:, None]; flush = (fbm(S0, .014, 3, 31) - .5)[:, None]; tone = tone * (1 + flush * np.array([.10, -.10, -.08])) * (1 + (noise(S0, .0016, 5) - .5)[:, None] * .10)
+tone = np.array([.435, .272, .187], 'f4') * (.93 + .14 * fbm(S0, .009, 3, 21))[:, None]; flush = (fbm(S0, .014, 3, 31) - .5)[:, None]; tone = tone * (1 + flush * np.array([.10, -.10, -.08])) * (1 + (noise(S0, .0016, 5) - .5)[:, None] * .10)
 crease = gs(rt - 4.2 - .0022 * rx ** 2 * -1, .75) * upper * ss(17, 12, np.abs(rx)); bag = gs(rb + 6.8 - .012 * rx ** 2, 1.0) * (1 - upper) * ss(16, 9, np.abs(rx + 2)); crow = sum(gs((S0[:, 2] - ez) * 1000 + 1.0 - o1 - (rx - 17) * sl, .45) for o1, sl in ((3.0, .30), (.6, .02), (-2.0, -.28))) * ss(17.5, 19.5, rx) * ss(27, 23, rx)
 tone *= 1 - near[:, None] * (np.array([.10, .15, .13]) + (1 - upper)[:, None] * np.array([.05, .06, .03])); tone *= 1 - (.34 * crease + .13 * bag + .16 * crow)[:, None] * np.array([.85, 1.05, 1.1])
 wet = gs(np.maximum(rd - .2, 0), .55)[:, None]; tone = tone * (1 - .7 * wet) + np.array([.40, .205, .150]) * .7 * wet                                     # lid margin
-brow = (ss(.90, .66, lum) * ss(7.5, 10, rt))[:, None] * (.55 + .45 * noise(S0 * [1, 1, .35] + S0[:, 2:3] * [.8, 0, 0], .0011, 9))[:, None]; print('brow light', np.percentile(lum[rt > 9], [1, 5, 15, 30, 50])); hair = np.array([.060, .040, .027]); tone = tone * (1 - .82 * brow) + hair * .82 * brow
+hz = (S0[:, 2] - ez) * 1000; bc = np.interp(rx, [-17, -8, 7, 17, 26], [14.6, 16.6, 18.6, 17.4, 13.6]); bw = np.interp(rx, [-17, -12, 5, 17, 26], [1.6, 3.0, 2.7, 1.9, .7]); sl = np.interp(rx, [-15, 0, 20], [1.0, .45, -.35]); hr = noise(np.stack([rx * .25 + hz * sl * .25, (hz - rx * sl) / .8, 0 * rx], 1), 1, 4)
+brow = (ss(1.25, .45, np.abs(hz - bc) / bw + (hr - .5) * .7) * ss(-18.5, -14, rx) * ss(27, 21, rx))[:, None] * (.55 + .45 * hr)[:, None]; hair = np.array([.060, .040, .027]); tone = tone * (1 - .82 * brow) + hair * .82 * brow
 lash = (gs(rt - .5, .6) * .85 * upper + gs(rb + .3, .45) * .35 * (1 - upper)) * ss(2.2, 1.2, rd); tone = tone * (1 - lash[:, None]) + np.array([.030, .020, .015]) * lash[:, None]
 A.col[sb] = tone * (1 - .30 * ss(.86, 1.04, rr[~k]))[:, None]; A.rough[sb] = .52 - .08 * near - .10 * wet[:, 0] + .12 * brow[:, 0]; A.metal[sb] = .4; A.h[sb] += -.00022 * crease - .00010 * bag - .00012 * crow + .00015 * brow[:, 0]; A.ao[sb] = np.clip(np.maximum(A.ao[sb], .80 - .22 * wet[:, 0]), 0, 1); sm = A.grid(A.ao); sw = A.grid(np.ones(len(A.idx), 'f4')); A.ao[sb] = (gaussian_filter(sm, 3) / np.maximum(gaussian_filter(sw, 3), 1e-3)).ravel()[A.idx[sb]]
-soft = np.clip(1.6 - rd, 0, 1)[:, None] * .7; A.bn[sb] = A.bn[sb] * (1 - soft) + np.array([0, 0, 1]) * soft
+A.rough[sb] = np.maximum(A.rough[sb], .72 * ss(2.4, 1.0, rd))
+nook = ss(9.5, 11, rx) * ss(4, 2, rd); A.col[sb] *= (1 - .45 * nook)[:, None]; A.ao[sb] *= 1 - .75 * nook; A.rough[sb] += (.95 - A.rough[sb]) * nook      # the outer corner of the eye: the light mesh folds there and would shine
 def knitc(t): return np.array(t, 'f4') * (.7 + .6 * noise(P[kb], .0016, 3))[:, None] * (1 - .35 * hem)[:, None] * (1 - .4 * np.clip(-cav[kb] * 1.5, 0, 1))[:, None] + .012 * np.clip(cav[kb], 0, 1)[:, None]
 A.rough[kb] = .95
 # eyes: painted by angle on the ball, looking out of the middle of the opening

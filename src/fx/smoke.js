@@ -53,7 +53,7 @@ export async function create(fx, ctx) {
     const lo = u.uLo.value.fromArray(f.lo), hi = u.uHi.value.fromArray(f.hi), p = u.uPot.value, far = Math.min(16, (hi.y - lo.y) / Math.max(0.15, u.uSun.value.y)), a = V.set(Math.min(lo.x, p.x - 0.6), Math.min(lo.y, p.y - 0.1), Math.min(lo.z, p.z - 0.6)), b = W.set(Math.max(hi.x, p.x + 0.6), Math.max(hi.y, p.y + 1.3), Math.max(hi.z, p.z + 0.6)), s = u.uSun.value;
     if (!inScene) { if (s.x > 0) a.x -= s.x * far; else b.x -= s.x * far; if (s.z > 0) a.z -= s.z * far; else b.z -= s.z * far; }
     const at = c.mesh.position.addVectors(a, b).multiplyScalar(0.5); c.mesh.scale.subVectors(b, a); c.mesh.visible = true;
-    if (ctx.camera) c.mesh.renderOrder = -Math.min(5000, at.distanceTo(ctx.camera.position)) / 10000; // far clouds first
+    if (ctx.camera) c.mesh.renderOrder = (inScene ? 51 : 0) - Math.min(5000, at.distanceTo(ctx.camera.position)) / 10000; // far clouds first; in the scene after road markings and decals, which would shine through
   }
   /** The simple picture (start levels 2 and 3) has no smoke layer and no depth texture: the cloud then belongs to the scene and writes its own depth. */
   function moveToScene() {

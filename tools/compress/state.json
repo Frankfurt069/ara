@@ -330,51 +330,51 @@
   "bytes": 20571236
  },
  "textures-gpu/models/characters/textures/2k/base_a/color.2k.ktx2": {
-  "hash": "61dc9ae82a14b5f90eaeab062f69b009e0fdc48d",
+  "hash": "d0f676a228f913b2998832778788fc6893b540dd",
   "step": "etc1s:255",
-  "db": 40.8,
-  "bytes": 520164
+  "db": 40.9,
+  "bytes": 520746
  },
  "textures-gpu/models/characters/textures/2k/base_a/normal.2k.ktx2": {
-  "hash": "b672ad4d2d91afa97232c0aca8f2ba313920953a",
+  "hash": "0db399190baef8bedc7334a5ce7e76cdabc945f6",
   "step": "xubc7:75",
   "db": 36.9,
-  "bytes": 2983454
+  "bytes": 3006022
  },
  "textures-gpu/models/characters/textures/2k/base_a/orm.2k.ktx2": {
-  "hash": "da69a034cc6aefb9f197fbb6cea10a1380a9157e",
+  "hash": "9e8a79fc6a3a2ca1c0474fef9ccdb9cc32482ed2",
   "step": "etc1s:255",
-  "db": 31.1,
-  "bytes": 555622
+  "db": 30.8,
+  "bytes": 563914
  },
  "textures-gpu/models/characters/textures/2k/base_f/color.2k.ktx2": {
-  "hash": "4ed8bfd782b2f1bcef280288310c4d20094c8a64",
+  "hash": "332e8f216dfbe6cca1b7f54568d6d931a24ada13",
   "step": "etc1s:255",
   "db": 39.2,
-  "bytes": 639311
+  "bytes": 643521
  },
  "textures-gpu/models/characters/textures/2k/kit_a/color.2k.ktx2": {
-  "hash": "25ba4776297a5a3e04771cc2deea0d1336971a66",
+  "hash": "96d94007906a4b99ba66fabce87859c41a9a946a",
   "step": "etc1s:255",
-  "db": 41.9,
-  "bytes": 547026
+  "db": 42.2,
+  "bytes": 521858
  },
  "textures-gpu/models/characters/textures/2k/kit_a/normal.2k.ktx2": {
-  "hash": "b712be458ed18e77b02c2ecbd2ae00051e4a4511",
+  "hash": "fb5ccdddc55c5565b5fd5996455841e0d10b7683",
   "step": "xubc7:75",
-  "db": 36.1,
-  "bytes": 3734144
+  "db": 40.2,
+  "bytes": 2866264
  },
  "textures-gpu/models/characters/textures/2k/kit_a/orm.2k.ktx2": {
-  "hash": "7ddb77a62fad9580e89ac209ae0361d01f715fbc",
+  "hash": "7296521fac95bbe997f6f75171a107f0881a5bd6",
   "step": "etc1s:255",
-  "db": 30.7,
-  "bytes": 817174
+  "db": 30.8,
+  "bytes": 806958
  },
  "textures-gpu/models/characters/textures/2k/kit_f/color.2k.ktx2": {
-  "hash": "89ee02c5e49f0f1851c2910fb1f44794f071b482",
+  "hash": "eda7a227345ab0b72562d4abbf136d679a26efda",
   "step": "etc1s:255",
-  "db": 39.4,
-  "bytes": 654311
+  "db": 39.6,
+  "bytes": 627058
  }
 }

@@ -1,6 +1,6 @@
 # Grenade smoke
 
-A real volume, no sprites. `field.js` works out on the processor where the smoke is (grid of 40 x 20 x 40 cells, 36 cm each at radius 6), `shader.js` marches through it, `../smoke.js` ties both together.
+A real volume, no sprites. `field.js` works out on the processor where the smoke is (grid of 40 x 20 x 40 cells, 24 cm each at radius 6), `shader.js` marches through it, `../smoke.js` ties both together.
 
 **Wiring.** One new file, `src/fx/effects/smoke.js`; the loader in `core/hooks.js` finds it by itself:
 ```js
@@ -10,7 +10,7 @@ After that `ctx.fx.smoke(pos, radius)` exists.
 
 | Call | Meaning |
 |---|---|
-| `ctx.fx.smoke(pos, radius = 6, { seconds = 14, follow })` | starts a cloud at the pot; `seconds` it stays thick, `follow` = live position of a rolling pot. Returns `{ seconds, stop() }`: how long it blocks the view, and an early end. At most three at once; a fourth replaces the oldest |
+| `ctx.fx.smoke(pos, radius = 6, { seconds = 14, follow })` | starts a cloud at the pot; `seconds` it stays thick, `follow` = live position of a rolling pot. Radius 6 of the rules gives a cloud about 6 m wide and 3 m high (`SIZE` in `../smoke.js`). Returns `{ seconds, density(x, y, z), stop() }`: how long it blocks the view, how thick it is at a point (0..1, the soldiers ask this, so they see what the player sees) and an early end. At most three at once; a fourth replaces the oldest |
 | `ctx.fx.smokeBetween(a, b)` | metres of thick smoke between two points, holes included. About 1.3 m block the view. No allocation |
 | event `smoke { pos, radius, seconds }` | for enemies and sound. Sent by the cloud itself only when the call has no third argument; with options the caller sends it |
 

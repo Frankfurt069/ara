@@ -48,5 +48,6 @@ for k in kinds:
         keep = on & (area >= small); c = copy(kit, f'kit_{k}_lod{i}'); bm = bmesh.new(); bm.from_mesh(c.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[j] for j in np.flatnonzero(~keep[pid])], context='FACES'); bm.to_mesh(c.data); bm.free(); strip(c, 'kit')
         c.data.validate(); 
         if n: c2 = reduce(c, n, 'tmp'); bpy.data.objects.remove(c); c = c2; c.name = f'kit_{k}_lod{i}'; c.data.validate()
+        hard(c)
         w, names = weights_of(c); write_weights(c, w, names); bind(c, rig); obs.append(c)
     print(k, [len(tris(o)) for o in obs]); export(f'{O}/kit_{k}.glb', [rig, *obs]); [bpy.data.objects.remove(o) for o in obs]

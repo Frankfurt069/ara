@@ -41,19 +41,19 @@ void main(){
   float along = max(dot(rd, fwd), .05), scene = uHasDepth > .5 ? sceneViewZ(gl_FragCoord.xy / uRes) / along : 1e4;
   vec2 hit = span(ro, inv, uLo, uHi); float end = min(hit.y, scene), start = max(hit.x, .04);
   float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), pixel = 2. / (uProj[1][1] * uRes.y);
-  float t = start, last = 0., before = 0., gone = 0., inside = 0., empty = 0., through = 1., depth = 0., weight = 0.; vec3 light = vec3(0.), sunward = uSun * .3, sunColor = mix(vec3(dot(uSunColor, vec3(.2126, .7152, .0722))), uSunColor, .22), sky = mix(vec3(dot(uSky, vec3(.2126, .7152, .0722))), uSky, .45), ground = mix(vec3(dot(uGround, vec3(.2126, .7152, .0722))), uGround, .25); // white smoke: takes only a little of the colour of the sun
+  float t = start, last = 0., before = 0., gone = 0., inside = 0., empty = 0., through = 1., depth = 0., weight = 0.; vec3 light = vec3(0.), was = vec3(0.), sunward = uSun * .3, sunColor = mix(vec3(dot(uSunColor, vec3(.2126, .7152, .0722))), uSunColor, .22), sky = mix(vec3(dot(uSky, vec3(.2126, .7152, .0722))), uSky, .45), ground = mix(vec3(dot(uGround, vec3(.2126, .7152, .0722))), uGround, .25); // white smoke: takes only a little of the colour of the sun
   float c = dot(rd, uSun), phase = .84 + .5 * pow(max(c, 0.), 4.) + .16 * max(-c, 0.); // brighter around the sun
   // With the camera in the smoke: a little clearer right in front of the eye and more contrast, so that the billows stay visible.
   vec3 eye = (ro - uGridLo) / uGridSize, in0 = step(vec3(0.), eye) * step(eye, vec3(1.)); float deep = smoothstep(.2, .7, textureLod(uGrid, eye, 0.).r) * in0.x * in0.y * in0.z;
   for (int i = 0; i < STEPS; i++) {
     if (t <= end && through > .008) {
       vec3 p = ro + rd * t, q = (p - uCenter) * uPuff; float near = FINE * (1. + t * .045 + 1.6 * (1. - through)), lod = min(log2(max(t * pixel, near * .1) * 13. + 1e-3), 4.);
-      vec4 n = inside > .5 ? textureLod(uNoise, q * .205 + uFlow, max(lod, 0.)) : vec4(.5), g = textureLod(uGrid, (p + (n.gba - .5) * uCell * 1.2 - uGridLo) / uGridSize, 0.); // the billows bend the lookup: hides the cells of the grid
+      vec4 n = inside > .5 ? textureLod(uNoise, q * .205 + uFlow, max(lod, 0.)) : vec4(.5), g = textureLod(uGrid, (p + (n.gba - .5) * uCell * 1.7 - uGridLo) / uGridSize, 0.); // the billows bend the lookup: hides the cells of the grid
       if (inside < .5) { // empty air: long steps; on contact back to where the smoke begins, then short ones. The edge is found exactly and a small shift per pixel breaks up what is left of the bands
         if (g.r > .1) { inside = 1.; empty = 0.; t = max(start, t - uCell * (.9 * (g.r - .1) / max(g.r - last, .001) + .8)) + grain * FINE * .2; before = 0.; gone = grain * FINE * .2; } else { last = g.r; t += uCell * .9; }
       } else {
         float next = t > end - .001 ? end + 1. : min(t + near, end), big, small;
-        float b = body(q, n, g.r, lod, big, small), thick = smoothstep(0., .62 + .3 * uThin, b), now = thick * (.42 + 1.45 * smoothstep(.22, .85, small * .5 + big * .5)) * (.07 + .93 * smoothstep(.1, .95, g.r)) * uDense * mix(1., .2 + 1.2 * smoothstep(.15, 1., t), deep);
+        float b = body(q, n, g.r, lod, big, small), thick = smoothstep(0., .62 + .3 * uThin, b), now = thick * (.42 + 1.45 * smoothstep(.22, .85, small * .5 + big * .5)) * (.07 + .93 * smoothstep(.1, .95, g.r)) * uDense * mix(1., .35 + 1.8 * smoothstep(.15, 1., t), deep);
         if (now + before > .003) {
           #ifdef DETAIL
             float b2, s2; vec3 q2 = q + sunward * uPuff; float ahead = smoothstep(-.15, 1.6, body(q2, textureLod(uNoise, q2 * .205 + uFlow, lod + .5), g.r, lod + .5, b2, s2));
@@ -61,12 +61,12 @@ void main(){
             float ahead = smoothstep(0., 1.25, b);
           #endif
           float crease = (.5 + .5 * smoothstep(.05, .9, small)) * (.62 + .38 * smoothstep(.1, .8, big)), low = smoothstep(-.3, 2.6, p.y - uPot.y), sun = g.g * g.a * mix(1.12, .06, ahead) * (.42 + .66 * crease);
-          vec3 lit = sunColor * sun * phase + (sky * (.15 + .85 * g.b) * (.34 + .7 * low) + ground * (.1 + .36 * g.a * g.g)) * crease * mix(1.08, .5, ahead);
+          vec3 lit = sunColor * sun * phase + (sky * (.26 + .74 * g.b) * (.34 + .7 * low) + ground * (.1 + .36 * g.a * g.g)) * crease * mix(1.08, .5, ahead);
           float a = 1. - exp(-(now + before) * .5 * gone); // mean of both ends of the last step
           lit *= mix(1., .25 + 1.35 * smoothstep(.2, .85, small * .55 + big * .45), deep);
-          light += lit * (through * a); depth += t * through * a; weight += through * a; through *= 1. - a;
+          light += (was * before + lit * now) / max(now + before, .001) * (through * a); was = lit; depth += t * through * a; weight += through * a; through *= 1. - a;
         }
-        before = now; gone = next - t; empty = g.r > .1 ? 0. : empty + 1.; if (empty > 5.) { inside = 0.; last = g.r; } t = next;
+        before = now; gone = next - t; empty = g.r > .1 ? 0. : empty + 1.; if (empty > 5.) { inside = 0.; last = g.r; start = next; } t = next;
       }
     }
   }

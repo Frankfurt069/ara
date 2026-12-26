@@ -24,7 +24,7 @@ export function createDebris(fx, ctx) {
   const many = fx.tier.bodies >= 64 ? 1 : fx.tier.bodies >= 40 ? 0.7 : 0.45, count = (n) => Math.round(n * many), texture = (f) => { try { return ctx.assets?.texture?.(f, { repeat: 1 }) ?? null; } catch { return null; } };
   const stone = new THREE.MeshStandardMaterial({ name: 'frag-stone', vertexColors: true, roughness: 0.95, metalness: 0, normalMap: texture('textures/Concrete048/normal.webp') }), steel = new THREE.MeshStandardMaterial({ name: 'frag-steel', vertexColors: true, color: 0x6e6a66, roughness: 0.42, metalness: 1 }), wood = new THREE.MeshStandardMaterial({ name: 'frag-wood', vertexColors: true, color: 0x8a6a48, roughness: 0.85 });
   stone.normalScale.setScalar(0.8);
-  fx.bodies.register('frag-stone', lump(11, ctx.mobile ? 2 : 5, [0.021, 0.015, 0.026], 9, 0.5), stone, { count: count(96), radius: 0.013, bounce: 0.3, friction: 0.62 });
+  fx.bodies.register('frag-stone', lump(11, ctx.mobile ? 1 : 5, [0.021, 0.015, 0.026], 9, 0.5), stone, { count: count(96), radius: 0.013, bounce: 0.3, friction: 0.62 });
   fx.bodies.register('frag-steel', lump(23, ctx.mobile ? 1 : 4, [0.008, 0.0022, 0.014], 7, 0.9), steel, { count: count(36), radius: 0.003, bounce: 0.42, friction: 0.7 });
   fx.bodies.register('frag-wood', lump(37, ctx.mobile ? 1 : 4, [0.006, 0.004, 0.05], 6, 1.1), wood, { count: count(40), radius: 0.005, bounce: 0.3, friction: 0.6 });
   const kinds = fx.bodies.kinds, rock = kinds.get('frag-stone').mesh; rock.setColorAt(0, C.setRGB(1, 1, 1)); rock.instanceColor.array.fill(0.4); rock.instanceColor.setUsage(THREE.DynamicDrawUsage); // colours exist before the first draw, so the shader never changes

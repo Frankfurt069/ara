@@ -29,7 +29,7 @@ export class Builder {
 
   // A box standing on (x, y, z). Bevelled edges catch the light.
   box(mat, x, y, z, w, h, d, { bevel = 0.03, rotY = 0, rotX = 0, rotZ = 0, matrix, ...o } = {}) {
-    const r = Math.min(bevel, w / 2.1, h / 2.1, d / 2.1), geo = r > 0.004 ? new RoundedBoxGeometry(w, h, d, 2, r) : new THREE.BoxGeometry(w, h, d), m = pose(x, y + h / 2, z, rotX, rotY, rotZ);
+    const r = Math.min(bevel, w / 2.1, h / 2.1, d / 2.1), geo = r > 0.004 ? new RoundedBoxGeometry(w, h, d, r > 0.045 ? 2 : 1, r) : new THREE.BoxGeometry(w, h, d), m = pose(x, y + h / 2, z, rotX, rotY, rotZ);
     if (matrix) m.premultiply(matrix); if (o.collide !== false && r > 0.004) this.#simple(mat, new THREE.BoxGeometry(w, h, d), m, o);
     return this.add(mat, geo, { ...o, collide: o.collide !== false && r <= 0.004, matrix: m });
   }
