@@ -15,7 +15,7 @@ def body(m):
     o = cut(o, join([px(stad(112.5 + i * 7.4, 66, 3.6, 10, 3, 4), s, 25.5, 40) for i in range(3) for s in (-1, 1)]))
     o = cut(o, cyl(y1 - 3, y1 + 4, 14.8, 'y', (0, 0, B), 56))
     bevel_at(o, .5, lambda x, y, z: abs(x) > 23.0 and z > 60, 2, 40); bevel_at(o, .5, lambda x, y, z: y < -5 and z > 84 and abs(x) < 24.6, 2, 40)
-    o, inn = split(o, lambda c, n: (abs(c.x) < 23.6 and c.y < 136.5 and c.z < 84) or (abs(c.x) < 24.1 and 84 < c.z < 110.7 and c.y < 62.8 and c.y > -16)); u = m.add('body', o, 'anodised', wear=.8, dens=1.15, label='upper'); m.add('body', inn, 'anodised', wear=.4, dens=.35, tp=False, label='upper_in')
+    o, inn = split(o, lambda c, n: (abs(c.x) < 23.6 and c.y < 136.5 and c.z < 84) or (abs(c.x) < 24.1 and 84 < c.z < 110.7 and c.y < 62.8 and c.y > -16)); u = m.add('body', o, 'anodised', wear=.8, dens=1.15, label='upper'); m.add('body', inn, 'anodised', wear=.4, dens=.25, tp=False, label='upper_in')
     m.add('body', rail(-11, 136.6, TOP, 5.6, first=slot(-6)), 'anodised', wear=.9, dens=1.35, label='rail')
     r = rail(72, 134.5, 0, 3.8, first=slot(2)); m.add('body', move(turn(r, 'Y', 90), (34.4, 0, 97.4)), 'anodised', wear=.9, dens=.9, label='siderail')
     for y in (slot(2), slot(6)): m.add('body', screw((31.6, y, 97.4), (1, 0, 0), 2.4, .8, 'torx', 'button', 28), 'steel_dark', twin='rs', tp=False)

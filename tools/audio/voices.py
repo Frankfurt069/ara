@@ -230,8 +230,8 @@ def ends(x, pre=.004): # no silence in front, no dead air behind
     x = trim(x, -34, pre); e = np.sqrt(signal.oaconvolve(x ** 2, np.ones(480) / 480, "same").clip(0)); return fades(x[: min(len(x), int(np.flatnonzero(e > e.max() * .012)[-1]) + 1200)], .002, .05)
 def call(who, kind, name): # shouted across a yard
     from callouts import shout
-    calm = kind in ("lost", "inposition", "covering", "kill", "last"); lift = dict(a=1.42, b=1.3, c=1.38, player=1.24)[who] * (.9 if calm else 1); seed = sum(map(ord, name))
-    x = full(shout(spoken(name), lift, 1.2 if calm else 1.35, dict(a=1.04, b=1.07, c=1.05, player=1.04)[who], 6 if calm else 9, 1.06, seed)); x = ends(saturate(even(x), 9)); x = peak(x, 1800, 2, .8)
+    calm = kind in ("lost", "inposition", "covering", "kill", "last"); hz = dict(a=205, b=240, c=222, player=192)[who] * (.86 if calm else 1); seed = sum(map(ord, name))
+    x = full(shout(spoken(name), hz, 1.25 if calm else 1.45, dict(a=1.05, b=1.08, c=1.06, player=1.05)[who], 7.5 if calm else 10.5, 1.06, seed)); x = ends(saturate(even(x), 9)); x = peak(x, 1800, 2, .8)
     return peak(highpass(x, 130 if who != "player" else 100), 220, 1.5, .8) if who == "player" else highpass(x, 150)
 def radio(x, seed=0, lo=330, hi=3600, drive=12, hiss=-31):
     """Through a hand-held set: key click, open carrier, narrow and overdriven speech, then the squelch shuts."""
@@ -246,7 +246,7 @@ def control(name, seed): # the control room: calm, close to the microphone
 def calls_into(p, only):
     """only = None lists what is there; a text renders the calls that contain it."""
     from callouts import HQ, PLAYER, ENEMY, TAKES as SAID
-    said = json.loads(SAID.read_text()) if SAID.exists() else {}; good = lambda n: n in said and said[n]["ok"] >= .6 and (WORK.parent / f"night/voices/raw/{n}.npy").exists()
+    said = json.loads(SAID.read_text()) if SAID.exists() else {}; good = lambda n: n in said and said[n]["ok"] >= .77 and (WORK.parent / f"night/voices/raw/{n}.npy").exists()
     def make(rel, n, fn):
         if only is not None and good(n) and only in rel: save(rel, fn(), "voice"); print(rel, flush=True)
         return rel if (OUT / rel).exists() else None

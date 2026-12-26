@@ -7,6 +7,8 @@ import receiver, lower, front, furniture
 def build(m):
     m.node('body'); receiver.upper(m); receiver.cover(m); receiver.bolt(m); receiver.charge(m); lower.frame(m); lower.controls(m)
     front.handguard(m); front.gas(m); front.barrel(m); front.hider(m); furniture.grip_(m); furniture.stock(m); furniture.magazine(m)
+    for p in m.pieces:
+        if p.mat == 'anodised_grey': p.o['color'] = TITAN
     for n, at in dict(sock_optic=(0, slot(0), TOP), sock_rear=(0, slot(-7), TOP), sock_front=(0, slot(45), TOP), sock_canted=(0, slot(10), TOP), sock_muzzle=(0, SHOULDER, B), sock_barrel=(0, SEAT, B), sock_under=(0, 415, ARCA), sock_side=(FLAT, 465, B), sock_stock=(0, PLATE, B), sock_grip=(0, 0, 0),
                       muzzle=(0, MUZZLE, B), ejection=(22, 125, 86), hand_r=(0, 0, 0), hand_l=(0, 340, ARCA - 1), aim=(0, -100, TOP + 38), butt=(0, BUTT, 45)).items(): m.sock(n, at, 'body')
 M = Model('marder308', density=7.0)

@@ -1,13 +1,13 @@
 """Barrel group: slab-sided shroud with ventilated rib and full lug, front sight, tensioning nut at the muzzle. Everything here belongs to std_barrel, std_muzzle."""
 from dims import *
 def section(d=0.0):
-    half = [(0, TOP), (5.3, TOP), (5.3, 91.8), (3.3, 91.2), (3.3, 87.6), (7.4, 85.0), (9.0, 81.8), (9.0, 71.4), (7.9, 69.9), (7.9, 55.4), (5.4, 52.2), (0, 52.2)]
-    r = [0, 0.7, 0.6, 0.6, 0.9, 2.2, 3.0, 0.7, 0.7, 3.2, 2.0, 0]; h = rnd(half[:1] + half[1:-1] + half[-1:], r, 5); q = [p for p in h]; return q + [(-x, z) for x, z in reversed(q) if x > 1e-6]
+    half = [(0, TOP), (5.3, TOP), (5.3, 92.3), (3.3, 91.7), (3.3, 87.2), (7.2, 84.8), (9.0, 81.8), (9.0, 71.4), (7.9, 69.9), (7.9, 55.4), (5.4, 52.2), (0, 52.2)]
+    r = [0, 0.7, 0.6, 0.6, 0.9, 2.2, 3.0, 0.7, 0.7, 3.2, 2.0, 0]; return mirror(rnd(half, r, 5))
 def barrel(m, node='std_barrel', end=SHOULDER, name='HAMMER 44'):
     y0 = FRONT + 0.12; o = prism(section(), 'y', y0, end)
     # vents: leaning windows below the rib
-    n = max(2, round((end - 98) / 21)); pitch = (end - 34 - (y0 + 9)) / n; vents = []
-    for i in range(n): a = y0 + 10 + pitch * i; vents.append(prism(rnd([(a, 87.2), (a + pitch - 7.5, 87.2), (a + pitch - 4.6, 91.6), (a + 2.9, 91.6)], 1.1, 5), 'x', -20, 20))
+    n = max(2, round((end - 100) / 26)); pitch = (end - 12 - (y0 + 7)) / n; vents = []
+    for i in range(n): a = y0 + 7 + pitch * i; vents.append(prism(rnd([(a, 87.0), (a + pitch - 9.0, 87.0), (a + pitch - 5.6, 92.0), (a + 3.4, 92.0)], 1.5, 5), 'x', -20, 20))
     o = cut(o, join(vents))
     # nose: lug drawn back, rib sloping down to the nut
     o = cut(o, prism(rnd([(end - 22, 40), (end - 22, 51), (end - 5.5, 68.6), (end + 5, 68.6), (end + 5, 40)], [0, 3, 3, 0, 0]), 'x', -30, 30), prism([(end - 1.6, TOP + 1), (end + 3, 89.0), (end + 3, TOP + 6), (end - 1.6, TOP + 6)], 'x', -30, 30))
@@ -16,7 +16,7 @@ def barrel(m, node='std_barrel', end=SHOULDER, name='HAMMER 44'):
     # relief flutes in the lug on both sides in front of the rod
     if end > 180: o = cut(o, join([prism(rnd([(146, 58.2), (end - 21, 58.2), (end - 13.5, 66.0), (146, 66.0)], [2.6, 2.6, 2.6, 2.6], 5), 'x', *((7.0, 20) if s > 0 else (-20, -7.0))) for s in (1, -1)]))
     # cross slots under the lug: seat for lamp and laser
-    o = cut(o, join([box((0, y, 52.2), (30, 5.2, 4.2)) for y in (111, 121, 131, 141) if y < end - 30]))
+    o = cut(o, join([box((0, y, 52.2), (30, 5.2, 3.2)) for y in (116, 126, 136) if y < end - 30]))
     o = tidy(o, 0.42, 2, 30, warn=False); o = cut(o, cyl(y0 - 6, end + 9, 8.2, 'y', (0, 0, B), 64))
     # glare lines along the rib
     o = cut(o, join([prism([(x - 0.42, TOP + 0.3), (x + 0.42, TOP + 0.3), (x, TOP - 0.42)], 'y', y0 + 2.5, end - 32) for x in [(i - 3) * 1.25 for i in range(7)]]))
@@ -27,7 +27,7 @@ def barrel(m, node='std_barrel', end=SHOULDER, name='HAMMER 44'):
     lands = []
     for k in range(6): c = 2 * PI * k / 6; path = [(5.5 * math.cos(c + t_ * 0.22), end + 10.2 - t_ * 8, B + 5.5 * math.sin(c + t_ * 0.22)) for t_ in range(6)]; lands.append(sweep(rect(0, 0, 2.5, 0.5, 0.12, 1), path, up=(math.cos(c), 0, math.sin(c))))
     m.add(node, join(lands), 'steel', dens=0.6, tp=False, label='rifling')
-    m.add(node, lathe([(133.2, 0), (133.2, 2.3), (135.2, 2.3), (136.6, 1.3), (136.6, 0)][::1], 28, (0, 0, A)), 'steel_dark', tp=False, label='rod_detent')
+    m.add(node, lathe([(133.2, 0), (133.2, 2.3), (135.2, 2.3), (136.6, 1.3), (136.6, 0)], 28, (0, 0, A)), 'steel_dark', tp=False, label='rod_detent')
     front_sight(m, node, end)
     L = m.mark
     L(marks.text(name, 5.2, 0.105, 0.5), (-9.0, y0 + 46, 76.8), (-1, 0, 0), kind='engrave', depth=0.26, on=b); L(marks.text('.44 MAGNUM', 3.0, 0.1), (9.0, y0 + 30, 77.6), (1, 0, 0), kind='engrave', depth=0.2, on=b); L(marks.text('ARA STAHLWERK   SECHS SCHUSS', 1.5), (9.0, y0 + 30, 73.6), (1, 0, 0), kind='engrave', depth=0.12, on=b); L(marks.crystal(7.6, 0.045), (-9.0, y0 + 88, 76.8), (-1, 0, 0), kind='engrave', depth=0.24, on=b)
@@ -41,7 +41,7 @@ def front_sight(m, node, end):
     m.add(node, bevel(prism([q(t0 + 0.004, -1.6), q(t1 - 0.004, -1.6), q(t1 - 0.004, -0.02), q(t0 + 0.004, -0.02)], 'x', -1.02, 1.02), 0.12, 1), 'paint', color=(.62, .028, .012), wear=0.15, dens=1.7, paint=False, rough=-0.08, label='insert')
     for s in (-1, 1): m.add(node, pin((s * 3.4, a + 9, TOP + 0.75), (s, 0, 0), 0.7, 0.12, False), 'steel', tp=False, dens=1.4); m.add(node, pin((s * 3.4, e - 5, TOP + 0.75), (s, 0, 0), 0.7, 0.12, False), 'steel', tp=False, dens=1.4)
 def nut_(m):
-    a, b = SHOULDER, MUZZLE; o = lathe([(a, 7.9), (a, 8.6), (a + .7, 9.1), (a + 7.2, 9.1), (b - 1.0, 8.2), (b, 7.4), (b, 6.4), (b - 1.6, 5.9), (b - 2.4, 5.9), (b - 2.4, 7.9)], 96, (0, 0, B), closed=True, r=[0, .2, .4, .8, .6, .4, .3, .1, 0, 0])
-    o = cut(o, join([orient(prism(rect(0, 0, 2.6, 7.4, 1.2, 5), 'z', -1.3, 5), (9.1 * math.cos(t), a + 7.6, B + 9.1 * math.sin(t)), (math.cos(t), 0, math.sin(t))) if False else turn(prism(rnd([(-1.3, a + 5.2), (1.3, a + 5.2), (1.3, b + 3), (-1.3, b + 3)], [1.25, 1.25, 0, 0], 5), 'z', 7.75, 14), 'Y', 60 * i + 30) for i, t in enumerate([0] * 6)]).__class__ and _up([turn(prism(rnd([(-1.3, a + 5.2), (1.3, a + 5.2), (1.3, b + 3), (-1.3, b + 3)], [1.25, 1.25, 0, 0], 5), 'z', 7.75, 14), 'Y', 60 * i + 30) for i in range(6)]))
+    a, b = SHOULDER, MUZZLE; o = lathe([(a, 7.9), (a, 9.0), (a + .6, 9.7), (a + 1.6, 9.7), (a + 2.1, 9.3), (a + 2.9, 9.3), (a + 3.4, 9.7), (b - 1.6, 9.7), (b, 8.2), (b, 6.6), (b - 1.6, 5.9), (b - 2.4, 5.9), (b - 2.4, 7.9)], 96, (0, 0, B), closed=True, r=[0, .2, .3, .2, .15, .15, .2, .8, .8, .3, .1, 0, 0])
+    slot = lambda i: turn(prism(rnd([(-1.3, a + 6.2), (1.3, a + 6.2), (1.3, b + 3), (-1.3, b + 3)], [1.25, 1.25, 0, 0], 5), 'z', 8.3, 14), 'Y', 60 * i + 30)
+    o = cut(o, move(join([slot(i) for i in range(6)]), (0, 0, B)))
     m.add('std_muzzle', tidy(o, 0.25, 2, 40, warn=False), DARK, brush='ry', wear=1.0, dens=1.2, label='barrel_nut')
-def _up(L): return move(join(L), (0, 0, B))

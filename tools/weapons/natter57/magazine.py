@@ -23,7 +23,7 @@ def magazine(m):
         f = px(rnd([(a - 2, 84.5), (b + 2, 84.5), (b + 2, 92.2), (a - 2, 92.2)], .8), s, 20.6, 23.7); f = m.add(N, bevel(f, .5, 2), 'polymer', color=BLK, wear=1.2, dens=1.1, label='runner')
         for n in (40, 30, 20, 10): m.mark(marks.text(str(n), 3.5, .12), (s * 23.7, FIRST + (n / 2 - .5) * PITCH_R, 89.4), (s, 0, 0), kind='print', color=(.62, .60, .52), on=f)
         for n in (35, 25, 15, 5): m.mark(marks.stripe(.8, 2.6), (s * 23.7, FIRST + (n / 2 - .5) * PITCH_R, 89.4), (s, 0, 0), kind='print', color=(.62, .60, .52), on=f)
-    m.add(N, bevel(prism(rnd([(-20.4, 86.8), (20.4, 86.8), (20.4, 88.6), (-20.4, 88.6)], .3), 'y', a, b), .2, 1), 'polymer', color=BLK, dens=.35, label='floor')
+    m.add(N, bevel(prism(rnd([(-20.4, 86.8), (20.4, 86.8), (20.4, 88.6), (-20.4, 88.6)], .3), 'y', a, b), .2, 1), 'polymer', color=BLK, dens=.2, label='floor')
     c = loft([[(x * k, y, 98 + (z - 98) * k) for x, _, z in sec(.5, 0)] for y, k in ((b - 2, 1), (y1 - 2.5, 1), (y1, .93))]); m.add(N, bevel(c, .6, 2, 25), 'polymer', color=BLK, wear=1.3, dens=.8, label='frontcap')
     # rounds, two layers; follower and springs move back as the magazine empties
     m.node('rounds', MAG, N, moves=True)
@@ -33,4 +33,4 @@ def magazine(m):
     fy = FIRST + (PER_ROW + .5) * PITCH_R - 3.6; m.node('follower', (0, fy, 98), N, moves=True); f = box((0, fy + 6, 97.7), (39, 11, 13.6), 1.5); f = cut(f, join([cyl(fy + 8, fy + 20, 5.6, 'y', (s * 10.5, 0, 97.7), 32) for s in (-1, 1)]), box((0, fy + 3, 105), (8, 4, 4))); m.add('follower', bevel(f, .7, 2), 'polymer', color=(.42, .085, .018), wear=.7, dens=.8, tp=False, label='follower')
     m.node('mag_spring', (0, b, 98), N, moves=True); m.add('mag_spring', join([spring((s * 10.5, b, 97.7), (s * 10.5, fy + 8, 97.7), 5.0, .5, 9, 6, 13) for s in (-1, 1)]), 'steel', tp=False, dens=.6, label='magspring')
     # soldiers see a closed magazine instead of the clear one (natter57.py keeps it out of the first-person file)
-    m.node('tp_mag', MAG, N, moves=True); m.add('tp_mag', prism([(x, z) for x, _, z in sec(.2, 0)], 'y', a - 1, b + 1), 'polymer', color=(.085, .060, .030), rough=-.3, wear=.4, dens=.25, label='mag_tp')
+    m.node('tp_mag', MAG, N, moves=True); m.add('tp_mag', prism([(x, z) for x, _, z in sec(.2, 0)], 'y', a - 1, b + 1), 'polymer', color=(.085, .060, .030), rough=-.3, wear=.4, dens=.18, label='mag_tp')

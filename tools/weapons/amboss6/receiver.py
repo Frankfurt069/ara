@@ -11,11 +11,11 @@ def shell_(m):
     r = m.add('body', o, 'phosphate', wear=1.0, dens=.92, label='receiver'); m.add('body', i, 'phosphate', dens=.4, wear=1.0, keep=True, tp=False, label='receiver_inside')
     for s in (-1, 1):                                                                     # folded seam the cover closes on
         m.add('body', bevel(prism(rnd([(s * 18, 91.6), (s * 21.9, 91.6), (s * 21.9, 95.8), (s * 18, 95.8)], .8), 'y', -57, 231), .45, 2), 'phosphate', wear=1.4, dens=.95, label='seam')
-        for y in (-38, 40, 122): m.add('body', rivet((s * 19.6, y, 86.4), (s, 0, 0), 2.3, .8), 'phosphate', wear=1.3, twin='riv', tp=False, label='rivet')
+        for y in (-38, 40, 122)[:3 if s < 0 else 2]: m.add('body', rivet((s * 19.6, y, 86.4), (s, 0, 0), 2.3, .8), 'phosphate', wear=1.3, twin='riv', tp=False, label='rivet')
         for y in (-48, 24, 88, 132): m.add('body', rivet((s * 19.4, y, 55), (s, 0, 0), 2.3, .8), 'phosphate', wear=1.3, twin='riv', tp=False, label='rivet')
     m.mark(marks.text('AMBOSS 6', 6.4, .10), (-18.5, 43, 70.8), (-1, 0, 0), depth=.2, color=CREAM, on=r); m.mark(marks.crystal(9), (-13.4, -28, 43.4), (-1, 0, 0), depth=.18)
-    m.mark(marks.text('MG LEICHT  KAL. 5.56x45\nSALZWERK  NR 6-0071', 2.3), (-18.5, -11, 70.4), (-1, 0, 0), kind='laser', on=r); m.mark(marks.code(8, seed=66), (-18.5, 188, 77), (-1, 0, 0), kind='laser', on=r)
-    m.mark(marks.text('NUR MIT\nOFFENEM\nVERSCHLUSS\nLADEN', 2.4), (-18.5, 156, 70), (-1, 0, 0), kind='print', color=CREAM, on=r); m.mark(marks.text('AMBOSS 6', 5, .10), (18.5, 14, 68.6), (1, 0, 0), depth=.2, on=r)
+    m.mark(marks.text('MG LEICHT  KAL. 5.56x45\nSALZWERK  NR 6-0071', 2.3), (-18.5, -11, 70.4), (-1, 0, 0), kind='laser', on=r); m.mark(marks.code(8, seed=66), (18.5, -28, 68.6), (1, 0, 0), kind='laser', on=r)
+    m.mark(marks.text('NUR MIT OFFENEM\nVERSCHLUSS LADEN', 2.4), (18.5, 62, 68.6), (1, 0, 0), kind='print', color=CREAM, on=r); m.mark(marks.text('AMBOSS 6', 5, .10), (18.5, 14, 68.6), (1, 0, 0), depth=.2, on=r)
     # frame round the ejection port, lower lip throws the cases down and away
     f = plate([(152, 52.4), (226, 52.4), (226, 78.6), (161, 78.6), (152, 70)], 'x', 19.0, 21.2, 0, corner=4, holes=[rnd([(156, 56), (222, 56), (222, 75), (163, 75), (156, 68)], 3)]); m.add('body', bevel(f, .5, 2), 'phosphate', wear=1.3, dens=.9, label='port_frame')
     d = prism(rnd([(19.5, 56.6), (20.4, 57.2), (27.0, 51.4), (26.0, 50.2), (19.5, 53.6)], .5), 'y', 160, 218); m.add('body', bevel(d, .4, 2), 'steel_dark', wear=1.5, label='port_lip')

@@ -16,7 +16,7 @@ try {
   const info = await pg.evaluate(() => ({ id: __ARA.world.id, errors: __ARA.errors, views: __ARA.world.layout.views })); check(info.id === opt.map && !info.errors.length, `${info.id} is up ${JSON.stringify(info.errors).slice(0, 500)}`);
   for (const step of opt.steps.split(',')) {
     if (step === 'menu') await snap('menu');
-    if (step === 'picker') { await pg.evaluate(() => document.querySelector('.here').click()); await pg.waitForTimeout(1200); await snap('picker'); await pg.evaluate(() => __ARA.ui.back()); }
+    if (step === 'picker') { await pg.evaluate(() => document.querySelector('.here').click()); await pg.waitForFunction(() => [...document.querySelectorAll('.site__photo')].every((i) => i.complete), null, { polling: 300 }); check(await pg.evaluate(() => { const l = [...document.querySelectorAll('.sites .site__photo')]; return l.length === document.querySelectorAll('.site').length && l.every((i) => i.naturalWidth > 0); }), 'every map has its picture'); await pg.waitForTimeout(3000); await snap('picker'); await pg.evaluate(() => __ARA.ui.back()); }
     if (step === 'views' || step === 'play' || step === 'pause') await pg.evaluate(() => { if (__ARA.state === 'menu') __ARA.mode.start('wellen'); });
     if (step === 'views') { const views = Object.entries(info.views).filter(([n]) => !opt.views || opt.views.split(',').includes(n)); let card = opt.card;
       await pg.evaluate(() => { __ARA.ui.layers.hud.style.visibility = 'hidden'; const v = __ARA.weapons?.root ?? null; if (v) v.visible = false; });

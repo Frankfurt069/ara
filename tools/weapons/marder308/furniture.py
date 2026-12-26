@@ -4,11 +4,12 @@ from dims import *
 def grip_(m):
     S = [((0, 4.5, 37), 26.0, 58, 2), ((0, 6.0, 29.5), 26.8, 50, -4), ((0, 6.2, 20), 28.0, 43, -10), ((0, 4.2, 6), 30.2, 39.6, -14), ((0, .2, -11), 31.8, 39.6, -15), ((0, -4.8, -30), 30.6, 38.4, -15), ((0, -10.0, -50), 30.0, 39.2, -14), ((0, -14.2, -64), 31.6, 43.0, -10), ((0, -16.4, -73), 34.0, 48.2, -5), ((0, -16.8, -78), 34.2, 49.0, -3)]
     g = m.add('body', grip(S, 48), 'polymer', color=BLK, wear=1.0, dens=0.7, label='grip')
-    side = [(-3, 17), (8, 19), (16.4, 11), (10.6, -9), (5.6, -28), (1.2, -47), (0, -60), (-13, -62), (-22.4, -60), (-17, -46), (-12, -28), (-7.4, -8), (-5, 6)]
+    side = [(-3, 17), (8, 19), (15.8, 11), (9.4, -9), (4.4, -28), (0, -47), (-1.2, -59), (-13, -61), (-22.4, -60), (-17, -46), (-12, -28), (-7.4, -8), (-5, 6)]
     for s in (-1, 1): g.pattern('checker', rnd(side, 4), 'x', pitch=2.0, depth=.36, border=1.1, side=s)
-    big = [((0, c[1] - .8, c[2]), w + 1.1, d + 1.6, t) for (c, w, d, t) in S]; line = [(-70, 13), (-7, 13), (-7.4, 4), (-10.4, -10), (-15, -30), (-20, -48), (-26, -63), (-70, -63)]
+    proud = lambda a, b, s, zt, zl: [((0, c[1] + s * b * k / 2, c[2]), w + a * k, d + b * k, t) for (c, w, d, t) in S for k in (max(.3, min(1, (zt + 1.5 - c[2]) / 12, (c[2] - zl + 1.5) / 9)),)]     # straps stand out in the middle and run flush at both ends
+    big = proud(1.1, 1.5, -1, 14, -64); line = [(-70, 13), (-7, 13), (-7.4, 4), (-10.4, -10), (-15, -30), (-20, -48), (-26, -63), (-70, -63)]
     b = bevel(cut(grip(big, 48), prism(rnd(line, [0, 5, 10, 20, 20, 12, 3, 0]), 'x', -30, 30), op='INTERSECT'), .6, 3, 40); b = m.add('body', b, 'rubber', color=BLK, wear=.7, edge=.6, dens=0.8, label='backstrap'); b.pattern('ribs', None, 'x', pitch=2.8, depth=.32, angle=90)
-    front = [((0, c[1] + .7, c[2]), w + .9, d + 1.4, t) for (c, w, d, t) in S]; line = [(70, 7), (19, 7), (13.4, -8), (8.6, -26), (4.0, -46), (3.0, -58), (70, -58)]
+    front = proud(.9, 1.2, 1, 9, -60); line = [(70, 7), (18, 7), (11.8, -8), (7.0, -26), (2.4, -46), (1.4, -58), (70, -58)]
     b = bevel(cut(grip(front, 48), prism(rnd(line, [0, 7, 20, 20, 16, 4, 0]), 'x', -30, 30), op='INTERSECT'), .6, 3, 40); b = m.add('body', b, 'rubber', color=BLK, wear=.8, edge=.6, dens=0.7, label='frontstrap'); b.pattern('ribs', None, 'x', pitch=4.2, depth=.42, angle=90)
     m.add('body', bevel(prism(superellipse(0, -17.0, 31.6, 46.4, 2.6, 40), 'z', -82, -76.6), .9, 2), 'rubber', color=BLK, wear=.8, label='grip_floor'); m.mark(marks.crystal(10), (0, -17, -82), (0, 0, -1), (0, 1, 0), kind='emboss', depth=.35)
 def stock(m):
@@ -35,6 +36,7 @@ def stock(m):
     def sec2(y, q, zt): return [(u * q, y, v) for u, v in rnd([(-22.4, 90), (-24.2, 93), (-23.6, 106), (-15.4, zt - 3.2), (0, zt), (15.4, zt - 3.2), (23.6, 106), (24.2, 93), (22.4, 90)], [.6, 2, 8, 9, 20, 9, 8, 2, .6], 5)]
     c = loft([sec2(c1, .90, 116), sec2(c1 - 3, .965, 118.6), sec2(c1 - 11, 1.0, 120.6), sec2(-220, 1.0, 121.4), sec2(c0 + 9, 1.0, 121), sec2(c0 + 3, .97, 119.8), sec2(c0, .92, 117.4)])
     c = cut(c, prism(rnd(mirror([(0, 110.6), (12, 110.6), (21.7, 101.4), (21.7, 80), (0, 80)]), [0, 3, 6, 0, 0, 0, 6, 3]), 'y', c0 - 10, c1 + 10), prism(rnd([(-202, 80), (-206, 99.6), (-234, 99.6), (-238, 80)], [0, 5, 5, 0]), 'x', -40, 40))
+    c = cut(c, join([loft([[(s * x, u, v) for u, v in slant(-179 - i * 7.4, 101.5, 3.2 + k, 11 + k, 3.4, 1.5 + k / 2, 3)] for x, k in ((23.0, 0), (23.7, .3), (25, 2))], strip=False) for i in range(3) for s in (-1, 1)]))
     ch = m.add('std_stock', bevel(c, .8, 3, 40), 'polymer', color=BLK, wear=.9, dens=0.55, label='cheek_rest')
     pad = loft([sec2(y, q, z + 1.7) for y, q, z in ((c1 - 7, .80, 119.0), (c1 - 10, .84, 120.4), (-220, .84, 121.4), (c0 + 10, .84, 121), (c0 + 7, .80, 119.6))]); pad = cut(pad, box((0, -220, 95), (80, 200, 30))); pd = m.add('std_stock', bevel(pad, .7, 2, 40), 'rubber', color=(.030, .030, .031), wear=.7, dens=0.55, label='cheek_pad'); pd.pattern('stipple', None, 'z', pitch=1.8, depth=.25, side=1)
     for y in (-190, -250): m.add('std_stock', cyl(98, 114, 4.8, 'z', (0, y, 0), 36, .4), 'steel', brush='rz', dens=.6, tp=False, label='post')

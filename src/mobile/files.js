@@ -3,17 +3,17 @@
 //   a file with a small copy is fetched from there      a picture without one is scaled down before it goes to the graphics card
 import * as THREE from 'three';
 import { isApple } from './detect.js';
-const BASE = import.meta.env.BASE_URL, DIR = `${BASE}mobile/`, LARGEST = 1024; let list = {}, ogg = true;
+const BASE = import.meta.env.BASE_URL, DIR = `${BASE}mobile/`, LARGEST = 1024; let list = {}, aac = null; // aac: names of sounds with an AAC twin, only filled where the browser cannot read Ogg
 const root = new URL(BASE, location.href).href;
 /** The address of the small copy, or the address as it came. */
 export function small(url) {
   if (typeof url !== 'string' || /^(data|blob):/.test(url)) return url; const full = new URL(url, location.href), path = full.origin + full.pathname; if (!path.startsWith(root)) return url;
-  const name = decodeURIComponent(path.slice(root.length)); if (!ogg && name.endsWith('.ogg') && list.sound) return DIR + name.slice(0, -4) + '.m4a';
+  const name = decodeURIComponent(path.slice(root.length)); if (aac?.has(name)) return DIR + name.slice(0, -4) + '.m4a';
   const copy = list.files?.[name] ?? list.files?.[name.replace(/-[\w-]{8}\.(\w+)$/, '.$1')]; return copy ? DIR + copy : url;
 }
 export async function openFiles() {
-  const get = globalThis.fetch.bind(globalThis); try { const r = await get(DIR + 'files.json', { cache: 'no-cache' }); if (r.ok && /json/.test(r.headers.get('content-type') ?? '')) list = await r.json(); } catch { /* then the normal files are used */ }
-  ogg = !isApple || !!new Audio().canPlayType('audio/ogg; codecs="vorbis"');
+  const get = globalThis.fetch.bind(globalThis), json = async (f) => { try { const r = await get(DIR + f, { cache: 'no-cache' }); return r.ok && /json/.test(r.headers.get('content-type') ?? '') ? await r.json() : null; } catch { return null; /* then the normal files are used */ } };
+  const noOgg = isApple && !new Audio().canPlayType('audio/ogg; codecs="vorbis"'), [files, sounds] = await Promise.all([json('files.json'), noOgg ? json('sounds.json') : null]); list = files ?? {}; if (sounds) aac = new Set(sounds);
   THREE.DefaultLoadingManager.setURLModifier(small);
   globalThis.fetch = (what, o) => get(typeof what === 'string' ? small(what) : what, o);
   // TextureLoader hands out the texture before the picture is there; only the picture is exchanged.

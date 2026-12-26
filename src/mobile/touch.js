@@ -56,7 +56,7 @@ export function createTouch(ctx) {
   const rest = () => { axis(0, 0, false); lay(0, 0); stick.classList.remove('is-on', 'is-run'); stick.style.left = stick.style.top = ''; };
   function clear() { for (const f of fingers.values()) if (f.kind === 'button') buttons[f.name].classList.remove('is-on'); fingers.clear(); input.release(); rest(); }
   pad.addEventListener('pointerdown', down); pad.addEventListener('pointermove', move); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, up);
-  for (const n of ['touchstart', 'touchmove']) pad.addEventListener(n, (e) => e.preventDefault(), { passive: false }); pad.addEventListener('contextmenu', (e) => e.preventDefault()); addEventListener('blur', clear);
+  for (const n of ['touchstart', 'touchmove']) pad.addEventListener(n, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }); pad.addEventListener('contextmenu', (e) => e.preventDefault()); addEventListener('blur', clear);
 
   // Help for thumbs: near a soldier the view turns slower and follows him a little. It never shoots and never works through walls.
   let drag = 1, wait = 0, target = null; const D = new THREE.Vector3(), F = new THREE.Vector3(), now = { yaw: 0, had: false };

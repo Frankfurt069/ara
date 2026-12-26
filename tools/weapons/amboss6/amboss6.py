@@ -14,9 +14,12 @@ def build(m):
     for n, at in dict(sock_muzzle=(0, SHOULDER, B), sock_barrel=(0, SEAT, B), sock_under=UNDER, sock_side=(37.4, 380, 68), sock_stock=(0, PLATE, 72), sock_grip=(0, 0, 0),
                       muzzle=(0, MUZZLE, B), ejection=(24, 192, 68), hand_r=(0, 0, 0), hand_l=(0, 305, 32), aim=(0, -98, AIM), butt=(0, BUTT, 45)).items(): m.sock(n, at, 'body')
     bipod.build(m)
+# The texture has to do for a gun of one metre: what the shooter never sees from close by gets less, sights, cover and rail keep theirs.
+LESS = dict(receiver=.8, receiver_inside=.25, barrel_inside=.28, barrel=.75, gas_tube=.35, box=.62, box_rib=.6, lid=.72, stock=.5, stock_flange=.6, end_plate=.65, cheek=.62, pad=.4, grip=.68, backstrap=.7, housing=.78,
+            handguard=.74, handguard_inside=.24, palm_pad=.45, carrier=.45, cover_inside=.4, trunnion_plate=.7, box_bracket=.45, gas_block=.95, handle_block=.8, shield=.88, bipod_block=.5, chimney=.8)
 class Gun(Model):
     def add(s, node, obj, mat, **k):
-        n, w = whole(obj); w and print(f'{k.get("label")}: {w} faces filled wrongly'); return super().add(node, obj, mat, **k)
+        k['dens'] = LESS.get(k.get('label'), k.get('dens', 1.0)); n, w = whole(obj); w and print(f'{k.get("label")}: {w} faces filled wrongly'); return super().add(node, obj, mat, **k)
     def _buried(s, d):
         """Insides that were split off with part() count with their outside, otherwise that would no longer be a closed body."""
         pc = d['piece'].copy(); inner = [p for p in s.pieces if '_inside' in p.label]; mats = [p.mat for p in inner]

@@ -28,7 +28,7 @@ def handguard(m):
     for y in (328.5, 519.5): m.add('body', pin((0, y, ARCA + .1), (0, 0, -1), 2.4, .5, False, n=16), 'steel', twin='dovestop', brush='rz', label='dovestop')
     # marks
     for i, k_ in enumerate(range(14, 46, 4)): m.mark(marks.text(f'H{i + 1}', 2.5, .12), (0, slot(k_) + P / 2, TOP), (0, 0, 1), (0, 1, 0), kind='laser')
-    m.mark(marks.text('SLZ 15', 3.4, .1), (-FLAT, 222, 87), (-1, 0, 0), kind='laser', on=h); m.mark(marks.crystal(7.5), (FLAT, 221, B), (1, 0, 0), kind='laser', on=h)
+    m.mark(marks.text('SLZ 15', 3.4, .1), (-FLAT, 517.5, B), (-1, 0, 0), kind='laser', on=h); m.mark(marks.crystal(7.5), (-FLAT, 221, B), (-1, 0, 0), kind='laser', on=h); m.mark(marks.crystal(7.5), (FLAT, 221, B), (1, 0, 0), kind='laser', on=h)
 def gas(m):
     a, b = GAS; m.add('body', gear((0, 184, B), (0, 1, 0), 18.6, 26, 12, 1.7, .4), 'phosphate', brush='ry', tp=False, dens=0.4, label='barrelnut')
     m.add('body', bevel(prism(ring_line(TR - 1.5, FLAT - 1.4, 61.6, 64), 'y', 185.6, 189), .5, 1), 'phosphate', dens=.5, tp=False, label='rear_plate')
@@ -39,7 +39,7 @@ def barrel(m):
     m.node('std_barrel', (0, SEAT, B), 'body'); fl = lambda i, n, y: -1.7 * max(0, math.cos(6 * TAU * i / n)) ** .8 if 246 < y < 430 or 552 < y < 612 else 0
     run = lambda y0, y1, r0, r1, k: [(y0 + (y1 - y0) * i / k, r0 + (r1 - r0) * i / k) for i in range(k + 1)]; ends = lambda y0, y1, r0, r1, k: [(y0 - 1, r0)] + [(y0 + d, r0) for d in (1, 3, 6)] + run(y0 + 10, y1 - 10, r0, r1, k) + [(y1 - d, r1) for d in (6, 3, 1)] + [(y1 + 1, r1)]
     prof = [(SEAT - 6, 0), (SEAT - 6, 13.6), (214, 13.6), (219, 13.0)] + ends(246, 430, 13.0, 12.2, 3) + [(446, 12.0), (449, 11.1), (484, 11.1), (486, 11.0)] + ends(552, 612, 11.0, 11.0, 2) + [(SHOULDER - 5, 11.0), (SHOULDER - 4, 10.6), (SHOULDER - 1, 10.6), (SHOULDER, 10.2), (SHOULDER, 0)]
-    b = lathe(prof, 60, (0, 0, B), wob=fl); bk = part(b, lambda c, n: c.y < 532); bb = m.add('std_barrel', b, 'steel', brush='ry', wear=.6, rough=.12, dens=0.85, label='barrel'); m.add('std_barrel', bk, 'steel', brush='ry', wear=.6, rough=.12, dens=0.28, label='barrel_back')
+    b = lathe(prof, 60, (0, 0, B), wob=fl); bk = part(b, lambda c, n: c.y < 532); bb = m.add('std_barrel', b, 'steel', brush='ry', color=INOX, wear=.6, rough=.12, dens=0.85, label='barrel'); m.add('std_barrel', bk, 'steel', brush='ry', color=INOX, wear=.6, rough=.12, dens=0.28, label='barrel_back')
     m.add('std_barrel', thread(SHOULDER - 1, 656, 7.9, 1.6, n=26, at=(0, 0, B)), 'steel', dens=1.0, tp=False, label='thread')
     m.add('std_barrel', lathe([(653.4, 0), (653.4, 6.9), (656.8, 6.9), (656.8, 5.0), (655.4, 3.95), (630, 3.95), (630, 0)], 48, (0, 0, B), r=[0, 0, .8, .4, 0, 0, 0], rn=4), 'steel', brush='ry', label='crown'); m.mark(marks.text('7.62x51  1/10', 2.6), (-11.0, 624, B), (-1, 0, 0), kind='laser', wrap=11.0, on=bb)
 def hider(m):

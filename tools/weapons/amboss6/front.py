@@ -33,7 +33,7 @@ def gas(m):
     x, y, z = FRONT; m.node('flip_front', FRONT, 'sight', moves=True)
     l = prism(rnd([(y - 4.6, z - 4.4), (y + 4.6, z - 4.4), (y + 4.2, z + 10), (y + 2.6, z + 26), (y - 2.6, z + 26), (y - 4.2, z + 10)], [4, 4, 8, 1.5, 1.5, 8]), 'x', -4.9, 4.9); l = cut(l, prism(rect(y, z + 12, 3.0, 13, 1.4), 'x', -9, 9))
     e = band(rndopen([(-8.0, AIM + 6.6), (-9.4, AIM - 4), (-7.6, AIM - 16.6), (7.6, AIM - 16.6), (9.4, AIM - 4), (8.0, AIM + 6.6)], [0, 14, 3.4, 3.4, 14, 0], 5), 2.4); l = union(l, prism(e, 'y', y - 3.4, y + 3.4)); m.add('flip_front', bevel(l, .45, 2), 'nitride', wear=1.3, dens=1.2, label='front_leaf')
-    m.add('flip_front', light(gear, (0, y, AIM - 16), (0, 0, 1), 3.2, 4.4, 10, .5, .15), 'nitride', wear=1.3, dens=1.2, label='post_wheel'); m.add('flip_front', lathe([(AIM - 13, 0), (AIM - 13, 1.75), (AIM - 5, 1.2), (AIM, 1.05), (AIM, 0)], 20, (0, y, 0), 'z', r=[0, 0, .4, .15, 0]), 'nitride', wear=.8, dens=1.4, label='post')
+    m.add('flip_front', light(gear, (0, y, AIM - 16), (0, 0, 1), 3.2, 4.4, 10, .5, .15), 'nitride', wear=1.3, dens=1.2, label='post_wheel'); m.add('flip_front', lathe([(AIM - 13, 0), (AIM - 13, 1.9), (AIM - 5, 1.45), (AIM, 1.3), (AIM, 0)], 20, (0, y, 0), 'z', r=[0, 0, .4, .15, 0]), 'nitride', wear=.8, dens=1.4, label='post')
     for s in (-1, 1): m.add('body', screw((s * 9.6, y, z), (s, 0, 0), 3.0, 1.2, 'slot', n=26), 'steel_dark', wear=1.2, dens=1.1, twin='frontpin', tp=False, label='front_pin')
 def barrel(m):
     m.node('std_barrel', (0, SEAT, B), 'body'); fa, fb = 524, 634

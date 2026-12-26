@@ -9,12 +9,11 @@ SHIELD, WIN = 27.0, 76.4       # rear and front wall of the frame window
 FRONT = 85.0                   # front of the frame, seat of the barrel (sock_barrel)
 TOP, UNDER = 95.0, 86.8        # top strap
 W = 9.2                        # half width of the frame
-PX, PZ = -3.6, 38.0            # hinge line of the crane, parallel to the bore
+PX, PZ = -4.9, 38.0            # hinge line of the crane, parallel to the bore. Open = 100 degrees to the left
 SHOULDER, MUZZLE = 206.0, 218.5  # thread 206..217, radius 8
 AIM = 103.0                    # top edge of the sights
 TRIG = (31.5, 37.0)            # trigger hinge (y, z)
 HAM = (1.0, 50.0)              # hammer hinge (y, z)
-GUN = dict(wear=0.8)
 STEEL_, DARK = 'steel', 'nitride'
 def tidy(o, w, seg=2, ang=32, only=None, short=0.45, warn=True):
     """Bevel after pulling very short edges together; one tiny edge would hold back the width of all others. Keeps the part as it was if that tears it open."""

@@ -43,7 +43,7 @@ function drawStatic(s, L, labels, { view: V, labels: LABELS, unit: u }) {
   // Pits you can stand in are blue, houses nobody can enter are solid with a thin line around them.
   add('water', areas.filter((a) => a.kind === 'basin').map(rect).join('')); add('thin', areas.filter((a) => a.kind === 'basin').map(rect).join('')); add('large', (L.blocks ?? []).map(rect).join(''));
   add('fixture', (b.siedehalle?.pans ?? []).map((p) => turned(p.x, p.z, p.w, p.d)).join('') + (b.pumpenhaus?.pumps ?? []).map((p) => turned(p.x, p.z, 3.4, 1.5, p.rot) + circle(p.x, p.z, 0.75)).join('') + all.flatMap((h) => h.catwalks ?? []).map(rect).join('') + (L.kai?.crane ? circle(L.kai.crane.x, L.kai.crane.z, 1.1) : ''));
-  const large = new Set(['container', 'truck', 'wagon', 'forklift']), prop = (p) => { const [l, , d] = k[p.kind] ?? [1, 1, 1], q = p.size ?? 1; return turned(p.x, p.z, l * q, d * q, p.rot); }, low = L.props.filter((p) => !p.y);
+  const large = new Set(['container', 'truck', 'wagon', 'forklift']), prop = (p) => { const [l, , d, , shape] = k[p.kind] ?? [1, 1, 1], q = p.size ?? 1; return shape === 'round' ? circle(p.x, p.z, (l * q) / 2) : turned(p.x, p.z, l * q, d * q, p.rot); }, low = L.props.filter((p) => !p.y);
   add('small', low.filter((p) => !large.has(p.kind)).map(prop).join('')); add('large', low.filter((p) => large.has(p.kind)).map(prop).join(''));
   add('ribs', low.filter((p) => p.kind === 'container').map((p) => { let d = ''; for (let i = -2; i <= 2; i++) { const c = Math.cos(p.rot), n = Math.sin(p.rot); d += turned(p.x + i * c, p.z - i * n, 0.02, 1.7, p.rot); } return d; }).join(''));
   add('steps', [...all.flatMap((x) => x.stairs ?? []), ...(br?.stairs ?? [])].map((t) => stairs(t.x, t.z, t.dir, t.width, t.run)).join(''));

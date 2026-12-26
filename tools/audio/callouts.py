@@ -17,21 +17,21 @@ NIGHT = Path("/tmp/claude-0/s/922367658858/scratchpad/work/night/voices"); VOICE
 STYLES = {"a": dict(am_onyx=1, bm_george=1, am_eric=.5), "b": dict(am_puck=1, bm_lewis=1, am_liam=.5), "c": dict(am_fenrir=1, bm_daniel=1), "player": dict(am_michael=1, am_fenrir=.6, bm_george=.6), "hq": dict(bf_emma=1, af_heart=.7, bf_isabella=.4)}
 SPEED = dict(a=1.12, b=1.18, c=1.15, player=1.15, hq=1.08)
 ENEMY = {
-    "contact": [("Kontakt!", "kɔntˈakt!"), ("Da ist er!", "dˈɑː ɪst ˈeːɐ!"), ("Feind gesichtet!", "fˈaɪnt ɡəzˈɪçtət!")],
+    "contact": [("Kontakt!", "kɔntˈakt!"), ("Da vorne ist einer!", "dɑː fˈɔɐnə ɪst ˈaɪnɐ!"), ("Feind gesichtet!", "fˈaɪnt ɡəzˈɪçtət!")],
     "update": [("Da drüben!", "dɑː dʁˈyːbən!"), ("Er ist da vorne!", "ˈeːɐ ɪst dɑː fˈɔɐnə!")],
-    "lost": [("Ich sehe ihn nicht mehr!", "ɪç zˈeːə iːn nɪçt mˈeːɐ!"), ("Wo ist er hin?", "vˈoː ɪst eːɐ hˈɪn?")],
+    "lost": [("Ich sehe ihn nicht mehr!", "ɪç zˈeːə iːn nɪçt mˈeːɐ!"), ("Ich habe ihn verloren!", "ɪç hˈɑːbə iːn fɛɐlˈoːɾən!")],
     "mandown": [("Mann am Boden!", "mˈan am bˈoːdən!"), ("Wir haben einen verloren!", "viːɐ hˈɑːbən ˈaɪnən fɛɐlˈoːɾən!")],
     "covering": [("Ich gebe dir Deckung!", "ɪç ɡˈeːbə diːɐ dˈɛkʊŋ!"), ("Feuerschutz!", "fˈɔɪɐʃʊts!")],
-    "flanking": [("Ich gehe außen rum!", "ɪç ɡˈeːə ˈaʊsən ʁˈʊm!"), ("Ich umgehe ihn!", "ɪç ʊmɡˈeːə iːn!")],
+    "flanking": [("Ich komme von der Seite!", "ɪç kˈɔmə fɔn deːɐ zˈaɪtə!"), ("Ich gehe hinter ihn!", "ɪç ɡˈeːə hˈɪntɐ iːn!")],
     "inposition": [("Bin in Position!", "bɪn ɪn pozitsjˈoːn!"), ("Bin bereit!", "bɪn bəʁˈaɪt!")],
     "pushing": [("Vorwärts!", "fˈoːɐvɛɐts!"), ("Los, los, los!", "lˈoːs, lˈoːs, lˈoːs!")],
-    "shaken": [("Zurück!", "tsuʁˈyk!"), ("In Deckung!", "ɪn dˈɛkʊŋ!")],
+    "shaken": [("Zurück, zurück!", "tsuʁˈyːk, tsuʁˈyːk!"), ("In Deckung!", "ɪn dˈɛkʊŋ!")],
     "smoke": [("Nebel raus!", "nˈeːbəl ʁˈaʊs!")],
     "flush": [("Granate raus!", "ɡʁanˈɑːtə ʁˈaʊs!")],
     "grenade": [("Granate! Weg hier!", "ɡʁanˈɑːtə! vˈɛk hˈiːɐ!"), ("Achtung, Granate!", "ˈaxtʊŋ, ɡʁanˈɑːtə!")],
-    "reload": [("Ich lade nach!", "ɪç lˈɑːdə nˈɑːx!"), ("Magazin leer!", "maɡatsˈiːn lˈeːɐ!")]}
+    "reload": [("Nachladen!", "nˈɑːxlɑːdən!"), ("Magazin leer!", "maɡatsˈiːn lˈeːɐ!")]}
 PLAYER = {
-    "reload": [("Lade nach!", "lˈɑːdə nˈɑːx!"), ("Ich lade nach!", "ɪç lˈɑːdə nˈɑːx!")], "empty": [("Magazin leer!", "maɡatsˈiːn lˈeːɐ!")], "last": [("Letztes Magazin!", "lˈɛtstəs maɡatsˈiːn!")],
+    "reload": [("Lade nach!", "lˈɑːdə nˈɑːx!"), ("Nachladen!", "nˈɑːxlɑːdən!")], "empty": [("Magazin leer!", "maɡatsˈiːn lˈeːɐ!")], "last": [("Letztes Magazin!", "lˈɛtstəs maɡatsˈiːn!")],
     "frag": [("Granate raus!", "ɡʁanˈɑːtə ʁˈaʊs!"), ("Achtung, Granate!", "ˈaxtʊŋ, ɡʁanˈɑːtə!")], "smoke": [("Nebel raus!", "nˈeːbəl ʁˈaʊs!")],
     "kill": [("Ziel ausgeschaltet.", "tsˈiːl ˈaʊsɡəʃaltət."), ("Einer weniger.", "ˈaɪnɐ vˈeːnɪɡɐ."), ("Ziel am Boden.", "tsˈiːl am bˈoːdən.")], "hit": [("Ich bin getroffen!", "ɪç bɪn ɡətʁˈɔfən!")]}
 HQ = {
@@ -85,12 +85,12 @@ def say(limit=80, only=""):
     print("left", left); return left
 
 # ---------- shaping (needs pyworld) ----------
-def shout(x, lift=1.35, wide=1.35, throat=1.06, push=9, pace=1.0, seed=0):
-    """24 kHz speech to the same words called out loud. lift: pitch, wide: melody, throat: formants, push: dB between 1 and 4 kHz."""
+def shout(x, hz=215, wide=1.35, throat=1.06, push=9, pace=1.0, seed=0):
+    """24 kHz speech to the same words called out loud. hz: middle pitch, wide: melody, throat: formants, push: dB between 1 and 4 kHz."""
     import pyworld as pw
     sr = 24000; y = np.asarray(x, np.float64); f0, t = pw.harvest(y, sr, f0_floor=65, f0_ceil=420, frame_period=5); f0 = pw.stonemask(y, f0, t, sr); sp = pw.cheaptrick(y, f0, t, sr); ap = pw.d4c(y, f0, t, sr); v = f0 > 0
     mid = np.exp(np.log(f0[v]).mean()) if v.any() else 120; r = np.random.default_rng(seed); wob = np.convolve(r.standard_normal(len(f0) + 8), np.ones(9) / 9, "valid")[: len(f0)] * .035
-    f = np.where(v, mid * lift * (np.maximum(f0, 1) / mid) ** wide * (1 + wob), 0); f = np.where(f > 0, np.minimum(f, mid * lift * 1.6), 0)
+    f = np.where(v, hz * (np.maximum(f0, 1) / mid) ** wide, 0); soft = hz * np.exp(np.tanh(np.log(np.maximum(f, 1) / hz) / .42) * .42); f = np.where(f > 0, soft * (1 + wob), 0) # a shout never sinks to a murmur
     k = np.arange(sp.shape[1]) * sr / 2 / (sp.shape[1] - 1); sp = np.stack([np.interp(k / throat, k, s) for s in sp]); ap = np.stack([np.interp(k / throat, k, s) for s in ap])
     gain = np.interp(k, [0, 250, 700, 1300, 2600, 4200, 7000, 12000], np.array([-.7, -.45, 0, .55, 1, .8, .5, .4]) * push); sp = sp * 10 ** (gain / 10); ap = np.clip(ap ** .8, 0, 1)
     out = pw.synthesize(f, np.ascontiguousarray(sp), np.ascontiguousarray(ap), sr, frame_period=5 / pace); return out.astype(np.float32)

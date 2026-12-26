@@ -18,6 +18,8 @@ BUTT = -322.0
 MAG = (0, 135.0, 40)        # pivot of the magazine: middle of the well (inside 24.8 x 77.4)
 TUBE_R = 14.8               # buffer tube
 BLK = (.022, .0225, .024)   # polymer and rubber
+TITAN = (.195, .190, .180) # anodised receivers, tube, sleeve
+INOX = (.35, .345, .33)     # bead-blasted stainless steel of the barrel
 CREAM = (.56, .54, .48)     # paint in the marks
 def bevel(o, w=.6, seg=2, ang=35, only=None):
     """The kit's bevel. One very short edge holds back the width of all others, so on a warning short edges are pulled together, then edges that end

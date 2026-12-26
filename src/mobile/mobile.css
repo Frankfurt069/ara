@@ -36,7 +36,7 @@
 /* HUD: the lower corners belong to the thumbs, so life and ammunition move to the middle */
 :root[data-phone] .hud__frame { gap: 4px; }
 :root[data-phone] .hud__slot { gap: 4px; }
-:root[data-phone] :is(.hud-ammo, .hud-vitals, .hud-round)::before { opacity: .4; }
+:root[data-phone] :is(.hud-ammo, .hud-vitals, .hud-round)::before { display: none; }
 :root[data-phone] .hud__slot--bottom-left { position: absolute; left: calc(178px + var(--sl) * .4); bottom: 0; } :root[data-phone] .hud__slot--bottom-right { position: absolute; right: calc(250px + var(--sr) * .4); bottom: 0; }
 :root[data-phone] .hud-vitals { width: 23rem; } :root[data-phone] .hud-vitals__bars { min-width: 0; } :root[data-phone] .hud-armor { grid-template-columns: 1rem 1fr 2rem; }
 :root[data-phone] .hud-ammo { height: 7.5rem; grid-template-rows: 1.5rem 4.25rem 1.5rem; } :root[data-phone] :is(.hud-ammo__status, .hud-ammo__kit, .hud-ammo__mode) { display: none; } :root[data-phone] .hud-ammo__head { grid-row: 1; } :root[data-phone] .hud-ammo__count { grid-row: 2; } :root[data-phone] .hud-mag { grid-row: 3; }

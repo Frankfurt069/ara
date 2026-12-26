@@ -34,7 +34,7 @@ def cover(m):
         for q in (154.5, 224.5): m.add('cover', rivet(((-36.6 if s < 0 else 31.4), q, 114.9), (-.17 if s < 0 else .25, 0, 1), 1.9, .7, 18), 'phosphate', wear=1.4, tp=False, twin='wingriv', label='wing_rivet')
     # flared sheet at the mouth, where the belt goes in
     f = prism(band([(-38, 111.6), (-41, 111.8), (-44.4, 114.2)], 1.6), 'y', 158, 224.6); m.add('cover', bevel(f, .4, 2), 'phosphate', wear=1.5, dens=1.1, label='mouth')
-    m.mark(marks.text('SPITZE VORN', 2.4), (-12.6, 110, 122), (0, 0, 1), (0, 1, 0), kind='print', color=CREAM, on=k); m.mark(marks.symbol('arrow', 6), (-20.9, 116, 105.8), (-1, 0, 0), (0, 0, 1), depth=.18, color=CREAM, on=k)
+    m.mark(marks.text('SPITZE VORN', 2.4), (-18.2, 112, 116.9), (-.707, 0, .707), (.707, 0, .707), kind='print', color=CREAM, on=k); m.mark(marks.symbol('arrow', 6), (-20.9, 116, 105.8), (-1, 0, 0), (0, 0, 1), depth=.18, color=CREAM, on=k)
 def mechanism(m):
     """Inside of the cover: visible as soon as it is opened."""
     P_ = smooth2([(1, 78), (-3, 104), (-9, 140), (-9, 172), (-3, 198), (3, 214)], 4); a = prism(band(P_, [13 - 2.5 * i / 20 for i in range(len(P_))]), 'z', 110.2, 117.2); a = cut(a, prism(band(P_[2:-3], 7.6), 'z', 100, 114.6)); m.add('cover', bevel(a, .5, 1), 'steel_dark', wear=1.6, dens=.6, tp=False, label='feed_arm')

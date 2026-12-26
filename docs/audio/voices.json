@@ -104,7 +104,7 @@
   "voice.player.death": {
    "bus": "voice",
    "reverb": 0.12,
-   "gain": 1,
+   "gain": 2,
    "priority": 99,
    "max": 1,
    "files": [
@@ -421,7 +421,7 @@
     0.97,
     1.03
    ],
-   "gain": -5,
+   "gain": -1,
    "max": 2,
    "files": [
     "voices/enemy_a_effort_1.ogg",
@@ -439,7 +439,7 @@
     0.97,
     1.03
    ],
-   "gain": -5,
+   "gain": -1,
    "max": 2,
    "files": [
     "voices/enemy_b_effort_1.ogg",
@@ -457,7 +457,7 @@
     0.97,
     1.03
    ],
-   "gain": -5,
+   "gain": -1,
    "max": 2,
    "files": [
     "voices/enemy_c_effort_1.ogg",
@@ -475,7 +475,7 @@
     0.97,
     1.03
    ],
-   "gain": -5,
+   "gain": -1,
    "max": 2,
    "files": [
     "voices/enemy_a_effort_1.ogg",
@@ -499,7 +499,7 @@
     0.97,
     1.03
    ],
-   "gain": -3,
+   "gain": 0,
    "max": 2,
    "files": [
     "voices/enemy_a_choke_1.ogg",
@@ -516,7 +516,7 @@
     0.97,
     1.03
    ],
-   "gain": -3,
+   "gain": 0,
    "max": 2,
    "files": [
     "voices/enemy_b_choke_1.ogg",
@@ -533,7 +533,7 @@
     0.97,
     1.03
    ],
-   "gain": -3,
+   "gain": 0,
    "max": 2,
    "files": [
     "voices/enemy_c_choke_1.ogg",
@@ -550,7 +550,7 @@
     0.97,
     1.03
    ],
-   "gain": -3,
+   "gain": 0,
    "max": 2,
    "files": [
     "voices/enemy_a_choke_1.ogg",
@@ -559,6 +559,159 @@
     "voices/enemy_b_choke_2.ogg",
     "voices/enemy_c_choke_1.ogg",
     "voices/enemy_c_choke_2.ogg"
+   ]
+  },
+  "voice.enemy.a.call.contact": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_contact_1.ogg"
+   ]
+  },
+  "voice.enemy.a.call.update": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_update_1.ogg"
+   ]
+  },
+  "voice.enemy.a.call.lost": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_lost_1.ogg"
+   ]
+  },
+  "voice.enemy.a.call.mandown": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_mandown_1.ogg"
+   ]
+  },
+  "voice.enemy.a.call.covering": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_covering_1.ogg"
+   ]
+  },
+  "voice.enemy.a.call.flanking": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_flanking_1.ogg"
+   ]
+  },
+  "voice.enemy.a.call.inposition": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_inposition_1.ogg"
+   ]
+  },
+  "voice.enemy.a.call.pushing": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_pushing_1.ogg"
+   ]
+  },
+  "voice.enemy.a.call.shaken": {
+   "bus": "voice",
+   "near": 3,
+   "far": 80,
+   "reverb": 0.5,
+   "gainVar": 1,
+   "rate": [
+    0.98,
+    1.02
+   ],
+   "load": "idle",
+   "gain": 1,
+   "max": 2,
+   "files": [
+    "voices/call_a_shaken_1.ogg"
    ]
   },
   "voice.radio.start": {

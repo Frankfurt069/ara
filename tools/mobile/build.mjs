@@ -1,6 +1,6 @@
 // node tools/mobile/build.mjs [only]     Small copies of the game's files for phones, in public/mobile/ under the same names, plus the list files.json.
 // Run it through tools/test/heavy.sh whenever a listed source changed; finished files are skipped (source time and rule are remembered in tools/mobile/state.json).
-// only = start of a path, e.g. "models/weapons". How the game finds the copies: src/mobile/files.js
+// only = start of a path, e.g. "models/weapons". How the game finds the copies: src/mobile/files.js. Sounds get an AAC twin for iPhones that cannot read Ogg.
 import fs from 'node:fs'; import path from 'node:path'; import { execFile } from 'node:child_process'; import { promisify } from 'node:util';
 import sharp from 'sharp'; import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { weld, simplify, meshopt, dedup, prune } from '@gltf-transform/functions'; import { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
@@ -41,7 +41,7 @@ const MAKE = {
   },
 };
 const save = () => { for (const n of Object.keys(state)) if (!live.has(n)) { fs.rmSync(path.join(OUT, state[n].to), { force: true }); delete state[n]; } for (const n of Object.keys(files)) if (!state[n] || state[n].skip) delete files[n];
-  const sorted = Object.fromEntries(Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1))), sound = Object.keys(state).some((n) => state[n].to.endsWith('.m4a')); fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, 'files.json'), JSON.stringify({ sound, files: sorted })); fs.writeFileSync(STATE, JSON.stringify(state)); };
+  const sorted = Object.fromEntries(Object.entries(files).sort(([a], [b]) => (a < b ? -1 : 1))), sounds = Object.keys(state).filter((n) => state[n].to.endsWith('.m4a')).sort(); fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, 'files.json'), JSON.stringify({ files: sorted })); fs.writeFileSync(path.join(OUT, 'sounds.json'), JSON.stringify(sounds)); fs.writeFileSync(STATE, JSON.stringify(state)); };
 const until = Date.now() + (+process.env.SECONDS_MAX || 85) * 1000; let done = 0, bad = 0;
 const worker = async () => { while (jobs.length && Date.now() < until) { const j = jobs.shift(); j.out = path.join(OUT, j.to); fs.mkdirSync(path.dirname(j.out), { recursive: true }); try { const r = await MAKE[j.rule.kind](j); state[j.name] = { sign: j.sign, to: j.to, ...(r === 'skip' && { skip: 1 }) }; if (j.rule.kind === 'glb') console.log(j.name, r); done++; } catch (e) { bad++; console.log('FAILED', j.name, e.message.slice(0, 200)); } } };
 await Promise.all([worker(), worker(), worker()]); save(); console.log(`${done} made, ${bad} failed, ${jobs.length} left${jobs.length ? ', run again' : ''}`); process.exit(bad ? 1 : 0);

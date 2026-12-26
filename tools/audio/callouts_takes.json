@@ -329,25 +329,25 @@
 "way": 0
 },
 "a_flanking_1": {
-"text": "Ich gehe außen rum!",
-"ok": 0.839,
-"tries": 5,
-"heard": "Ich gehe außen home.",
-"way": 4
+"text": "Ich komme von der Seite!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Ich komme von der Seite.",
+"way": 0
 },
 "b_flanking_1": {
-"text": "Ich gehe außen rum!",
-"ok": 0.8,
-"tries": 3,
-"heard": "Ich gehe aus in Rom.",
-"way": 2
+"text": "Ich komme von der Seite!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Ich komme von der Seite.",
+"way": 0
 },
 "c_flanking_1": {
-"text": "Ich gehe außen rum!",
-"ok": 0.8,
-"tries": 3,
-"heard": "Ich gehe aus in Rom.",
-"way": 2
+"text": "Ich komme von der Seite!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Ich komme von der Seite.",
+"way": 0
 },
 "a_inposition_1": {
 "text": "Bin in Position!",
@@ -372,9 +372,219 @@
 },
 "a_pushing_1": {
 "text": "Vorwärts!",
-"ok": 0.333,
+"ok": 1.0,
+"tries": 2,
+"heard": "Vorwärts.",
+"way": 1
+},
+"b_pushing_1": {
+"text": "Vorwärts!",
+"ok": 1.0,
 "tries": 1,
-"heard": "Four of Eids.",
+"heard": "Vorwärts.",
+"way": 0
+},
+"c_pushing_1": {
+"text": "Vorwärts!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Vorwärts.",
+"way": 0
+},
+"a_shaken_1": {
+"text": "Zurück, zurück!",
+"ok": 1.0,
+"tries": 3,
+"heard": "Zurück Zurück.",
+"way": 2
+},
+"b_shaken_1": {
+"text": "Zurück, zurück!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Zurück, zurück.",
+"way": 0
+},
+"c_shaken_1": {
+"text": "Zurück, zurück!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Zurück, zurück!",
+"way": 0
+},
+"a_smoke_1": {
+"text": "Nebel raus!",
+"ok": 0.889,
+"tries": 1,
+"heard": "Nebel Haus",
+"way": 0
+},
+"b_smoke_1": {
+"text": "Nebel raus!",
+"ok": 0.947,
+"tries": 3,
+"heard": "Naebel Raus.",
+"way": 2
+},
+"c_smoke_1": {
+"text": "Nebel raus!",
+"ok": 0.889,
+"tries": 1,
+"heard": "Nebel Haus.",
+"way": 0
+},
+"a_flush_1": {
+"text": "Granate raus!",
+"ok": 0.783,
+"tries": 3,
+"heard": "Granata Rouse",
+"way": 2
+},
+"b_flush_1": {
+"text": "Granate raus!",
+"ok": 0.783,
+"tries": 3,
+"heard": "Granata Rouse.",
+"way": 2
+},
+"c_flush_1": {
+"text": "Granate raus!",
+"ok": 0.783,
+"tries": 3,
+"heard": "Granata Rouse",
+"way": 2
+},
+"a_grenade_1": {
+"text": "Granate! Weg hier!",
+"ok": 0.643,
+"tries": 5,
+"heard": "Granata Vecchia",
+"way": 2
+},
+"b_grenade_1": {
+"text": "Granate! Weg hier!",
+"ok": 0.889,
+"tries": 2,
+"heard": "Kanate weg hier.",
+"way": 1
+},
+"c_grenade_1": {
+"text": "Granate! Weg hier!",
+"ok": 0.889,
+"tries": 1,
+"heard": "Kanate weg hier.",
+"way": 0
+},
+"a_reload_1": {
+"text": "Ich lade nach!",
+"ok": 0.917,
+"tries": 2,
+"heard": "Ich lau den Nach.",
+"way": 1
+},
+"b_reload_1": {
+"text": "Ich lade nach!",
+"ok": 0.917,
+"tries": 5,
+"heard": "Ich lau den Nach.",
+"way": 4
+},
+"c_reload_1": {
+"text": "Ich lade nach!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Ich lade nach.",
+"way": 0
+},
+"a_contact_2": {
+"text": "Da ist er!",
+"ok": 0.75,
+"tries": 3,
+"heard": "Darist air.",
+"way": 1
+},
+"b_contact_2": {
+"text": "Da ist er!",
+"ok": 0.667,
+"tries": 5,
+"heard": "Darastea.",
+"way": 1
+},
+"c_contact_2": {
+"text": "Da ist er!",
+"ok": 0.625,
+"tries": 5,
+"heard": "Doris Ayer",
+"way": 0
+},
+"a_update_2": {
+"text": "Er ist da vorne!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Er ist da vorne.",
+"way": 0
+},
+"b_update_2": {
+"text": "Er ist da vorne!",
+"ok": 1.0,
+"tries": 2,
+"heard": "Er ist da vorne.",
+"way": 1
+},
+"c_update_2": {
+"text": "Er ist da vorne!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Er ist da vorne.",
+"way": 0
+},
+"a_lost_2": {
+"text": "Wo ist er hin?",
+"ok": 0.667,
+"tries": 5,
+"heard": "Vorst Aea Hin.",
+"way": 0
+},
+"b_lost_2": {
+"text": "Wo ist er hin?",
+"ok": 0.696,
+"tries": 5,
+"heard": "Vorerst der Hin.",
+"way": 3
+},
+"c_lost_2": {
+"text": "Wo ist er hin?",
+"ok": 0.762,
+"tries": 4,
+"heard": "Forst der Hin.",
+"way": 3
+},
+"a_mandown_2": {
+"text": "Wir haben einen verloren!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Wir haben einen Verloren.",
+"way": 0
+},
+"b_mandown_2": {
+"text": "Wir haben einen verloren!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Wir haben einen verloren.",
+"way": 0
+},
+"c_mandown_2": {
+"text": "Wir haben einen verloren!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Wir haben einen verloren.",
+"way": 0
+},
+"a_covering_2": {
+"text": "Feuerschutz!",
+"ok": 0.727,
+"tries": 1,
+"heard": "Woher Schutz?",
 "way": 0
 }
 }

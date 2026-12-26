@@ -6,7 +6,7 @@ import { createBlobs } from './blobs.js';
 // Tone and colour of the PC picture (AgX, a little more contrast and colour) are part of every material.
 const GRADE = `vec3 CustomToneMapping( vec3 color ) { vec3 c = pow( max( AgXToneMapping( color ), vec3( 0. ) ), vec3( 1.16 ) ) * 1.1; return clamp( mix( vec3( dot( c, vec3( .2126, .7152, .0722 ) ) ), c, 1.2 ), 0., 1. ); }`;
 export async function create(ctx) {
-  const { renderer, scene, camera, settings, events } = ctx, tier = ctx.tier, gpu = new GpuTimer(renderer, true);
+  const { renderer, scene, camera, events } = ctx, tier = ctx.tier, gpu = new GpuTimer(renderer, true);
   THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', GRADE);
   renderer.toneMapping = THREE.CustomToneMapping; renderer.toneMappingExposure = 1; renderer.setRenderTarget(null);
   const progress = (from, to) => (v) => events.emit('load:progress', { name: 'textures', value: from + (to - from) * v });
@@ -19,11 +19,13 @@ export async function create(ctx) {
   const render = { tier, gpu, pipeline: null, composer: null, lamps, blobs, simple: true, update, shadows() { shadow.needsUpdate = shadow.enabled; } };
   scene.traverse((o) => { if (o.isMesh && o.userData.static) { o.updateMatrix(); o.matrixAutoUpdate = false; } });
 
+  // The dot of a sight is made for a large screen. On a small one it covers a little more, otherwise nobody sees it.
+  let look = 0; const marks = () => ctx.weapons?.viewmodelScene?.traverse((o) => { if (o.material?.name !== 'ARA reticle' || o.userData.phone) return; o.userData.phone = true; const own = o.onBeforeRender; o.onBeforeRender = function (...a) { own.apply(this, a); const e = o.material.uniforms?.uExtent; if (e && e.value < 0.012) e.value *= 2.4; }; });
   function draw() {
     renderer.autoClear = true; renderer.render(scene, camera); const w = ctx.weapons;
     if (w?.viewmodelScene && w.viewmodelCamera && !w.hidden) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(w.viewmodelScene, w.viewmodelCamera); renderer.autoClear = true; }
   }
-  function update(dt) { lamps.update(dt, camera); if (ctx.state === 'playing' || slow-- <= 0) { blobs.update(); slow = 10; } draw(); }
+  function update(dt) { if ((look -= dt) <= 0) { look = 0.5; marks(); } lamps.update(dt, camera); if (ctx.state === 'playing' || slow-- <= 0) { blobs.update(); slow = 10; } draw(); }
   // Fewer steps through the smoke of a grenade: the most expensive thing a phone has to draw.
   for (const c of ctx.fx?.smokeClouds ?? []) for (const m of c.materials) if (m.defines.STEPS > 18) { m.defines.STEPS = 18; m.defines.FINE = '0.450'; m.needsUpdate = true; }
   // Everything a match shows is built behind the loading screen: one soldier of each kind stands in front of the camera for one picture.
@@ -33,5 +35,5 @@ export async function create(ctx) {
   lamps.update(1, camera); blobs.update(); try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 15000))]); draw(); } catch (e) { console.warn('[phone] warm', e); }
   for (const g of guests) ctx.characters.release(g); progress(0.96, 1)(1);
   const spawn = ctx.characters?.spawn; if (spawn) ctx.characters.spawn = (o) => { const c = spawn(o); if (!c.root.userData.phone) { c.root.userData.phone = true; c.root.traverse((x) => { x.castShadow = false; }); } return c; };
-  events.on('settings:changed', () => ctx.dynres?.refresh?.()); void settings; return render;
+  return render;
 }

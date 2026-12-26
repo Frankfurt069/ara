@@ -24,7 +24,7 @@ def shell(m):
         for s in (-1, 1): spots.append((Vector((s * (23.5 if z > 57 else 23.55 - (57 - z) * 5.5 / 26 if z > 31 else 18.2 - (31 - z) * .045), y, z)), Vector((s, 0, -.21 if 31 < z < 57 else 0)).normalized()))
     o = cut(o, join([orient(cyl(-1.7, 4, 4.3, 'z', n=28), p, n) for p, n in spots]))
     o, inn = split(o, lambda c, n: (math.hypot(c.x, c.z - B) < 14.6) or (abs(c.x) < 12.7 and -172 < c.y < -130 and 26.5 < c.z < 60) or (abs(c.x) < 5 and 27 < c.y < 69 and c.z > 34.2) or (c.z > DECK - .2 and n.z > .9 and -29 < c.y < 130) or (abs(c.x) < 21 and 57 < c.z < 82 and abs(n.x) < .9 and -180 < c.y < -110))
-    k = m.add('body', o, 'polymer', color=SHELL, wear=.85, dens=.9, label='chassis'); m.add('body', inn, 'polymer', color=BLK, wear=.3, dens=.3, tp=False, label='chassis_in')
+    front, mid, back, heel = slices(o, ('y', -28.5), ('y', -112), ('z', 32)); k = [m.add('body', q, 'polymer', color=SHELL, wear=.85, dens=d, label=l) for q, d, l in ((front, .8, 'chassis_front'), (mid, .95, 'chassis_mid'), (back, 1.0, 'chassis_back'), (heel, .8, 'chassis_heel'))]; m.add('body', inn, 'polymer', color=BLK, wear=.3, dens=.18, tp=False, label='chassis_in')
     # screws that hold the two halves, in raised bosses
     for p, n in spots:
             m.add('body', orient(tube(-1.9, -.4, 4.4, 3.4, 28, axis='z', c=.25), p, n), 'steel_dark', twin='bossring', dens=1.0, tp=False, label='bossring'); m.add('body', screw(p - n * 1.7, n, 2.75, .8, 'torx', 'button', 30), 'steel', twin='shellscrew', wear=1.2, dens=1.1, tp=False, label='shellscrew')

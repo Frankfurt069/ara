@@ -45,3 +45,9 @@ def split(o, *preds):
         bm.to_mesh(o.data); bm.free(); out.append(geo.obj(b2, fix=False))
     return [o] + out
 def sides(fn): return [fn(s) for s in (-1, 1)]
+def slices(o, *planes):
+    """Cut a large shell into pieces, [(axis, position), ...] one after the other from what is left below it: smaller charts fill the texture much better. Paint is projected in 3D, so nothing shows."""
+    import bmesh; out = []
+    for ax, v in planes:
+        n = [0, 0, 0]; n['xyz'.index(ax)] = 1; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=[c * v for c in n], plane_no=n, dist=1e-3); bm.to_mesh(o.data); bm.free(); o, up = split(o, lambda c, _: getattr(c, ax) > v); out.append(up)
+    return out + [o]

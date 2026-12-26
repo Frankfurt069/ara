@@ -28,10 +28,10 @@ def frame(m):
     # end plate stays when the stock is changed
     e = prism(rnd([(-16, 60), (-18.6, 72), (-18.6, 94), (-14, 101.6), (14, 101.6), (18.6, 94), (18.6, 72), (16, 60)], [4, 5, 5, 4, 4, 5, 5, 4]), 'y', PLATE, TOWER[0] + .5); m.add('body', bevel(e, .7, 2), 'phosphate', wear=1.2, label='endplate')
     # marks
-    k = 16.4; m.mark(marks.text('MARDER 308', 5.6, 0.10), (-k, 141.5, 57), (-1, 0, 0), kind='engrave', depth=.24, color=CREAM, on=wl); m.mark(marks.crystal(10.5), (-17.9, 152, 36), (-1, 0, 0), depth=.24, on=wl); m.mark(marks.text('ARA  M3-000817', 2.4), (-W, 58, 38.2), (-1, 0, 0), kind='engrave', depth=.16, color=(.30, .29, .27), on=l)
+    k = 16.4; m.mark(marks.text('MARDER 308', 5.6, 0.10), (-k, 141.5, 57), (-1, 0, 0), kind='engrave', depth=.24, color=CREAM, on=wl); m.mark(marks.crystal(10.5), (-17.9, 152, 36), (-1, 0, 0), depth=.24, on=wl); m.mark(marks.text('ARA  M3-000817', 2.8), (-W, 58, 37.8), (-1, 0, 0), kind='engrave', depth=.16, color=(.30, .29, .27), on=l)
     m.mark(marks.text('MARDER 308', 4.6, .10), (17.9, 150, 40.4), (1, 0, 0), kind='engrave', depth=.2, on=wl); m.mark(marks.text('M3-000817', 2.6), (17.9, 150, 32.6), (1, 0, 0), kind='engrave', depth=.14, on=wl)
     for s in (-1, 1):
-        for q, y, z, c in (('one', 41.6, 50, (.60, .03, .014)), ('safe', -1.6, 50, CREAM)): m.mark(marks.symbol(q, 4.8), (s * W, y, z), (s, 0, 0), depth=.18, color=c, on=l)
+        for q, y, z, c in (('one', 44.0 if s < 0 else 40.4, 50, (.60, .03, .014)), ('safe', -1.6, 50, CREAM)): m.mark(marks.symbol(q, 4.8), (s * W, y, z), (s, 0, 0), depth=.18, color=c, on=l)
 def controls(m):
     # selector on both sides, lever forward: ready to fire; 180 degrees back: safe
     m.node('safety', (0, 20, 50), 'body', moves=True)
