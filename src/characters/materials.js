@@ -40,13 +40,19 @@ export function createMaterials({ ctx, hooks }) {
   return { get(slot, set) { const k = `${slot}:${set}`; if (!cache.has(k)) cache.set(k, build(slot, set)); return cache.get(k); }, load, all: () => Promise.all(cache.values()) };
 }
 
+/** xy = slope, z = depth of round pores of different size, one in each cell of the grid. */
+const PORES = `vec3 pores(vec2 p) { vec2 c = floor(p), f = p - c; vec3 h = fract(sin(vec3(dot(c, vec2(12.99, 78.23)), dot(c, vec2(39.35, 11.14)), dot(c, vec2(73.16, 52.24)))) * 4375.85); vec2 d = f - .32 - .36 * h.xy; float r = .16 + .14 * h.z, k = max(0., 1. - dot(d, d) / (r * r)); return vec3(-d * k * 4. / r, k * k); }`;
+
 /** Tiled fabric normal on top of the atlas normal; mip levels fade it out with distance. */
 function addWeave(m, tex, repeat, strength) {
   if (!tex) return; m.userData.weave = { map: { value: tex }, k: { value: new THREE.Vector2(repeat, strength) } };
   m.onBeforeCompile = (s) => {
     s.uniforms.weaveMap = m.userData.weave.map; s.uniforms.weaveK = m.userData.weave.k;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D weaveMap;uniform vec2 weaveK;')
-      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale; mapN.xy += (texture2D(weaveMap, vNormalMapUv * weaveK.x).xy * 2. - 1.) * weaveK.y;'));
+    // Metalness near 0.4 in the orm picture marks skin (paint_base.py): no weave there but pores, no metal. Very smooth texels (eyes, lenses) stay free of weave too.
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D weaveMap;uniform vec2 weaveK;${PORES}`)
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nfloat skinK = smoothstep(.15, .33, metalnessFactor) * (1. - smoothstep(.5, .7, metalnessFactor)); metalnessFactor *= smoothstep(.5, .75, metalnessFactor);')
+      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;', `mapN.xy *= normalScale; mapN.xy += (texture2D(weaveMap, vNormalMapUv * weaveK.x).xy * 2. - 1.) * weaveK.y * (1. - skinK) * smoothstep(.16, .34, roughnessFactor);
+        vec2 poreUv = vNormalMapUv * weaveK.x * 40.; float poreK = skinK * (1. - smoothstep(.35, .9, max(length(dFdx(poreUv)), length(dFdy(poreUv))))); vec3 pore = pores(poreUv); mapN.xy += pore.xy * poreK * .22; diffuseColor.rgb *= 1. - pore.z * poreK * .16;`));
   };
-  m.customProgramCacheKey = () => 'ara-weave';
+  m.customProgramCacheKey = () => 'ara-weave2';
 }

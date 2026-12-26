@@ -18,7 +18,7 @@ function lumps(x, y, z) {
 export class SmokeField {
   constructor() {
     const f = () => new Float32Array(COUNT); this.data = new Uint8Array(COUNT * 4);
-    this.reach = f(); this.density = f(); this.hole = f(); this.open = f(); this.cap = f(); this.sunIn = f(); this.sky = SKY.map(f); this.sunOut = f(); this.skyOut = f();
+    this.reach = f(); this.lobe = f(); this.density = f(); this.hole = f(); this.open = f(); this.cap = f(); this.sunIn = f(); this.sky = SKY.map(f); this.sunOut = f(); this.skyOut = f();
     this.state = new Uint8Array(COUNT); this.wall = new Uint8Array(COUNT); this.order = new Int32Array(COUNT); this.skinTo = new Int32Array(COUNT); this.skinFrom = new Int32Array(COUNT);
     this.heap = new Int32Array(COUNT * 4); this.heapT = new Float32Array(COUNT * 4);
     const b = BX * BY * BZ; this.probeSun = new Float32Array(b); this.probeSky = new Float32Array(b); this.queue = new Int32Array(b); this.fade = new Float32Array(257); this.fadeSky = new Float32Array(257);
@@ -27,13 +27,13 @@ export class SmokeField {
   /** cast(origin, dir, max) -> { distance, back? } | null. floorY: ground below the pot. */
   start(pos, radius, floorY, sun, cast, seed = 0, thick = TIMES.thin) {
     this.thin = thick; this.end = thick + TIMES.fade;
-    const c = (this.cell = radius * 0.06), m = this.min; this.cast = cast; this.time = 0; this.alive = true; this.radius = radius; this.seed = seed; this.rays = 0;
+    const c = (this.cell = radius * 0.074), m = this.min; this.cast = cast; this.time = 0; this.alive = true; this.radius = radius; this.seed = seed; this.rays = 0;
     m[0] = pos.x - NX * c / 2; m[2] = pos.z - NZ * c / 2; m[1] = floorY > pos.y - 1.5 ? floorY - 4 * c : pos.y - 8 * c; // cell sides lie on the floor
     const l = Math.hypot(sun.x, sun.y, sun.z) || 1; this.sun.x = sun.x / l; this.sun.y = sun.y / l; this.sun.z = sun.z / l;
     this.reach.fill(NEVER); for (const a of [this.density, this.hole, this.open, this.state, this.wall, this.data]) a.fill(0); this.probeSun.fill(-1); this.probeSky.fill(-1);
     this.count = this.skins = this.heapN = this.asked = this.probed = 0; this.slice = this.turn = 0; this.first = true; this.torn = this.rest = false; this.owed = 0;
-    this.full = Math.round(2 / 3 * Math.PI * 0.94 * 0.94 * 0.72 * radius ** 3 / c ** 3); this.most = Math.min(COUNT, Math.round(this.full * 1.35));
-    for (let i = 0; i <= 256; i++) { this.fade[i] = Math.exp(-0.62 * i / 255); this.fadeSky[i] = Math.exp(-0.5 * i / 255); } // per metre, softened by light that is scattered on
+    this.full = Math.round(2 / 3 * Math.PI * 0.94 * 0.94 * 0.8 * radius ** 3 / c ** 3); this.most = Math.min(COUNT, Math.round(this.full * 1.35));
+    for (let i = 0; i <= 256; i++) { this.fade[i] = Math.exp(-3.7 / radius * i / 255); this.fadeSky[i] = Math.exp(-2.7 / radius * i / 255); } // per metre, softened by light that is scattered on
     const x = NX >> 1, z = NZ >> 1, y = Math.max(0, Math.min(NY - 1, Math.floor((pos.y - m[1]) / c + 0.15))); this.px = pos.x; this.py = pos.y; this.pz = pos.z; this.from = x + y * NX + z * NXY; this.push(this.from, 0);
     this.o.x = pos.x; this.o.y = pos.y + 0.1; this.o.z = pos.z; const s = this.probe(this.sun, 60), k = this.probe(UP, 25) ? 1 : 0.42; this.sunOut.fill(s); this.skyOut.fill(k); this.sunIn.fill(1); for (const a of this.sky) a.fill(1);
   }
@@ -63,7 +63,9 @@ export class SmokeField {
     while (this.heapN && this.count < this.most && this.rays < end && performance.now() < late) {
       const i = this.heap[0]; if (state[i] === 2) { this.pop(); continue; } for (let a = 0; a < 3; a++) if (!(wall[i] & (SCANNED << a))) this.scan(i, a);
       const t = this.heapT[0]; this.pop(); state[i] = 2; reach[i] = t; order[this.count++] = i;
-      const x = i % NX, y = Math.floor(i / NX) % NY, z = Math.floor(i / NXY); this.cap[i] = clamp(Math.min(x, NX - 1 - x, z, NZ - 1 - z, NY - 1 - y) / 3);
+      const x = i % NX, y = Math.floor(i / NX) % NY, z = Math.floor(i / NXY); const u = m[0] + x * c, v = m[1] + y * c, w = m[2] + z * c, s = this.seed;
+      this.lobe[i] = ((lumps(u * 0.62 + s, v * 0.62, w * 0.62 + 9) - 0.5) * 2.1 + (lumps(u * 1.5, v * 1.5 + s, w * 1.5) - 0.5) * 0.8) * clamp(t / 2.2); // heads and hollows, metres in front of or behind the front
+      this.cap[i] = clamp(Math.min(x, NX - 1 - x, z, NZ - 1 - z, NY - 1 - y) / 3);
       const b = (x >> 1) + BX * ((y >> 1) + BY * (z >> 1)); if (this.probeSun[b] === -1) { this.probeSun[b] = -2; this.queue[this.asked++] = i; }
       for (let a = 0; a < 3; a++) for (let side = -1; side < 2; side += 2) {
         const at = a === 0 ? x : a === 1 ? y : z; if (at + side < 0 || at + side >= SIZE[a]) continue; const j = i + side * STEP[a];
@@ -77,9 +79,9 @@ export class SmokeField {
     const { reach: r, state: s, wall: w, cell: c, min: m } = this; let sum = 0, a2 = 0, b2 = 0, best = NEVER;
     for (let a = 0; a < 3; a++) {
       const k = STEP[a], at = a === 0 ? x : a === 1 ? y : z; let t = NEVER; if (at > 0 && s[j - k] === 2 && !(w[j - k] & (1 << a))) t = r[j - k]; if (at < SIZE[a] - 1 && s[j + k] === 2 && !(w[j] & (1 << a)) && r[j + k] < t) t = r[j + k];
-      if (t >= NEVER) continue; const h = a === 1 ? 1.36 : 1; T3[sum] = t; H3[sum++] = 1 / (h * h); if (t + h * c < best) best = t + h * c;
+      if (t >= NEVER) continue; const h = a === 1 ? 1.16 : 1; T3[sum] = t; H3[sum++] = 1 / (h * h); if (t + h * c < best) best = t + h * c;
     }
-    const f = c * (0.6 + 0.85 * lumps((m[0] + x * c) * 0.55 + this.seed, (m[1] + y * c) * 0.7, (m[2] + z * c) * 0.55)); let t = NEVER; // uneven speed: no perfect ball
+    const f = c * (0.45 + 1.15 * lumps((m[0] + x * c) * 0.55 + this.seed, (m[1] + y * c) * 0.7, (m[2] + z * c) * 0.55)); let t = NEVER; // uneven speed: no perfect ball
     for (let n = 0; n < sum; n++) { a2 += H3[n]; b2 += H3[n] * T3[n]; } let q = 0; for (let n = 0; n < sum; n++) q += H3[n] * T3[n] * T3[n]; const root = b2 * b2 - a2 * (q - f * f);
     if (root >= 0) { t = (b2 + Math.sqrt(root)) / a2; for (let n = 0; n < sum; n++) if (T3[n] > t) t = NEVER; } if (t >= NEVER) for (let n = 0; n < sum; n++) t = Math.min(t, T3[n] + f / Math.sqrt(H3[n]));
     if (s[j] === 0 || t < r[j] - 1e-5) { r[j] = t; s[j] = 1; this.push(j, t); }
@@ -112,6 +114,11 @@ export class SmokeField {
     for (let k = 0; k < n; k++) { const s = (k + 0.5) / n, x = Math.floor((a.x + dx * s - m[0]) / c), y = Math.floor((a.y + dy * s - m[1]) / c), z = Math.floor((a.z + dz * s - m[2]) / c); if (x >= 0 && y >= 0 && z >= 0 && x < NX && y < NY && z < NZ) sum += Math.max(0, this.density[x + y * NX + z * NXY] * (1 - this.open[x + y * NX + z * NXY]) - 0.25) * 1.33 * l / n; }
     return sum * this.strength;
   }
+  /** How thick the smoke is at one point, 0..1. Holes of bullets do not count. For what the soldiers can see. */
+  at(x, y, z) {
+    const c = this.cell, m = this.min, i = Math.floor((x - m[0]) / c), j = Math.floor((y - m[1]) / c), k = Math.floor((z - m[2]) / c);
+    return this.alive && i >= 0 && j >= 0 && k >= 0 && i < NX && j < NY && k < NZ ? clamp(this.density[i + j * NX + k * NXY] * 1.33 - 0.33) * this.strength : 0;
+  }
   /** 1 while the smoke is thick, falls to 0 at the end. */
   get strength() { return 1 - clamp((this.time - this.thin) / TIMES.fade); }
 
@@ -122,11 +129,11 @@ export class SmokeField {
     this.flow(this.first ? 180 : budget); this.first = false; if (t > 3 && !this.torn && this.owed < 0.03 && (this.rest = !this.rest)) return false; const dt = this.owed; this.owed = 0; this.torn = false;
     for (let n = 0; n < 14 && this.probed < this.asked; n++) { const i = this.queue[this.probed++], b = (i % NX >> 1) + BX * ((Math.floor(i / NX) % NY >> 1) + BY * (Math.floor(i / NXY) >> 1)), c = this.cell, m = this.min; this.o.x = m[0] + (i % NX + 0.5) * c; this.o.y = m[1] + (Math.floor(i / NX) % NY + 0.5) * c; this.o.z = m[2] + (Math.floor(i / NXY) + 0.5) * c; this.probeSun[b] = this.probe(this.sun, 60); this.probeSky[b] = this.probe(UP, 25) ? 1 : 0.42; }
     // How far the front has come. The cloud's radius grows quickly at first, then slows down and keeps creeping a little.
-    const s = clamp((t - 0.22) / TIMES.swell), grown = (0.05 + 0.95 * (1 - (1 - s) ** 2.2)) * 0.95 + 0.05 * clamp(t / 9), want = Math.max(1, Math.round(this.full * grown ** 3)), { order, reach, density: D, hole, open, cap, cell: c } = this; if (!this.count) return false;
+    const s = clamp((t - 0.22) / TIMES.swell), grown = (0.05 + 0.95 * (1 - (1 - s) ** 2.2)) * 0.95 + 0.05 * clamp(t / 9), want = Math.max(1, Math.round(this.full * grown ** 3)), { order, reach, lobe, density: D, hole, open, cap, cell: c } = this; if (!this.count) return false;
     const front = reach[order[Math.min(want, this.count) - 1]], edge = Math.min(SPREAD, 0.35 + front * 0.4), away = clamp((t - 2) / 14) * 2.2, ox = windX * away, oz = windZ * away, k = 1 - Math.exp(-dt * 7), heal = dt * 0.8, tear = 1 - Math.exp(-dt * 26), close = 1 - Math.exp(-dt * 5);
     const lo = this.lo, hi = this.hi; let x0 = NX, y0 = NY, z0 = NZ, x1 = -1, y1 = -1, z1 = -1;
     for (let n = 0; n < this.count; n++) {
-      const i = order[n], x = i % NX, y = ((i / NX) | 0) % NY, z = (i / NXY) | 0, dx = (x + 0.5 - NX / 2) * c, dz = (z + 0.5 - NZ / 2) * c, r = reach[i] - (ox * dx + oz * dz) / (Math.sqrt(dx * dx + dz * dz) + 1.2);
+      const i = order[n], x = i % NX, y = ((i / NX) | 0) % NY, z = (i / NXY) | 0, dx = (x + 0.5 - NX / 2) * c, dz = (z + 0.5 - NZ / 2) * c, r = reach[i] + lobe[i] - (ox * dx + oz * dz) / (Math.sqrt(dx * dx + dz * dz) + 1.2);
       const d = (D[i] += (clamp((front + edge * 0.35 - r) / edge) * cap[i] - D[i]) * k); if (hole[i] > 0) hole[i] = Math.max(0, hole[i] - heal); const g = hole[i] > 1 ? 1 : hole[i]; open[i] += (g - open[i]) * (g > open[i] ? tear : close);
       if (d > 0.01) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
     }

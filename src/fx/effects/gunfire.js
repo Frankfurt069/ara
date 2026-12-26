@@ -3,8 +3,8 @@ import { rnd } from '../core/random.js';
 // Muzzle flames, powder smoke, tracers and ejected cases. Flames come from the sheet `muzzle` (tools/bake_impacts.py): burning gas in 16 shapes,
 // front view for the own gun, side view for others. Cases have the real measures of their cartridge.
 const V = new THREE.Vector3(), D = new THREE.Vector3(), SIDE = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-//          flame size (m), smoke, sparks, light (cd)
-const KIND = { rifle: [0.30, 1, 3, 18], smg: [0.22, 0.7, 1, 13], pistol: [0.22, 0.7, 2, 13], shotgun: [0.46, 2.2, 9, 30], sniper: [0.52, 2.2, 4, 32], lmg: [0.36, 1.3, 4, 22] };
+//          flame size (m), smoke, sparks, light (cd): kept low, the sun of a level is only 5 to 7, and more floods a whole room at every shot
+const KIND = { rifle: [0.30, 1, 3, 4.5], smg: [0.22, 0.7, 1, 3.2], pistol: [0.22, 0.7, 2, 3.2], shotgun: [0.46, 2.2, 9, 8], sniper: [0.52, 2.2, 4, 8], lmg: [0.36, 1.3, 4, 5.5] };
 const FROM = { falk7: 'rifle', keiler762: 'rifle', marder308: 'rifle', wespe9: 'smg', natter57: 'smg', brecher12: 'shotgun', lanze338: 'sniper', amboss6: 'lmg', dorn45: 'pistol', hammer44: 'pistol' };
 // Outline of a case from the base to the mouth: [radius, distance from the base], metres.
 const neck = (r, l, n, a, b) => [[0, 0], [r * 0.92, 0], [r, 0.0006], [r, 0.0014], [r * 0.86, 0.0018], [r * 0.86, 0.0028], [r * 0.985, 0.0036], [r * 0.95, a], [n, b], [n, l], [n * 0.88, l], [n * 0.88, l * 0.6], [0, l * 0.6]];
@@ -36,10 +36,10 @@ export async function create(fx, ctx) {
       const quiet = kind === 'suppressed', [size, puffs, sparks, candela] = KIND[FROM[kind] ?? kind] ?? KIND.rifle;
       if (opts?.view) { // own gun: pos is in viewmodel space, the barrel points away from the viewer
         const cam = ctx.weapons?.viewmodelCamera; if (cam) cam.getWorldDirection(D); else D.set(0, 0, -1); warmth = Math.min(1, warmth + 0.12); wisp.view.burst(pos, D, 1, (quiet ? 1.1 : 0.6 + warmth) * more);
-        if (quiet) return; const big = size * (rnd() < 0.3 ? 0.55 : 0.8 + rnd() * 0.35); V.copy(pos).addScaledVector(D, 0.03); flame.view.burst(V, D, big, more); fx.light(pos, 0xffb566, candela * 0.4, 0.05, 6, true); if (opts.world) powder.burst(opts.world, dir, 1, sparks * 0.7); return;
+        if (quiet) return; const big = size * (rnd() < 0.3 ? 0.55 : 0.8 + rnd() * 0.35); V.copy(pos).addScaledVector(D, 0.03); flame.view.burst(V, D, big, more); fx.light(pos, 0xffc48a, candela * 0.18, 0.05, 6, true); if (opts.world) powder.burst(opts.world, dir, 1, sparks * 0.7); return;
       }
       SIDE.copy(ctx.camera.position).sub(pos); const away = SIDE.length(); if (away > 0.01) SIDE.divideScalar(away); const across = Math.sqrt(Math.max(0, 1 - SIDE.dot(dir) ** 2));
-      if (!quiet) { const big = size * (0.8 + rnd() * 0.45) * (1 + Math.min(1, away / 60)); if (across > 0.4) { V.copy(pos).addScaledVector(dir, big * 0.62); plume.burst(V, dir, big * across, more); } flame.sharp.burst(V.copy(pos).addScaledVector(dir, 0.05), dir, big * (across > 0.4 ? 0.62 : 1.05), more); if (away < 30) powder.burst(pos, dir, 1, sparks); fx.light(pos, 0xffb566, candela, 0.06, 9); }
+      if (!quiet) { const big = size * (0.8 + rnd() * 0.45) * (1 + Math.min(1, away / 60)); if (across > 0.4) { V.copy(pos).addScaledVector(dir, big * 0.62); plume.burst(V, dir, big * across, more); } flame.sharp.burst(V.copy(pos).addScaledVector(dir, 0.05), dir, big * (across > 0.4 ? 0.62 : 1.05), more); if (away < 30) powder.burst(pos, dir, 1, sparks); fx.light(pos, 0xffc48a, candela, 0.06, 9); }
       if (away < 60) wisp.soft.burst(pos, dir, 1, puffs);
     },
     tracer(a, b, speed = 420) {

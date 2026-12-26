@@ -7,8 +7,8 @@ import { vertexShader, fragmentShader, plainShader } from './smoke/shader.js';
 //   fx.smokeBetween(a, b)  metres of thick smoke between two points     fx.smokeClouds  running clouds, for tests
 // Without the third argument it also emits the event smoke { pos, radius, seconds }; a caller that gives options does that itself. Reacts to weapon:fire, enemy:fire and explosion.
 // Wiring: create() is a normal effect of src/fx/effects (see README.md there); it puts `smoke` on ctx.fx by itself.
-const CLOUDS = 3;
-const TIERS = { low: { steps: 34, fine: 0.25, detail: false }, medium: { steps: 44, fine: 0.2, detail: true }, high: { steps: 60, fine: 0.155, detail: true }, ultra: { steps: 76, fine: 0.125, detail: true } };
+const CLOUDS = 3, SIZE = 0.54; // SIZE: the picture for the radius of the rules; radius 6 gives a cloud about 6 m wide and 3 m high
+const TIERS = { low: { steps: 34, fine: 0.21, detail: false }, medium: { steps: 44, fine: 0.165, detail: true }, high: { steps: 60, fine: 0.13, detail: true }, ultra: { steps: 76, fine: 0.11, detail: true } };
 const BORE = { brecher12: [0.62, 1.5], lanze338: [0.5, 1.6], amboss6: [0.42, 1.35], marder308: [0.42, 1.35], keiler762: [0.42, 1.35], hammer44: [0.42, 1.35] }, ROUND = [0.36, 1.25];
 const BASE = import.meta.env?.BASE_URL ?? './', DOWN = new THREE.Vector3(0, -1, 0), V = new THREE.Vector3(), W = new THREE.Vector3(), SUN = new THREE.Vector3(0.62, 0.52, 0.42).normalize();
 
@@ -39,9 +39,9 @@ export async function create(fx, ctx) {
   function sunDirection() { const w = ctx.world; if (w?.sunDir) SUN.copy(w.sunDir); else if (w?.sun?.isLight) SUN.copy(w.sun.position).sub(w.sun.target?.position ?? V.set(0, 0, 0)); return SUN.normalize(); }
   function start(pos, radius = 6, options) {
     let c = clouds.find((x) => !x.field.alive); if (!c) { c = clouds[0]; for (const x of clouds) if (x.field.time > c.field.time) c = x; }
-    const r = Math.max(2, Math.min(9, radius || 6)), u = c.uniforms, sun = sunDirection(), h = cast(V.copy(pos).setY(pos.y + 0.06), DOWN, 12), f = c.field; f.start(pos, r, h ? V.y - h.distance : pos.y, sun, cast, (next = (next + 17.3) % 401), Math.max(4, Math.min(40, (options?.seconds ?? 14) + 0.5))); c.follow = options?.follow ?? null;
+    const r = SIZE * Math.max(2, Math.min(9, radius || 6)), u = c.uniforms, sun = sunDirection(), h = cast(V.copy(pos).setY(pos.y + 0.06), DOWN, 12), f = c.field; f.start(pos, r, h ? V.y - h.distance : pos.y, sun, cast, (next = (next + 17.3) % 401), Math.max(4, Math.min(40, (options?.seconds ?? 14) + 0.5))); c.follow = options?.follow ?? null;
     u.uSun.value.copy(sun); u.uPot.value.copy(pos); u.uCenter.value.set(pos.x, pos.y + r * 0.2, pos.z); u.uGridLo.value.fromArray(f.min); u.uGridSize.value.set(NX, NY, NZ).multiplyScalar(f.cell); u.uCell.value = f.cell; u.uFlow.value.set(next * 0.137, next * 0.31, next * 0.057); u.uFlow2.value.set(next * 0.21, next * 0.11, next * 0.43);
-    c.wind = 0.25 + 0.75 * engine.openness(pos); c.mesh.visible = false; c.seconds = f.thin + 2.5; if (!options) ctx.events?.emit('smoke', { pos: new THREE.Vector3(pos.x, pos.y, pos.z), radius: r, seconds: c.seconds }); return c;
+    c.wind = 0.25 + 0.75 * engine.openness(pos); c.mesh.visible = false; c.seconds = f.thin + 2.5; if (!options) ctx.events?.emit('smoke', { pos: new THREE.Vector3(pos.x, pos.y, pos.z), radius: r / SIZE, seconds: c.seconds }); return c;
   }
   function advance(c, dt) {
     const f = c.field, u = c.uniforms, wind = shared.uWind.value; if (!f.alive) return; if (f.advance(dt, wind.x * c.wind, wind.z * c.wind, Math.min(220, 40 + dt * 2400))) c.grid.needsUpdate = true; if (!f.alive) { c.mesh.visible = false; return; }
@@ -77,7 +77,7 @@ export async function create(fx, ctx) {
   // A practice run while loading: the first real cloud then finds compiled code.
   { const f = clouds[0].field, floor = { distance: 0.06, back: false }; f.start({ x: 0, y: 0, z: 0 }, 6, 0, SUN, (o, d) => (d.y < 0 && o.y > 0 ? ((floor.distance = o.y), floor) : null)); for (let i = 0; i < 12; i++) f.advance(1 / 60, 0.5, 0.2, 200); f.stop(); }
 
-  const smoke = (pos, radius, options) => { if (!pos) return null; const c = start(pos, radius, options), f = c.field, id = f.seed; return { seconds: c.seconds, stop() { if (f.seed === id) f.end = (f.thin = Math.min(f.thin, f.time)) + TIMES.fade; } }; };
+  const smoke = (pos, radius, options) => { if (!pos) return null; const c = start(pos, radius, options), f = c.field, id = f.seed; return { seconds: c.seconds, density: (x, y, z) => (f.seed === id ? f.at(x, y, z) : 0), stop() { if (f.seed === id) f.end = (f.thin = Math.min(f.thin, f.time)) + TIMES.fade; } }; };
   fx.smokeClouds = clouds; fx.smokeBetween = (a, b) => { let s = 0; for (const c of clouds) if (c.field.alive) s += c.field.between(a, b); return s; };
   fx.smoke = smoke; return { update, clear() { for (const c of clouds) { c.field.stop(); c.mesh.visible = false; if (!c.seen) speck(c); } } };
 }

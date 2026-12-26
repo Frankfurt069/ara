@@ -3,6 +3,7 @@
 // shadow: where something covers the sky, reflections and ambient light fade. Its light has no brightness, it only carries the map.
 // The world keeps its own shadow maps: ViewmodelPass switches them off, here they are switched on for this scene alone.
 import * as THREE from 'three';
+import { lighten, step } from './shadowLod.js';
 const BOX = 0.58, DEPTH = 1.5; // half the edge of the covered cube and its depth, metres
 /** 16 taps spread evenly over a disc of 19 mm, a little denser in the middle: dark under a part, fading out around it. In shadow map units. */
 const TAPS = Array.from({ length: 16 }, (_, i) => { const r = (0.019 / (BOX * 2)) * ((i + 0.5) / 16) ** 0.62, a = i * 2.39996; return [(Math.cos(a) * r).toFixed(6), (Math.sin(a) * r).toFixed(6)]; });
@@ -29,7 +30,7 @@ ${TAPS.map(([x, y]) => `  s += texture(directionalShadowMap[1], vec3(c.xy + vec2
 export function createShadows(ctx, rig, first) {
   const { sun, scene, view } = rig, { renderer } = ctx, q = new THREE.Vector3(), centre = new THREE.Vector3(); let since = 1, on = false, sky = null;
   const setup = (light, edge, radius, bias, normal) => { const s = light.shadow; light.castShadow = true; if (s.mapSize.x !== edge) { s.mapSize.set(edge, edge); s.map?.depthTexture?.dispose(); s.map?.dispose(); s.map = null; } Object.assign(s.camera, { left: -BOX, right: BOX, top: BOX, bottom: -BOX, near: 0.01, far: DEPTH }); s.camera.updateProjectionMatrix(); s.radius = radius; s.bias = bias; s.normalBias = normal; };
-  const cast = (o) => { if (o.isMesh) { const m = o.material, solid = !!m && !m.transparent && !o.userData.noShadow; o.castShadow = solid; o.receiveShadow = solid; } };
+  const cast = (o) => { if (o.isMesh) { const m = o.material, solid = !!m && !m.transparent && !o.userData.noShadow; o.castShadow = solid; o.receiveShadow = solid; if (solid) lighten(o); } };
   sun.name = 'viewmodel sun'; scene.onBeforeRender = () => { if (on) renderer.shadowMap.needsUpdate = true; };
   function setLevel(level) {
     on = !!level.sun && renderer.shadowMap.enabled; since = 1; sun.castShadow = on; if (on) setup(sun, level.sun, 1.7, -0.00035, 0.0005);
@@ -40,7 +41,7 @@ export function createShadows(ctx, rig, first) {
     setLevel,
     /** After the light of the frame is set. Weapon, attachments and arms may change at any time, so the meshes are looked through four times a second. */
     update(dt) {
-      if (!on) return; if ((since += dt) > 0.25) { since = 0; view.traverse(cast); }
+      if (!on) return; if ((since += dt) > 0.25) { since = 0; view.traverse(cast); } step();
       // The covered cube sits where the weapon is held: in front of and a little below the eye.
       centre.set(0.02, -0.08, -0.42).applyQuaternion(view.quaternion); q.copy(sun.position).normalize(); if (q.lengthSq() < 0.5) q.set(0.4, 0.8, 0.3).normalize();
       sun.target.position.copy(centre); sun.position.copy(centre).addScaledVector(q, DEPTH / 2); if (sky) { sky.target.position.copy(centre); sky.position.copy(centre); sky.position.y += DEPTH / 2; }

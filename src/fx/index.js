@@ -15,7 +15,7 @@ export async function create(ctx) {
     engine, bodies, decals, glsl: GLSL, uniforms: engine.uniforms, tier: engine.tier, sheets: engine.sheets, emitters: engine.emitters, timeScale: 1,
     get time() { return engine.time; }, get bloodEnabled() { return ctx.settings.blood !== false; },
     recipe: (o) => engine.recipe(o), add: (layer, mesh) => engine.add(layer, mesh),
-    light: (pos, color, intensity, life, range, view) => engine.flash.flash(pos, color, intensity, life, range, view),
+    light: (pos, color, intensity, life, range, view) => engine.flash.flash(pos, color, ctx.mobile && life < 0.15 ? intensity * 0.3 : intensity, life, range, view), // phones: no exposure control, steady fire would dye the whole room
     decal(point, normal, kind, o) { decals.add(point, normal ?? UP, kind, o?.size, o?.rotation, o?.life, o?.heat); },
     /** Advances only the effects; with timeScale = 0 this gives exact still frames for checks. */
     step(dt) { const n = Math.max(1, Math.ceil(dt * 60)); for (let i = 0; i < n; i++) tick(dt / n); },

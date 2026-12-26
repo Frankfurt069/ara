@@ -3,6 +3,7 @@ import { GpuTimer } from '../core/gpuTimer.js';
 import { createLamps } from './lamps.js';
 import { createBlobs } from './blobs.js';
 import { joinSmall } from './shapes.js';
+import * as seen from './seen.js';
 // The picture on a phone: the level, then the weapon on top, straight to the screen. No extra targets, no picture effects.
 // Tone and colour of the PC picture (AgX, a little more contrast and colour) are part of every material.
 const GRADE = `vec3 CustomToneMapping( vec3 color ) { vec3 c = pow( max( AgXToneMapping( color ), vec3( 0. ) ), vec3( 1.16 ) ) * 1.1; return clamp( mix( vec3( dot( c, vec3( .2126, .7152, .0722 ) ) ), c, 1.2 ), 0., 1. ); }`;
@@ -39,9 +40,12 @@ export async function create(ctx) {
   // Everything a match shows is built behind the loading screen: one soldier of each kind stands in front of the camera for one picture.
   const guests = [], ahead = new THREE.Vector3(); camera.updateMatrixWorld();
   try { for (const [i, variant] of (ctx.characters?.variants ?? []).entries()) guests.push(ctx.characters.spawn({ variant, pos: camera.localToWorld(ahead.set((i - 2) * 0.9, -1.6, -6)).clone() })); } catch (e) { console.warn('[phone] soldiers', e); }
+  let crate = null; try { crate = (await ctx.assets?.gltf?.('models/equipment/supply/crate.glb'))?.scene.clone(true); if (crate) { crate.traverse((o) => { if (o.isMesh) o.receiveShadow = true; }); crate.position.copy(camera.localToWorld(ahead.set(0, -1, -4))); scene.add(crate); } } catch { /* the mode does without it too */ }
   for (const g of guests) g.root.traverse((o) => { o.castShadow = false; });
   marks(); lamps.update(1, camera); blobs.update(); try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 15000))]); draw(); } catch (e) { console.warn('[phone] warm', e); }
-  for (const g of guests) ctx.characters.release(g); progress(0.96, 1)(1);
+  for (const g of guests) ctx.characters.release(g); crate?.removeFromParent();
+  if (ctx.params?.has('whole')) ctx.seen = seen; else try { ctx.seen = await seen.cut(ctx.world?.root, ctx.world?.id); } catch (e) { console.warn('[phone] seen', e); } // ?whole=1: tools/mobile/seen.mjs needs every triangle
+  progress(0.96, 1)(1);
   const spawn = ctx.characters?.spawn; if (spawn) ctx.characters.spawn = (o) => { const c = spawn(o); if (!c.root.userData.phone) { c.root.userData.phone = true; c.root.traverse((x) => { x.castShadow = false; }); } return c; };
   return render;
 }
