@@ -13,7 +13,7 @@ async function load(ctx) {
   const kit = ctx.map, forms = new Map(), light = new Map(), read = (scene, into) => { scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isMesh) { const name = o.name || o.parent.name; into.set(name.replace(/^([a-z]+\d?)(\d)$/, (s, a, n) => (/^(fern|flowers|grass|nettles|weeds)$/.test(a) ? `${a}.${n}` : s)), split(o)); } }); };
   const [scene, far] = await Promise.all([kit.model(`${DIR}props.glb`), kit.model(`${DIR}props.lo.glb`)]); if (!scene) return { put: () => false, has: () => false, flush() {} }; read(scene, forms); if (far) read(far, light);
   for (const name of NAMES) kit.materials.set(name, surface(ctx, name), name === 'green' ? 'dirt' : 'wood'); for (const name of ['props', 'props2']) kit.materials.set(`${name}.far`, kit.materials.get(name), 'wood');
-  let fine = kit.builder(); const cells = new WeakMap(), foot = new THREE.BufferGeometry(); // both versions of an object share the cell of its foot, else one could be hidden while the other is not there
+  let core = null, fine = kit.builder(); const cells = new WeakMap(), foot = new THREE.BufferGeometry(); // both versions of an object share the cell of its foot, else one could be hidden while the other is not there
   foot.setAttribute('position', new THREE.Float32BufferAttribute(9, 3));
   return {
     /** Adds the batches of all models placed so far to `out`. */
@@ -24,7 +24,7 @@ async function load(ctx) {
     has: (name) => forms.has(name), names: () => [...forms.keys()],
     // Two versions lie at the same place: the full one near the eye, `.far` with a third of the triangles beyond (dress/seen.js). Phones only get the light one.
     put(b, name, matrix, tint = [1, 1, 1], o = {}) {
-      const list = forms.get(name), lo = light.get(name); if (!list) return false; if (ctx.mobile) return SPARE.test(name) || place(lo ?? list, matrix, tint, o); if (lo) place(lo.map(([mat, geo]) => [`${mat}.far`, geo]), matrix, tint, o); return place(list, matrix, tint, o);
+      const list = forms.get(name), lo = light.get(name); if (!list) return false; if (name === 'barrel') b.add('timber', (core ??= inside(lo ?? list)), { collide: false, matrix, shadow: false, tint: [0.8, 0.62, 0.45] }); if (ctx.mobile) return SPARE.test(name) || place(lo ?? list, matrix, tint, o); if (lo) place(lo.map(([mat, geo]) => [`${mat}.far`, geo]), matrix, tint, o); return place(list, matrix, tint, o);
     },
   };
   function place(list, matrix, tint, o) {
@@ -33,6 +33,9 @@ async function load(ctx) {
       return true;
   }
 }
+
+/** The light barrel has small cracks between its staves: a plain body just inside keeps the light from shining through. */
+function inside(list) { const box = new THREE.Box3(); for (const [, g] of list) { g.computeBoundingBox(); box.union(g.boundingBox); } const h = box.max.y - box.min.y, r = Math.min(box.max.x - box.min.x, box.max.z - box.min.z) / 2, y = box.min.y, g = new THREE.LatheGeometry([[0, 0.04], [0.74, 0.04], [0.88, 0.28], [0.92, 0.5], [0.88, 0.72], [0.74, 0.93], [0, 0.93]].map(([k, v]) => new THREE.Vector2(k * r, y + v * h)), 10); g.translate((box.min.x + box.max.x) / 2, 0, (box.min.z + box.max.z) / 2); return g; }
 
 /** Plain float triangles in metres, cut into the halves of the atlas. */
 function split(mesh) {
