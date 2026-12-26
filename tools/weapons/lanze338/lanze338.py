@@ -25,7 +25,9 @@ class Gun(Model):
         from kit import glb; write = getattr(glb.write, 'plain', glb.write); FIXED = dict(std_barrel='body', std_muzzle='body', std_stock='body', std_magazine='magazine')
         def w(path, j, name, d, T, tp=False):
             if tp: j = dict(j, pieces=[dict(p, node=FIXED.get(p['node'], p['node'])) for p in j['pieces']])
-            return write(path, j, name, d, T, tp)
+            n = write(path, j, name, d, T, tp)
+            if not tp and name == j['id']: import subprocess; subprocess.run(['node', '/home/user/ara/tools/weapons/brecher12/thin.mjs', path, '85000'], check=True)
+            return n
         w.plain = write; glb.write = w; super().run(build, argv)
-M = Gun('lanze338', density=7.0)
+M = Gun('lanze338', density=7.0, out=sys.argv.pop(sys.argv.index('--out') + 1) if '--out' in sys.argv else None)          # --out <folder>: finish there, move into public/ in one go
 if __name__ == '__main__': M.run(build)

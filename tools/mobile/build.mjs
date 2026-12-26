@@ -26,7 +26,7 @@ const RULES = [
   [/^vista\/[^/]+\/[^/]*\.webp$/, pic(1024)],
   [/^audio\/.*\.ogg$/, { kind: 'sound' }],
 ];
-const extra = [[path.join(ROOT, 'src/weapons/look/maps'), 'assets', /\.webp$/, pic(512)], [path.join(ROOT, 'src/fx/assets'), 'assets', /^base_smoke\.[^/]*webp$/, pic(1024)], [path.join(ROOT, 'src/fx/assets'), 'assets', /\.webp$/, pic(512)]]; // Vite moves these to assets/<name>-<hash>.webp
+const extra = [[path.join(ROOT, 'src/weapons/look/maps'), 'assets', /\.webp$/, pic(512)], [path.join(ROOT, 'src/fx/assets'), 'assets', /^(base_smoke|muzzle)\.[^/]*webp$/, pic(1024)], [path.join(ROOT, 'src/fx/assets'), 'assets', /\.webp$/, pic(512)]]; // Vite moves these to assets/<name>-<hash>.webp
 const walk = (d, base = d) => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name), base) : [path.relative(base, path.join(d, e.name)).split(path.sep).join('/')]) : [];
 const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : {}, files = {}, jobs = [], live = new Set();
 const plan = (src, name, rule) => { const to = rule.kind === 'sound' ? name.slice(0, -4) + '.m4a' : name, s = fs.statSync(src), sign = `${s.size}|${Math.round(s.mtimeMs)}|${JSON.stringify(rule)}`; live.add(name); if (rule.kind !== 'sound') files[name] = to; if (only && !name.startsWith(only)) return; if (state[name]?.sign === sign && (state[name].skip || fs.existsSync(path.join(OUT, to)))) return; jobs.push({ src, name, to, rule, sign }); };

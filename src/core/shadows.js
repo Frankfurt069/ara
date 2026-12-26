@@ -14,7 +14,7 @@ export function create(ctx) {
 
   // One walk over the map per frame: compares every caster with the last frame.
   function scan(o, shown) {
-    shown = shown && o.visible;
+    shown = shown && (o.visible || o.userData.caster === true); // caster: left out of the picture because no eye reaches it, but its shadow stays
     if (o.isMesh && o.castShadow) {
       seen++; let i = info.get(o); const e = o.matrixWorld.elements, place = e[12] * 1.31 + e[13] * 1.77 + e[14] * 2.13 + e[0] * 3.1 + e[5] * 3.7 + e[10] * 4.3 + e[1] * 5.3 + e[2] * 5.9 + e[6] * 6.1, version = (o.instanceMatrix?.version ?? 0) + (o.geometry.attributes.position?.version ?? 0) * 1e4, n = o.count ?? 0;
       if (!i) { info.set(o, (i = { place, version, n, shown, flips: 0 })); dirty = true; if (o.isSkinnedMesh) movers.add(o); }
@@ -38,7 +38,8 @@ export function create(ctx) {
     live = shadow.map;
     if (dirty || !kept) {
       const off = [...movers].filter((o) => o.castShadow); for (const o of off) o.castShadow = false;
-      try { shadow.map = kept; sm.needsUpdate = true; base.call(sm, [sun], still, camera); kept = shadow.map; } finally { shadow.map = live; for (const o of off) o.castShadow = true; }
+      const back = []; root.traverse((o) => { if (!o.visible && o.userData.caster) { o.visible = true; back.push(o); } });
+      try { shadow.map = kept; sm.needsUpdate = true; base.call(sm, [sun], still, camera); kept = shadow.map; } finally { shadow.map = live; for (const o of off) o.castShadow = true; for (const o of back) o.visible = false; }
       dirty = false; stats.renewed++;
     }
     const clear = renderer.clear; if (live) renderer.clear = copy; // the very first map is made by three itself, with a plain clear

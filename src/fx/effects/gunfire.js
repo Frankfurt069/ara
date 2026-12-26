@@ -12,6 +12,7 @@ const OWN = {
   keiler762: { heat: 0.06, parts: [[STAR, 0.52, 0.015, 1], [BALL, 0.19, 0.10, 0.7]] },
   marder308: { heat: 0.07, parts: [[JETS, 0.44, 0.0, 0.8], [STAR, 0.36, 0.02, 0.9], [BALL, 0.16, 0.12, 0.6]] },
   smg: { heat: 0.035, parts: [[BALL, 0.21, 0.01, 0.85], [STAR, 0.24, 0.02, 0.8]] },
+  natter57: { heat: 0.03, parts: [[STAR, 0.36, 0.01, 0.9], [BALL, 0.22, 0.02, 0.8]] },
   pistol: { heat: 0.03, parts: [[BALL, 0.21, 0.01, 0.9], [STAR, 0.17, 0.03, 0.6]] },
   hammer44: { heat: 0.05, parts: [[BALL, 0.27, 0.01, 0.9], [STAR, 0.30, 0.05, 0.8], [JETS, 0.15, -0.15, 0.6]] },
   shotgun: { heat: 0.07, parts: [[WIDE, 0.52, 0.02, 0.9], [BALL, 0.22, 0.16, 0.6]] },
@@ -27,12 +28,12 @@ const SHELL = { rifle: 'rifle', smg: 'pistol', pistol: 'pistol', shotgun: 'hull'
 export async function create(fx, ctx) {
   const hot = { sheet: 'muzzle', lit: 0, additive: 0.6, color: [8.6, 7.4, 6.2], alpha: 1, tint: 0.12, drag: 1, wind: 0, instant: true, fadeIn: 0, fadeOut: 1.5, grow: 2, count: 1, speed: 0, spin: 0, life: [0.066, 0.078], size0: 1, size1: 1.22 }, more = 1.0001 / fx.engine.countScale;
   const cells = (o) => (still) => fx.recipe({ ...hot, still, ...o }), own = cells({ layer: 'view' }), far = cells({ layer: 'sharp', color: [11, 9.2, 7.4], life: [0.06, 0.075] }), soft = { color: [1.5, 0.95, 0.5], additive: 1, turned: false, still: GLOW };
-  const mine = new Map([STAR, BALL, WIDE, JETS].map((c) => [c, own(c)])), glow = fx.recipe({ ...hot, ...soft, layer: 'view', life: 0.06 }), ember = fx.recipe({ ...hot, ...soft, layer: 'view', color: [2.6, 0.42, 0.06], life: 1.3, size1: 0.8 });
+  const mine = new Map([STAR, BALL, WIDE, JETS].map((c) => [c, own(c)])), glow = fx.recipe({ ...hot, ...soft, layer: 'view', life: 0.06 }), ember = fx.recipe({ ...hot, ...soft, layer: 'view', color: [4.5, 0.75, 0.10], life: 1.3, size1: 0.8 });
   const front = { rifle: far(STAR), smg: far(BALL), pistol: far(BALL), shotgun: far(WIDE), sniper: far(BALL), lmg: far(STAR) }, jets = far(JETS), halo2 = fx.recipe({ ...hot, ...soft, layer: 'sharp', life: 0.06 });
   const plume = fx.recipe({ ...hot, layer: 'sharp', still: PLUME, turned: false, speed: 0.6, cone: 0.02, stretch: 1e-5, color: [11, 9.2, 7.4], life: [0.06, 0.075] });
   const smoke = (layer) => fx.recipe({ sheet: 'smoke', layer, color: [0.55, 0.55, 0.57], count: layer === 'view' ? [1, 2] : [2, 3], life: layer === 'view' ? [0.35, 0.8] : [0.6, 1.3], speed: [0.5, 2.2], cone: 0.3, along: [0.02, 0.12], size0: [0.04, 0.07], size1: layer === 'view' ? [0.16, 0.28] : [0.35, 0.6], alpha: layer === 'view' ? [0.05, 0.10] : [0.10, 0.18], drag: [3, 5], gravity: -0.35, turbulence: 0.04, fadeIn: 0.12, fadeOut: 0.85 });
   const wisp = { view: smoke('view'), soft: smoke('soft') }, thread = { sheet: 'smoke', color: [0.62, 0.62, 0.64], count: 1, speed: [0.05, 0.12], cone: 0.5, drag: 1.5, gravity: -0.30, turbulence: 0.05, wind: 0.05, fadeIn: 0.15, fadeOut: 0.8 };
-  const curl = fx.recipe({ ...thread, layer: 'view', life: [0.7, 1.1], size0: [0.014, 0.022], size1: [0.07, 0.12], alpha: [0.10, 0.17] }), port = fx.recipe({ ...thread, layer: 'view', life: [0.25, 0.5], speed: [0.5, 1.1], drag: 5, size0: [0.015, 0.03], size1: [0.08, 0.13], alpha: [0.10, 0.18] });
+  const curl = fx.recipe({ ...thread, layer: 'view', life: [0.7, 1.1], size0: [0.014, 0.022], size1: [0.08, 0.13], alpha: [0.18, 0.28] }), port = fx.recipe({ ...thread, layer: 'view', life: [0.25, 0.5], speed: [0.5, 1.1], drag: 5, size0: [0.015, 0.03], size1: [0.08, 0.13], alpha: [0.10, 0.18] });
   const trail = fx.recipe({ ...thread, layer: 'soft', life: [0.3, 0.6], speed: 0, inherit: 0.35, drag: 3, size0: [0.015, 0.03], size1: [0.08, 0.14], alpha: [0.14, 0.24] });
   const shimmer = fx.recipe({ layer: 'distort', count: 1, life: [0.5, 0.8], speed: [0.1, 0.3], cone: 0.6, size0: [0.10, 0.14], size1: [0.24, 0.34], alpha: [0.35, 0.5], drag: 2, gravity: -0.8, wind: 0.2, lit: 0, fadeIn: 0.25 });
   const powder = fx.recipe({ sheet: 'glow', layer: 'sharp', lit: 0, additive: 1, color: [14, 7, 2.2], tint: 0.3, alpha: 1, turned: false, wind: 0, fadeIn: 0.001, count: 1, life: [0.04, 0.13], speed: [9, 28], cone: 0.30, along: [0.05, 0.3], size0: [0.004, 0.008], size1: 0.002, drag: [4, 9], gravity: 5, stretch: 0.010 });
@@ -64,7 +65,7 @@ export async function create(fx, ctx) {
     if (heat > 0.42 && fx.engine.time > glowing) { glowing = fx.engine.time + 0.35; hold(ember, 0.075, -0.02, (heat - 0.42) * 1.2, 0); }
     if (quiet) { hold(glow, 0.10, 0.01, 0.30, 0); return; }
     const size = (0.86 + rnd() * 0.3) * (1 + (spec === OWN.rifle ? 0.25 : 0) * aimed), power = 1 - 0.18 * aimed;
-    hold(glow, spec.parts[0][1] * 1.6 * size, -0.01, 0.24 * power, 0);
+    hold(glow, spec.parts[0][1] * 1.6 * size, -0.01, 0.21 * (1 - 0.45 * aimed), 0);
     for (const [cell, s, ahead, strength] of spec.parts) hold(mine.get(cell), s * size * (0.9 + rnd() * 0.2), ahead, strength * power, cell === JETS ? (rnd() - 0.5) * 0.22 : null);
     fx.light(pos, 0xffc48a, base[3] * 0.18, 0.05, 6, true); if (opts.world) powder.burst(opts.world, dir, 1, base[2]);
   }
@@ -77,7 +78,7 @@ export async function create(fx, ctx) {
       const quiet = kind === 'suppressed'; if (opts?.view) { ownShot(pos, dir, kind, opts, quiet); return; }
       const type = KIND[FROM[kind] ?? kind] ? FROM[kind] ?? kind : 'rifle', [size, puffs, sparks, candela] = KIND[type];
       SIDE.copy(ctx.camera.position).sub(pos); const away = SIDE.length(); if (away > 0.01) SIDE.divideScalar(away); const across = Math.sqrt(Math.max(0, 1 - SIDE.dot(dir) ** 2));
-      if (!quiet) { const big = size * (0.85 + rnd() * 0.35) * (1 + Math.min(1.6, away / 28)); // far away a flame would be smaller than a pixel or two
+      if (!quiet) { const big = size * (0.85 + rnd() * 0.35) * (1 + Math.min(2.6, away / 24)); // far away a flame would be smaller than a pixel or two
         halo2.burst(V.copy(pos).addScaledVector(dir, 0.04), dir, big * 2.1, more); if (across > 0.3) { const long = big * 1.7 * Math.max(0.55, across); V.copy(pos).addScaledVector(dir, big * 1.7 * 0.43); plume.burst(V, dir, long, more); }
         front[type].burst(V.copy(pos).addScaledVector(dir, 0.04), dir, big * (across > 0.5 ? 0.72 : 1.05), more);
         if (type === 'sniper' && across < 0.6) { jets.burst(V, dir, big * 1.7, more); const s = jets.system; s.data[s.last + 10] = (rnd() - 0.5) * 0.2; }

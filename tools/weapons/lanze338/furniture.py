@@ -16,8 +16,8 @@ def stock(m):
     m.mark(marks.symbol('arrow', 7), (-11.6, -84, 49.5), (-1, 0, 0), kind='print', color=(.40, .38, .31), on=f); m.mark(marks.text('LS-9', 5, .1), (-11.6, -108, 49.5), (-1, 0, 0), depth=.2, on=f)
     # cheek rest: polymer shell on two posts, clamped by a wheel
     y0, y1 = -256, -152
-    def sec(y, k, zt): return [(u * k, y, v) for u, v in rnd([(-13, 58), (-17.4, 66), (-17.0, 82), (-11.5, zt - 3.4), (0, zt), (11.5, zt - 3.4), (17.0, 82), (17.4, 66), (13, 58)], [1, 3, 9, 9, 14, 9, 9, 3, 1], 5)]
-    c = loft([sec(y1, .90, 97.6), sec(y1 - 3, .97, 100.2), sec(y1 - 10, 1.0, 102), sec(-205, 1.02, 102.6), sec(y0 + 8, 1.0, 102), sec(y0 + 2, .97, 101), sec(y0, .92, 99)]); c = cut(c, prism(rnd(mirror([(0, 90), (8, 90), (14.0, 80), (14.4, 50), (0, 50)]), [0, 3, 4, 0, 0, 0, 4, 3]), 'y', y0 + 5, y1 - 5)); c = cut(c, prism(rnd([(-172, 50), (-172, 66), (-166, 71), (-242, 71), (-236, 66), (-236, 50)][:2] + [(-178, 71), (-230, 71), (-236, 66), (-236, 50)], [0, 4, 4, 4, 4, 0]), 'x', -30, 30))
+    def sec(y, k, zt): return [(u * k, y, v) for u, v in rnd([(-17.6, 58), (-17.2, 82), (-11.5, zt - 3.4), (0, zt), (11.5, zt - 3.4), (17.2, 82), (17.6, 58)], [.6, 9, 9, 14, 9, 9, .6], 5)]
+    c = loft([sec(y1, .90, 97.6), sec(y1 - 3, .97, 100.2), sec(y1 - 10, 1.0, 102), sec(-205, 1.02, 102.6), sec(y0 + 8, 1.0, 102), sec(y0 + 2, .97, 101), sec(y0, .92, 99)]); c = cut(c, prism(rnd(mirror([(0, 90), (8, 90), (14.0, 80), (14.4, 50), (0, 50)]), [0, 3, 4, 0, 0, 0, 4, 3]), 'y', y0 + 5, y1 - 5)); c = cut(c, prism(rnd([(-172, 50), (-172, 66), (-178, 71), (-230, 71), (-236, 66), (-236, 50)], [0, 4, 4, 4, 4, 0]), 'x', -30, 30))
     ch = m.add('std_stock', bevel(c, .8, 3, 40), 'polymer', color=BLK, wear=.8, dens=.85, label='cheek_rest'); ch.pattern('stipple', rnd([(-13, y0 + 10), (13, y0 + 10), (13, y1 - 11), (-13, y1 - 11)], 5), 'z', depth=.22, border=1.0, side=1)
     for y in (-184, -224): m.add('std_stock', cyl(56, 92, 4.6, 'z', (0, y, 0), 36, .4), 'steel', brush='rz', wear=1.0, dens=.8, label='post'); m.add('std_stock', lathe([(61.6, 0), (61.6, 8.4), (65.2, 8.4), (65.2, 0)], 48, (0, y, 0), 'z', r=.5), 'anodised', brush='rz', dens=.8, label='post_ring')
     m.add('std_stock', knurl((13.4, -204, 53.4), (1, 0, 0), 8.6, 7.0, 2.2, .6, 1.0, 'straight'), 'anodised', wear=1.5, dens=1.1, label='cheek_wheel'); m.add('std_stock', screw((20.4, -204, 53.4), (1, 0, 0), 2.8, .5, 'hex', n=30), 'steel_dark', tp=False, label='wheel_screw')
@@ -30,7 +30,7 @@ def stock(m):
     p = pl(-314, -285, 19.6, 97, -44, 9); p = bend(p, lambda x, y, z: (x, y, z)) ; p = cut(p, prism(rnd([(-330, -60), (-330, 110), (-303.5, 110), (-306, 92), (-311.2, 60), (-311.2, -5), (-314.2, -36), (-307, -48), (-300, -60)], [0, 0, 6, 30, 60, 60, 6, 8, 0], 8), 'x', -40, 40)); bevel(p, 1.8, 2, 40); p = cut(p, join([box((0, -314.6, z), (60, 9, 2.4)) for z in range(-28, 90, 8)])); bevel_at(p, .3, lambda x, y, z: y < -309 and -30 < z < 90, 1)
     m.add('std_stock', p, 'rubber', color=BLK, wear=.6, dens=.5, label='butt_pad')
     m.add('std_stock', screw((0, -285.4, 80), (0, 1, 0), 2.6, 6.8, 'hex', 'cap', 20), 'steel_dark', tp=False, twin='padscrew', label='pad_screw'); m.add('std_stock', screw((0, -285.4, -30), (0, 1, 0), 2.6, 6.8, 'hex', 'cap', 20), 'steel_dark', tp=False, twin='padscrew', label='pad_screw')
-    for s in (-1, 1): m.add('std_stock', cup((s * 13.6, -256.8, 20), (s, 0, 0), 5.4, 4.2, 6, 20), 'steel_dark', tp=False, label='qd_butt')
+    for s in (-1, 1): m.add('std_stock', cup((s * 13.6, -256.8, 20), (s, 0, 0), 5.4, 4.2, 6, 20), 'phosphate', dirt=1.5, tp=False, label='qd_butt')
 def magazine(m):
     """Steel-lipped box for five .338 rounds, double stack to single feed."""
     m.node('magazine', MAG, 'body'); m.node('std_magazine', MAG, 'magazine'); m.sock('sock_mag', MAG, 'magazine')

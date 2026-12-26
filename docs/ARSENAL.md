@@ -119,7 +119,7 @@ Data: `src/weapons/attachments/catalog.js`. Everything is unlocked. One part per
 |---|---|---|---|
 | falk7 | fern8 | rail, m, rail | punkt |
 | wespe9 | stufe6 fern8 schraeg bremse zweibein | rail, s, rail | kimme |
-| brecher12 | prisma3 stufe6 fern8 schraeg zweibein | rail, l, rail | kimme |
+| brecher12 | prisma3 stufe6 fern8 schraeg zweibein schnell | rail, l, rail | kimme |
 | lanze338 | punkt ring griff_* lampe | rail, l, rail | fern8 zweibein |
 | amboss6 | stufe6 fern8 | rail, m, rail | kimme zweibein |
 | dorn45 | all but kimme punkt daempfer kompensator lang laser lampe gross schnell | mini, s, mini | kimme |

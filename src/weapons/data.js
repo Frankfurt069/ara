@@ -39,7 +39,7 @@ export const WEAPONS = {
     spread: { hip: 3.4, ads: 2.3, move: 0.5, air: 1, bloom: 0, bloomMax: 0, recover: 5, choke: true }, recoil: { pitch: 2.6, yaw: 0.5, ads: 0.85, pattern: [[0.4, 1]] },
     reload: { shells: { start: 0.42, each: 0.5, end: 0.35, endEmpty: 0.72 }, commit: 0.6 }, tracerEvery: 0, flash: 'shotgun', view: view({ hip: [0.11, -0.165, -0.32] }), nodes: nodes({ muzzle: [0, 0.075, -0.68], hand_l: [0, 0.035, -0.38], aim: [0, 0.128, 0.12], butt: [0, 0.03, 0.36], sock_barrel: [0, 0.075, -0.16], sock_under: [0, 0.05, -0.38], sock_side: [0.028, 0.06, -0.26] }), shape: { barrel: 0.46, body: [0.046, 0.075, 0.26], stock: 0.28, mag: null, guard: 0.2 },
     big: 9, fit: { ...RIFLE, muzzle: 'l' }, irons: 'own', fitted: ['kimme'],
-    attachments: ['kimme', 'punkt', 'ring', 'daempfer', 'bremse', 'kompensator', 'kurz', 'lang', 'griff_senkrecht', 'griff_schraeg', 'laser', 'lampe', 'gross', 'schnell', 'leicht', 'schwer'] },
+    attachments: ['kimme', 'punkt', 'ring', 'daempfer', 'bremse', 'kompensator', 'kurz', 'lang', 'griff_senkrecht', 'griff_schraeg', 'laser', 'lampe', 'gross', 'leicht', 'schwer'] },
   lanze338: { name: 'Lanze 338', class: 'Scharfschützengewehr', slot: 'primary', mode: 'semi', rpm: 50, damage: 110, head: 2, limb: 0.8, pellets: 1, falloff: [[0, 1], [80, 1], [150, 0.9]], penetration: 0.6,
     mag: 5, chamber: 1, reserve: 30, adsTime: 0.31, sprintOut: 0.28, raise: 0.75, lower: 0.4, mobility: 0.92, cycle: 0.95, action: 'bolt',
     spread: { hip: 5, ads: 0.02, move: 2, air: 6, bloom: 0, bloomMax: 0, recover: 5 }, recoil: { pitch: 3.2, yaw: 0.4, ads: 1, pattern: [[0.5, 1]] },

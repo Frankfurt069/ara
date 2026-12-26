@@ -15,14 +15,14 @@ def receiver(m):
     m.node('catch', (-18.8, 14, B - 2), 'body', moves=True); c = prism(rnd([(-3, B - 9), (24, B - 9), (26, B - 6), (26, B + 2), (22, B + 5.5), (8, B + 5.5), (-3, B + 1)], 2), 'x', -21.6, -18.2); m.add('catch', bevel(c, .4, 2), 'phosphate', wear=1.4, dens=1.3, label='bolt_stop')
     for i in range(5): m.add('catch', bevel(prism(rnd([(9.6 + i * 2.7, B - 6), (11.1 + i * 2.7, B - 6), (11.1 + i * 2.7, B + 3), (9.6 + i * 2.7, B + 3)], .4, 2), 'x', -22.7, -21.2), .3, 2), 'phosphate', wear=1.6, dens=1.3, tp=False, twin='stoprib', label='stop_rib')
     m.add('catch', pin((-21.6, 1.6, B - 4), (-1, 0, 0), 1.9, .4, n=20), 'steel', label='stop_pin')
-    m.mark(marks.text('LANZE 338', 4.6, .10), (-17.6, 158, B + 1.6), (-1, 0, 0), depth=.18, on=r); m.mark(marks.text('KAL. 8.6x70   NR. 0338-117', 1.9), (-17.6, 158, B - 3.6), (-1, 0, 0), kind='laser', on=r); m.mark(marks.crystal(9.5), (-17.6, 118.8, B + .6), (-1, 0, 0), depth=.16, on=r)
+    m.mark(marks.text('LANZE 338', 5.0, .11), (-17.6, 158, B + 1.8), (-1, 0, 0), depth=.18, color=(.42, .40, .33), on=r); m.mark(marks.text('KAL. 8.6x70   NR. 0338-117', 2.2, .11), (-17.6, 158, B - 3.6), (-1, 0, 0), kind='laser', on=r); m.mark(marks.crystal(9.5), (-17.6, 118.8, B + .6), (-1, 0, 0), depth=.16, on=r)
     m.mark(marks.code(6, seed=338), (18.8, 220, B + 1), (1, 0, 0), kind='laser', on=r)
 def foot(y0, y1, pockets, bev=.5):
     """Base between receiver or handguard and the rail, with slanted pockets in its flanks."""
     f = prism(rnd(mirror([(0, 109.4), (9.6, 109.4), (12.4, 105.5), (15.2, B + 14), (0, B + 14)]), [0, 1, 4, 0, 0, 0, 4, 1], 4), 'y', y0, y1); f = cut(f, join([prism(slant(y, 104.0, 15.4, 5.8, 3.0, 1.6, 2), 'x', s * 9.6, s * 30) for y in pockets for s in (-1, 1)])); return bevel(f, bev, 1)
 def top_rail(m):
-    m.add('body', foot(-4.5, 244.5, [slot(k) for k in range(-3, 19, 2)]), 'anodised', wear=1.0, dens=.9, label='rail_foot')
-    m.add('body', rail(-5.2, 245.4, TOP, 4.6, .4, first=slot(-5)), 'anodised', wear=1.05, dens=1.25, label='rail')
+    m.add('body', foot(-4.5, 244.5, [slot(k) for k in range(-3, 19, 2)]), 'anodised', wear=.75, dens=.9, label='rail_foot')
+    m.add('body', rail(-5.2, 245.4, TOP, 4.6, .4, first=slot(-5)), 'anodised', wear=.75, dens=1.25, label='rail')
     for k in (-4, 2, 12, 18): m.add('body', screw((0, slot(k), TOP - 3.1), (0, 0, 1), 2.35, 1.1, 'torx', 'cap', 24, 12 + 31 * k), 'steel_dark', wear=1.1, dens=1.3, tp=False, twin='railscrew', label='rail_screw')
     for k in range(-5, 20):
         if k % 2 == 0: m.mark(marks.text(f'{k // 2 + 3}', 2.1, .1), (-7.6, slot(k) + 5, TOP), (0, 0, 1), (0, 1, 0), kind='print', color=(.42, .41, .37))

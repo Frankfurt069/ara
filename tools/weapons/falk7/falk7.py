@@ -16,4 +16,4 @@ def light(write):
         return write(path, j, name, d, T, tp)
     return go
 if __name__ == '__main__':
-    from kit import glb; glb.write = light(glb.write); full = glb.run; glb.run = lambda m, o: (full(m, o), lean(m, std_barrel_mesh=.35, std_muzzle_mesh=.4, bolt_mesh=1.3)); M.run(build)
+    from kit import glb; glb.write = light(glb.write); full = glb.run; glb.run = lambda m, o: (full(m, o), lean(m, std_barrel_mesh=.35, std_muzzle_mesh=.2, std_stock_mesh=.8, bolt_mesh=1.3)); M.run(build)

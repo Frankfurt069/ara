@@ -1,0 +1,1 @@
+import{t}from"./materials-DKjdP_1G.js";function e(e){return t(e),{}}export{e as build};

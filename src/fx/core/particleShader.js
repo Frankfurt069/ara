@@ -112,7 +112,7 @@ void main(){
   float front = vZ - vInfo.y * .22 * max(0., 1. - r2) * A.a; // the puff has thickness towards the viewer
   cover *= softFade(front, clamp(vInfo.y * .3, .04, 1.2));
   #ifdef VIEW_LAYER
-    cover *= 1. - uAim * .95 * (1. - smoothstep(.06, .24, length(vEye)));
+    cover *= 1. - uAim * .95 * (1. - smoothstep(.09, .28, length(vEye)));
   #endif
   vec3 lit = vec3(1.), glow = vec3(0.), sun = uSunColor * vShadow;
   float phase = .75 + .9 * pow(max(0., -vSun.z), 3.); // brighter against the sun
@@ -130,6 +130,9 @@ void main(){
   vec3 c = base * lit; c = mix(uFogColor, c, fog) + glow * fog;
   gl_FragColor = vec4(c * cover, cover * (1. - vInfo.x));
 #endif
-${GLSL.finish}
+${GLSL.finish.replace('gl_FragColor.a > .004 ?', 'vInfo.x < .01 && gl_FragColor.a > .004 ?')} // light is added, not spread over its cover
+  #ifdef TONE_MAPPING
+    if (vInfo.x > .01) gl_FragColor.rgb *= sqrt(max(gl_FragColor.rgb, vec3(0.))); // straight onto the screen: adding there counts far too much for faint light
+  #endif
 #endif
 }`;

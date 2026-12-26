@@ -54,7 +54,7 @@ def receiver(m):
     for s in (-1, 1):
         for y, z in ((131, 94),): m.add('body', pin((s * 16.4, y, z), (s, 0, .42), 2.6, 0.7), 'phosphate', brush='rx', twin='pin26', wear=1.1)
     k = dict(on=r); L = (-1, 0, 0); x = -17.6
-    m.mark(marks.text('WESPE 9', 3.9, 0.11), (x, 103.5, 75.4), L, kind='engrave', depth=0.2, color=(.40, .39, .35), **k); m.mark(marks.text('KAL. 9x19\nSALZWERK  W9-02617', 2.1), (x, 104.5, 67.4), L, kind='engrave', depth=0.14, **k); m.mark(marks.crystal(6.5), (x, 80.6, 67.6), L, depth=0.16, **k)
+    m.mark(marks.text('WESPE 9', 3.9, 0.11), (x, 103.5, 75.4), L, kind='engrave', depth=0.2, color=(.40, .39, .35), **k); m.mark(marks.text('KAL. 9x19\nSALZWERK  W9-02617', 2.1), (x, 104.5, 67.4), L, kind='engrave', depth=0.14, color=(.24, .235, .21), **k); m.mark(marks.crystal(6.5), (x, 80.6, 67.6), L, depth=0.16, **k)
 def weld(path, r):
     """Hand-laid seam: a bead whose thickness ripples."""
     P = [Vector(p) for p in path]; rings = []
@@ -87,16 +87,16 @@ def lower(m):
     c = prism(superellipse(0, -38.6, 26, 40, 2.6, 48), 'z', -78.4, -73); m.add('body', bevel(c, 0.8, 3, 50), 'rubber', label='gripcap'); m.add('body', screw((0, -38.6, -78.2), (0, 0, -1), 4, 0.8, 'slot'), 'steel', twin=None, tp=False)
     # push pins, axles
     for y, z in ((-62, 47.2), (70, 47.0)):
-        for s in (-1, 1): m.add('body', lathe_x(s, 15.4, y, z, [(0, 5.2), (0.5, 5.2), (0.9, 4.7), (0.9, 4.1), (0.35, 3.8)]), 'phosphate', wear=.9, twin='bush', tp=False); m.add('body', pin((s * 15.8, y, z), (s, 0, 0), 3.6, 1.0), 'steel_dark', wear=.9, brush='rx', twin='push', dens=1.2)
+        for s in (-1, 1): m.add('body', lathe_x(s, 15.4, y, z, [(0, 5.2), (0.5, 5.2), (0.9, 4.7), (0.9, 4.1), (0.35, 3.8)]), 'phosphate', wear=.9, twin='bush', tp=False); m.add('body', pin((s * 15.8, y, z), (s, 0, 0), 3.6, 1.0), 'steel_dark', wear=.5, brush='rx', twin='push', dens=1.2)
     for y, z, r in ((51, 41, 2.2), (30, 37, 1.9), (-30, 42, 1.9)):
-        for s in (-1, 1): m.add('body', pin((s * 15.6, y, z), (s, 0, 0), r, 0.35, False), 'phosphate', twin=f'ax{r}', tp=False)
+        for s in (-1, 1): m.add('body', pin((s * 15.6, y, z), (s, 0, 0), r, 0.35, False), 'phosphate', wear=.5, twin=f'ax{r}', tp=False)
     m.add('trigger', trigger((0, 51, 41), 7.4, 41, 5.5, 6), 'nitride', wear=1.1, brush='x', dens=1.2, label='trigger')
     # selector on both sides; it points at single / burst of fire / safe, rests on automatic
     for s in (-1, 1):
         lv = orient(lathe([(-0.5, 0), (-0.5, 6.4), (2.4, 6.4), (3.4, 5.6), (3.4, 3.2), (2.9, 2.6), (2.9, 0)], 30, axis='z'), (0, 0, 0), (0, 0, 1)); arm = prism(rnd([(2, -4.2), (15.6, -3.0), (17.6, -1), (17.6, 1.4), (15.8, 3.2), (2, 4.2)], [1, 2, 1.6, 1.6, 2, 1]), 'z', 0.7, 3.0); th = bevel(prism(rnd([(8.6, -3.3), (16.8, -2.7), (16.8, 2.7), (8.6, 3.5)], 1.3), 'z', 1.6, 5.4), 0.6, 2); th = cut(th, join([box((10.4 + i * 1.75, 0, 5.6), (0.75, 12, 1.2)) for i in range(4)])); lv = join([lv, bevel(arm, 0.4, 2), th])
         M4 = Matrix(((0, 0, s, s * 15.6), (1, 0, 0, 2), (0, 1, 0, 42), (0, 0, 0, 1))); lv = move(lv, Matrix.Translation((0, 2, 42)) @ rot('X', -32) @ Matrix.Translation((0, -2, -42)) @ M4)
         if s < 0: lv.data.flip_normals()
-        m.add('safety', lv, 'phosphate', wear=1.4, dens=1.35, label='selector')
+        m.add('safety', lv, 'phosphate', wear=1.0, dens=1.35, label='selector')
         for sym, a, c in (('safe', 31, (.72, .70, .64)), ('one', 0, (.60, .035, .015)), ('auto', -32, (.60, .035, .015))): q = math.radians(a); m.mark(marks.symbol(sym, 4.2), (s * 15.7, 2 + 22.6 * math.cos(q), 42 + 19.5 * math.sin(q) - (2.4 if a > 0 else 0)), (s, 0, 0), depth=0.18, color=c, on=p)
     m.mark(marks.text('ARA', 3.4, 0.12), (-15.7, -44, 41), (-1, 0, 0), kind='emboss', depth=0.25, on=p)
 def lathe_x(s, x, y, z, ring): return orient(lathe([(-0.6, ring[-1][1])] + [(-0.6, ring[0][1])] + ring, 24, axis='z', closed=True), (s * x, y, z), (s, 0, 0))
@@ -110,14 +110,14 @@ def endcap(m):
     m.add('body', lathe([(-124.4, 0), (-124.4, 4.2), (-124.9, 4.8), (-124.9, 7.6), (-124.2, 8.6), (-119, 8.6)], 36, (0, 0, 76)), 'phosphate', brush='ry', wear=1.2, dens=1.2, label='buffer'); m.add('body', nut((0, -124.2, 76), (0, -1, 0), 3.7, 1.6), 'steel_dark', dens=1.3, wear=1.2, tp=False)
     for z in (91.6, 61): m.add('body', screw((0, -120.6, z), (0, -1, 0), 2.9, 1.5, 'torx', 'button'), 'steel_dark', dens=1.4, wear=1.0, twin='capscrew')
     m.mark(marks.crystal(5), (-8.8, -120.6, 91.5), (0, -1, 0), depth=0.15, on=c); m.mark(marks.text('W9', 3), (8.6, -120.6, 91.5), (0, -1, 0), depth=0.15, on=c)
-    for q in Q: m.add('body', qd(q, (q[0], 0, 10.4), 6.4, 4.7, 9.5), 'nitride', dirt=0, wear=1.0, dens=1.0, label='qd')
+    for q in Q: m.add('body', qd(q, (q[0], 0, 10.4), 6.4, 4.7, 9.5), 'coat', color=(.012, .0125, .013), dirt=0, wear=1.0, dens=1.0, label='qd')
     # latch that frees the stock
     l = prism(rnd([(-121, 52), (-97, 52), (-97, 47.5), (-103, 45.4), (-116, 42.8), (-121, 44.4)], [1, 1, 1.5, 4, 3, 1.6]), 'x', -9.5, 9.5); l = cut(l, join([prism(circle(-119 + i * 3.1, 42.2 + i * .52, 0.85, 14), 'x', -12, 12) for i in range(5)])); m.add('body', bevel(l, 0.6, 2, 45), 'phosphate', wear=1.4, label='latch')
-    for s in (-1, 1): m.add('body', pin((s * 20.9, -101, 56.6), (s, 0, -.35), 2.3, 0.7), 'phosphate', brush='rx', twin='cappin', tp=False)
+    for s in (-1, 1): m.add('body', pin((s * 21.6, -111, 56.8), (s, 0, -.35), 2.3, 0.7), 'phosphate', brush='rx', twin='cappin', tp=False)
 def stock(m):
     N = 'std_stock'
     for s in (-1, 1):
-        o = prism(rnd([(-240, 62.9), (-26, 62.9), (-22, 66), (-22, 71.6), (-26, 74.5), (-240, 74.5)], [0, 3, 2, 2, 3, 0]), 'x', s * 15.1, s * 19.1); o = cut(o, prism(rect(-150, 68.7, 150, 4.6, 2.29), 'x', s * 18.2, s * 24), join([cyl(s * 13, s * 23, 2.6, 'x', (0, -60 - i * 26, 61.6), 24) for i in range(6)])); o, i = part(bevel(o, 0.5, 2), lambda c, n: n.x * s < -0.8); m.add(N, i, 'phosphate', dens=0.5, brush='y', label='stockrail_in'); m.add(N, o, 'phosphate', wear=1.5, dens=0.9, brush='y', label='stockrail')
+        o = prism(rnd([(-240, 62.9), (-26, 62.9), (-22, 66), (-22, 71.6), (-26, 74.5), (-240, 74.5)], [0, 3, 2, 2, 3, 0]), 'x', s * 15.1, s * 19.1); o = cut(bevel(o, 0.5, 2), prism(rect(-150, 68.7, 150, 4.6, 2.29), 'x', s * 18.2, s * 24), join([cyl(s * 13, s * 23, 2.6, 'x', (0, -60 - i * 26, 61.6), 24) for i in range(6)])); o, i = part(o, lambda c, n: n.x * s < -0.8); m.add(N, i, 'phosphate', dens=0.5, brush='y', label='stockrail_in'); m.add(N, o, 'phosphate', wear=1.5, dens=0.9, brush='y', label='stockrail')
     b = [(-226, 80), (-234, 83), (-250, 86), (-256, 80), (-254.6, 52), (-251.6, 20), (-253.6, -20), (-256, -40), (-250, -45.6), (-243, -41), (-240, -20), (-238, 14), (-233, 40), (-226, 56)]; o = prism(rnd(b, [3, 6, 5, 3, 20, 40, 20, 3, 4, 4, 20, 30, 16, 4], 6), 'x', -14.6, 14.6)
     hd = prism(rnd([(-23.4, 58), (23.4, 58), (23.4, 79), (17, 84), (-17, 84), (-23.4, 79)], 3.5, 6), 'y', -246, -224); o = union(o, hd)
     o = cut(o, join([prism(rnd([(-236, 34), (-242.4, 34), (-246.4, 8), (-248, -34), (-245, -34), (-243, 6)], 1.2), 'x', s * 12.6, s * 20) for s in (-1, 1)])); p = m.add(N, bevel(o, 1.4, 3, 40), label='butt', dens=0.62, **POLY)
@@ -179,7 +179,7 @@ def mag_shell(z0, z1, sec, steps=22): return loft([[c + Vector((x, 0, 0)) + n * 
 def in_mag(o, z): c, n, t = mag_frame(z); return move(o, Matrix(((1, 0, 0, c.x), (0, n.y, t.y, c.y), (0, n.z, t.z, c.z), (0, 0, 0, 1))))
 def magazine(m, bottom=-122, node='std_magazine', rounds=True):
     N = node; hw = 11.2; half = [(0, -17.4), (8.6, -17.4), (hw, -14.6), (hw, -10.4), (hw - .95, -9.4), (hw - .95, -5.6), (hw, -4.6), (hw, 3.4), (hw - .95, 4.4), (hw - .95, 8.2), (hw, 9.2), (hw, 12.6), (8.0, 17.4), (0, 17.4)]; r = [0, 2, 2, .8, .5, .5, .8, .8, .5, .5, .8, 2, 2.4, 0]
-    sec = outline(half, r, 2); o = mag_shell(bottom, 52, sec, 20); o = cut(o, in_mag(prism(rect(0, 0, 20.2, 31.6, 2.5), 'z', -14, 12), 52)); w = [in_mag(orient(cyl(-0.8, 6, 1.15, 'z', n=20), (s * (hw - .95), 6.3, 0), (s, 0, 0)), z) for s in (-1, 1) for z in linspace(-104, 6, 6)]; bevel(o, 0.3, 2, 45); o = cut(o, join(w)); p = m.add(N, o, 'phosphate', wear=1.25, label='magbody', dens=0.9)
+    sec = outline(half, r, 2); o = mag_shell(bottom, 52, sec, 20); o = cut(o, in_mag(prism(rect(0, 0, 19.0, 31.6, 2.5), 'z', -14, 12), 52)); w = [in_mag(orient(cyl(-0.8, 6, 1.15, 'z', n=20), (s * (hw - .95), 6.3, 0), (s, 0, 0)), z) for s in (-1, 1) for z in linspace(-104, 6, 6)]; bevel(o, 0.3, 2, 45); o = cut(o, join(w)); p = m.add(N, o, 'phosphate', wear=.85, label='magbody', dens=0.9)
     for s in (-1, 1): m.add(N, bevel(prism(band(rndopen([(s * 10.55, 49.5), (s * 10.55, 56.4), (s * 6.2, 59.5)], 3.2, 5), 1.25), 'y', 95, 121), 0.3, 2, 50), 'phosphate', wear=1.6, dens=1.2, label='lips', tp=False)
     if rounds:
         for i, (x, z) in enumerate(((3.9, 53.3), (-4.4, 46.4))):
@@ -194,6 +194,6 @@ class Wespe(Model):
         def write(path, j, name, d, T, tp=False):
             if tp: j = dict(j, pieces=[dict(p, node='body' if p['node'] in ('std_barrel', 'std_muzzle', 'std_stock', 'std_optic', 'sight') else p['node']) for p in j['pieces']])
             return old(path, j, name, d, T, tp)
-        glb.write = write; full = glb.run; glb.run = lambda m, o: (full(m, o), lean(m, std_barrel_mesh=.5, std_muzzle_mesh=.4, sight_mesh=.6, std_optic_mesh=.5, bolt_mesh=1.3)); super().run(build, argv)
+        glb.write = write; full = glb.run; glb.run = lambda m, o: (full(m, o), lean(m, std_barrel_mesh=.5, std_muzzle_mesh=.2, sight_mesh=.55, std_optic_mesh=.5, std_magazine_mesh=.75, bolt_mesh=1.3)); super().run(build, argv)
 M = Wespe('wespe9', out=os.environ.get('OUT_DIR'))        # OUT_DIR: work in another folder, then move model and textures in place together
 if __name__ == '__main__': M.run(build)

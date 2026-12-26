@@ -58,6 +58,8 @@ gWet = wetness(vWP, up, broad * .6 + fine * .4);
 /* Rain water stands in the deep end. */
 gWet = max(gWet, up * (1. - smoothstep(-1.71, -1.55, vWP.y + (broad - .5) * .16 + (fine - .5) * .04)));
 #endif
+/* Rounded rims of the tiles thinner than a pixel must not sparkle: they flatten with the distance, and what still changes from pixel to pixel gets duller. */
+tn.xy *= 1. - .75 * smoothstep(.03, .16, max(sx, sy)); vec3 bend = max(abs(dFdx(tn)), abs(dFdy(tn))); ro = sqrt(ro * ro + min(dot(bend, bend) * 1.2, .3));
 float soak = smoothstep(.0, .5, gWet), pool = smoothstep(.45, .7, gWet); c *= mix(1., mix(.5, .72, glaze), soak); c = mix(c, c * vec3(.5, .52, .46), pool); ro = mix(mix(ro, ro * .5, soak), .035, pool); tn = normalize(mix(tn, vec3(0., 0., 1.), pool * .95));
 diffuseColor.rgb *= c; gRough = ro; gAo = ao; gN = tn;`;
 const LAYERED = /* glsl */`
