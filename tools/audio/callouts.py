@@ -40,10 +40,10 @@ HQ = {
     "akkord": [("Achtung! Viele Gegner im Laufschritt.", "ˈaxtʊŋ! fˈiːlə ɡˈeːɡnɐ ɪm lˈaʊfʃʁɪt.")], "schwerlast": [("Achtung! Gepanzerte Gegner.", "ˈaxtʊŋ! ɡəpˈantsɐtə ɡˈeːɡnɐ.")],
     "last": [("Nur noch ein Gegner.", "nuːɐ nɔx ˈaɪn ɡˈeːɡnɐ."), ("Einer ist noch da.", "ˈaɪnɐ ɪst nɔx dˈɑː.")],
     "clear": [("Schicht überstanden. Nachschub ist da.", "ʃˈɪçt yːbɐʃtˈandən. nˈɑːxʃuːp ɪst dˈɑː."), ("Bereich gesichert. Gut gemacht.", "bəʁˈaɪç ɡəzˈɪçɐt. ɡˈuːt ɡəmˈaxt.")],
-    "flawless": [("Kein Kratzer. Gute Arbeit.", "kaɪn kʁˈatsɐ. ɡˈuːtə ˈaɐbaɪt.")],
+    "flawless": [("Kein Kratzer. Gute Arbeit.", "kaɪn kʁˈatsɐ. ɡˈuːtə ˈaʁbaɪt.")],
     "respawn": [("Ablösung ist da. Weitermachen.", "ˈapløːzʊŋ ɪst dˈɑː. vˈaɪtɐmaxən.")], "lastlife": [("Das ist die letzte Ablösung.", "das ɪst diː lˈɛtstə ˈapløːzʊŋ.")],
     "down": [("Wir haben ihn verloren. Ablösung schicken.", "viːɐ hˈɑːbən iːn fɛɐlˈoːɾən. ˈapløːzʊŋ ʃˈɪkən.")],
-    "over": [("Feierabend. Gute Arbeit.", "fˈaɪɐ ˈɑːbənt. ɡˈuːtə ˈaɐbaɪt.")], "won": [("Einsatz geschafft. Gut gemacht.", "ˈaɪnzats ɡəʃˈaft. ɡˈuːt ɡəmˈaxt.")], "lost": [("Einsatz gescheitert. Alle zurück.", "ˈaɪnzats ɡəʃˈaɪtɐt. ˈalə tsuʁˈyk.")],
+    "over": [("Feierabend. Gute Arbeit.", "fˈaɪɐ ˈɑːbənt. ɡˈuːtə ˈaʁbaɪt.")], "won": [("Einsatz geschafft. Gut gemacht.", "ˈaɪnzats ɡəʃˈaft. ɡˈuːt ɡəmˈaxt.")], "lost": [("Einsatz gescheitert. Alle zurück.", "ˈaɪnzats ɡəʃˈaɪtɐt. ˈalə tsuʁˈyk.")],
     "ahead": [("Wir liegen vorn.", "viːɐ lˈiːɡən fˈɔɐn.")], "behind": [("Wir liegen zurück.", "viːɐ lˈiːɡən tsuʁˈyk.")], "minute": [("Noch eine Minute.", "nɔx ˈaɪnə minˈuːtə.")]}
 TAKES = Path(__file__).with_name("callouts_takes.json")  # which take was understood, and how well
 LINES = [(w, k, i, t, p) for i in range(3) for k, v in HQ.items() for (t, p) in v[i: i + 1] for w in ["hq"]] + [("player", k, i, *v[i]) for i in range(3) for k, v in PLAYER.items() if i < len(v)] + [(w, k, i, *v[i]) for i in range(3) for k, v in ENEMY.items() if i < len(v) for w in "abc"]
@@ -72,8 +72,8 @@ def say(limit=80, only=""):
     for who, kind, i, text, ipa in LINES:
         name = f"{who}_{kind}_{i + 1}"; d = done.get(name, dict(text=text, ok=0, tries=0, heard="", way=0))
         if d["text"] != text: d = dict(text=text, ok=0, tries=0, heard="", way=0)
-        if only not in name or d["ok"] > .87 or d["tries"] >= len(WAYS): continue
-        while d["ok"] <= .87 and d["tries"] < len(WAYS):
+        if only not in name or d["ok"] > .87 or d["tries"] >= (3 if d["ok"] > .74 else len(WAYS)): continue
+        while d["ok"] <= .87 and d["tries"] < (3 if d["ok"] > .74 else len(WAYS)):
             if time.time() - t0 > limit: left += 1; break
             swaps, pace = WAYS[d["tries"]]; p = ipa
             for a, b in swaps: p = p.replace(a, b)

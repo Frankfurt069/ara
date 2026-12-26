@@ -15,4 +15,6 @@ JOINT = 622.0               # sock_mag: everything of the tube in front of it is
 STOCK = -60.0               # sock_stock: rear face of the steel collar, centre at z 62
 BUTT = -307.0
 SLOT = 31.0                 # a rail slot is centred here and every 10.01 mm
-WOOD = dict(mat='wood', dirt=0.8)
+WOOD = dict(mat='wood', dirt=0.7, color=(.47, .262, .135), rough=-.11)           # oiled walnut
+GUN = dict(mat='blued', color=(.088, .092, .100), rough=.03)                     # worn grey steel of receiver and tang
+BLUE = dict(mat='blued', color=(.046, .050, .060), rough=.02)                    # barrel and tube

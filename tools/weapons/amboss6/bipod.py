@@ -10,7 +10,7 @@ def build(m):
     m.add('housing', cyl(-hx - 8, hx + 8, 3.0, 'x', (0, hy, hz), 24, .4), 'steel', wear=1.3, dens=.6, brush='rx', label='bipod_axis')
     for s, n in ((-1, 'leg_l'), (1, 'leg_r')):
         m.node(n, (s * hx, hy, hz), 'housing', moves=True); x = s * hx; at = (x, 0, hz)
-        e = union(cyl(x - 6.6, x + 6.6, 8.6, 'x', (0, hy, hz), 40), prism(rnd([(hy - 3, hz - 6.4), (hy + 22, hz - 6.4), (hy + 22, hz + 6.4), (hy - 3, hz + 6.4)], 1), 'x', x - 5.6, x + 5.6)); m.add(n, bevel(e, .7, 2, 33), 'anodised', wear=1.4, dens=.6, label='leg_eye')
+        e = union(cyl(x - 6.6, x + 6.6, 8.6, 'x', (0, hy, hz), 40), prism(rnd([(hy - 3, hz - 6.4), (hy + 22, hz - 6.4), (hy + 22, hz + 6.4), (hy - 3, hz + 6.4)], 1), 'x', x - 5.6, x + 5.6)); m.add(n, bevel(e, .5, 2, 40), 'anodised', wear=1.4, dens=.6, label='leg_eye')
         m.add(n, lathe([(hy + 14, 0), (hy + 14, 7.0), (hy + 104, 7.0), (hy + 104, 0)], 32, at, r=[0, .6, .6, 0]), 'anodised', wear=1.2, dens=.6, brush='ry', twin='legtube', label='leg_tube')
         m.add(n, knurl((x, hy + 98, hz), (0, 1, 0), 8.8, 13, 1.7, .5, 1.2, 'straight'), 'anodised', wear=1.5, dens=.7, twin='legring', label='leg_ring')
         pr = [(hy + 100, 0), (hy + 100, 5.0)]

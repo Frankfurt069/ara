@@ -70,7 +70,7 @@ def charge(m):
 def rear_sight(m):
     o = prism(rnd([(-9, 99.6), (34, 99.6), (34, 103), (25, 109.6), (0, 109.6), (-9, 104)], [0, 0, 1.5, 3, 3, 1.5]), 'x', -13.6, 13.6)
     for s in (-1, 1): o = union(o, prism(rnd([(-3, 106), (28, 106), (23.6, 121), (19, 124.4), (9, 124.4), (3.4, 121)], [0, 0, 5, 3, 3, 5]), 'x', *sorted((s * 9.4, s * 13.6))))
-    o = cut(o, box((0, 34.6, 101.4), (6, 9, 2.4))); b = m.add('body', bevel(o, .6, 2), 'nitride', wear=1.4, dens=1.35, label='sight_base')
+    b = m.add('body', bevel(o, .6, 2), 'nitride', wear=1.4, dens=1.35, label='sight_base')
     m.add('body', knurl((13.4, 17, 114.6), (1, 0, 0), 6.0, 5.4, 1.3, .42, .8, 'straight'), 'nitride', wear=1.5, dens=1.4, label='windage'); m.add('body', screw((18.8, 17, 114.6), (1, 0, 0), 2.6, .5, 'slot', n=28), 'steel', dens=1.3, tp=False, label='windage_screw'); m.add('body', screw((-13.6, 17, 114.6), (-1, 0, 0), 3.0, 1.1, 'slot', n=28), 'steel_dark', wear=1.2, dens=1.3, tp=False, label='sight_screw')
     m.mark(marks.ticks(9, 1.7, 2.4, 1.5, 4), (0, -9, 101.9), (0, -1, 0), kind='engrave', color=CREAM, on=b, depth=.12); m.mark(marks.text('L   R', 2.2), (0, -5.0, 106.8), (0, -.78, .62), (0, .62, .78), kind='engrave', color=CREAM, on=b, depth=.12)
     m.node('sight', (0, REAR[1], REAR[2]), 'body', moves=True); m.node('flip_rear', REAR, 'sight', moves=True); y0, y1 = 11.2, 15.0

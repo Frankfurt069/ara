@@ -2,10 +2,10 @@
 from kit import *
 from shapes import *
 from dims import *
-BLU = dict(mat='blued'); PH = dict(mat='phosphate'); A = (0, 0, B)
+PH = dict(mat='phosphate'); A = (0, 0, B)
 def barrel(m):
-    N = 'std_barrel'; o = lathe([(197, 9.6), (197, 13.2), (212.3, 13.2), (212.3, 14.9), (213, 15.4), (219.6, 15.4), (220.4, 14.6), (220.4, 13.4), (252, 13.2), (300, 12.0), (350, 11.2), (430, 11.0), (654, 11.0), (655.5, 12.5), (667.2, 12.5), (668, 11.8), (668, 9.6)], 72, A, r=[0, 0, 0, .2, .3, .3, .3, .4, 0, 0, 0, 0, .5, .5, .4, .2, 0], rn=1)
-    m.add(N, o, wear=1.25, brush='ry', dens=0.9, label='barrel', **BLU)
+    N = 'std_barrel'; o = lathe([(197, 9.6), (197, 13.2), (212.3, 13.2), (212.3, 14.9), (213, 15.4), (219.6, 15.4), (220.4, 14.6), (220.4, 13.4), (252, 13.2), (300, 12.0), (350, 11.2), (430, 11.0), (570, 11.0), (654, 11.0), (655.5, 12.5), (667.2, 12.5), (668, 11.8), (668, 9.6)], 72, A, r=[0, 0, 0, .2, .3, .3, .3, .4, 0, 0, 0, 0, 0, .5, .5, .4, .2, 0], rn=1)
+    o, mid = split(o, lambda c, n: 252 < c.y < 570); m.add(N, o, wear=1.4, brush='ry', dens=1.05, label='barrel', **BLUE); m.add(N, mid, wear=1.2, brush='ry', dens=.5, label='barrel_covered', **BLUE)
     m.add(N, thread(666.6, 683.4, 11.4, 1.6, n=30, at=A), 'steel', wear=0.9, dens=1.1, tp=False, label='thread'); m.add(N, lathe([(640, 0), (640, 9.25), (685.0, 9.25), (686.2, 10.2), (686.2, 10.3), (685.4, 10.9), (682.6, 10.9), (682.6, 0)], 64, A, r=[0, 0, .4, 0, 0, .3, 0, 0], rn=2), 'steel', brush='ry', wear=1, dens=.8, label='crown')
 def muzzle(m):
     """Stand-off device: toothed front, slanted gas ports, knurled ring for the hand."""
@@ -20,7 +20,7 @@ def shield(m):
     for r, ang in enumerate((-72, -36, 0, 36, 72)):
         for k in range(10):
             y = y0 + 23 + k * P + (P / 2 if r % 2 else 0)
-            if y + 11 < y1 - 21: C.append(turn(prism(rect(0, y, 6.6, 20, 3.29, 3), 'z', B + 9, B + 22), 'Y', ang, A))
+            if y + 11 < y1 - 21: C.append(turn(prism(rect(0, y, 6.6, 20, 3.29, 5), 'z', B + 9, B + 22), 'Y', ang, A))
     o = cut(o, join(C)); o = bevel(o, 0.3, 2, 40, only=lambda e: all(math.hypot(v.co.x, v.co.z - B) > 15.3 for v in e.verts)); o, i = split(o, inward(0, B, 14.6)); m.add('body', i, dens=0.35, wear=.6, tp=False, label='shield_inside', **PH); m.add('body', o, wear=1.5, dens=1.1, label='shield', **PH)
     # rolled lower edges, bead at the back, strap with its cross bolt in front
     for s in (0, 1): q = math.radians(a0 if s else a1); m.add('body', rod([(14.9 * math.cos(q), y, B + 14.9 * math.sin(q) - .2) for y in (y0 + .3, y1 - .3)], 1.15, 14), wear=1.6, dens=1.0, label='hem', **PH)
@@ -30,7 +30,7 @@ def shield(m):
     for s in (-1, 1): m.add('body', screw((s * 13.0, y, B - 10.3), (s * .85, 0, -.5), 3.0, 1.8, 'hex' if s < 0 else 'none', 'cap'), 'steel', wear=1.2, dens=1.2, tp=False, label='strapscrew')
     m.add('body', cyl(-9, 9, 1.6, 'x', (0, y, B - 12.6), 16), 'steel', tp=False, dens=.6)
 def tube_(m):
-    m.add('body', lathe([(196, 0), (196, 12.9), (640, 12.9), (640, 0)], 72, (0, 0, T)), wear=1.35, brush='y', dens=0.95, label='tube', **BLU)
+    m.add('body', lathe([(196, 0), (196, 12.9), (640, 12.9), (640, 0)], 72, (0, 0, T)), wear=1.5, brush='y', dens=0.7, label='tube', **BLUE)
     m.add('body', lathe([(211.9, 12.6), (211.9, 14.6), (215.6, 14.6), (216.4, 13.8), (216.4, 12.6)], 52, (0, 0, T), closed=True, r=.3, rn=1), 'steel_dark', brush='ry', tp=False, label='tube_collar')
     N = 'std_magazine'; o = lathe([(JOINT + .4, 12), (JOINT + .4, 14.2), (JOINT + 1.2, 15.0), (JOINT + 6.4, 15.0), (JOINT + 7, 14.2), (JOINT + 7, 12)], 48, (0, 0, T), closed=True, r=.3, rn=1); m.add(N, o, 'steel_dark', brush='ry', wear=1.4, label='cap_ring')
     m.add(N, orient(knurl((0, 0, 0), (0, 0, 1), 15.0, 13.5, 2.05, .62, .8, 'diamond'), (0, JOINT + 6.8, T), (0, 1, 0)), 'steel_dark', wear=1.5, dens=1.0, label='cap_knurl')
@@ -60,8 +60,8 @@ def pump(m):
     ys += [(b - 18, 0), (b - 11, 0), (b - 6, 0), (b - 2.4, 0), (b - .7, 0), (b, 0)]; R = []
     for y, d in ys: w, h = sec(y); q = 1.0 if y in (a, b) else .35 if y in (a + .8, b - .7) else 0; R.append([(x, y, z) for x, z in superellipse(0, cz, w - 2 * d - 2 * q, h - 2 * d - 2 * q, 2.45, 52)])
     o = loft(R); o = cut(o, cyl(a - 10, b + 10, 16.9, 'y', A, 72)); e = lambda e: all(math.hypot(v.co.x, v.co.z - B) < 17.2 for v in e.verts) and any(abs(f.normal.x * f.calc_center_median().x + f.normal.z * (f.calc_center_median().z - B)) < 15 for f in e.link_faces); bevel(o, .7, 2, 30, only=e, warn=False)
-    o = cut(o, cyl(a - 10, b + 10, 14.6, 'y', (0, 0, T), 56), prism(rect(0, 402, 17.4, 101.4, 4), 'z', 10, 24.6)); o, i = split(o, inward(0, T, 14.8)); bpy_del(i); p = m.add(N, o, color=(.33, .175, .105), wear=1.35, rough=-.08, dens=1.05, label='foreend', **WOOD)
-    m.add(N, lathe([(306, 13.1), (306, 15.1), (494, 15.1), (494, 13.1)], 56, (0, 0, T), closed=True, r=.3), 'steel_dark', brush='ry', dens=.5, label='sleeve')
+    o = cut(o, cyl(a - 10, b + 10, 14.6, 'y', (0, 0, T), 56), prism(rect(0, 402, 17.4, 101.4, 4), 'z', 10, 24.6)); o, i = split(o, inward(0, T, 14.8)); bpy_del(i); p = m.add(N, o, wear=1.35, dens=1.05, label='foreend', **WOOD)
+    m.add(N, lathe([(306, 13.1), (306, 15.1), (494, 15.1), (494, 13.1)], 56, (0, 0, T), closed=True), 'steel_dark', brush='ry', dens=.2, label='sleeve')
     nut_ = cut(lathe([(488.4, 13.1), (488.4, 17.2), (489.2, 18.0), (497.6, 18.0), (499.4, 16.4), (499.4, 13.1)], 52, (0, 0, T), closed=True, r=.4), join([turn(box((0, 497, T + 18), (4.6, 9, 4)), 'Y', 60 * i + 30, (0, 0, T)) for i in range(6)]), cyl(480, 505, 16.8, 'y', A, 64)); m.add(N, bevel(nut_, .4, 2, 40), 'steel_dark', brush='ry', wear=1.5, dens=1.0, label='pump_nut')
     pl = cut(prism(superellipse(0, 42.6, 41, 38.6, 2.4, 64), 'y', 306.4, 312.8), cyl(300, 320, 13.2, 'y', (0, 0, T), 56), cyl(300, 320, 16.9, 'y', A, 64)); m.add(N, bevel(pl, .5, 2, 40), 'steel_dark', wear=1.5, dens=1.0, label='pump_plate')
     for s in (-1, 1): m.add(N, bevel(prism(rnd([(150, 50.0), (309, 50.0), (309, 58.6), (190, 58.6), (178, 56), (150, 56)], [1, 0, 0, 3, 3, 1]), 'x', s * 11.8, s * 14.0), .4, 2), 'steel', wear=1.2, brush='y', dens=.9, label='action_bar')

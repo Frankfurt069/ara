@@ -18,7 +18,7 @@ SHOULDER, MUZZLE = 545.0, 594.0      # thread 545..560, radius 7.0
 MAG = (0.0, 124.0, 40.0)    # pivot of the magazine: middle of the well
 BUTT = -279.0
 POLY = (.028, .0225, .0205) # plum-black polymer
-WOOD = (.50, .235, .108)    # oiled, reddish walnut
+WOOD = (.58, .27, .115)     # oiled, reddish walnut
 def bevel(o, w=.6, seg=2, ang=35, only=None, warn=True):
     """The kit's bevel; a warning names the line that asked for it."""
     s = io.StringIO()

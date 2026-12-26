@@ -459,7 +459,9 @@ def write():
     for stem, (file, target, ceiling) in STEMS.items():
         x = np.load(CACHE / f"stem_{stem}.npy"); y = np.concatenate([x[-ROLL:], x, x[:ROLL]]); y = fades(y, 0.03, 0.03)       # both rolls lie outside the loop points
         rel = save(f"music_combat/{file}.ogg", y, None, 6, fade=False); entries.append(dict(name=file, files=[rel], intensity=dict(low=[0, 0.05], mid=[0.2, 0.5], high=[0.55, 0.85])[stem]))
-    Part("music_combat").sound("music.combat", bus="music", load="lazy", gain=0, loopStart=ROLL / SR, loopEnd=(ROLL + N) / SR, stems=entries).write()
+    # Phones: decoded stems would take 79 MB, one mono loop takes 13. parts/music_combat.js puts it in the place of the stems.
+    m = mono(sum(np.load(CACHE / f"stem_{s}.npy") * g for s, g in (("low", 1), ("mid", .9), ("high", .35)))); m = m * db(-20 - loudness(m, None)); m = mono(limit_loop(stereo(m), -3.0)[0]); small = save("music_combat/mobil.ogg", fades(np.concatenate([m[-ROLL:], m, m[:ROLL]]), 0.03, 0.03), None, 3, fade=False)
+    Part("music_combat").sound("music.combat.mobil", bus="music", load="lazy", gain=-1, loopStart=ROLL / SR, loopEnd=(ROLL + N) / SR, stems=[dict(name="mobil", files=[small], intensity=[-0.6, 0.6])]).sound("music.combat", bus="music", load="lazy", gain=0, loopStart=ROLL / SR, loopEnd=(ROLL + N) / SR, stems=entries).write()
 
 def report():
     S = {s: load(OUT / f"music_combat/{STEMS[s][0]}.ogg") for s in STEMS}; L = {len(x) for x in S.values()}; print("lengths", L, "expected", N + 2 * ROLL)

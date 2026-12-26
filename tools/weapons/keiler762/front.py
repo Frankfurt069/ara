@@ -35,7 +35,7 @@ def lower(m):
     # finger groove: an ellipsoid drawn along the side; vents in it
     gr = [loft([[(s * (22.6 * kx + 3.4) + s * 5.2 * -math.cos(2 * PI * i / 40) * w, y, 72.5 + 8.6 * w * math.sin(2 * PI * i / 40)) for i in range(40)] for y, kx, w in ((196, .90, .04), (198, .905, .5), (203, .915, .82), (212, .94, 1), (240, 1.0, 1), (275, 1.03, 1), (310, 1.01, 1), (330, .985, 1), (339, .965, .82), (344, .955, .5), (346, .95, .04))]) for s in (-1, 1)]; o = cut(o, *gr)
     vents = join([prism(rect(y, 72.5, 21, 6.2, 3.09, 7), 'x', s * 14.5, s * 40) for s in (-1, 1) for y in ((222, 252, 282, 312) if s < 0 else (212, ))]); plate_ = [prism(rect(311, 68, 74, 15, 3), 'x', 18.6, 40), prism([(x, y) for y, x in rect(300, 0, 86, 19, 3)], 'z', 30, 47.2)]; o = cut(o, vents, *plate_);
-    o, q = part(o, lambda c, n: (n.z > .9 and c.z > 87 and (c.y > 240 or abs(c.x) < 8)) or c.y > y1 - .3); m.add('body', q, 'wood', color=WOOD, dens=.2, tp=False, label='wood_top'); m.add('body', o, 'wood', color=WOOD, wear=1.2, dens=.95, edge=.7, label='lower')
+    o, q = part(o, lambda c, n: (n.z > .9 and c.z > 87 and (c.y > 240 or abs(c.x) < 8)) or c.y > y1 - .3); m.add('body', q, 'wood', color=WOOD, dens=.2, tp=False, label='wood_top'); m.add('body', o, 'wood', color=WOOD, rough=.12, wear=1.2, dens=.95, edge=.7, label='lower')
     # ventilated heat shield behind the openings
     for s in (-1, 1): sh = cut(prism(rect(265, 72.5, 126, 9, 1), 'x', s * 14.2, s * 15.4), join([cyl(s * 12, s * 18, 1.25, 'x', (0, 208 + i * 5.2, 72.5 + (1.5 if i % 2 else -1.5)), 14) for i in range(23)])); m.add('body', sh, 'steel', wear=.6, dens=.7, tp=False, label='shield')
     # rail on the right, plate with bolt slots underneath

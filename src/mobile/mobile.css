@@ -36,3 +36,26 @@
 /* HUD: the lower corners belong to the thumbs, so life and ammunition move to the middle */
 :root[data-phone] .hud__frame { gap: 4px; }
 :root[data-phone] .hud__slot { gap: 4px; }
+:root[data-phone] :is(.hud-ammo, .hud-vitals, .hud-round)::before { opacity: .4; }
+:root[data-phone] .hud__slot--bottom-left { position: absolute; left: calc(178px + var(--sl) * .4); bottom: 0; } :root[data-phone] .hud__slot--bottom-right { position: absolute; right: calc(250px + var(--sr) * .4); bottom: 0; }
+:root[data-phone] .hud-vitals { width: 23rem; } :root[data-phone] .hud-vitals__bars { min-width: 0; } :root[data-phone] .hud-armor { grid-template-columns: 1rem 1fr 2rem; }
+:root[data-phone] .hud-ammo { height: 7.5rem; grid-template-rows: 1.5rem 4.25rem 1.5rem; } :root[data-phone] :is(.hud-ammo__status, .hud-ammo__kit, .hud-ammo__mode) { display: none; } :root[data-phone] .hud-ammo__head { grid-row: 1; } :root[data-phone] .hud-ammo__count { grid-row: 2; } :root[data-phone] .hud-mag { grid-row: 3; }
+:root[data-phone] .hud__slot--top-left { flex-direction: row; gap: 10px; } :root[data-phone] .hud__slot--top-left .hud__widget[data-widget='minimap'] { order: -1 !important; } :root[data-phone] .hud-round { width: 18rem; }
+:root[data-phone] .hud-compass { transform: scale(.72); transform-origin: 50% 0; }
+:root[data-phone] .hud__slot--top-right { padding-right: 50px; } :root[data-phone] .feed { margin-top: 0; width: 28rem; }
+:root[data-phone] .hud-hint { display: none; } /* it names keys */
+:root[data-phone] .hud__slot--bottom { padding-bottom: 60px; }
+
+/* Menus: larger targets, less air */
+:root[data-phone] .key { display: none; } :root[data-phone] .hint { min-height: 36px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 650; } :root[data-phone] .hint::before { content: '‹'; margin-right: 8px; font-size: 22px; line-height: 1; }
+:root[data-phone] .btn { min-height: 38px; } :root[data-phone] .tab { min-height: 38px; }
+:root[data-phone] .slab { padding: calc(14px + var(--st)) 62px calc(10px + var(--sb)) calc(22px + var(--sl)); gap: 6px; }
+:root[data-phone] .slab .nav { gap: 0; margin-left: -10px; } :root[data-phone] .slab .nav__item { min-height: 36px; padding: 4px 22px 4px 10px; font-size: 17px; line-height: 28px; } :root[data-phone] .slab .nav__item--lead { min-height: 44px; font-size: 23px; line-height: 36px; }
+:root[data-phone] .menu .menu__slab { --slab: calc(318px + var(--sl)); --notch: 62vh; } :root[data-phone] .slab > .wordmark { width: 92px; }
+:root[data-phone] .menu__mode { margin: 0 0 2px 10px; max-width: 230px; font-size: 12px; line-height: 1.35; } :root[data-phone] .menu .menu__best { margin-top: 2px; }
+:root[data-phone] .menu__foot { margin-top: 0; padding-top: 4px; gap: 18px; } :root[data-phone] .menu__small { min-height: 32px; }
+:root[data-phone] .modes { max-height: calc(100vh - 130px); } :root[data-phone] .menu__picker { gap: 8px; } :root[data-phone] .sites { max-height: calc(100vh - 120px); }
+:root[data-phone] .here { width: 230px; grid-template-columns: 62px 1fr; margin: 4px 0 2px 10px; } :root[data-phone] .here__frame { height: 34px; }
+:root[data-phone] .sheet { padding: calc(12px + var(--st)) calc(20px + var(--sr)) calc(8px + var(--sb)) calc(20px + var(--sl)); gap: 8px; }
+:root[data-phone] :is(.sheet__body, .modes, .sites) { touch-action: pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+:root[data-phone='apple'] .menu__foot > :first-child { display: none; } /* no fullscreen for pages on an iPhone */

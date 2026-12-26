@@ -18,8 +18,8 @@
 .mode[aria-pressed='true'] .mode__name::after { content: ''; display: inline-block; width: .625rem; height: .625rem; margin-left: .625rem; background: currentColor; clip-path: polygon(0 0, 68% 0, 68% 32%, 100% 32%, 100% 100%, 0 100%); }
 
 /* Choice of the map: pictures as wide strips, the name below them. */
-.sites { display: grid; gap: 1rem; margin: 0 -1.25rem 0 -.1875rem; max-height: 41rem; overflow: auto; padding: .1875rem; }
-.ara .site { display: grid; gap: .125rem; text-align: left; } .site__frame { position: relative; display: block; aspect-ratio: 960 / 400; margin-bottom: .5rem; overflow: hidden; background: var(--ink-2); clip-path: polygon(0 0, calc(100% - 1.25rem) 0, calc(100% - 1.25rem) 1.25rem, 100% 1.25rem, 100% 100%, 0 100%); }
+.sites { display: grid; gap: .875rem; width: 22.375rem; margin: 0 0 0 -.1875rem; max-height: 44rem; overflow: auto; padding: .1875rem; }
+.ara .site { display: grid; gap: .125rem; text-align: left; } .site__frame { position: relative; display: block; aspect-ratio: 960 / 340; margin-bottom: .5rem; overflow: hidden; background: var(--ink-2); clip-path: polygon(0 0, calc(100% - 1.25rem) 0, calc(100% - 1.25rem) 1.25rem, 100% 1.25rem, 100% 100%, 0 100%); }
 .site__photo { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .5s var(--ease), filter var(--fast); filter: saturate(.8) brightness(.9); } .site:is(:hover, :focus-visible, [aria-pressed='true']) .site__photo { filter: none; } .site:is(:hover, :focus-visible) .site__photo { scale: 1.04; }
 .site__here { position: absolute; left: 0; bottom: 0; padding: .1875rem .75rem .25rem; font-size: var(--t-s); font-weight: 640; background: var(--teal); color: #fff; }
 .site__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; } .site__size { font-size: var(--t-s); color: var(--text-2); }

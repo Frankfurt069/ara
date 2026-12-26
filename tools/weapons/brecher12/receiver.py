@@ -2,7 +2,7 @@
 from kit import *
 from shapes import *
 from dims import *
-BLU = dict(mat='blued'); PH = dict(mat='phosphate')
+PH = dict(mat='phosphate')
 SLOPE = math.degrees(math.atan2(11.2, 26)); HULL = (.30, .016, .010)
 def body(m):
     half = [(0, 95)] + ell(5.0, 82, 11.5, 13, 12) + [(16.5, 32.4), (13.2, 29), (0, 29)]
@@ -14,8 +14,8 @@ def body(m):
     o = cut(o, join([prism(port, 'x', 8, 30)])); ed = lambda e: all(v.co.x > 9 and PORT[0] - 1 < v.co.y < PORT[1] + 1 and 63.5 < v.co.z < 89 for v in e.verts); bevel(o, 0.55, 2, 40, only=ed, warn=False)
     o = cut(o, cyl(16, 206, 13.9, 'y', (0, 0, B), 64), prism(rect(0, 53, 26.4, 45, 2), 'y', 16, 206), prism(rect(0, 159, 24.4, 90, 2.5), 'z', 20, 40), prism(rect(0, B - 0.1, 27.0, 27.0, 13.4, 12), 'y', 200, 220), cyl(200, 220, 13.0, 'y', (0, 0, T), 56), join([prism(rect(s * 13, 54.5, 3.4, 9.8, 0.6), 'y', 200, 220) for s in (-1, 1)]))
     ins = lambda c, n: abs(c.x) < 13.95 and 16 <= c.y <= 211.8 and 28.9 < c.z < 89.5 and not (n.z < -.9 and c.z < 29.5)
-    o, i, cov = split(o, ins, lambda c, n: (n.z > .97 and abs(c.x) < 6.5 and c.y > 22) or c.y < -7.9 or (n.z < -.9 and c.y < 112)); m.add('body', i, 'steel_dark', dens=0.35, wear=0.5, tp=False, label='receiver_inside'); m.add('body', cov, dens=0.2, tp=False, label='receiver_covered', **BLU)
-    r = m.add('body', o, wear=1.45, dens=1.05, dirt=0.8, label='receiver', **BLU); m.rec = r
+    o, i, cov = split(o, ins, lambda c, n: (n.z > .97 and abs(c.x) < 6.5 and c.y > 22) or c.y < -7.9 or (n.z < -.9 and c.y < 112)); m.add('body', i, 'steel_dark', dens=0.35, wear=0.5, tp=False, label='receiver_inside'); m.add('body', cov, dens=0.2, tp=False, label='receiver_covered', **GUN)
+    r = m.add('body', o, wear=1.65, dens=1.15, dirt=0.8, label='receiver', **GUN); m.rec = r
     m.add('body', rail(21, 206.5, TOP, 6.6, foot=14.6, first=SLOT), wear=1.4, dens=1.2, label='rail', **PH)
     for k in (3, 9, 15): m.add('body', screw((0, SLOT + k * 10.01, TOP - 3.0), (0, 0, 1), 2.4, 1.2, 'torx', 'flat'), 'steel_dark', dens=1.3, wear=1.2, tp=False, twin='railscrew')
     # cross pins of the trigger group on the right; on the left the carrier's bolts sit on them
@@ -25,7 +25,7 @@ def body(m):
     # ejector spring riveted into the left wall, seen through the port
     m.add('body', bevel(box((-12.9, 150, 76), (1.2, 78, 5)), 0.2, 1), 'steel', tp=False, brush='y', label='ejector')
     R = (1, 0, 0); k = dict(on=r); m.mark(marks.text('BRECHER 12', 6.0, 0.1), (15.7, 159, 49.2), R, depth=0.24, color=(.42, .40, .35), **k); m.mark(marks.text('KAL. 12/76   SALZWERK', 2.3), (15.7, 159, 41.4), R, depth=0.16, **k)
-    m.mark(marks.crystal(9), (15.7, 66, 50), R, depth=0.2, **k); m.mark(marks.text('NR B12-04417', 2.4), (16.5, 72, 69), R, depth=0.16, **k); m.mark(marks.text('NR\nB12-04417', 2.6), (-15.8, 19, 58), (-1, 0, 0), depth=0.18, **k)
+    m.mark(marks.crystal(9), (15.7, 66, 50), R, depth=0.2, **k); m.mark(marks.text('NR B12-04417', 2.4), (16.5, 72, 69), R, depth=0.16, **k); m.mark(marks.text('NR\nB12-04417', 2.6), (-15.8, 19, 58), (-1, 0, 0), depth=0.18, color=(.42, .40, .35), **k)
     # tang safety: slides on the slope, forward = ready (red dot open)
     M4 = Matrix.Translation((0, 4.4, 89.45)) @ rot('X', SLOPE); up = (0, -math.sin(math.radians(SLOPE)), math.cos(math.radians(SLOPE)))
     seat = cut(prism(rect(0, 0, 13, 23, 3), 'z', -3, 0.7), prism(rect(0, 0, 8.2, 18.4, 1.6), 'z', -0.8, 3)); m.add('body', move(bevel(seat, 0.3, 2), M4), 'steel_dark', wear=1.4, dens=1.5, label='safety_seat', brush='y')
@@ -41,7 +41,7 @@ def lower(m):
     # slide release in front of the guard, left side
     c = prism(rnd([(108, 31), (117.6, 31), (117.6, 20), (113.5, 12.4), (107, 11.6), (107, 16), (109.5, 21)], [1, 1, 5, 2.4, 1.6, 2, 5]), 'x', -11.9, -8.4); c = bevel(c, 0.6, 2, 40); c = cut(c, join([prism(circle(107.6 + i * 2.1, 12.0 + i * .55 - .2, 0.7, 12), 'x', -20, 0) for i in range(4)])); m.add('catch', c, 'steel_dark', wear=1.6, dens=1.1, label='slide_release')
 def action(m):
-    N = 'bolt'; o = lathe([(98, 0), (98, 12.2), (100, 13.3), (184, 13.3), (184.6, 12.4), (195, 12.4), (195.6, 11.8), (195.6, 0)], 72, (0, 0, B), r=0.4, rn=2); o = cut(o, box((0, 140, 59.5), (40, 200, 7)), box((13.0, 178, 77), (3.6, 40, 7.4)), join([box((13.8, 126 + i * 4, 79), (2.4, 1.6, 15)) for i in range(5)])); m.add(N, bevel(o, 0.35, 2, 40), 'steel', wear=1.2, brush='ry', dens=1.0, label='bolt')
+    N = 'bolt'; o = lathe([(98, 0), (98, 12.2), (100, 13.3), (184, 13.3), (184.6, 12.4), (195, 12.4), (195.6, 11.8), (195.6, 0)], 72, (0, 0, B), r=0.4, rn=2); o = cut(o, box((0, 140, 59.5), (40, 200, 7)), box((13.0, 178, 77), (3.6, 40, 7.4)), join([box((13.8, 126 + i * 4, 79), (2.4, 1.6, 15)) for i in range(5)])); m.add(N, bevel(o, 0.35, 2, 40), 'steel', wear=1.2, brush='ry', dens=0.85, label='bolt')
     e = prism(rnd([(160, 10.6), (196.8, 10.6), (196.8, 12.9), (194.6, 14.0), (184, 13.7), (164, 13.3), (160, 12.4)], [.3, .3, .8, 2, 6, 3, 1]), 'z', B - 1.1, B + 5.1); e = move(e, Matrix(((0, 1, 0, 0), (1, 0, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)))); e.data.flip_normals(); m.add(N, bevel(e, 0.3, 2, 40), 'steel_dark', wear=1.5, dens=1.3, label='extractor'); m.add(N, pin((13.2, 168, 77), (1, 0, 0), 1.3, 0.35, False), 'steel', tp=False)
     m.add(N, bevel(cut(box((0, 146, 58), (23, 74, 11)), box((0, 178, 58), (13, 26, 20))), 0.5, 2), 'steel_dark', wear=1.0, brush='y', dens=0.6, tp=False, label='slide')
     # lifter: polished spoon that closes the loading port and raises the shell
@@ -49,17 +49,17 @@ def action(m):
     for s in (-1, 1): m.add('lifter', bevel(prism(rnd([(104, 44), (112, 45), (134, 38), (134, 34), (108, 34)], 1.5), 'x', s * 9.9, s * 11.6), 0.3, 2), 'steel_dark', tp=False, dens=.6)
 def carrier(m):
     """Six shells beside the receiver, brass up: aluminium plate on the pins of the trigger group, elastomer clips."""
-    x0 = -16.7; ys = [57.6 + i * 25.1 for i in range(6)]; a, b = ys[0] - 12.4, ys[-1] + 12.4; pl = prism(rnd([(a + 6, 34.5), (b - 6, 34.5), (b, 41), (b, 84), (b - 5, 88), (a + 5, 88), (a, 84), (a, 41)], 2.4), 'x', x0 - 3, x0); pl = cut(pl, join([prism(slant(y, 40.0, 13, 4.2, 3, 1.6), 'x', x0 - 9, x0 + 6) for y in ys[1:5]] + [prism(slant(y, 83.4, 13, 3.6, 3, 1.4), 'x', x0 - 9, x0 + 6) for y in ys])); m.add('body', bevel(pl, 0.55, 2), 'anodised', wear=1.4, dens=0.9, label='carrier_plate')
+    x0 = -16.7; ys = [57.6 + i * 25.1 for i in range(6)]; a, b = ys[0] - 12.4, ys[-1] + 12.4; pl = prism(rnd([(a + 6, 34.5), (b - 6, 34.5), (b, 41), (b, 84), (b - 5, 88), (a + 5, 88), (a, 84), (a, 41)], 2.4), 'x', x0 - 3, x0); pl = cut(pl, join([prism(slant(y, 40.0, 13, 4.2, 3, 1.6), 'x', x0 - 9, x0 + 6) for y in ys[1:5]] + [prism(slant(y, 83.4, 13, 3.6, 3, 1.4), 'x', x0 - 9, x0 + 6) for y in ys])); m.add('body', bevel(pl, 0.55, 2), 'anodised', wear=1.4, dens=0.75, label='carrier_plate')
     cx = x0 - 3 - 1.4 - 10.4; bar = bevel(prism(rnd([(a + 1.4, 48), (b - 1.4, 48), (b - 1.4, 78), (a + 1.4, 78)], 2.5), 'x', x0 - 5.2, x0 - 2.4), 0.6, 2); clips = []
     for y in ys:
         arc_ = [(cx + 11.65 * math.cos(q), y + 11.65 * math.sin(q)) for q in [math.radians(-128 + 256 * i / 20) for i in range(21)]]; th = [3.0] + [2.2] * 2 + [2.3] * 15 + [2.2] * 2 + [3.0]
         for z0, z1 in ((49.2, 60.4), (65.6, 76.8)): clips.append(bevel(prism(band(arc_, th), 'z', z0, z1), 0.4, 1, 40))
     m.add('body', bar, 'rubber', color=(.028, .029, .030), dens=0.6, label='clipbar'); m.add('body', join(clips), 'rubber', color=(.028, .029, .030), dens=0.75, wear=1.3, label='clips')
     for i, y in enumerate(ys):
-        zt = 92.2 - (0.9, 0.2, 0.0, 0.6, 0.1, 1.1)[i]; hull, head, prim = shotshell((0, 0, 0), (0, 0, -1), 64, 28); A = Matrix.Translation((cx, y, zt)) @ rot('Z', (0, 12, -9, 5, -14, 8)[i]); h = [move(q, A) for q in (hull, head, prim)]
+        zt = 92.2 - (0.9, 0.2, 0.0, 0.6, 0.1, 1.1)[i]; _, head, prim = shotshell((0, 0, 0), (0, 0, -1), 64, 28); bpy_del(_); hull = orient(lathe([(9, 0), (9, 10.15), (60.6, 10.15), (62.8, 9.6), (63.8, 8.6), (62.8, 7.2), (62.2, 0)], 36, axis='z'), (0, 0, 0), (0, 0, -1)); h = [move(hull, Vector((cx, y, zt)))] + [move(q, Matrix.Translation((cx, y, zt)) @ rot('Z', (0, 72, -39, 145, -104, 20)[i])) for q in (head, prim)]
         p = m.add('body', h[0], 'polymer', color=HULL, rough=-0.24, wear=0.7, dirt=.5, dens=1.0, twin='hull', label=f'hull{i}'); q = m.add('body', h[1], 'brass', brush='rz', dens=1.15, wear=1.1, twin='brass', label=f'brass{i}'); m.add('body', h[2], 'copper', brush='rz', dens=1.1, twin='primer', tp=False)
         if i == 0:
-            m.mark(marks.text('ARA 12/70', 4.2, 0.1), (cx - 10.15, y, zt - 37), (-1, 0, 0), (0, 1, 0), kind='print', color=(.62, .58, .50), wrap=10.15, on=p)
+            m.mark(marks.text('ARA 12/70', 4.2, 0.1), (cx - 10.15, y, zt - 37), (-1, 0, 0), (0, 1, 0), kind='print', color=(.62, .58, .50), reach=3, on=p); p.pattern('ribs', None, 'rz', pitch=1.06, depth=.1, centre=(cx, y), angle=90)
             for s in (-1, 1): m.mark(marks.text('12' if s < 0 else 'SW', 3.0, .12), (cx + 6.6 * s, y, zt), (0, 0, 1), (0, 1, 0), depth=0.16, on=q)
     for y in (40, 104): m.add('body', cyl(-22.2 if y > 100 else -16.9, -14, 3.2, 'x', (0, y, 43), 24), 'steel_dark', dens=.4, tp=False) if y > 100 else m.add('body', pin((-16.4, y, 43), (-1, 0, 0), 3.4, 0.8), 'steel', brush='rx', wear=1.3, dens=1.2, twin='rpin')
     for y, z in ((ys[0] - 0.2, 42.4), (ys[-1] + 0.2, 42.4)): m.add('body', screw((x0 - 3, y, z), (-1, 0, 0), 4.4, 2.6, 'hex', 'button'), 'steel_dark', wear=1.4, dens=1.2, twin='carrierbolt')

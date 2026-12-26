@@ -17,6 +17,15 @@ FOLD = (0, 118, 38)         # hinge of the front grip: +90 degrees about X folds
 SHELL = (.040, .046, .036)  # polymer of the chassis, linear: dark olive grey
 BLK = (.020, .021, .022)
 ROWS = (94.3, 101.0); PITCH_R = 8.6; FIRST = -157.0; PER_ROW = 20   # rounds in the magazine: height of the two layers, spacing, middle of the first round to be fired
+def stad(cx, cy, w, h, lean=0, n=6):
+    """Slot with round ends, without the tiny straight edges that stop a bevel. lean shears it along the first coordinate."""
+    import math; r = min(w, h) / 2; L = max(w, h) / 2 - r; out = []
+    for k in (0, 1):
+        for i in range(n + 1):
+            a = math.pi * (i / n + k); u, v = r * math.cos(a), r * math.sin(a) + (L if k == 0 else -L)
+            if w > h: u, v = v, -u
+            out.append((cx + u + lean * v / h, cy + v))
+    return out
 def bevel(o, *a, **k):
     """The kit's bevel; a warning names the line that asked for it."""
     import io, sys, contextlib; from kit import geo

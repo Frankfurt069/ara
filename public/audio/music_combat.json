@@ -1,0 +1,63 @@
+{
+ "part": "music_combat",
+ "sounds": {
+  "music.combat.mobil": {
+   "bus": "music",
+   "load": "lazy",
+   "gain": -1,
+   "loopStart": 0.1,
+   "loopEnd": 68.36666666666666,
+   "stems": [
+    {
+     "name": "mobil",
+     "files": [
+      "music_combat/mobil.ogg"
+     ],
+     "intensity": [
+      -0.6,
+      0.6
+     ]
+    }
+   ]
+  },
+  "music.combat": {
+   "bus": "music",
+   "load": "lazy",
+   "gain": 0,
+   "loopStart": 0.1,
+   "loopEnd": 68.36666666666666,
+   "stems": [
+    {
+     "name": "low",
+     "files": [
+      "music_combat/low.ogg"
+     ],
+     "intensity": [
+      0,
+      0.05
+     ]
+    },
+    {
+     "name": "mid",
+     "files": [
+      "music_combat/mid.ogg"
+     ],
+     "intensity": [
+      0.2,
+      0.5
+     ]
+    },
+    {
+     "name": "high",
+     "files": [
+      "music_combat/high.ogg"
+     ],
+     "intensity": [
+      0.55,
+      0.85
+     ]
+    }
+   ]
+  }
+ }
+}

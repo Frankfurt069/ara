@@ -24,6 +24,8 @@ export async function create(ctx) {
     if (w?.viewmodelScene && w.viewmodelCamera && !w.hidden) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(w.viewmodelScene, w.viewmodelCamera); renderer.autoClear = true; }
   }
   function update(dt) { lamps.update(dt, camera); if (ctx.state === 'playing' || slow-- <= 0) { blobs.update(); slow = 10; } draw(); }
+  // Fewer steps through the smoke of a grenade: the most expensive thing a phone has to draw.
+  for (const c of ctx.fx?.smokeClouds ?? []) for (const m of c.materials) if (m.defines.STEPS > 18) { m.defines.STEPS = 18; m.defines.FINE = '0.450'; m.needsUpdate = true; }
   // Everything a match shows is built behind the loading screen: one soldier of each kind stands in front of the camera for one picture.
   const guests = [], ahead = new THREE.Vector3(); camera.updateMatrixWorld();
   try { for (const [i, variant] of (ctx.characters?.variants ?? []).entries()) guests.push(ctx.characters.spawn({ variant, pos: camera.localToWorld(ahead.set((i - 2) * 0.9, -1.6, -6)).clone() })); } catch (e) { console.warn('[phone] soldiers', e); }
@@ -31,6 +33,5 @@ export async function create(ctx) {
   lamps.update(1, camera); blobs.update(); try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 15000))]); draw(); } catch (e) { console.warn('[phone] warm', e); }
   for (const g of guests) ctx.characters.release(g); progress(0.96, 1)(1);
   const spawn = ctx.characters?.spawn; if (spawn) ctx.characters.spawn = (o) => { const c = spawn(o); if (!c.root.userData.phone) { c.root.userData.phone = true; c.root.traverse((x) => { x.castShadow = false; }); } return c; };
-  for (const c of ctx.fx?.smokeClouds ?? []) for (const m of c.materials) if (m.defines.STEPS > 18) { m.defines.STEPS = 18; m.defines.FINE = '0.450'; m.needsUpdate = true; }
   events.on('settings:changed', () => ctx.dynres?.refresh?.()); void settings; return render;
 }

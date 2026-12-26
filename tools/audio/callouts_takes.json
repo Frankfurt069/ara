@@ -70,17 +70,311 @@
 "way": 0
 },
 "hq_over_1": {
-"text": "Dienstschluss. Gute Arbeit.",
-"ok": 0.857,
-"tries": 5,
-"heard": "Dienstlos Gute Arbeit",
-"way": 4
+"text": "Feierabend. Gute Arbeit.",
+"ok": 0.927,
+"tries": 4,
+"heard": "Feierabend, Guter Albeit.",
+"way": 3
 },
 "hq_won_1": {
-"text": "Auftrag erfüllt.",
-"ok": 0.552,
+"text": "Einsatz geschafft. Gut gemacht.",
+"ok": 1.0,
+"tries": 1,
+"heard": "Einsatzgeschafft. Gut gemacht.",
+"way": 0
+},
+"hq_lost_1": {
+"text": "Einsatz gescheitert. Alle zurück.",
+"ok": 0.852,
+"tries": 5,
+"heard": "Einsatzgescheitart, Al-Azurik.",
+"way": 3
+},
+"hq_ahead_1": {
+"text": "Wir liegen vorn.",
+"ok": 0.929,
+"tries": 1,
+"heard": "Wir liegen vor und",
+"way": 0
+},
+"hq_behind_1": {
+"text": "Wir liegen zurück.",
+"ok": 0.774,
+"tries": 4,
+"heard": "Wir liegen in Surik.",
+"way": 3
+},
+"hq_minute_1": {
+"text": "Noch eine Minute.",
+"ok": 1.0,
+"tries": 1,
+"heard": "Noch eine Minute.",
+"way": 0
+},
+"hq_start_2": {
+"text": "Leitstelle an alle. Gleich geht es los.",
+"ok": 0.825,
+"tries": 3,
+"heard": "Leitstellerin Aller, Gleihgatis Loss.",
+"way": 1
+},
+"hq_round_2": {
+"text": "Der Feind rückt an.",
+"ok": 0.774,
+"tries": 3,
+"heard": "Der Feint riecht an.",
+"way": 2
+},
+"hq_last_2": {
+"text": "Einer ist noch da.",
+"ok": 0.963,
+"tries": 1,
+"heard": "Eine ist noch da.",
+"way": 0
+},
+"hq_clear_2": {
+"text": "Bereich gesichert. Gut gemacht.",
+"ok": 0.923,
 "tries": 2,
-"heard": "Auf Talk Airfield.",
+"heard": "Beheuch gesichert, gut gemacht.",
+"way": 1
+},
+"hq_round_3": {
+"text": "Neue Schicht, neue Gegner.",
+"ok": 0.857,
+"tries": 3,
+"heard": "Neuer Shift, neuer Gegner.",
+"way": 1
+},
+"player_reload_1": {
+"text": "Lade nach!",
+"ok": 0.941,
+"tries": 1,
+"heard": "Laude nach.",
+"way": 0
+},
+"player_empty_1": {
+"text": "Magazin leer!",
+"ok": 0.818,
+"tries": 3,
+"heard": "Magazin Leia",
+"way": 2
+},
+"player_last_1": {
+"text": "Letztes Magazin!",
+"ok": 0.897,
+"tries": 1,
+"heard": "Letzter Magatzin.",
+"way": 0
+},
+"player_frag_1": {
+"text": "Granate raus!",
+"ok": 0.783,
+"tries": 3,
+"heard": "Granata Rouse",
+"way": 2
+},
+"player_smoke_1": {
+"text": "Nebel raus!",
+"ok": 0.889,
+"tries": 1,
+"heard": "Nebel Haus",
+"way": 0
+},
+"player_kill_1": {
+"text": "Ziel ausgeschaltet.",
+"ok": 1.0,
+"tries": 1,
+"heard": "Ziel ausgeschaltet.",
+"way": 0
+},
+"player_hit_1": {
+"text": "Ich bin getroffen!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Ich bin getroffen.",
+"way": 0
+},
+"player_reload_2": {
+"text": "Ich lade nach!",
+"ok": 0.957,
+"tries": 5,
+"heard": "Ich laude nach.",
+"way": 4
+},
+"player_frag_2": {
+"text": "Achtung, Granate!",
+"ok": 0.815,
+"tries": 3,
+"heard": "Aktung Garnate",
+"way": 0
+},
+"player_kill_2": {
+"text": "Einer weniger.",
+"ok": 0.783,
+"tries": 3,
+"heard": "Ein aveniger.",
+"way": 0
+},
+"player_kill_3": {
+"text": "Ziel am Boden.",
+"ok": 1.0,
+"tries": 1,
+"heard": "Ziel am Boden.",
+"way": 0
+},
+"a_contact_1": {
+"text": "Kontakt!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Kontakt.",
+"way": 0
+},
+"b_contact_1": {
+"text": "Kontakt!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Kontakt.",
+"way": 0
+},
+"c_contact_1": {
+"text": "Kontakt!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Kontakt.",
+"way": 0
+},
+"a_update_1": {
+"text": "Da drüben!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Da drüben.",
+"way": 0
+},
+"b_update_1": {
+"text": "Da drüben!",
+"ok": 0.75,
+"tries": 3,
+"heard": "Dadriban.",
+"way": 2
+},
+"c_update_1": {
+"text": "Da drüben!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Da drüben.",
+"way": 0
+},
+"a_lost_1": {
+"text": "Ich sehe ihn nicht mehr!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Ich sehe ihn nicht mehr.",
+"way": 0
+},
+"b_lost_1": {
+"text": "Ich sehe ihn nicht mehr!",
+"ok": 0.973,
+"tries": 2,
+"heard": "Ich seh' ihn nicht mehr.",
+"way": 1
+},
+"c_lost_1": {
+"text": "Ich sehe ihn nicht mehr!",
+"ok": 0.973,
+"tries": 1,
+"heard": "Ich seh' ihn nicht mehr.",
+"way": 0
+},
+"a_mandown_1": {
+"text": "Mann am Boden!",
+"ok": 0.909,
+"tries": 2,
+"heard": "Man am Borden.",
+"way": 1
+},
+"b_mandown_1": {
+"text": "Mann am Boden!",
+"ok": 0.957,
+"tries": 3,
+"heard": "Mann am Borden",
+"way": 2
+},
+"c_mandown_1": {
+"text": "Mann am Boden!",
+"ok": 0.909,
+"tries": 3,
+"heard": "Man am Borden.",
+"way": 2
+},
+"a_covering_1": {
+"text": "Ich gebe dir Deckung!",
+"ok": 0.882,
+"tries": 5,
+"heard": "Ich gebe dir Däkkung.",
+"way": 4
+},
+"b_covering_1": {
+"text": "Ich gebe dir Deckung!",
+"ok": 0.875,
+"tries": 1,
+"heard": "Ich gebe dir Dekon!",
+"way": 0
+},
+"c_covering_1": {
+"text": "Ich gebe dir Deckung!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Ich gebe dir Deckung.",
+"way": 0
+},
+"a_flanking_1": {
+"text": "Ich gehe außen rum!",
+"ok": 0.839,
+"tries": 5,
+"heard": "Ich gehe außen home.",
+"way": 4
+},
+"b_flanking_1": {
+"text": "Ich gehe außen rum!",
+"ok": 0.8,
+"tries": 3,
+"heard": "Ich gehe aus in Rom.",
+"way": 2
+},
+"c_flanking_1": {
+"text": "Ich gehe außen rum!",
+"ok": 0.8,
+"tries": 3,
+"heard": "Ich gehe aus in Rom.",
+"way": 2
+},
+"a_inposition_1": {
+"text": "Bin in Position!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Bin in Position.",
+"way": 0
+},
+"b_inposition_1": {
+"text": "Bin in Position!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Bin in Position.",
+"way": 0
+},
+"c_inposition_1": {
+"text": "Bin in Position!",
+"ok": 1.0,
+"tries": 1,
+"heard": "Bin in Position.",
+"way": 0
+},
+"a_pushing_1": {
+"text": "Vorwärts!",
+"ok": 0.333,
+"tries": 1,
+"heard": "Four of Eids.",
 "way": 0
 }
 }

@@ -87,8 +87,8 @@ def slide(m):
     m.add('bolt', lathe([(YR + 0.1, 0), (YR + 0.1, 1.5), (YR + 0.5, 2.1), (YR + 4, 2.1)], 32, (0, 0, 62.5), r=[0, 0.25, 0.2, 0], rn=3), 'steel', brush='ry', dens=1.3, label='firing_pin')
     # spring and its front collar move with the slide
     m.add('bolt', lathe([(143, 3.15), (143, 4.6), (148.6, 4.6), (148.6, 3.15)], 40, (0, 0, 48.9), closed=True, r=0.35), 'steel_dark', brush='ry', label='collar'); m.add('bolt', spring((0, 74, 48.9), (0, 143, 48.9), 3.75, 0.5, 17, n=6, step=16), 'steel', tp=False, dens=0.5)
-    m.mark(marks.text('DORN 45', 5.0, 0.10, 0.5), (-13.5, 45.5, 55.4), (-1, 0, 0), kind='engrave', depth=0.24, on=s); m.mark(marks.crystal(8.6, 0.045), (-13.5, 20.5, 55.4), (-1, 0, 0), kind='engrave', depth=0.22, on=s)
-    m.mark(marks.text('ARA WERK SALZKUESTE\nKAL. .45   12+1', 1.7), (-13.5, 81.5, 55.2), (-1, 0, 0), kind='laser', on=s)
+    m.mark(marks.text('DORN 45', 5.0, 0.10, 0.5), (-13.5, 43, 55.4), (-1, 0, 0), kind='engrave', depth=0.24, on=s); m.mark(marks.crystal(8.6, 0.045), (-13.5, 18.5, 55.4), (-1, 0, 0), kind='engrave', depth=0.22, on=s)
+    m.mark(marks.text('ARA WERK SALZKUESTE\nKAL. .45   12+1', 1.5), (-13.5, 76.5, 55.2), (-1, 0, 0), kind='laser', on=s)
     m.mark(marks.text('SK 45-00871', 2.5), (13.5, 80.5, 53.2), (1, 0, 0), kind='engrave', depth=0.16, on=s); m.mark(marks.code(4.4, 14, 45), (13.5, 66, 53.2), (1, 0, 0), kind='laser', on=s)
 def sights(m):
     # rear: dovetail foot, wide block with a hook at the front, square notch, glare lines on the back
@@ -107,15 +107,18 @@ def dot(m, x, y, z, r, core):
     """Glass tube with a glowing filling, seen from its end, in a white ring."""
     m.add('sight', lathe([(y + 2.5, core), (y + 2.5, r), (y, r), (y + 0.12, core)], 32, (x, 0, z), closed=True, r=0.08), 'paint', color=(.72, .73, .68), wear=0.2, dens=1.6, paint=False, label='ring'); m.add('sight', lathe([(y + 2.4, core + 0.05), (y + 0.42, core + 0.05), (y + 0.24, core * 0.7), (y + 0.2, 0)][::-1], 24, (x, 0, z)), 'led_green', label='vial')
 # ---------------------------------------------------------------- barrel, cap
+def open_ends(o):
+    """The thread comes with a solid core; take its end discs away so that the bore stays open."""
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if len(f.verts) > 8], context='FACES'); bm.to_mesh(o.data); bm.free(); return o
 def barrel(m):
     
     o = lathe([(BY + 1.2, 6.25), (BY + 1.2, 7.3), (152, 7.3), (152, 5.9)], 72, (0, 0, Z), closed=True, r=[0.2, 0.5, 0.1, 0])
     hood = prism(rnd([(-7.2, 63), (7.2, 63), (7.2, TOP - 1.2), (6.7, TOP - 0.45), (-6.7, TOP - 0.45), (-7.2, TOP - 1.2)], [0, 0, 0.5, 0.5, 0.5, 0.5], 2), 'y', BY + 1.2, 71.6)
     hood = bevel(hood, 0.4, 2); o = union(o, hood, prism(rnd([(33, 47.5), (45, 46.2), (59, 47.5), (62, 57), (32, 57)], 1.5), 'x', -5.2, 5.2)); o = cut(o, cyl(BY - 2, BY + 26, 6.12, 'y', (0, 0, Z), 64), cyl(BY + 10, 160, 5.72, 'y', (0, 0, Z), 64), prism([(BY - 1, 52), (BY + 6.5, 57.5), (BY - 1, 57.5)], 'x', -4.5, 4.5), prism(rnd([(BY, TOP - 2.4), (BY + 2.6, TOP - 2.4), (BY + 2.6, TOP + 2), (BY, TOP + 2)], 0.3), 'x', -1.4, 1.4))
     b = m.add('std_barrel', o, 'steel', wear=0.7, brush='ry', dens=0.8, label='barrel')
-    m.add('std_barrel', thread(150.6, 162.4, 7.25, 1.5875, at=(0, 0, Z)), 'steel_dark', wear=0.8, dens=1.0, label='muzzle_thread')
+    m.add('std_barrel', open_ends(thread(150.6, 162.4, 7.25, 1.5875, at=(0, 0, Z))), 'steel_dark', wear=0.8, dens=1.0, label='muzzle_thread')
     # crown with the start of the rifling
-    m.add('std_barrel', lathe([(161.6, 0), (161.6, 6.35), (164.4, 6.35), (164.4, 6.1), (163.7, 5.75), (120, 5.75), (120, 0)], 72, (0, 0, Z), r=[0, 0, 0.5, 0.25, 0.1, 0, 0]), 'steel', brush='ry', dens=1.0, label='crown')
+    m.add('std_barrel', lathe([(151.4, 5.75), (151.4, 6.1), (161.6, 6.1), (161.6, 6.36), (164.4, 6.36), (164.4, 6.1), (163.7, 5.75)], 72, (0, 0, Z), closed=True, r=[0, 0, 0, 0, 0.5, 0.25, 0.1]), 'steel', brush='ry', dens=1.0, label='crown')
     lands = [];
     for k in range(6): path = [(5.72 * math.cos(2 * PI * k / 6 + t * 0.30), 163.2 - t * 8, Z + 5.72 * math.sin(2 * PI * k / 6 + t * 0.30)) for t in range(6)]; lands.append(sweep(rect(0, 0, 2.6, 0.6, 0.15, 1), path, up=(math.cos(2 * PI * k / 6), 0, math.sin(2 * PI * k / 6))))
     m.add('std_barrel', join(lands), 'steel', dens=0.7, tp=False, label='rifling')

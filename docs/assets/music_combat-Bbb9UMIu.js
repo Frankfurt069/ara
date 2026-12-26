@@ -1,0 +1,1 @@
+import{n}from"./detect-M45HrqyU.js";var t=(t,e)=>{let r=t.sounds.get(`music.combat.mobil`);n&&r&&t.sounds.set(`music.combat`,r),e.events.on(`state`,n=>{n?.state===`playing`?t.music(`calm`):n?.state===`over`&&t.music(`off`)}),e.events.on(`round:start`,()=>t.music(`calm`))};export{t as default};

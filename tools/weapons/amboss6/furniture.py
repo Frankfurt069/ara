@@ -18,7 +18,7 @@ def stock(m):
     o = prism(rnd(ol, [0, 0, 20, 2, 3, 6, 30, 40, 40, 16], 8), 'x', -1, 1); o = bevel(bend(o, lambda x, y, z: (x * W(y), y, z)), 5.6, 4, 60, only=lambda e: all(-292.5 < v.co.y < -80.4 for v in e.verts))
     win = [(-150, 63), (-262, 63), (-262, 4), (-256, 0), (-246, 6), (-214, 32)]; o = cut(o, prism(rnd(win, [10, 6, 3, 4, 12, 14], 6), 'x', -40, 40))
     o = cut(o, join([prism(rnd([(-92, 58), (-150, 55), (-166, 55), (-140, 66), (-92, 70)], [3, 10, 2, 8, 3]), 'x', s * 12.8, s * 40) for s in (-1, 1)]), join([prism(slant(-276.5, -6 + i * 12, 14, 5.4, 0, 2.6), 'x', s * 16.4, s * 40) for s in (-1, 1) for i in range(5)]))
-    bevel_at(o, .9, lambda x, y, z: True, 2, 48); k = m.add('std_stock', o, 'polymer', color=GREENP, wear=1.0, dens=.7, label='stock')
+    bevel_at(o, .6, lambda x, y, z: True, 2, 48); k = m.add('std_stock', o, 'polymer', color=GREENP, wear=1.0, dens=.7, label='stock')
     # buffer tube shows in the window, steel strut under it
     m.add('std_stock', cyl(-270, -140, 8.6, 'y', (0, 0, 66.5), 40), 'steel_dark', brush='ry', wear=1.2, dens=.7, label='buffer_tube')
     # cheek pad
