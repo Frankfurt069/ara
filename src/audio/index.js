@@ -68,8 +68,9 @@ export async function create(ctx) {
   // Each specialist has one file in parts/. A part that throws is reported and the others go on.
   for (const name of PARTS) { const load = PART_FILES[`./parts/${name}.js`]; if (load) await safely('part ' + name, async () => { const p = (await load()).default?.(audio, ctx); parts.push({ name, update: p?.update?.bind(p) }); }); }
 
+  if (ctx.mobile) await safely('phone', async () => { parts.push((await import('../mobile/sound.js')).createSound({ ac, bank, sounds, voices, ctx })); }); // little memory
   // Boot sounds first, then everything a match needs; "lazy" ones (long music) wait until they are asked for.
-  const boot = [...sounds.values()], group = (n) => Promise.all(boot.filter((d) => d.load === n).map((d) => bank.loadDef(d)));
+  const boot = [...sounds.values()], group = (n) => Promise.all(boot.filter((d) => d.load === n && !d.later).map((d) => bank.loadDef(d)));
   audio.ready = Promise.all([graph.ready, group(0), group(1)]).then(() => { group(2); });
 
   // Browsers keep audio silent until the first input.

@@ -12,7 +12,7 @@ export function createPage(ui, { binds, perf, adopt }) {
   const value = (it) => (it.live ? !!document.fullscreenElement : get(settings, it.path)), same = (it) => !it.path || it.live || value(it) === it.def;
 
   function change(it, v, final) {
-    if (it.type === 'action') return tune(it); if (it.live) return ui.flow.fullscreen(v);
+    if (it.type === 'action') return it.run ? it.run(ui) : tune(it); if (it.live) return ui.flow.fullscreen(v);
     if (it.late && !final) { help.value.textContent = it.format(v); return; } v = clean(it, v); if (get(settings, it.path) === v) return;
     ui.prefs.commit((s) => set(s, it.path, v)); if (it.sound && final) ui.sound('click'); if (it.path === 'ui.scale') view.remeasure();
   }

@@ -2,14 +2,19 @@
 // and never makes collision: that stays with the simple versions in base/, which the tests of the plan have walked through.
 import * as THREE from 'three';
 import { materials } from './surface/materials.js';
+import { pose } from '../../builder.js';
 const quiet = { collide: false };
 export const mid = (a, b) => (a + b) / 2;
 
 export function bench(ctx) {
-  const kit = materials(ctx), b = kit.builder(), { box, cyl, lathe, add } = b, plain = !!ctx.mobile;
+  const kit = materials(ctx), b = kit.builder(), { box, cyl, add } = b, plain = !!ctx.mobile;
   b.plain = plain; b.random = kit.random; b.layout = kit.layout;
-  b.box = (m, x, y, z, w, h, d, o) => box.call(b, m, x, y, z, w, h, d, { bevel: 0, ...o, ...quiet, ...(plain && { bevel: 0 }) });
-  b.cyl = (m, p, q, r, o) => cyl.call(b, m, p, q, r, { ...o, ...quiet, seg: Math.min(o?.seg ?? 16, plain ? 6 : 64) }); b.lathe = (m, x, y, z, p, o) => lathe.call(b, m, x, y, z, p, { ...o, ...quiet, seg: Math.min(o?.seg ?? 24, plain ? 10 : 64) });
+  // Bevelled boxes come from chamfer() below: 44 triangles that look round, not the 300 of the shared builder.
+  b.box = (m, x, y, z, w, h, d, { bevel = 0, matrix, rotX = 0, rotY = 0, rotZ = 0, ...o } = {}) => {
+    const r = Math.min(bevel, w / 2.2, h / 2.2, d / 2.2); if (plain || r < 0.003) return box.call(b, m, x, y, z, w, h, d, { bevel: 0, matrix, rotX, rotY, rotZ, ...o, ...quiet });
+    const at = pose(x, y + h / 2, z, rotX, rotY, rotZ); if (matrix) at.premultiply(matrix); return add.call(b, m, chamfer(w, h, d, r), { ...o, ...quiet, matrix: at });
+  };
+  b.cyl = (m, p, q, r, o) => cyl.call(b, m, p, q, r, { ...o, ...quiet, seg: Math.min(o?.seg ?? 16, plain ? 6 : 64) }); b.lathe = (m, x, y, z, p, { seg = 24, matrix, rotX = 0, rotY = 0, rotZ = 0, ...o } = {}) => { const at = pose(x, y, z, rotX, rotY, rotZ); if (matrix) at.premultiply(matrix); return add.call(b, m, new THREE.LatheGeometry(p.map(([r, h]) => new THREE.Vector2(Math.max(r, 0.0005), h)), Math.min(seg, plain ? 10 : 64)), { ...o, ...quiet, matrix: at }); };
   b.add = (m, g, o) => add.call(b, m, g, { ...o, ...quiet });
   /** a box between two corners */
   b.span = (m, x0, x1, y0, y1, z0, z1, o) => { const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0); return w > 0.001 && h > 0.001 && d > 0.001 ? b.box(m, mid(x0, x1), Math.min(y0, y1), mid(z0, z1), w, h, d, o) : null; };
@@ -29,6 +34,29 @@ export function bench(ctx) {
   const result = b.result;
   b.done = (extra) => { const all = new Map(); for (const [key, list] of b.batches) { const [mat, , , cast] = key.split('|'), k = `${mat}|0|0|${plain ? 1 : cast}`; all.set(k, [...(all.get(k) ?? []), ...list]); } b.batches = all; return result.call(b, { colliders: 'base', ...extra }); };
   return b;
+}
+/** A box with cut edges. The cuts carry the normals of the faces beside them, so the edge catches light like a round one. */
+export function chamfer(w, h, d, r) {
+  const H = [w / 2, h / 2, d / 2], pos = [], nor = [], at = (s, face) => s.map((k, a) => k * (a === face ? H[a] : H[a] - r)), unit = (a, k) => [0, 1, 2].map((i) => (i === a ? k : 0));
+  const tri = (list, out) => { const [[p], [q], [t]] = list, u = q.map((v, i) => v - p[i]), v = t.map((x, i) => x - p[i]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) list = [list[0], list[2], list[1]]; for (const [P, N] of list) { pos.push(...P); nor.push(...N); } };
+  const four = (a, b, c, e, out) => { tri([a, b, c], out); tri([a, c, e], out); };
+  for (let a = 0; a < 3; a++) { const b = (a + 1) % 3, c = (a + 2) % 3; for (const k of [-1, 1]) {
+    const n = unit(a, k), corner = (i, j) => { const s = []; s[a] = k; s[b] = i; s[c] = j; return [at(s, a), n]; }; four(corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1), n);
+    for (const j of [-1, 1]) { const m = unit(b, j), end = (e, f) => { const s = []; s[a] = k; s[b] = j; s[c] = e; return [at(s, f), f === a ? n : m]; }; four(end(-1, a), end(1, a), end(1, b), end(-1, b), n.map((v, i) => v + m[i])); }
+  } }
+  for (const i of [-1, 1]) for (const j of [-1, 1]) for (const k of [-1, 1]) { const s = [i, j, k]; tri([0, 1, 2].map((f) => [at(s, f), unit(f, s[f])]), s); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return g;
+}
+/** What is left of a pane between s0 and s1, y0 and y1, as triangles in `out`. P(s, h, k) gives the place in the world. state: whole, broken, shards */
+export function pane(out, P, s0, s1, y0, y1, state, rnd) {
+  const ring = 14, edge = (k) => { const u = (k / ring) * Math.PI * 2, x = Math.cos(u), z = Math.sin(u), q = Math.max(Math.abs(x), Math.abs(z)); return [(s0 + s1) / 2 + x / q * (s1 - s0) / 2, (y0 + y1) / 2 + z / q * (y1 - y0) / 2]; };
+  if (state === 'whole') { out.push([P(s0, y0), P(s1, y0), P(s1, y1)], [P(s0, y0), P(s1, y1), P(s0, y1)]); return; }
+  // splinters from the frame towards a jagged hole
+  const cx = s0 + (s1 - s0) * rnd(0.3, 0.7), cy = y0 + (y1 - y0) * rnd(0.35, 0.7), size = state === 'broken' ? 0.34 : 0.86, hole = Array.from({ length: ring }, (_, k) => { const [x, z] = edge(k), f = Math.min(0.97, size * rnd(0.55, 1.2)); return [cx + (x - cx) * f, cy + (z - cy) * f]; });
+  for (let k = 0; k < ring; k++) {
+    const q = (k + 1) % ring, [ax, ay] = edge(k), [bx, by] = edge(q); if (state === 'shards' && rnd() < 0.28) continue; const mx = (hole[k][0] + hole[q][0]) / 2, my = (hole[k][1] + hole[q][1]) / 2, corner = Math.abs(ax - bx) > 0.01 && Math.abs(ay - by) > 0.01 ? [Math.abs(ax - cx) > Math.abs(bx - cx) ? ax : bx, Math.abs(ay - cy) > Math.abs(by - cy) ? ay : by] : null;
+    if (corner) out.push([P(ax, ay), P(...corner), P(bx, by)]); if (rnd() < 0.5) out.push([P(ax, ay), P(bx, by), P(...hole[k])], [P(bx, by), P(...hole[q]), P(...hole[k])]); else out.push([P(ax, ay), P(bx, by), P(mx + (ax - mx) * 0.25, my + (ay - my) * 0.25)]);
+  }
 }
 /** Every wall of the layout, outer and inner, with the material of its core. */
 export const wallsOf = (L) => { const h = L.buildings.halle; return [...h.walls.map((w) => ({ ...w, outer: true })), ...h.partitions]; };

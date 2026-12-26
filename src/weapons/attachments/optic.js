@@ -37,10 +37,15 @@ export function createReticle(ctx, mesh, { draw = DRAW.punkt, extent = 0.004, co
  * shade (black ring around the ocular, only while aiming). Reads the magnification from s.sight, so a 1 to 6 power scope darkens its surroundings only when it magnifies.
  */
 export function createOptic(part, ctx, options = {}) {
-  const mark = part.find('reticle'), tube = part.find('tube'), shade = part.find('shade'), scope = options.mag > 1, reticle = mark?.isMesh && part.view === 'first' ? createReticle(ctx, mark, options) : null; if (mark && !reticle) mark.visible = false; if (shade) shade.visible = false;
+  // In finished models a node is an empty with its mesh below; the stand-ins name the mesh itself.
+  const node = part.find('reticle'), mark = node?.isMesh ? node : (node?.children.find((c) => c.isMesh) ?? null), tube = part.find('tube'), scope = options.mag > 1, shade = part.find('shade') ?? (scope && node && mark && part.view === 'first' ? ringOf(node, mark) : null), reticle = mark?.isMesh && part.view === 'first' ? createReticle(ctx, mark, options) : null; if (mark && !reticle) mark.visible = false; if (shade) shade.visible = false;
   // `inside` tells the weapon to leave everything but this sight out of the picture: nothing of the gun may show up in the glass.
-  return { reticle, inside: false, update(dt, s) { if (!scope) return; const near = s.active && s.ads > 0.82, inside = (this.inside = near && s.mag > 1); if (tube) tube.visible = !near; if (shade) shade.visible = inside; }, dispose() { reticle?.dispose(); } };
+  // Seen from the eye point the coating hardly reflects: the reflections are blended with a constant that fades while aiming. No change of shader.
+  const panes = []; if (part.view === 'first') part.node?.traverse((o) => { const m = o.isMesh && o.material; if (m && m.userData.look === 'glass' && m.blending === THREE.CustomBlending) { m.blendSrc = THREE.ConstantAlphaFactor; m.blendAlpha = 1; panes.push(m); } });
+  return { reticle, inside: false, update(dt, s) { const k = s.active ? 1 - 0.86 * s.ads : 1; for (let i = 0; i < panes.length; i++) panes[i].blendAlpha = k; if (!scope) return; const near = s.active && s.ads > 0.82, inside = (this.inside = near && s.mag > 1); if (tube) tube.visible = !near; if (shade) shade.visible = inside; }, dispose() { reticle?.dispose(); } };
 }
+// A scope without a mesh of its own for the surroundings gets one that fits its eyepiece.
+function ringOf(node, mark) { const g = mark.geometry; g.computeBoundingBox(); mark.updateMatrix(); const b = g.boundingBox.clone().applyMatrix4(mark.matrix), c = b.getCenter(new THREE.Vector3()), o = makeShade((b.max.x - b.min.x) / 2, c.z + 0.001); o.position.x = c.x; o.position.y = c.y; node.add(o); return o; }
 /** Black ring that hides everything beside the ocular of a scope; r = radius of the glass. */
 export function makeShade(r, z) {
   const g = new THREE.RingGeometry(1, 4, 96, 3), p = g.attributes.position, c = new Float32Array(p.count * 4), at = [0.96, 1.02, 1.3, 14], dark = [0, 0.8, 0.985, 1];

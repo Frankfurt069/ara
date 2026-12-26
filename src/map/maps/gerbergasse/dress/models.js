@@ -1,0 +1,44 @@
+// The scanned props of the quarter (public/maps/gerbergasse/props, made by tools/maps/gerbergasse/models.py and models.mjs): one GLB with a node per object, one common atlas.
+// They go through the builder of the map like every other piece, so a hundred objects cost a few draws. Materials: props and props2 (upper and lower half of the atlas), green (plants with holes).
+import * as THREE from 'three';
+import { ktx2Loader } from '../../../../core/compressed.js';
+const DIR = 'maps/gerbergasse/props/', BASE = import.meta.env?.BASE_URL ?? '/', NAMES = ['props', 'props2', 'green'];
+const cache = new WeakMap();
+/** Resolves to { put(b, name, matrix, tint), has(name) }. The pictures follow later, nothing waits for them. */
+export function models(ctx) { const key = ctx.map.materials; if (!cache.has(key)) cache.set(key, load(ctx)); return cache.get(key); }
+
+async function load(ctx) {
+  const kit = ctx.map, forms = new Map(), scene = await kit.model(`${DIR}props.glb`); if (!scene) return { put: () => false, has: () => false };
+  scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isMesh) { const name = o.name || o.parent.name; forms.set(name.replace(/^([a-z]+\d?)(\d)$/, (s, a, n) => (/^(fern|flowers|grass|nettles|weeds)$/.test(a) ? `${a}.${n}` : s)), split(o)); } });
+  for (const name of NAMES) kit.materials.set(name, surface(ctx, name), name === 'green' ? 'dirt' : 'wood');
+  return {
+    has: (name) => forms.has(name), names: () => [...forms.keys()],
+    put(b, name, matrix, tint = [1, 1, 1], o = {}) {
+      const list = forms.get(name); if (!list) return false;
+      for (const [mat, geo] of list) { const g = b.add(mat, geo, { collide: false, uv: false, matrix, ...o }), n = g.attributes.position.count, c = new Uint8Array(n * 4), v = [...tint.map((x) => Math.max(0, Math.min(255, Math.round(x * 127)))), 255]; for (let i = 0; i < n; i++) c.set(v, i * 4); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); }
+      return true;
+    },
+  };
+}
+
+/** Plain float triangles in metres, cut into the halves of the atlas. */
+function split(mesh) {
+  const src = mesh.geometry, idx = src.index, p = src.attributes.position, q = src.attributes.normal, t = src.attributes.uv, m = mesh.matrixWorld, nm = new THREE.Matrix3().getNormalMatrix(m), out = {}, green = mesh.material.name === 'green', v = new THREE.Vector3(), count = idx?.count ?? p.count, at = (i) => (idx ? idx.getX(i) : i);
+  for (let i = 0; i < count; i += 3) {
+    const low = !green && (t.getY(at(i)) + t.getY(at(i + 1)) + t.getY(at(i + 2))) / 3 > 0.5, o = (out[green ? 'green' : low ? 'props2' : 'props'] ??= { p: [], n: [], u: [] });
+    for (let k = i; k < i + 3; k++) { const j = at(k); v.fromBufferAttribute(p, j).applyMatrix4(m); o.p.push(v.x, v.y, v.z); v.fromBufferAttribute(q, j).applyMatrix3(nm); const l = v.length(); if (l > 1e-5) v.multiplyScalar(1 / l); else v.set(0, 1, 0); o.n.push(v.x, v.y, v.z); o.u.push(t.getX(j), green ? t.getY(j) : t.getY(j) * 2 - (low ? 1 : 0)); }
+  }
+  return Object.entries(out).map(([mat, o]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(o.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(o.u, 2)); return [mat, g]; });
+}
+
+function surface(ctx, name) {
+  const green = name === 'green', m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: green ? 0 : 1, vertexColors: true }); m.name = `alt ${name}`; m.color.setScalar(255 / 127); if (green) { m.alphaTest = 0.45; m.side = THREE.DoubleSide; } if (!ctx.renderer) return m;
+  // 1 x 1 pictures until the real ones are there: the shader stays the same and nothing flashes white.
+  const dot = (r, g, b, srgb) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; }, plain = !!ctx.mobile;
+  m.map = dot(96, 78, 60, true); m.roughnessMap = m.metalnessMap = dot(255, 200, 0); if (!plain) { m.aoMap = m.roughnessMap; m.normalMap = dot(128, 128, 255); }
+  const set = async (map, use) => {
+    const file = `${DIR}${name}.${map}`; let t; if (!plain) try { t = await ktx2Loader(ctx.renderer).loadAsync(`${BASE}${file}.ktx2`); } catch (e) { console.warn(`[map] ${file}: ${e?.message ?? e}`); }
+    if (!t) { t = await new THREE.TextureLoader().loadAsync(`${BASE}${file}.webp`); t.flipY = false; } if (map === 'color') t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = plain ? 2 : 8; t.name = file; t.needsUpdate = true; use(t);
+  };
+  const jobs = [set('color', (t) => { m.map = t; }), set('orm', (t) => { m.roughnessMap = m.metalnessMap = t; if (!plain) m.aoMap = t; })]; if (!plain) jobs.push(set('normal', (t) => { m.normalMap = t; })); for (const j of jobs) j.catch((e) => console.warn(`[map] picture of ${name}: ${e?.message ?? e}`)); return m;
+}

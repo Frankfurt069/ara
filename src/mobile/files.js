@@ -3,7 +3,8 @@
 //   a file with a small copy is fetched from there      a picture without one is scaled down before it goes to the graphics card
 import * as THREE from 'three';
 import { isApple } from './detect.js';
-const BASE = import.meta.env.BASE_URL, DIR = `${BASE}mobile/`, LARGEST = 1024; let list = {}, aac = null; // aac: names of sounds with an AAC twin, only filled where the browser cannot read Ogg
+const BASE = import.meta.env.BASE_URL, DIR = `${BASE}mobile/`, START = 1024; let LARGEST = START, list = {}, aac = null; // aac: names of sounds with an AAC twin, only filled where the browser cannot read Ogg
+export const limitPictures = (edge) => { LARGEST = Math.min(LARGEST, edge); };
 const root = new URL(BASE, location.href).href;
 /** The address of the small copy, or the address as it came. */
 export function small(url) {

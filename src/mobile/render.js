@@ -34,6 +34,7 @@ export async function create(ctx) {
   const guests = [], ahead = new THREE.Vector3(); camera.updateMatrixWorld();
   try { for (const [i, variant] of (ctx.characters?.variants ?? []).entries()) guests.push(ctx.characters.spawn({ variant, pos: camera.localToWorld(ahead.set((i - 2) * 0.9, -1.6, -6)).clone() })); } catch (e) { console.warn('[phone] soldiers', e); }
   for (const g of guests) g.root.traverse((o) => { o.castShadow = false; });
+  for (let i = 0; i < 80 && ctx.fx?.engine && !ctx.fx.engine.systems.has('frag@soft'); i++) await new Promise((r) => setTimeout(r, 50)); // the pictures of the explosion arrive a little later; without them its shader would be built at the first grenade
   marks(); lamps.update(1, camera); blobs.update(); try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 15000))]); draw(); } catch (e) { console.warn('[phone] warm', e); }
   for (const g of guests) ctx.characters.release(g); progress(0.96, 1)(1);
   const spawn = ctx.characters?.spawn; if (spawn) ctx.characters.spawn = (o) => { const c = spawn(o); if (!c.root.userData.phone) { c.root.userData.phone = true; c.root.traverse((x) => { x.castShadow = false; }); } return c; };

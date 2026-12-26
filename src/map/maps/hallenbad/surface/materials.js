@@ -2,6 +2,7 @@
 // Pictures: public/maps/hallenbad/textures/<set>/{color,normal,orm}, made by tools/maps/hallenbad/{textures.py,encode.mjs}; sources in docs/credits/hallenbad-arch.md.
 import * as THREE from 'three';
 import { layout } from '../layout.js';
+import { glass } from '../parts/windows.js';
 import { weathered, vec4 } from './shader.js';
 import sizes from './sizes.json';
 const DIR = 'maps/hallenbad/textures/', lin = (hex) => { const c = new THREE.Color(hex); return new THREE.Vector3(c.r, c.g, c.b); }, DIRT = lin(0x8c7a5c);
@@ -18,9 +19,17 @@ const LAYERED = {
 };
 const PLAIN = {
   hbTube: [{ color: 0xe8f2f4, emissive: 0xdcefff, emissiveIntensity: 3.2, roughness: 0.4 }, 'glass'], hbDead: [{ color: 0x9aa3a2, roughness: 0.32 }, 'glass'], hbWarm: [{ color: 0xffd9a0, emissive: 0xff9a3c, emissiveIntensity: 5, roughness: 0.4 }, 'glass'],
+  hbOpal: [{ color: 0xe4e6de, roughness: 0.22, emissive: 0xbfd0d4, emissiveIntensity: 0.12 }, 'glass'], hbSky: [{ color: 0xdfeaf0, emissive: 0xdfeef6, emissiveIntensity: 1.6, roughness: 1 }, 'glass'],
   hbPlastic: [{ color: 0xc9cbc2, roughness: 0.46 }, 'concrete'], hbRubber: [{ color: 0x131516, roughness: 0.82 }, 'dirt'], hbAlu: [{ color: 0x9da3a4, roughness: 0.38, metalness: 0.85 }, 'metal'], hbShadow: [{ color: 0x08090a, roughness: 1 }, 'concrete'],
-  hbSteel: [{ color: 0xaeb3b4, roughness: 0.27, metalness: 0.95 }, 'metal'], hbBoard: [{ color: 0xa8855a, roughness: 0.85 }, 'wood'],
+  hbDry: [{ color: 0x7d6238, roughness: 0.95, side: THREE.DoubleSide }, 'dirt'],
+  hbSteel: [{ color: 0xaeb3b4, roughness: 0.27, metalness: 0.95 }, 'metal'],
+  hbFoil: [{ color: 0x3f7fae, roughness: 0.3, metalness: 0 }, 'fabric'], hbFoam: [{ color: 0xd9c78e, roughness: 0.9 }, 'fabric'], hbSheet: [{ color: 0xc9d0cd, roughness: 0.42, side: THREE.DoubleSide }, 'fabric'], hbMirror: [{ color: 0xc8d2d2, roughness: 0.06, metalness: 1 }, 'glass'],
+  hbDarkGlass: [{ color: 0x10181b, roughness: 0.08, metalness: 0 }, 'glass'], hbMotor: [{ color: 0x2d5a6d, roughness: 0.48, metalness: 0.1 }, 'metal'],
 };
+// Scans without own shader: [folder, metres, colour, surface]
+const SCANS = {
+  hbCarton: ['paint', 1.1, 0xa8845a, 'fabric'], hbWhite: ['paint', 1.7, 0xe6e6de, 'metal', 0.55], hbRed: ['paint', 1.7, 0x98291d, 'metal', 0.55], hbTeal: ['paint', 1.7, 0x3f8783, 'metal', 0.6], hbOchre: ['paint', 1.7, 0xc48a34, 'metal', 0.6],
+  hbBoard: ['board', 1.6, 0xe8dcc8, 'wood'], hbPly: ['plywood', 1.6, 0xffffff, 'wood'], hbSack: ['sack', 0.5, 0xf4f2ea, 'fabric'], hbRubble: ['rubble', 1.5, 0xffffff, 'dirt'], hbLeather: ['leather', 0.7, 0x6d3a2c, 'fabric'] };
 const done = new WeakMap();
 
 export function materials(ctx) {
@@ -41,5 +50,7 @@ export function materials(ctx) {
     put(name, weathered(new THREE.MeshStandardMaterial({ ...three(texture(set, tile)), roughness: 1, metalness: 0 }), 'layered', { ...shared, uCoat: new THREE.Vector3(...coat), uLayer: vec4(o.lost, o.grime, tile / tile2, bright), uDado: vec4(d.x, d.y, d.z, height), ...(below && { tColor2: second.map, tNormal2: second.normalMap, tOrm2: second.roughnessMap }) }, below ? { COAT: '' } : {}), 'concrete');
   }
   for (const [name, [o, surface]] of Object.entries(PLAIN)) put(name, new THREE.MeshStandardMaterial(o), surface);
+  for (const [name, [set, tile, tint, surface, roughness = 1]] of Object.entries(SCANS)) put(name, ctx.mobile ? phone(name, set, tile, new THREE.Color(tint)) : new THREE.MeshStandardMaterial({ ...three(texture(set, tile)), color: tint, roughness, metalness: 0 }), surface);
+  put('hbGlass', glass(ctx), 'glass');
   return kit;
 }

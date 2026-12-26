@@ -42,8 +42,8 @@ float dust = up * smoothstep(.36, .8, n3(vWP * .8 + 31.) * .55 + fine * .22 + br
 c *= mix(.86, 1.06, n3(vWP * .3 + 9.));
 #ifdef BASIN
 /* Water stood here for forty years: scum line, chalk below it, sludge where the last of it dried up. */
-float line = vWP.y + .3 + (fine - .5) * .035, scum = exp(-line * line * 900.) * side + smoothstep(.0, -.02, line) * smoothstep(-.42, 0., line) * runs * runs * .8 * side; float mud = up * smoothstep(-1.38, -1.72, vWP.y + (broad - .5) * .5 + (fine - .5) * .12);
-c = mix(c, c * vec3(.5, .4, .24), clamp(scum, 0., 1.) * .85); ro = mix(ro, .8, clamp(scum, 0., 1.) * .8); c = mix(c, vec3(.75, .76, .7), smoothstep(-.05, -.4, line) * smoothstep(.5, .8, fine * .5 + broad * .5) * .3 * side);
+float line = vWP.y + .3 + (fine - .5) * .035, scum = exp(-line * line * 900.) * side + (1. - smoothstep(-.02, .0, line)) * smoothstep(-.42, 0., line) * runs * runs * .8 * side; float mud = up * (1. - smoothstep(-1.72, -1.38, vWP.y + (broad - .5) * .5 + (fine - .5) * .12));
+c = mix(c, c * vec3(.5, .4, .24), clamp(scum, 0., 1.) * .85); ro = mix(ro, .8, clamp(scum, 0., 1.) * .8); c = mix(c, vec3(.75, .76, .7), (1. - smoothstep(-.4, -.05, line)) * smoothstep(.5, .8, fine * .5 + broad * .5) * .3 * side);
 c = mix(c, vec3(.085, .07, .045) * (.7 + fine * .7), mud * .82); ro = mix(ro, .9, mud * .9); tn.xy *= 1. - mud * .8;
 #endif
 gWet = wetness(vWP, up, broad * .6 + fine * .4); float soak = smoothstep(.0, .5, gWet), pool = smoothstep(.45, .8, gWet); c *= mix(1., mix(.5, .8, glaze), soak); ro = mix(mix(ro, ro * .5, soak), .035, pool); tn = normalize(mix(tn, vec3(0., 0., 1.), pool * .95));

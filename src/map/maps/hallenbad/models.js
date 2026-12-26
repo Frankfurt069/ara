@@ -1,0 +1,16 @@
+// Scanned things (Poly Haven, CC0) that stand in the Hallenbad more than once: one instanced mesh per material. put(id, matrix), then await objects().
+import * as THREE from 'three';
+const SKIP = new Set(['fern_a', 'fern_b', 'grass', 'weed_a', 'weed_b', 'nettle', 'wheelchair_01', 'desk_lamp_arm_01', 'portable_welding_cart', 'bleach_bottle', 'plastic_broom', 'metal_toolbox', 'bench_vice_01', 'medical_box', 'television_02', 'branches', 'hand_truck', 'wooden_bucket_01']); // left out on phones
+const FLAT = new Set(['fern_a', 'fern_b', 'grass', 'weed_a', 'weed_b', 'nettle', 'branches', 'bleach_bottle', 'medical_box', 'plastic_crate_02', 'industrial_pastic_container', 'television_02', 'desk_lamp_arm_01', 'bench_vice_01', 'metal_toolbox', 'wooden_bucket_01']); // too small for a shadow of their own
+export function models(ctx) {
+  const wanted = new Map(), M = (x, y, z, turn = 0, s = 1, rx = 0, rz = 0) => ctx.map.pose(x, y, z, rx, turn, rz, s);
+  return {
+    put(id, matrix, parent) { if (ctx.mobile && SKIP.has(id)) return; if (!wanted.has(id)) wanted.set(id, []); wanted.get(id).push(parent ? parent.clone().multiply(matrix) : matrix); }, at: M,
+    async objects({ cast = true } = {}) {
+      const out = await Promise.all([...wanted].map(async ([id, list]) => {
+        const scene = await ctx.map.model(`maps/hallenbad/models/${id}.glb`); if (!scene) return []; scene.updateMatrixWorld(true); const made = [];
+        scene.traverse((o) => { if (!o.isMesh) return; const m = o.material; m.name = `hallenbad ${id}`; if (m.alphaTest > 0 || m.transparent) { m.transparent = false; m.alphaTest = 0.45; m.side = THREE.DoubleSide; } const mesh = ctx.map.instanced(o.geometry, m, list.map((x) => x.clone().multiply(o.matrixWorld)), { cast: cast && !FLAT.has(id) }); mesh.name = `hallenbad ${id}`; made.push(mesh); }); return made;
+      })); return out.flat();
+    },
+  };
+}

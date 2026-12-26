@@ -17,6 +17,8 @@ const RULES = [
   [/^models\/arms\/.*\.glb$/, null], [/^models\/(equipment|attachments)\/.*\.glb$/, glb(5000, 0.03)], // the arms bring their own light model
   [/^hdri\/.*puresky.*\.hdr$/, { kind: 'hdr', edge: 1024 }], [/^hdri\/.*\.hdr$/, { kind: 'hdr', edge: 512 }],
   [/^fx\/explosion\/(blast)\.[^/]*2k\.webp$/, pic(1024)], [/^fx\/explosion\/marks\.[^/]*2k\.webp$/, pic(512)],
+  [/^maps\/[^/]+\/textures\/.*\/color\.webp$/, pic(512, 80)], [/^maps\/[^/]+\/textures\/.*\.webp$/, pic(512, 76)], [/^maps\/[^/]+\/(models|props)\/.*\.webp$/, pic(512, 78)],
+  [/^fx\/.*\.ktx2$/, null],
   [/^vista\/[^/]+\/[^/]*\.webp$/, pic(1024)],
   [/^audio\/.*\.ogg$/, { kind: 'sound' }],
 ];

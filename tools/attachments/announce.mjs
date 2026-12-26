@@ -1,0 +1,8 @@
+// Writes src/weapons/attachments/<id>/index.js once the model, the light copy and the pictures exist.
+import fs from 'node:fs';
+const S = { punkt: "{ draw: DRAW.punkt, extent: 0.005, color: 0xff2a14, gain: 6 }", schraeg: "{ draw: DRAW.punkt, extent: 0.005, color: 0xff2a14, gain: 6 }", ring: "{ draw: DRAW.ring, extent: 0.0165, color: 0xff2a14, gain: 4 }", prisma3: "{ draw: DRAW.winkel, extent: 0.045, mag: 3, size: 1024, color: 0xff2a14, gain: 4 }", stufe6: "{ draw: DRAW.strich, extent: 0.075, mag: 6, size: 1024, color: 0xff2a14, gain: 3 }", fern8: "{ draw: DRAW.strich, extent: 0.06, mag: 8, size: 1024, color: 0x000000, gain: 1, blend: NormalBlending }", kimme: null };
+for (const a of process.argv.slice(2)) {
+  const d = `public/models/attachments/${a}`, need = [`${d}/${a}.glb`, `${d}/${a}.tp.glb`, ...['1k', '2k'].flatMap((r) => ['color', 'normal', 'orm'].map((m) => `${d}/tex/main/${r}/${m}.webp`))], miss = need.filter((f) => !fs.existsSync(f)); if (miss.length) { console.log('missing', miss); process.exitCode = 1; continue; }
+  const s = S[a], head = `// Finished model. Sources: tools/attachments/${a}. Written by tools/attachments/announce.mjs.\n`; fs.mkdirSync(`src/weapons/attachments/${a}`, { recursive: true });
+  const f = `src/weapons/attachments/${a}/index.js`; if (!fs.existsSync(f)) fs.writeFileSync(f, s ? `${s.includes('NormalBlending') ? "import { NormalBlending } from 'three';\n" : ''}import { createOptic, DRAW } from '../optic.js';\n${head}export default { model: true, third: true, sets: { main: 2048 }, create: (part, ctx) => createOptic(part, ctx, ${s}) };\n` : `${head}export default { model: true, third: true, sets: { main: 2048 } };\n`); console.log('announced', a);
+}

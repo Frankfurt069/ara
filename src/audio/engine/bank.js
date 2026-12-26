@@ -13,7 +13,7 @@ export function createBank(ac, base) {
       f.state = 'queued'; f.order = order; f.wait = new Promise((res) => { f.done = res; });
       let i = queue.length; while (i > 0 && queue[i - 1].order > order) i--; queue.splice(i, 0, f); pump(); return f.wait;
     },
-    loadDef(def, order = def.load) { const all = []; for (const l of def.layers) for (const f of l.files) all.push(bank.load(f, order)); return Promise.all(all); },
+    loadDef(def, order = def.load) { const all = []; for (const l of def.layers) if (!l.later || order < 1) for (const f of l.files) all.push(bank.load(f, order)); return Promise.all(all); },
     /** Give the memory of long files back; they load again when they are asked for. */
     unload(def) { for (const l of def.layers) for (const f of l.files) if (f.state === 'ready') { bank.bytes -= f.buffer.length * f.buffer.numberOfChannels * 4; bank.loaded--; f.buffer = null; f.state = 'new'; } },
   };
@@ -23,7 +23,7 @@ export function createBank(ac, base) {
     try {
       const r = await fetch(base + f.path);
       if (!r.ok || /html/.test(r.headers.get('content-type') ?? '')) throw new Error('not found');
-      f.buffer = await ac.decodeAudioData(await r.arrayBuffer()); f.state = 'ready'; bank.loaded++; bank.bytes += f.buffer.length * f.buffer.numberOfChannels * 4;
+      const b = await ac.decodeAudioData(await r.arrayBuffer()); f.buffer = bank.compact?.(b, f.path) ?? b; f.state = 'ready'; bank.loaded++; bank.bytes += f.buffer.length * f.buffer.numberOfChannels * 4;
     } catch (e) { f.state = 'missing'; bank.missing.push(f.path); if (bank.missing.length <= 5) console.warn(`[audio] ${f.path}: ${e.message}`); }
     f.done(f.buffer); f.done = null;
   }

@@ -1,0 +1,1 @@
+import{o as e}from"./shapes-BYopNFxW.js";function t(t){return e(t),{}}export{t as build};
