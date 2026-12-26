@@ -13,3 +13,4 @@
 
 After painting: `node tools/compress/build.mjs base_ kit_` (KTX2) and `node tools/mobile/build.mjs models/characters`.
 The inputs of kit.py must exist: `../gear/run.sh gear.py a mesh`, `../gear/run.sh extra.py mesh`, `../headgear/run.sh build.py a mesh`.
+Skin: metalness .4 in the orm picture marks it; src/characters/materials.js turns that into pores and no metal. Light kit meshes keep hard edges (`hard` in lib.py, the same rule for bake.py and export.py: change it and both must run again). `Atlas.mend` in pt.py repairs torn normals. Covered faces are left out of the meshes, so both materials draw two sides.

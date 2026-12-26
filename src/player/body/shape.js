@@ -31,7 +31,7 @@ export function lower(geometry, bones, top, lid = false) {
     const put = (from, x, z) => { names.forEach((name, n) => { for (let c = 0; c < size[n]; c++) out[n].push(name === 'position' ? [x, top - 0.012, z][c] : name === 'normal' ? [0, 1, 0][c] : at(n, name === 'uv' ? rim[0] : from, c)); }); return count++; };
     const list = ring.filter(Boolean).map(({ k }) => put(k, at(iP, k, 0), at(iP, k, 2))), centre = put(ring.find(Boolean).k, ...mid); list.forEach((k, i) => index.push(k, list[(i + 1) % list.length], centre));
   }
-  const g = new THREE.BufferGeometry(); names.forEach((n, i) => { const joint = n === 'skinIndex'; g.setAttribute(n, new THREE.BufferAttribute(joint ? new Uint16Array(out[i]) : new Float32Array(out[i]), size[i])); });
+  const g = new THREE.BufferGeometry(); names.forEach((n, i) => { g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(out[i]), size[i])); });
   g.setIndex(index); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.5); return g;
 }
 

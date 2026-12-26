@@ -10,6 +10,6 @@ export function build(ctx, L) {
     }
     g.computeVertexNormals(); return g;
   };
-  for (const h of L.heaps) { const matrix = ctx.map.pose(h.x, 0, h.z); b.add('salt', heap(h, 84), { matrix, collide: false }); b.collider(heap(h, 26), 'salt', { matrix }); }
+  for (const h of L.heaps) { const matrix = ctx.map.pose(h.x, 0, h.z); b.add('salt', heap(h, ctx.mobile ? 40 : 84), { matrix, collide: false }); b.collider(heap(h, 26), 'salt', { matrix }); }
   return b.result();
 }

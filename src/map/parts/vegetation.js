@@ -5,7 +5,8 @@ const AREA = [[-22, 0], [22, 0]], SLAB = 4; // two halves of the map, each with 
 // Things against a wall, without collision, so only small or flat ones: file, number, distance from the wall, lean
 const THINGS = [['cardboard_box_01', 9, 0.34, 0], ['trashbag', 8, 0.36, 0], ['wooden_bucket_01', 5, 0.32, 0], ['plastic_crate_02', 8, 0.36, 0], ['branches', 7, 0.45, 0], ['metal_toolbox', 3, 0.32, 0], ['wooden_ladder', 4, 0.3, -0.24]];
 export async function build(ctx, L) {
-  const { mobile } = ctx, wanted = mobile ? 70 : { low: 150, medium: 260 }[ctx.settings?.quality] ?? 380, rnd = ctx.map.random('weeds'), { x0, x1, z0, z1 } = L.bounds, { raycast } = ctx.map;
+  const { mobile } = ctx; if (mobile) return { objects: [] }; // phones: every megabyte is counted there
+  const wanted = mobile ? 30 : { low: 150, medium: 260 }[ctx.settings?.quality] ?? 380, rnd = ctx.map.random('weeds'), { x0, x1, z0, z1 } = L.bounds, { raycast } = ctx.map;
   const ring = Array.from({ length: 8 }, (_, i) => new THREE.Vector3(Math.cos(i * 0.785), 0, Math.sin(i * 0.785))), down = new THREE.Vector3(0, -1, 0), p = new THREE.Vector3(), low = new THREE.Vector3(), places = KINDS.map(() => AREA.map(() => []));
   const kind = () => { let r = rnd(), i = 0; while (i < KINDS.length - 1 && (r -= KINDS[i][1]) > 0) i++; return i; };
   let n = 0;

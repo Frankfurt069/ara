@@ -41,6 +41,9 @@ void main(){
   float along = max(dot(rd, fwd), .05), scene = uHasDepth > .5 ? sceneViewZ(gl_FragCoord.xy / uRes) / along : 1e4;
   vec2 hit = span(ro, inv, uLo, uHi); float end = min(hit.y, scene), start = max(hit.x, .04);
   float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), pixel = 2. / (uProj[1][1] * uRes.y);
+  #ifdef IN_SCENE
+    grain *= .5; // full resolution without the soft layer: the pattern would show
+  #endif
   float t = start, last = 0., before = 0., gone = 0., inside = 0., empty = 0., through = 1., depth = 0., weight = 0.; vec3 light = vec3(0.), was = vec3(0.), sunward = uSun * .3, sunColor = mix(vec3(dot(uSunColor, vec3(.2126, .7152, .0722))), uSunColor, .22), sky = mix(vec3(dot(uSky, vec3(.2126, .7152, .0722))), uSky, .45), ground = mix(vec3(dot(uGround, vec3(.2126, .7152, .0722))), uGround, .25); // white smoke: takes only a little of the colour of the sun
   float c = dot(rd, uSun), phase = .84 + .5 * pow(max(c, 0.), 4.) + .16 * max(-c, 0.); // brighter around the sun
   // With the camera in the smoke: a little clearer right in front of the eye and more contrast, so that the billows stay visible.

@@ -1,7 +1,8 @@
 // Facades of the Salzwerk: the plain walls from base plus what makes them buildings: buttresses, cornices, rain pipes, window bars. Nothing here blocks a way or a shot.
 import { build as base } from '../base/walls.js';
 export function build(ctx, L) {
-  const plain = base(ctx, L), b = ctx.map.builder(), rnd = ctx.map.random('facades'), free = { collide: false }, { x0, x1, z0, z1 } = L.bounds, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const plain = base(ctx, L); if (ctx.mobile) return plain;
+  const b = ctx.map.builder(), rnd = ctx.map.random('facades'), free = { collide: false }, { x0, x1, z0, z1 } = L.bounds, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   // u runs along the wall, out away from its middle line, side = the direction that is looked at
   const put = (w, mat, u, y, out, len, h, deep, o = {}) => w.axis === 'x' ? b.box(mat, u, y, w.at + out, len, h, deep, { ...free, ...o }) : b.box(mat, w.at + out, y, u, deep, h, len, { ...free, ...o });
   const clear = (w, u, half) => (w.openings ?? []).every(([a, e]) => u + half < a - 0.15 || u - half > e + 0.15);

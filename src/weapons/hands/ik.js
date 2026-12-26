@@ -28,7 +28,7 @@ export class Surface {
     const g = mesh.geometry, pos = g.attributes.position, idx = g.index, m = new M().multiplyMatrices(inverse, mesh.matrixWorld), n = pos.count, w = new Float32Array(n * 3), e = m.elements, s = this.spacing, flip = m.determinant() < 0 ? -1 : 1;
     const bb = (g.boundingBox ?? (g.computeBoundingBox(), g.boundingBox)).clone().applyMatrix4(m); if (!bb.intersectsBox(box)) return this;
     for (let i = 0; i < n; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); w[i * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; w[i * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; w[i * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
-    const { min, max } = box, count = idx ? idx.count : n;
+    const { min, max } = box, count = Math.min(g.drawRange.count, idx ? idx.count : n); // behind the drawn part lies the lighter shape for shadows
     for (let t = 0; t < count; t += 3) {
       const a = (idx ? idx.getX(t) : t) * 3, b = (idx ? idx.getX(t + 1) : t + 1) * 3, c = (idx ? idx.getX(t + 2) : t + 2) * 3, ax = w[a], ay = w[a + 1], az = w[a + 2], bx = w[b], by = w[b + 1], bz = w[b + 2], cx = w[c], cy = w[c + 1], cz = w[c + 2];
       if (Math.min(ax, bx, cx) > max.x || Math.max(ax, bx, cx) < min.x || Math.min(ay, by, cy) > max.y || Math.max(ay, by, cy) < min.y || Math.min(az, bz, cz) > max.z || Math.max(az, bz, cz) < min.z) continue;

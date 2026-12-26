@@ -32,7 +32,7 @@ export class SmokeField {
     const l = Math.hypot(sun.x, sun.y, sun.z) || 1; this.sun.x = sun.x / l; this.sun.y = sun.y / l; this.sun.z = sun.z / l;
     this.reach.fill(NEVER); for (const a of [this.density, this.hole, this.open, this.state, this.wall, this.data]) a.fill(0); this.probeSun.fill(-1); this.probeSky.fill(-1);
     this.count = this.skins = this.heapN = this.asked = this.probed = 0; this.slice = this.turn = 0; this.first = true; this.torn = this.rest = false; this.owed = 0;
-    this.full = Math.round(2 / 3 * Math.PI * 0.94 * 0.94 * 0.8 * radius ** 3 / c ** 3); this.most = Math.min(COUNT, Math.round(this.full * 1.35));
+    this.full = Math.round(2 / 3 * Math.PI * 0.94 * 0.94 * 0.95 * radius ** 3 / c ** 3); this.most = Math.min(COUNT, Math.round(this.full * 1.35));
     for (let i = 0; i <= 256; i++) { this.fade[i] = Math.exp(-3.1 / radius * i / 255); this.fadeSky[i] = Math.exp(-2.7 / radius * i / 255); } // per metre, softened by light that is scattered on
     const x = NX >> 1, z = NZ >> 1, y = Math.max(0, Math.min(NY - 1, Math.floor((pos.y - m[1]) / c + 0.15))); this.px = pos.x; this.py = pos.y; this.pz = pos.z; this.from = x + y * NX + z * NXY; this.push(this.from, 0);
     this.o.x = pos.x; this.o.y = pos.y + 0.1; this.o.z = pos.z; const s = this.probe(this.sun, 60), k = this.probe(UP, 25) ? 1 : 0.42; this.sunOut.fill(s); this.skyOut.fill(k); this.sunIn.fill(1); for (const a of this.sky) a.fill(1);
@@ -79,7 +79,7 @@ export class SmokeField {
     const { reach: r, state: s, wall: w, cell: c, min: m } = this; let sum = 0, a2 = 0, b2 = 0, best = NEVER;
     for (let a = 0; a < 3; a++) {
       const k = STEP[a], at = a === 0 ? x : a === 1 ? y : z; let t = NEVER; if (at > 0 && s[j - k] === 2 && !(w[j - k] & (1 << a))) t = r[j - k]; if (at < SIZE[a] - 1 && s[j + k] === 2 && !(w[j] & (1 << a)) && r[j + k] < t) t = r[j + k];
-      if (t >= NEVER) continue; const h = a === 1 ? 1.16 : 1; T3[sum] = t; H3[sum++] = 1 / (h * h); if (t + h * c < best) best = t + h * c;
+      if (t >= NEVER) continue; const h = a === 1 ? 0.98 : 1; T3[sum] = t; H3[sum++] = 1 / (h * h); if (t + h * c < best) best = t + h * c;
     }
     const f = c * (0.45 + 1.15 * lumps((m[0] + x * c) * 0.55 + this.seed, (m[1] + y * c) * 0.7, (m[2] + z * c) * 0.55)); let t = NEVER; // uneven speed: no perfect ball
     for (let n = 0; n < sum; n++) { a2 += H3[n]; b2 += H3[n] * T3[n]; } let q = 0; for (let n = 0; n < sum; n++) q += H3[n] * T3[n] * T3[n]; const root = b2 * b2 - a2 * (q - f * f);

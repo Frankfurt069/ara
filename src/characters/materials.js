@@ -30,6 +30,7 @@ export function createMaterials({ ctx, hooks }) {
     if (o.map) { m.map = await load(`${o.map}.webp`); if (m.map) m.map.colorSpace = THREE.SRGBColorSpace; }
     else {
       const t = await maps(set); m.map = t.color; m.normalMap = t.normal; m.aoMap = m.roughnessMap = m.metalnessMap = t.orm; if (t.orm) m.metalness = 1; else m.roughness = 0.8; if (!t.color) m.color.set(0x565b4e);
+      if (slot === 'man' || slot === 'kit') { m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; } // the build left out covered faces; from the side one could look through the gaps
       m.normalScale.setScalar(o.normalScale ?? 1); m.envMapIntensity = o.envMapIntensity ?? 1;
       if (o.weave && t.normal) addWeave(m, await load('shared/detail/weave_normal.webp'), o.atlas / o.weave, o.weaveStrength);
     }
