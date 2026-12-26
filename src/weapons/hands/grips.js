@@ -220,9 +220,9 @@ export function createGrips(w, ctx, { root, bones: given = null }) {
     st.pos.copy(G.pos); st.quat.copy(G.quat); const f = st.ready ? 1 - Math.exp(-28 * dt) : 1; for (let i = 0; i < 15; i++) st.quats[i].slerp(goal[i], f); st.ready = true;
     // Into the world, then the arm behind it.
     const M0 = rig.mount.matrixWorld; st.wrist.pos.copy(G.pos).applyMatrix4(M0); st.wrist.quat.setFromRotationMatrix(m.extractRotation(M0)).multiply(G.quat);
-    // A hand raised in front of the face brings the open end of the sleeve into the picture: the elbow sinks below the lower edge then.
+    // A hand raised in front of the face brings the open end of the sleeve into the picture: the elbow sinks below the lower edge then, and stays nearly straight, because the cloth folds through itself in a sharp bend.
     v.copy(st.wrist.pos).applyMatrix4(m.copy(view).invert()); const high = s === 'l' ? smooth((v.y + 0.17) / 0.13) : 0;
-    shoulder.copy(SHOULDER[s]).lerp(SINK.shoulder, high).applyMatrix4(view); hint.copy(ELBOW[s]).lerp(SINK.elbow, high).transformDirection(view); solveArm(arms[s], st.wrist, shoulder, hint);
+    shoulder.copy(SHOULDER[s]).lerp(SINK.shoulder, high).applyMatrix4(view); hint.copy(ELBOW[s]).lerp(SINK.elbow, high).transformDirection(view); solveArm(arms[s], st.wrist, shoulder, hint, 0.8 + 0.15 * high);
     let n = 0; for (const f of FINGERS) for (const b of hands[s].fingers[f].bones) b.quaternion.copy(st.quats[n++]); arms[s].H.updateMatrixWorld(true); u.attach = u.share = u.mix = u.open = undefined; return true;
   }
   const api = {

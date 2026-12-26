@@ -16,7 +16,7 @@ export async function create(ctx) {
     shot(i) { shooting.shot(i); hooks.on('shot', i); }, empty() { events.emit('weapon:empty', { weapon: machine.current.id }); hooks.on('empty'); },
     phase(phase, kind, duration) { if (phase === 'eject') dump(); events.emit('weapon:reload', { weapon: machine.current.id, phase, kind, duration }); hooks.on('phase', phase, kind); },
     switched() { present(); events.emit('weapon:switch', { weapon: machine.current.id }); }, melee() { hooks.on('melee', shooting.melee()); }, thrown(kind, cooked) { hooks.on('throw', kind, cooked); },
-    phases: (id, kind) => hooks?.phases(id, kind), sight(g) { const e = { weapon: machine.current.id, sight: g.id, mag: g.mag }; events.emit('weapon:sight', e); hooks.on('sight', g); },
+    phases: (id, kind) => hooks?.phases(id, kind), first: (id, stats) => hooks?.byName.reload?.first?.(id, stats), sight(g) { const e = { weapon: machine.current.id, sight: g.id, mag: g.mag }; events.emit('weapon:sight', e); hooks.on('sight', g); },
   });
   const rig = new Viewmodel(ctx, (m) => hooks?.on('model', rig, m.id));
   const present = () => { const c = machine.current; rig.pose = c.stats.view; rig.wanted.set(c.id, { equipped: c.stats.equipped, finish: finishOf(settings, c.id) }); rig.show(c.id); hooks?.on('switch', c.id); };

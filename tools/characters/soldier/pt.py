@@ -3,7 +3,7 @@ import numpy as np, os, sys, time
 from PIL import Image
 from scipy.ndimage import map_coordinates, gaussian_filter, distance_transform_edt, zoom
 HERE = os.path.dirname(os.path.abspath(__file__)); PROJECT = os.path.abspath(HERE + '/../../..'); sys.path[:0] = [HERE]
-W = os.environ.get('ARA_SOLDIER_WORK', '/tmp/claude-0/s/922367658858/scratchpad/work/finish/soldier/build'); TEX = PROJECT + '/public/models/characters/textures'
+W = os.environ.get('ARA_SOLDIER_WORK', '/tmp/claude-0/s/922367658858/scratchpad/work/finish/soldier/build'); TEX = W + '/tex'
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 _g = np.random.default_rng(11).random((64, 64, 64)).astype('f4')
 def noise(P, size, seed=0):
@@ -14,6 +14,7 @@ class Atlas:
     def __init__(s, name):
         d = np.load(f'{W}/{name}_bake.npz'); s.name, s.mask, s.mpp = name, d['mask'], float(d['mpp']); s.S = s.mask.shape[0]; s.idx = np.flatnonzero(s.mask.ravel()); g = lambda k: d[k].reshape(s.S ** 2, -1)[s.idx]; s.P = g('pos'); s.N = g('nor').astype('f4'); s.N /= np.maximum(np.linalg.norm(s.N, axis=1, keepdims=True), 1e-6); s.mat = np.round(g('mat')[:, 0]).astype(int); s.pid = np.round(g('pid')[:, 0]).astype(int) if 'pid' in d.files else None; s.suv = g('suv').astype('f4') if 'suv' in d.files else None
         s.bn = d['normal'].astype('f4').reshape(-1, 3)[s.idx] * 2 - 1; ao = zoom(d['ao'].astype('f4'), s.S / d['ao'].shape[0], order=1) if d['ao'].shape[0] != s.S else d['ao'].astype('f4'); s.ao = ao.ravel()[s.idx]; yy, xx = np.divmod(s.idx, s.S); s.uv = np.stack([xx, yy], 1).astype('f4') * s.mpp                     # metres in the atlas, for weaves
+        s.bn[s.bn[:, 2] < .38] = [0, 0, 1]; s.ao = (.42 + .58 * s.ao) if name == 'kit' else (.22 + .78 * s.ao)   # a ray that hit a neighbour is not a normal; parts under others stay readable when the other part is not worn
         n = len(s.idx); s.col = np.zeros((n, 3), 'f4'); s.rough = np.full(n, .85, 'f4'); s.metal = np.zeros(n, 'f4'); s.h = np.zeros(n, 'f4'); print(name, s.S, n, 'texels', flush=True)
     def grid(s, v, fill=0): a = np.full((s.S * s.S,) + v.shape[1:], fill, 'f4'); a[s.idx] = v; return a.reshape(s.S, s.S, *v.shape[1:])
     def cavity(s, px=3):

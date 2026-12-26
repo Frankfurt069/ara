@@ -1,1 +1,0 @@
-import{n,t}from"./optic-BThkOkpe.js";var e={model:!0,third:!0,sets:{main:2048},create:(e,r)=>n(e,r,{draw:t.kreis,extent:.094,mag:6,size:1024,color:0xff2a14,gain:3})};export{e as default};

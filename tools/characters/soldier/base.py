@@ -32,7 +32,12 @@ def folds(ob, kind):
             r = (1 - min(1, abs(mnoise.noise(v + Vector((w, w, 0)))) * 2.6)) ** 1.6; r2 = (1 - min(1, abs(mnoise.noise(v * 1.9 + Vector((4, w, 7)))) * 2.6)) ** 2; D[k] = m[k] * (.0085 * r + .0032 * r2 - .003)
     X += N * D[:, None]; X = laplace(X, edges(ob), 2, .5); set_coords(ob, X)
 # ---------------------------------------------------------------- boots
-bd = np.load(W + '/boot.npz'); boots = {}
+bd = dict(np.load(W + '/boot.npz')); boots = {}
+q = bd['V'][(bd['V'][:, 2] < 12)]; rows = []                                     # the plate between the lugs, else one looks into the boot from below
+for y in np.linspace(q[:, 1].min() + 3, q[:, 1].max() - 3, 44):
+    e = q[np.abs(q[:, 1] - y) < 5, 0]; a, b = e.min() + 2.5, e.max() - 2.5; rows.append([[a + (b - a) * t, y, 5.5] for t in np.linspace(0, 1, 9)])
+G = np.array(rows); i = np.arange(43 * 9).reshape(43, 9)[:, :8].ravel(); n0 = len(bd['V']); f = np.concatenate([np.stack([i, i + 9, i + 1], 1), np.stack([i + 1, i + 9, i + 10], 1)]) + n0
+bd['V'] = np.vstack([bd['V'], G.reshape(-1, 3)]); bd['F'] = np.vstack([bd['F'], f]); bd['M'] = np.concatenate([bd['M'], np.full(len(f), 2)])
 for s, k in (('r', 1), ('l', -1)):
     B = rig.data.bones; a, b = np.array(B['foot_' + s].head_local), np.array(B['ball_' + s].head_local); d = b - a; t = math.atan2(d[0] * k, d[1]); V = bd['V'] / 1000 * [1, 1, 1]; c, q = math.cos(t), math.sin(t); X = np.stack([V[:, 0] * c + V[:, 1] * q, -V[:, 0] * q + V[:, 1] * c, V[:, 2]], 1) * [k, 1, 1]; X[:, :2] += a[:2]
     F = bd['F'] if k > 0 else bd['F'][:, ::-1]; boots[s] = setmat(make('boot_' + s, X, F), np.array([1, 2, 3, 4, 5])[bd['M']]); print('boot', s, 'heading', math.degrees(t), 'ankle to ball', np.linalg.norm(d[:2]))

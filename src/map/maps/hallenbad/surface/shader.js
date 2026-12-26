@@ -20,7 +20,7 @@ const TILED = /* glsl */`
 uniform vec3 uTint; uniform vec4 uGrid, uWear; uniform sampler2D tBed;
 float gone(vec2 c, float s){ return step(1. - uWear.x, n2(c * uGrid.y + s * 9.1) * .74 + h1(c + s) * .26); }`;
 const TILED_MAP = /* glsl */`
-vec3 wn = normalize(vWN); float up = step(.75, wn.y), side = 1. - step(.5, abs(wn.y)), seed = dot(floor(wn + .5), vec3(3., 7., 13.)) + 21.;
+vec3 wn = vWN / max(length(vWN), 1e-4); float up = step(.75, wn.y), side = 1. - step(.5, abs(wn.y)), seed = dot(floor(wn + .5), vec3(3., 7., 13.)) + 21.;
 vec2 cell = vMapUv * uGrid.x, id = floor(cell), f = cell - id; vec3 r = h3(vec3(id, seed)), q = h3(vec3(id.yx + 17., seed + 5.));
 float broad = n3(vWP * .55) * .62 + n3(vWP * 2.1) * .38, tall = above(vWP.y), low = 1. - smoothstep(0., 1.1, tall);
 float worn = smoothstep(uWear.y, uWear.y + .22, n2(id * uGrid.y * .8 + seed * 3.) * .7 + r.z * .3 + low * .05), pick = step(r.y * .97 + .02, worn);
@@ -51,7 +51,7 @@ diffuseColor.rgb *= c; gRough = ro; gAo = ao; gN = tn;`;
 const LAYERED = /* glsl */`
 uniform sampler2D tColor2, tNormal2, tOrm2; uniform vec4 uLayer; uniform vec4 uDado; uniform vec3 uCoat;`;
 const LAYERED_MAP = /* glsl */`
-vec3 wn = normalize(vWN); float up = step(.75, wn.y), side = 1. - step(.5, abs(wn.y)), tall = above(vWP.y);
+vec3 wn = vWN / max(length(vWN), 1e-4); float up = step(.75, wn.y), side = 1. - step(.5, abs(wn.y)), tall = above(vWP.y);
 vec4 tc = texture2D(map, vMapUv), to = texture2D(roughnessMap, vMapUv); vec3 tn = texture2D(normalMap, vMapUv).xyz * 2. - 1.;
 /* A second look at another size takes the repeat out of the broad pattern. */
 vec3 again = texture2D(map, vMapUv * .37 + .31).rgb; tc.rgb *= mix(vec3(1.), again / max(dot(again, vec3(.3333)) , .02) * mix(.8, 1.25, smoothstep(.1, .6, again.g)), .45);

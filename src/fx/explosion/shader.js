@@ -52,19 +52,19 @@ ${GLSL.noise}
 vec2 cell(float i, vec2 q){ i = floor(i + .5); return (vec2(mod(i, uGrid.x), floor(i / uGrid.x)) + clamp(q, .003, .997)) / uGrid; }
 float six(vec3 d, vec3 pos, vec3 neg){ vec3 w = d * d, s = step(0., d); return dot(w, mix(neg, pos, s)); }
 // Colour of glowing gas: h = how much of it is seen, k = how hot it still is. White-yellow only while it is new, then dull orange.
-vec3 glowing(float h, float k){ float b = h * k; return vec3(1., .15 + .50 * smoothstep(.15, 1., b), .015 + .42 * smoothstep(.55, 1.3, b)) * (h * k * (1.6 + 34. * b * b)); }
+vec3 glowing(float h, float k){ float b = h * k; return vec3(1., .20 + .50 * smoothstep(.12, .9, b), .02 + .42 * smoothstep(.55, 1.3, b)) * (b * b * (3. + 34. * b)); }
 void main(){
   vec2 q = vec2(vQuad.x * .5 + .5, .5 - vQuad.y * .5), ca = cell(vAnim.x, q), cb = cell(vAnim.y, q); float f = clamp(vAnim.z, 0., 1.), film = vInfo.y;
   vec4 C = texture2D(uMapC, ca); vec2 m = (C.rg - vec2(.50196)) * MOTION * film; ca = cell(vAnim.x, q - m * f); cb = cell(vAnim.y, q + m * (1. - f));
   vec4 A = mix(texture2D(uMapA, ca), texture2D(uMapA, cb), f), B = mix(texture2D(uMapB, ca), texture2D(uMapB, cb), f);
   float size = vUp.w, r2 = min(dot(vQuad, vQuad), 1.), fine = fxNoise(q * size * 9. + vFlashDir.w * 57.) * .6 + fxNoise(q * size * 21. + vFlashDir.w * 91.) * .4; // grain finer than the pictures
-  float a = clamp(A.a + (fine - .5) * .9 * A.a * (1. - A.a), 0., 1.), front = vInfo.x - size * .16 * (1. - r2) * A.a, cover = a * vColor.a * softFade(front, clamp(size * .16, .05, .7)), hot = B.a * film * (1. - smoothstep(.06, .32, vAnim.w)) * step(.5, film);
+  float a = clamp(A.a + (fine - .5) * .9 * A.a * (1. - A.a), 0., 1.), front = vInfo.x - size * .16 * (1. - r2) * A.a, cover = a * vColor.a * softFade(front, clamp(size * .16, .05, .7)), hot = B.a * film * (1. - smoothstep(.07, .30, vAnim.w)) * step(.5, film);
   float foot = mix(1., smoothstep(0., .02 + .11 * smoothstep(.05, .6, vUp.z), 1. - q.y), film); cover *= foot; hot *= foot; // no cut edge where the picture stands in front of the ground
   hot *= (.72 + .56 * fine) * softFade(vInfo.x - size * .1, .3) * step(1e-4, vColor.a); if (cover + hot < .002) discard;
-  float soot = clamp(C.b * vInfo.z, 0., 1.), cool = exp(-vAnim.w * 7.5); vec3 base = mix(vColor.rgb, vec3(.050, .044, .040), soot) * (.9 + .2 * fine);
+  float soot = clamp(C.b * vInfo.z, 0., 1.), cool = exp(-vAnim.w * 6.); vec3 base = mix(vColor.rgb, vec3(.034, .028, .024), soot) * (.9 + .2 * fine);
   float phase = .72 + .85 * pow(max(0., -vSun.z), 3.); vec3 sky = uSky * six(vUp.xyz, A.rgb, B.rgb) + uGround * six(-vUp.xyz, A.rgb, B.rgb) + (uSky + uGround) * .18 * dot(A.rgb + B.rgb, vec3(.16667));
   vec3 lit = uSunColor * vSun.w * six(vSun.xyz, A.rgb, B.rgb) * phase + vInfo.w * sky + vFlash * .55 * six(vFlashDir.xyz, A.rgb, B.rgb);
-  lit += vec3(1., .36, .08) * hot * cool * 1.8; // the fire lights the dust around it
+  lit += vec3(1., .36, .08) * hot * hot * cool * 1.3; // the fire lights the dust around it
   float fog = exp(-uFogDensity * uFogDensity * vInfo.x * vInfo.x); vec3 col = mix(uFogColor, base * lit, fog);
   gl_FragColor = vec4(col * cover + glowing(hot, cool) * fog, cover);
 }`;

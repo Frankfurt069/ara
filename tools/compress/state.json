@@ -328,5 +328,53 @@
   "step": "xubc7:97",
   "db": 30.5,
   "bytes": 20571236
+ },
+ "textures-gpu/models/characters/textures/2k/base_a/color.2k.ktx2": {
+  "hash": "61dc9ae82a14b5f90eaeab062f69b009e0fdc48d",
+  "step": "etc1s:255",
+  "db": 40.8,
+  "bytes": 520164
+ },
+ "textures-gpu/models/characters/textures/2k/base_a/normal.2k.ktx2": {
+  "hash": "b672ad4d2d91afa97232c0aca8f2ba313920953a",
+  "step": "xubc7:75",
+  "db": 36.9,
+  "bytes": 2983454
+ },
+ "textures-gpu/models/characters/textures/2k/base_a/orm.2k.ktx2": {
+  "hash": "da69a034cc6aefb9f197fbb6cea10a1380a9157e",
+  "step": "etc1s:255",
+  "db": 31.1,
+  "bytes": 555622
+ },
+ "textures-gpu/models/characters/textures/2k/base_f/color.2k.ktx2": {
+  "hash": "4ed8bfd782b2f1bcef280288310c4d20094c8a64",
+  "step": "etc1s:255",
+  "db": 39.2,
+  "bytes": 639311
+ },
+ "textures-gpu/models/characters/textures/2k/kit_a/color.2k.ktx2": {
+  "hash": "25ba4776297a5a3e04771cc2deea0d1336971a66",
+  "step": "etc1s:255",
+  "db": 41.9,
+  "bytes": 547026
+ },
+ "textures-gpu/models/characters/textures/2k/kit_a/normal.2k.ktx2": {
+  "hash": "b712be458ed18e77b02c2ecbd2ae00051e4a4511",
+  "step": "xubc7:75",
+  "db": 36.1,
+  "bytes": 3734144
+ },
+ "textures-gpu/models/characters/textures/2k/kit_a/orm.2k.ktx2": {
+  "hash": "7ddb77a62fad9580e89ac209ae0361d01f715fbc",
+  "step": "etc1s:255",
+  "db": 30.7,
+  "bytes": 817174
+ },
+ "textures-gpu/models/characters/textures/2k/kit_f/color.2k.ktx2": {
+  "hash": "89ee02c5e49f0f1851c2910fb1f44794f071b482",
+  "step": "etc1s:255",
+  "db": 39.4,
+  "bytes": 654311
  }
 }

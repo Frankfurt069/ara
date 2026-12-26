@@ -88,7 +88,7 @@ export const layout = makeLayout({
   ] },
   // Cold tubes that still get power, and one warm light: the battery lamp above the emergency exit in the east.
   lamps: [
-    { kind: 'emergency', x: 17.4, y: 2.5, z: 3.7, intensity: 26, color: 0xff9a3c, range: 9 }, { kind: 'ceiling', x: -15.4, y: 3.3, z: 2.2, intensity: 10, color: 0xdceff0, range: 10 }, { kind: 'ceiling', x: -7, y: 2.9, z: -10, intensity: 8, color: 0xdceff0, range: 10 }, { kind: 'ceiling', x: 5.6, y: 2.9, z: -10, intensity: 8, color: 0xdceff0, range: 10 },
+    { kind: 'emergency', x: 17.4, y: 2.5, z: 3.7, intensity: 18, color: 0xff9a3c, range: 9 }, { kind: 'ceiling', x: -15.4, y: 3.3, z: 2.2, intensity: 10, color: 0xdceff0, range: 10 }, { kind: 'ceiling', x: -7, y: 2.9, z: -10, intensity: 8, color: 0xdceff0, range: 10 }, { kind: 'ceiling', x: 5.6, y: 2.9, z: -10, intensity: 8, color: 0xdceff0, range: 10 },
     { kind: 'ceiling', x: 14.4, y: 2.7, z: -5.2, intensity: 6, color: 0xcdeeea, range: 8 }, { kind: 'ceiling', x: -13, y: 3.4, z: 10, intensity: 8, color: 0xd6e6f2, range: 10 }, { kind: 'ceiling', x: -1.4, y: 3.4, z: 9.2, intensity: 9, color: 0xd6e6f2, range: 10 }, { kind: 'ceiling', x: 13.4, y: 3.4, z: 10.4, intensity: 8, color: 0xd6e6f2, range: 10 },
   ],
   // Flat roofs; the hollow below the upper ends of ramp and stair, so that nobody gets stuck under them.
@@ -106,6 +106,7 @@ export const layout = makeLayout({
   },
   rules: { sight: 30, share: 0.01, cover: 5, meet: [2, 7] },
   views: {
+    card: [[-9.5, 2.7, 6.9], [4, 0.2, -3]],
     hall: [[-12.2, 1.7, -7], [8, 0.4, 4]], deck: [[11.9, 1.7, 7], [-8, 0.6, -3.5]], basin: [[-5.7, 0.55, 3], [7, -0.9, -2]], deep: [[7.4, -0.15, 0.9], [-6, 0.1, -1.6]], gallery: [[-12.2, 5.1, -8.6], [9, 0, 3]],
     changing: [[-16.4, 1.7, -9.4], [0, 1.3, -10.4]], cabins: [[0.5, 1.7, -11], [10, 1.2, -9.6]], showers: [[13.6, 1.7, -7.3], [15, 1, 0]], supervisor: [[13.8, 1.7, 7.2], [17.4, 1.5, 1.6]], foyer: [[-17.3, 1.7, 7.3], [-15, 1.3, -4]], stairs: [[-13.6, 1.7, -7.2], [-17.4, 1.8, 0]],
     plant: [[-8.8, 1.7, 8.7], [4, 1.2, 10.4]], heat: [[9.7, 1.7, 8.7], [17, 1.1, 10.8]], over: [[0, 34, 26], [0, 0, 1]],

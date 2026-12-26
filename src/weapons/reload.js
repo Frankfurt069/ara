@@ -128,6 +128,9 @@ const CLIPS = {
   amboss6: belt(), brecher12: tube(), hammer44: revolver(),
 };
 export { CLIPS };
+/** First draw: the end of the reload of an empty weapon, from the moment the magazine (belt, shells) is in. [clip, time in it] */
+const FIRST = { falk7: ['empty', 0.6], marder308: ['empty', 0.6], keiler762: ['empty', 0.6], wespe9: ['empty', 0.66], lanze338: ['empty', 0.68], natter57: ['empty', 0.63], dorn45: ['empty', 0.62], amboss6: ['empty', 0.775], brecher12: ['shellendempty', 0.26], hammer44: ['tactical', 0.75] };
+const lengthOf = (st, kind) => (kind === 'shellendempty' ? st.reload.shells.endEmpty : st.reload[kind]), LEAD = 0.7; // share of the raise after which the hands begin
 
 // ---------------------------------------------------------------- ammunition in the hand. Plain materials with one shader for all of it.
 const metal = (name, color, roughness, metalness = 1) => new THREE.MeshStandardMaterial({ name, color, roughness, metalness });
@@ -152,9 +155,17 @@ export function create(w, ctx) {
   return {
     clips: CLIPS, player: k, acts, get fresh() { if (m.action !== 'reload' || m.stage || m.committed) return false; return m.progress >= (CLIPS[m.current.id]?.[m.kind]?.fresh ?? 9); },
     phases(id, kind) { return CLIPS[id]?.[kind]?.marks; },
+    /** What machine.js asks for before the first raise of a life: how long it takes and when which sound is due. */
+    first(id, st) {
+      const f = FIRST[id], c = f && CLIPS[id]?.[f[0]]; if (!c) return null; const at = f[1], long = lengthOf(st, f[0]), lead = st.raise * LEAD, duration = lead + (1 - at) * long;
+      return { duration, marks: c.marks.filter((e) => e[1] > at).map((e) => [e[0], (lead + (e[1] - at) * long) / duration]) };
+    },
     on(name, a, b) { if (name === 'switch' || name === 'reset') k.clear(); acts.on(name, a, b); },
     update(dt) {
       const c = m.action === 'reload' ? CLIPS[m.current.id]?.[m.stage ? 'shell' + (m.stage === 'shell' ? '' : m.stage) + (m.stage === 'end' && m.wasEmpty ? 'empty' : '') : m.kind] : m.action === 'cycle' ? CLIPS[m.current.id]?.[m.current.stats.action ?? 'bolt'] : null;
+      if (m.action === 'raise' && m.kind === 'first' && FIRST[m.current.id]) {
+        const [kind, at] = FIRST[m.current.id], st = m.current.stats, t = m.t - st.raise * LEAD; if (t > 0) { k.play(CLIPS[m.current.id][kind], Math.min(1, at + t / lengthOf(st, kind)), dt, { blendIn: 0.2 }); return; }
+      }
       if (c) k.play(c, m.progress, dt); else if (!acts.update(dt)) k.rest(dt);
     },
   };

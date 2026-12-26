@@ -112,7 +112,7 @@ export function createActs(w, ctx, k) {
       if (plating > 0) { if (plating < was) cue = 0; while (cue < CUES.length && plating >= CUES[cue][0]) { const c = CUES[cue++]; if (ctx.state === 'playing') sound(c[1], c[2], c[3]); } was = plating; seat = 0.3; use = 1; k.play(plate, plating, dt, { blendIn: 0.16 }); return true; }
       if (was) { was = 0; cue = 0; } seat = Math.max(0, seat - dt);
       if (now === 'melee') { k.play(shown, stopped(p), dt, { blendIn: 0.09 }); return true; }
-      if (now === 'lower') { k.play(lower, p, dt); return true; } if (now === 'raise') { k.play(carry === 'pistol' ? raise.pistol : raise.long, p, dt); return true; }
+      if (now === 'lower') { k.play(lower, p, dt); return true; } if (now === 'raise') { k.play(carry === 'pistol' ? raise.pistol : raise.long, Math.min(1, m.t / m.current.stats.raise), dt); return true; }
       if (now === 'inspect') { k.play(LOOKS[w.hooks?.arms?.grips?.has?.('magazine') && w.current.id !== 'natter57' ? 0 : 1], p, dt); return true; }
       if (use < 1) { use += dt / GRAB; if (m.ads > 0.1 || use >= 1) use = 1; else { k.play(grab, use, dt); return true; } }
       if (seat > 0) { k.rest(dt, 0.3); return true; } return false;

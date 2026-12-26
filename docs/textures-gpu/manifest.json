@@ -378,6 +378,62 @@
     2048,
     1
    ]
+  ],
+  "models/characters/textures/2k/base_a/color": [
+   [
+    "textures-gpu/models/characters/textures/2k/base_a/color.2k.ktx2",
+    2048,
+    0
+   ]
+  ],
+  "models/characters/textures/2k/base_a/normal": [
+   [
+    "textures-gpu/models/characters/textures/2k/base_a/normal.2k.ktx2",
+    2048,
+    0
+   ]
+  ],
+  "models/characters/textures/2k/base_a/orm": [
+   [
+    "textures-gpu/models/characters/textures/2k/base_a/orm.2k.ktx2",
+    2048,
+    0
+   ]
+  ],
+  "models/characters/textures/2k/base_f/color": [
+   [
+    "textures-gpu/models/characters/textures/2k/base_f/color.2k.ktx2",
+    2048,
+    0
+   ]
+  ],
+  "models/characters/textures/2k/kit_a/color": [
+   [
+    "textures-gpu/models/characters/textures/2k/kit_a/color.2k.ktx2",
+    2048,
+    0
+   ]
+  ],
+  "models/characters/textures/2k/kit_a/normal": [
+   [
+    "textures-gpu/models/characters/textures/2k/kit_a/normal.2k.ktx2",
+    2048,
+    0
+   ]
+  ],
+  "models/characters/textures/2k/kit_a/orm": [
+   [
+    "textures-gpu/models/characters/textures/2k/kit_a/orm.2k.ktx2",
+    2048,
+    0
+   ]
+  ],
+  "models/characters/textures/2k/kit_f/color": [
+   [
+    "textures-gpu/models/characters/textures/2k/kit_f/color.2k.ktx2",
+    2048,
+    0
+   ]
   ]
  }
 }

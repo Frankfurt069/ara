@@ -53,7 +53,7 @@ export default (audio, ctx) => {
       if (m.action !== action) { if (m.action === 'lower') { quiet(); step(w, 'lower'); } else if (m.action === 'melee') { quiet(); step(w, 'melee'); } else if (m.action === 'cook') step(w, 'pin'); else if (m.action === 'throw') step(w, 'throw'); }
       action = m.action; led = -1;
     }
-    time = m.t; if (action !== 'reload' || led >= m.mark || m.mark >= m.marks.length) return;
+    time = m.t; if ((action !== 'reload' && !(action === 'raise' && m.kind === 'first')) || led >= m.mark || m.mark >= m.marks.length) return;
     const mark = m.marks[m.mark], s = PHASE[mark[0]], lead = LEAD[s]; if (!lead) return;
     if (mark[1] * m.duration - m.t > lead[1] || (s === 'bolt' && homeFollows(m))) return;
     led = m.mark; step(w, lead[0]);

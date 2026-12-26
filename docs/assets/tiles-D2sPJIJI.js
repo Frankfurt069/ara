@@ -1,0 +1,1 @@
+import{t}from"./materials-D_6m2NZB.js";function e(e){return t(e),{}}export{e as build};

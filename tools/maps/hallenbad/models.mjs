@@ -3,7 +3,7 @@ import fs from 'node:fs'; import path from 'node:path'; import sharp from 'sharp
 import { dedup, flatten, join, weld, simplify, prune, textureCompress, meshopt, clearNodeTransform, dequantize } from '@gltf-transform/functions'; import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 // id: [triangles, edge of the pictures, only nodes that match, name of the result]
 const LIST = [
-  ['cement_bag', 420, 1024], ['hand_truck', 2500, 512], ['plastic_monobloc_chair_01', 1100, 512], ['metal_office_desk', 3000, 1024], ['plastic_crate_02', 700, 512], ['lifebuoy', 1500, 512], ['WetFloorSign_01', 228, 512], ['trashbag', 800, 512], ['cardboard_box_01', 500, 1024],
+  ['cement_bag', 420, 1024], ['hand_truck', 2500, 512], ['plastic_monobloc_chair_01', 1100, 512], ['metal_office_desk', 3000, 1024], ['plastic_crate_02', 700, 512], ['lifebuoy', 1500, 512], ['trashbag', 800, 512], ['cardboard_box_01', 500, 1024],
   ['metal_toolbox', 2200, 512], ['industrial_pastic_container', 900, 512], ['plastic_broom', 1500, 512], ['medical_box', 700, 512], ['korean_fire_extinguisher_01', 1300, 512], ['television_02', 1200, 512], ['wheelchair_01', 5000, 1024], ['SchoolChair_01', 750, 512], ['wooden_ladder', 2600, 1024],
   ['bleach_bottle', 300, 512], ['wooden_bucket_01', 800, 512], ['desk_lamp_arm_01', 1500, 512], ['bench_vice_01', 1800, 512], ['Barrel_01', 1600, 1024], ['portable_welding_cart', 3500, 1024],
   ['fern_02', 520, 1024, /_a$/, 'fern_a'], ['fern_02', 700, 1024, /_c$/, 'fern_b'], ['grass_medium_01', 700, 512, /mid_b/, 'grass'], ['weed_plant_02', 700, 512, /_a_/, 'weed_a'], ['weed_plant_02', 700, 512, /_c_/, 'weed_b'], ['nettle_plant', 700, 1024, /tall_a/, 'nettle'], ['dry_branches_medium_01', 900, 1024, /_a$/, 'branches'],

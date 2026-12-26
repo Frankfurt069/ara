@@ -11,7 +11,7 @@ const pic = (edge, quality = 78) => ({ kind: 'pic', edge, quality }), glb = (tri
 const RULES = [
   [/^textures\/.*\/(4k|8k)\//, null], [/^textures\/[^/]+\/(color)\.webp$/, pic(512, 80)], [/^textures\/[^/]+\/(normal|orm)\.webp$/, pic(512, 76)],
   [/^models\/weapons\/[^/]+\/tex\/[^/]+\/1k\/orm[^/]*\.webp$/, pic(512)], [/^models\/weapons\/[^/]+\/tex\/[^/]+\/1k\/[^/]+\.webp$/, null],
-  [/^models\/(equipment|attachments|arms)\/.*\/(1k|2k)\/[^/]+\.webp$/, pic(512)], [/^models\/arms\/.*\.webp$/, pic(1024)],
+  [/^models\/(equipment|attachments|arms)\/.*\/(1k|2k)\/[^/]+\.webp$/, pic(512)], [/^models\/arms\/.*orm\.webp$/, pic(512)], [/^models\/arms\/.*\.webp$/, pic(1024)],
   [/^models\/characters\/(man|kit_\w+)\.glb$/, null], [/^models\/characters\/textures\/2k\/(base|kit)_\w\/color\.webp$/, pic(1024)], // soldiers: small files with levels of detail, phones start at the second level
   [/^models\/characters\/textures\/(2k|shared)\/.*\.webp$/, pic(512)],
   [/^models\/weapons\/([^/]+)\/\1\.glb$/, glb(16000)], [/^models\/weapons\/.*\.tp\.glb$/, glb(1800, 0.04)], [/^models\/characters\/gear_\w+\.glb$/, glb(3600, 0.04)], [/^models\/characters\/[^/]+\.glb$/, glb(2000, 0.04)],
@@ -19,12 +19,12 @@ const RULES = [
   [/^hdri\/.*puresky.*\.hdr$/, { kind: 'hdr', edge: 1024 }], [/^hdri\/.*\.hdr$/, { kind: 'hdr', edge: 512 }],
   [/^fx\/explosion\/(blast)\.[^/]*2k\.webp$/, pic(1024)], [/^fx\/explosion\/marks\.[^/]*2k\.webp$/, pic(512)],
   [/^maps\/[^/]+\/textures\/.*\/color\.webp$/, pic(512, 80)], [/^maps\/[^/]+\/textures\/.*\.webp$/, pic(512, 76)], [/^maps\/[^/]+\/(models|props)\/.*\.webp$/, pic(512, 78)],
-  [/^maps\/gerbergasse\/props\/props\.glb$/, { ...glb(10000, 0.03), seams: 0.16 }],
+  [/^maps\/gerbergasse\/props\/props(\.lo)?\.glb$/, { ...glb(10000, 0.03), seams: 0.16 }],
   [/^fx\/.*\.ktx2$/, null],
   [/^vista\/[^/]+\/[^/]*\.webp$/, pic(1024)],
   [/^audio\/.*\.ogg$/, { kind: 'sound' }],
 ];
-const extra = [[path.join(ROOT, 'src/fx/assets'), 'assets', /^base_smoke\.[^/]*webp$/, pic(1024)], [path.join(ROOT, 'src/fx/assets'), 'assets', /\.webp$/, pic(512)]]; // Vite moves these to assets/<name>-<hash>.webp
+const extra = [[path.join(ROOT, 'src/weapons/look/maps'), 'assets', /\.webp$/, pic(512)], [path.join(ROOT, 'src/fx/assets'), 'assets', /^base_smoke\.[^/]*webp$/, pic(1024)], [path.join(ROOT, 'src/fx/assets'), 'assets', /\.webp$/, pic(512)]]; // Vite moves these to assets/<name>-<hash>.webp
 const walk = (d, base = d) => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name), base) : [path.relative(base, path.join(d, e.name)).split(path.sep).join('/')]) : [];
 const state = fs.existsSync(STATE) ? JSON.parse(fs.readFileSync(STATE, 'utf8')) : {}, files = {}, jobs = [], live = new Set();
 const plan = (src, name, rule) => { const to = rule.kind === 'sound' ? name.slice(0, -4) + '.m4a' : name, s = fs.statSync(src), sign = `${s.size}|${Math.round(s.mtimeMs)}|${JSON.stringify(rule)}`; live.add(name); if (rule.kind !== 'sound') files[name] = to; if (only && !name.startsWith(only)) return; if (state[name]?.sign === sign && (state[name].skip || fs.existsSync(path.join(OUT, to)))) return; jobs.push({ src, name, to, rule, sign }); };

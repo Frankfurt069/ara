@@ -13,7 +13,7 @@ SETS = {
   'plaster': ('grey_plaster_03', .62, 0., .85, 1.25, 1.), 'brick': ('castle_brick_02_red', .36, 1., .35, 1., 1.), 'cobble': ('cobblestone_05', .40, .8, .5, 1.12, .92),
   'paving': ('patterned_cobblestone', .38, .9, .4, 1.1, .92), 'rooftile': ('clay_roof_tiles', .34, .92, .3, 1.05, 1.), 'fieldstone': ('old_stone_wall', .42, .9, .5, 1.1, 1.),
   'sandstone': ('sandstone_cracks', .60, .45, .8, 1.3, 1.), 'timber': ('rough_wood', .36, .7, .4, 1., 1.), 'paint': ('rough_wood', .72, .15, .85, .42, .72),
-  'linen': ('rough_linen', .60, .1, .9, 1.2, 1.), 'leather': ('brown_leather', .42, .35, .7, 1.1, 1.),
+  'jute': ('hessian_230', .45, .2, .95, 1.4, 1.), 'linen': ('rough_linen', .60, .1, .9, 1.2, 1.), 'leather': ('brown_leather', .42, .35, .7, 1.1, 1.),
   'planks': ('weathered_planks', .36, .8, .3, 1.1, 1.), 'boards': ('wood_floor_worn', .36, .75, .3, 1., .9),
 }
 HERO = {'cobble', 'paving'}

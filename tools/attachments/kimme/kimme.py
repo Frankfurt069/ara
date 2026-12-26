@@ -6,7 +6,7 @@ def base(m, node, front):
     foot(m, node, -10.5, 10.5, 5.2, w=13.4, waist=12.6, lever=False, sfx=node); d = -1 if front else 1
     for s in (-1, 1):                                                                    # ears that hold the hinge pin
         e = prism(rnd([(-7 , 4.6), (-6.2, HZ + 1.2), (-3, HZ + 4.2), (3, HZ + 4.2), (6.2, HZ + 1.2), (7, 4.6)], [0, 2, 3, 3, 2, 0]), 'x', s * 9.0, s * 12.4); m.add(node, bevel(e, 0.5, 2), 'anodised', wear=1.4, dens=1.2, label='ear')
-        m.add(node, pin((s * 12.35, 0, HZ), (s, 0, 0), 2.6, 0.7), 'steel', wear=1.4, brush='rx', dens=1.2, twin='hinge' + node)
+        m.add(node, pin((s * 12.35, 0, HZ), (s, 0, 0), 2.6, 0.7), 'steel_dark', wear=1.4, brush='rx', dens=1.2, twin='hinge' + node)
     m.add(node, orient(knurl((0, 0, 0), (0, 0, 1), 3.0, 1.6, 1.0, 0.25, 0.35), (-13.0, 6.3 * d, 1.6), (-1, 0, 0)), 'phosphate', wear=1.4, dens=1.2, tp=False, label='catch')
 def build(m):
     m.node('housing', moves=True); m.node('flip_rear', (0, 0, HZ), moves=True); m.node('aim', (0, -50, AX)); m.node('front', moves=True); m.node('flip_front', (0, 0, HZ), 'front', moves=True); R, F = 'flip_rear', 'flip_front'
@@ -19,7 +19,7 @@ def build(m):
     m.add(R, orient(lathe([(-2, 0), (-2, 4.8), (1.0, 4.8), (1.4, 4.4), (1.4, 0)], 40, axis='z', r=.15), (9.2, 0, AX), (1, 0, 0)), 'anodised', wear=1.2, dens=1.3); w = m.add(R, knurl((10.6, 0, AX), (1, 0, 0), 5.0, 4.6, 1.3, 0.35, 0.6), 'phosphate', wear=1.6, dens=1.4, label='windage'); cp = m.add(R, orient(lathe([(0, 0), (0, 3.7), (0.45, 3.4), (0.45, 0)], 36, axis='z'), (15.15, 0, AX), (1, 0, 0)), 'steel_dark', dens=1.4, wear=1.2)
     m.mark(marks.symbol('arrow', 3.2), (15.6, 0, AX), (1, 0, 0), kind='engrave', color=IVORY, on=cp); m.mark(marks.ticks(7, 1.1, 2.0, 1.1, 3), (0, -2.75, 26.9), (0, -1, 0), kind='engrave', color=IVORY, on=a)
     m.mark(marks.text('ARA', 2.2), (0, -2.75, 11.6), (0, -1, 0), kind='laser', on=a) if False else None
-    for s in (-1, 1): m.add(R, screw((s * 7.0, -2.65, 18.0), (0, -1, 0), 1.25, 0.35, 'slot', 'button', 24), 'steel', dens=1.3, tp=False, twin='leafscrew')
+    for s in (-1, 1): m.add(R, screw((s * 7.0, -2.65, 18.0), (0, -1, 0), 1.25, 0.35, 'slot', 'button', 24), 'steel_dark', dens=1.3, tp=False, twin='leafscrew')
     # front leaf: post in a round base, wings bent outwards
     half = [(0, HZ - 3.2), (8.6, HZ - 3.2), (8.6, 17), (10.2, 27), (11.4, 37), (10.4, 46.5), (7.9, 46.5), (8.3, 38), (7.2, 29.5), (4.6, 24.6), (0, 24.2)]; o = prism(rnd([(-x, z) for x, z in half[1:-1]] + [(x, z) for x, z in reversed(half[1:-1])], [1.2, 2, 6, 6, 1.1, 1.1, 5, 4, 2] + [2, 4, 5, 1.1, 1.1, 6, 6, 2, 1.2], 4), 'y', -3.6, 3.6)
     o = cut(o, prism(rnd([(-5.0, 13.6), (-5.0, 19.8), (5.0, 19.8), (5.0, 13.6)], 1.6), 'y', -6, 6)); b = m.add(F, bevel(o, 0.6, 2), 'anodised', wear=1.35, dens=1.2, label='wings'); m.add(F, cyl(-8.85, 8.85, 3.6, 'x', (0, 0, HZ), 32, 0.4), 'anodised', wear=1.4, label='barrel_f')

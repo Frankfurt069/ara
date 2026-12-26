@@ -26,7 +26,7 @@ export function create(w, ctx) {
       held = feel.open && w.current.ammo === 0;
     },
     update(dt) {
-      const m = w.machine, st = w.current.stats, aim = w.hooks?.ads?.amount ?? ease(m.ads), local = w.rig.model.local, { feel } = moves, mag = Math.max(1, w.sight?.mag ?? 1), still = 1 / Math.sqrt(mag), t = lerp(1, mag > 1 ? 0.5 : 0.62, aim), r = lerp(1, 0.1 * still, aim); if (w.current.ammo > 0) held = false;
+      const m = w.machine, st = w.current.stats, aim = w.hooks?.ads?.amount ?? ease(m.ads), local = w.rig.model.local, { feel } = moves, mag = Math.max(1, w.sight?.mag ?? 1), still = 1 / Math.sqrt(mag), t = lerp(1, mag > 1 ? 0.5 : 0.62, aim), r = lerp(1, 0.1 * still, aim); if (m.action === 'raise' && m.kind === 'first' && feel.open) held = m.mark < m.marks.length; else if (w.current.ammo > 0) held = false; // first draw: the bolt waits behind the full magazine
       if (feel.carry === 'pistol') pivot.set(0, -0.035, 0.04); else pivot.copy(local.butt.pos).multiplyScalar(0.8); pivot.lerp(local.aim.pos, aim);
       turnAbout(w.rig.layers.recoil, pivot, 0, y.step(0, dt) * lerp(-0.6, 0.55, aim), (z.step(0, dt) + give.step(0, dt) * 0.35) * t, rx.step(0, dt) * r, ry.step(0, dt) * r, rz.step(0, dt) * lerp(1, 0.4 * still, aim));
       // Bolt: thrown back in a third of its time, pushed forward by the spring in the rest.

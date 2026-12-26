@@ -7,6 +7,7 @@ function create(weapon, ctx) {
     update() {
       const m = ctx.weapons?.machine, c = m?.slots.find((s) => s.id === weapon.id); if (!c) return; const mine = m.current === c, p = m.progress, t = mine ? m.sinceShot : 9; let pull = 1;
       if (mine && m.action === 'reload') pull = p < 0.05 ? was * (1 - smooth(p / 0.05)) : smooth((p - 0.85) / 0.06); // let down first, cocked again after the cylinder is shut
+      else if (mine && m.kind === 'first') pull = smooth((p - 0.8) / 0.12);
       else { const back = smooth((t - BACK) / (READY - BACK)); pull = c.ammo > 0 ? (t < FALL ? 1 - t / FALL : back) : t < FALL ? 1 - t / FALL : 0; was = pull; if (c.ammo > 0 && t < READY) cylinder.rotateZ(-STEP * back); }
       hammer.rotateX(COCKED * pull); if (bullets) bullets.visible = c.ammo > 0 || (mine && m.action === 'reload' && p > 0.4); // fired cases have no bullets
     },

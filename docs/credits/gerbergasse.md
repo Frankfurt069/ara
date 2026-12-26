@@ -15,7 +15,7 @@ Floor plan, houses, objects and texts are our own work. Textures: Poly Haven (po
 
 ## Models
 
-Poly Haven (polyhaven.com), all CC0, 1K files, decimated and packed into one atlas in `public/maps/gerbergasse/props/` by `tools/maps/gerbergasse/models.py` and `models.mjs`. Sets `linen` and `leather` come from the last two rows. Van, carts, vats, wagon, stalls, benches, sacks, hides, posters: own work.
+Poly Haven (polyhaven.com), all CC0, 1K files, decimated and packed into one atlas in `public/maps/gerbergasse/props/` by `tools/maps/gerbergasse/models.py` and `models.mjs`. The texture sets `linen`, `leather` and `jute` come from rough_linen, brown_leather and hessian_230. Van, carts, vats, wagon, stalls, benches, sacks, hides, posters: own work.
 
 | Asset | Author |
 | --- | --- |
@@ -92,3 +92,4 @@ Poly Haven (polyhaven.com), all CC0, 1K files, decimated and packed into one atl
 | wooden_table_02 | Serhii Khromov |
 | rough_linen | colormass, Rico Cilliers |
 | brown_leather | Rob Tuytel |
+| hessian_230 | colormass, Rico Cilliers |

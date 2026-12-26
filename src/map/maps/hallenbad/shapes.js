@@ -18,7 +18,8 @@ export function bench(ctx) {
     const at = pose(x, y + h / 2, z, rotX, rotY, rotZ); if (matrix) at.premultiply(matrix); return add.call(b, m, chamfer(w, h, d, r), { ...o, ...quiet, matrix: at });
   };
   b.cyl = (m, p, q, r, o) => cyl.call(b, m, p, q, r, { shadow: r > 0.021, ...o, ...quiet, seg: Math.min(o?.seg ?? 16, plain ? 6 : r < 0.013 ? 5 : r < 0.03 ? 8 : 40) }); b.lathe = (m, x, y, z, p, { seg = 24, matrix, rotX = 0, rotY = 0, rotZ = 0, ...o } = {}) => { const at = pose(x, y, z, rotX, rotY, rotZ); if (matrix) at.premultiply(matrix); return add.call(b, m, new THREE.LatheGeometry(p.map(([r, h]) => new THREE.Vector2(Math.max(r, 0.0005), h)), Math.min(seg, plain ? 10 : 64)), { ...o, ...quiet, matrix: at }); };
-  b.add = (m, g, o) => add.call(b, m, g, { ...o, ...quiet });
+  // A triangle without area has no normal; a zero normal becomes NaN in the shader and could blacken the whole picture.
+  b.add = (m, g, o) => { const n = g.attributes.normal; if (n) for (let i = 0; i < n.count; i++) if (!(n.getX(i) ** 2 + n.getY(i) ** 2 + n.getZ(i) ** 2 > 1e-4)) n.setXYZ(i, 0, 1, 0); return add.call(b, m, g, { ...o, ...quiet }); };
   /** a box between two corners */
   b.span = (m, x0, x1, y0, y1, z0, z1, o) => { const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0); return w > 0.001 && h > 0.001 && d > 0.001 ? b.box(m, mid(x0, x1), Math.min(y0, y1), mid(z0, z1), w, h, d, o) : null; };
   /** the same along a wall: s0, s1 on its axis, a0, a1 across */

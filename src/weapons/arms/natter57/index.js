@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 const FULL = 40, HALF = 0.0043, FIRST = 0.033, WIRE = 0.0005; // rounds; distance between neighbours; middle of the next round, measured forward from the pivot of the magazine; radius of the spring wire (metres)
 let smoke = null; // clear plastic, lightly smoked. Same shader as the lens of the sights
-const shell = () => (smoke ??= Object.assign(new THREE.MeshStandardMaterial({ color: 0x33261a, metalness: 0, roughness: 0.1, transparent: true, opacity: 0.4, envMapIntensity: 2.6, depthWrite: false }), { name: 'natter57 magazine' }));
+const shell = () => (smoke ??= Object.assign(new THREE.MeshStandardMaterial({ color: 0x2a2018, metalness: 0, roughness: 0.1, transparent: true, opacity: 0.28, envMapIntensity: 2.6, depthWrite: false }), { name: 'natter57 magazine' }));
 const cache = new WeakMap();
 
 /** Copy of the rounds geometry whose triangles are sorted by round, and the end of each round in the index. */

@@ -21,13 +21,13 @@ def foot(m, node, y0, y1, h=8.0, w=14.2, waist=None, lever=True, bolts=(0,), mat
     m.add(node, bevel(prism(jaw, 'y', y0 + 1.2, y1 - 1.2), 0.4, 2), mat, wear=1.4, label='jaw')
     m.add(node, box((0, (y0 + y1) / 2 // 10.01 * 10.01 + 0.0, -0.9), (14, 4.7, 2.6)), 'steel', dens=0.4, tp=False, label='lug')
     for y in bolts:
-        z = 2.6; m.add(node, screw((-w + 0.05, y, z), (-1, 0, 0), 2.9, 1.7, 'torx'), 'steel', wear=1.2, dens=1.2, tp=False, twin='footbolt' + sfx)
+        z = 2.6; m.add(node, screw((-w + 0.05, y, z), (-1, 0, 0), 2.9, 1.7, 'torx'), 'steel_dark', wear=1.2, dens=1.2, tp=False, twin='footbolt' + sfx)
         if lever:
             m.add(node, lathe([(0, 0), (0, 5.4), (3.4, 5.4), (4.2, 4.6), (4.2, 0)], 40, (w - 0.2, y, z), 'x', r=0.3), 'phosphate', wear=1.4, label='cam')
             a = rnd([(-4.6, -3.6), (3.6, -4.4), (13, -3.2), (24, -2.5), (27, -0.6), (26, 2.0), (12, 2.4), (3, 4.4), (-3.4, 4.0)], 1.6); a = [(y - u, z + v) for u, v in a]
             l = prism(a, 'x', w + 1.1, w + 4.3); l = cut(l, join([box((w + 4.6, y - 17 - i * 2.2, z), (1.5, 0.9, 12)) for i in range(4)])); m.add(node, bevel(l, 0.45, 2), 'phosphate', wear=1.6, brush='y', label='lever')
             m.add(node, screw((w + 4.0, y, z), (1, 0, 0), 2.5, 0.9, 'hex', 'button'), 'steel', wear=1.2, dens=1.2, tp=False)
-        else: m.add(node, nut((w - 0.1, y, z), (1, 0, 0), 4.2, 3.0), 'steel', wear=1.3, dens=1.1)
+        else: m.add(node, nut((w - 0.1, y, z), (1, 0, 0), 4.2, 3.0), 'steel_dark', wear=1.3, dens=1.1)
     return p
 def turret(m, node, at, axis, r=8.5, h=9, boss=10, cap='coin', ticks=40, base=4.0, label='turret', wear=1.3, up=(0, 0, 1)):
     """Adjuster on a boss: skirt with scale, knurled drum, coin slot or plain top. `at` = where it leaves the tube."""

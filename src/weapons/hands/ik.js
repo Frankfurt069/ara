@@ -177,8 +177,8 @@ function setPlace(bone, x) { bone.position.copy(x).applyMatrix4(pi.copy(bone.par
  * Puts the hand exactly at wrist { pos, quat (hand frame) } in world space and hangs the arm behind it. shoulder, hint (direction of the elbow) in world space.
  * The shoulder gives way when the arm is too short, so the hand never leaves the weapon.
  */
-export function solveArm(arm, wrist, shoulder, hint) {
-  const { H, L, U, l2 } = arm, l1 = arm.l1; wr.copy(wrist.pos); sh.copy(shoulder); dir.subVectors(wr, sh); let d = dir.length(); dir.divideScalar(d || 1); const full = (l1 + l2) * 0.985, least = (l1 + l2) * 0.8; // near hands push the shoulder back, out of the picture, instead of folding the elbow into it
+export function solveArm(arm, wrist, shoulder, hint, straight = 0.8) {
+  const { H, L, U, l2 } = arm, l1 = arm.l1; wr.copy(wrist.pos); sh.copy(shoulder); dir.subVectors(wr, sh); let d = dir.length(); dir.divideScalar(d || 1); const full = (l1 + l2) * 0.985, least = (l1 + l2) * straight; // near hands push the shoulder back, out of the picture, instead of folding the elbow into it
   if (d > full || d < least) { const w = clamp(d, least, full); arm.stretch = d - w; sh.copy(wr).addScaledVector(dir, -w); d = w; } else arm.stretch = 0;
   const x = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)); pole.copy(hint).addScaledVector(dir, -hint.dot(dir)).normalize(); el.copy(sh).addScaledVector(dir, x).addScaledVector(pole, h); arm.elbow.copy(el);
   p1.copy(wrist.quat).multiply(arm.hand.hand); const hq = q3.copy(p1);

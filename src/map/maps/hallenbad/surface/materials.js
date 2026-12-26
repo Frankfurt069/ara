@@ -1,5 +1,5 @@
 // Materials that only the Hallenbad uses. Every part calls materials(ctx) before it builds; the first call registers them, later ones do nothing.
-// Pictures: public/maps/hallenbad/textures/<set>/{color,normal,orm}, made by tools/maps/hallenbad/{textures.py,encode.mjs}; sources in docs/credits/hallenbad-arch.md.
+// Pictures: public/maps/hallenbad/textures/<set>/{color,normal,orm}, made by tools/maps/hallenbad/{textures.py,encode.mjs}; sources in docs/credits/hallenbad.md.
 import * as THREE from 'three';
 import { layout } from '../layout.js';
 import { glass } from './glass.js';

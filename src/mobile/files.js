@@ -19,11 +19,12 @@ export async function openFiles() {
   globalThis.fetch = (what, o) => get(typeof what === 'string' ? small(what) : what, o);
   // TextureLoader hands out the texture before the picture is there; only the picture is exchanged.
   const load = THREE.ImageLoader.prototype.load;
-  THREE.ImageLoader.prototype.load = function (url, done, progress, fail) { return load.call(this, url, (image) => done?.(shrink(image)), progress, fail); };
+  THREE.ImageLoader.prototype.load = function (url, done, progress, fail) { return load.call(this, url, (image) => done?.(shrink(image, url)), progress, fail); };
   const bitmap = THREE.ImageBitmapLoader.prototype.load;
-  THREE.ImageBitmapLoader.prototype.load = function (url, done, progress, fail) { return bitmap.call(this, url, (image) => { const c = shrink(image); if (c !== image) image.close?.(); done?.(c); }, progress, fail); };
+  THREE.ImageBitmapLoader.prototype.load = function (url, done, progress, fail) { return bitmap.call(this, url, (image) => { const c = shrink(image, url); if (c !== image) image.close?.(); done?.(c); }, progress, fail); };
 }
-function shrink(image) {
-  const edge = Math.max(image.width, image.height); if (!(edge > LARGEST)) return image; const c = document.createElement('canvas'), k = LARGEST / edge; c.width = Math.max(1, Math.round(image.width * k)); c.height = Math.max(1, Math.round(image.height * k));
+function shrink(image, url) {
+  const limit = /^blob:/.test(url) ? Math.min(LARGEST, 512) : LARGEST, edge = Math.max(image.width, image.height); if (!(edge > limit)) return image; const c = document.createElement('canvas'), k = limit / edge; // blob: pictures inside a model file, small things of the maps
+  c.width = Math.max(1, Math.round(image.width * k)); c.height = Math.max(1, Math.round(image.height * k));
   c.getContext('2d').drawImage(image, 0, 0, c.width, c.height); return c;
 }

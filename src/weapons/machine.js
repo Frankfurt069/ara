@@ -19,8 +19,10 @@ export class Machine {
   }
   /** Next way to aim: magnification step or canted sight. */
   cycleSight(dir = 1) { const s = this.current.stats; if (s.sights.length < 2) return false; this.out.sight?.(useSight(s, s.sight + dir)); return true; }
-  refill() { for (const s of this.slots) { s.ammo = s.stats.mag; s.reserve = s.stats.reserve; } for (const k in GRENADES) this.grenades[k] = GRENADES[k].count; this.reset(); }
-  reset() { this.ads = 0; this.sprint = 0; this.cooldown = 0; this.fireBuffer = 0; this.shots = 0; this.sinceShot = 9; this.bloom = 0; this.pending = -1; this.last = this.last ?? 1; this.kind = null; this.stage = null; this.begin('raise', this.current.stats.raise); }
+  refill() { for (const s of this.slots) { s.ammo = s.stats.mag; s.reserve = s.stats.reserve; s.fresh = true; } for (const k in GRENADES) this.grenades[k] = GRENADES[k].count; this.reset(); }
+  reset() { this.ads = 0; this.sprint = 0; this.cooldown = 0; this.fireBuffer = 0; this.shots = 0; this.sinceShot = 9; this.bloom = 0; this.pending = -1; this.last = this.last ?? 1; this.stage = null; this.draw(); }
+  /** Takes the current weapon up. The first time in a life it is made ready as well (kind 'first'); every order of the player ends that part at once. */
+  draw() { const c = this.current, f = c.fresh ? this.out.first?.(c.id, c.stats) : null; c.fresh = false; this.begin('raise', f?.duration ?? c.stats.raise, f?.marks); this.kind = f ? 'first' : null; }
   get current() { return this.slots[this.index]; }
   get progress() { return this.duration > 0 ? Math.min(1, this.t / this.duration) : 0; }
   get firing() { return this.sinceShot < Math.min(0.14, this.current.stats.interval * 1.2); }
@@ -60,6 +62,7 @@ export class Machine {
     this.sprint = env.sprinting && this.action !== 'melee' ? Math.min(1, this.sprint + dt / 0.24) : Math.max(0, this.sprint - dt / s.sprintOut);
     if (this.sinceShot > Math.max(0.09, s.interval * 1.05)) this.bloom = Math.max(0, this.bloom - s.spread.recover * dt); if (this.sinceShot > Math.max(0.3, s.interval * 1.6)) this.shots = 0;
     if (i.slot >= 0) this.switchTo(i.slot); else if (i.sight || (i.cycle && this.ads > 0.6 && s.sights.length > 1)) this.cycleSight(i.sight ? 1 : i.cycle); else if (i.cycle && n > 1) this.switchTo(((this.pending >= 0 ? this.pending : this.index) + i.cycle + n) % n);
+    if (this.action === 'raise' && this.kind === 'first' && this.t >= s.raise && (i.fire || i.ads || i.reload || i.melee || i.frag || i.smoke)) this.idle();
     const free = () => this.action === 'idle' || this.action === 'inspect';
     if (i.melee && (free() || this.action === 'reload' || this.action === 'cycle')) { this.cancelReload(); this.kind = this.stage = null; this.meleeDone = false; this.begin('melee', MELEE.time); }
     for (const k of ['frag', 'smoke']) if (i[k] && free() && this.grenades[k] > 0) { this.kind = k; this.begin('cook', 0); }
@@ -88,7 +91,7 @@ export class Machine {
   }
   release(cooked) { this.grenades[this.kind]--; this.out.thrown(this.kind, cooked); }
   finish() {
-    if (this.action === 'lower') { this.last = this.index; this.index = this.pending; this.pending = -1; this.cooldown = this.shots = this.bloom = this.ads = 0; this.begin('raise', this.current.stats.raise); this.out.switched(); return; }
+    if (this.action === 'lower') { this.last = this.index; this.index = this.pending; this.pending = -1; this.cooldown = this.shots = this.bloom = this.ads = 0; this.draw(); this.out.switched(); return; }
     if (this.action === 'reload') { const c = this.current; if (this.stage === 'start') return this.shellStage('shell'); if (this.stage === 'shell') return this.shellStage(!this.fireAfter && c.ammo < c.stats.mag && c.reserve > 0 ? 'shell' : 'end'); this.out.phase('end', this.kind, 0); if (this.fireAfter) this.fireBuffer = 0.16; this.fireAfter = false; }
     this.idle();
   }

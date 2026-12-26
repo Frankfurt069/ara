@@ -17,6 +17,9 @@ export async function create(ctx) {
   const shadow = renderer.shadowMap, sun = ctx.world?.sun; shadow.type = THREE.PCFShadowMap; shadow.autoUpdate = false; shadow.needsUpdate = shadow.enabled;
   if (sun?.shadow) { sun.shadow.mapSize.set(tier.shadow.size, tier.shadow.size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
   try { joinSmall(ctx.world?.root); } catch (e) { console.warn('[phone] join', e); }
+  // Things of the maps keep colour and relief; the third picture (roughness, metal, dirt) becomes one number. Saves about 40 MB in the Hallenbad.
+  const plainer = new Set(); ctx.world?.root?.traverse((o) => { for (const m of [o.material].flat()) if (m?.isMeshStandardMaterial && m.roughnessMap?.image && !m.userData.own && m.roughnessMap.image.width > 4) plainer.add(m); });
+  for (const m of plainer) { const metal = !!m.metalnessMap && m.metalness > 0.5; m.roughnessMap?.dispose(); m.roughnessMap = m.metalnessMap = m.aoMap = null; m.roughness = metal ? 0.6 : 0.8; m.metalness = metal ? 0.25 : 0; m.needsUpdate = true; }
   const lamps = createLamps(scene), blobs = createBlobs(ctx); let slow = 0;
   const render = { tier, gpu, pipeline: null, composer: null, lamps, blobs, simple: true, update, shadows() { shadow.needsUpdate = shadow.enabled; } };
   scene.traverse((o) => { if (o.isMesh && o.userData.static) { o.updateMatrix(); o.matrixAutoUpdate = false; } });

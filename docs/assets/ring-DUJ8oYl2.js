@@ -1,0 +1,1 @@
+import{n,t}from"./optic-B5Yxaf-b.js";var e={model:!0,third:!0,sets:{main:2048},create:(e,r)=>n(e,r,{draw:t.ring,extent:.0165,color:0xff2a14,gain:4})};export{e as default};

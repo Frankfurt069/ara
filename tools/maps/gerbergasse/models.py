@@ -72,7 +72,8 @@ for atlas, E in EDGE.items():
         if out['color'].shape[2] == 4: col = np.dstack([col, A(p['alpha'], 'L') if p['alpha'] else np.full((px, px), 255, np.uint8)])
         out['color'][y:y+px, x:x+px] = col
         if p['normal']: out['normal'][y:y+px, x:x+px] = A(p['normal'])
-        if p['orm']: q = A(p['orm']).copy(); q[..., 0] = q[..., 0] if p['has_ao'] else 255; q[..., 2] = q[..., 2] if p['has_ao'] else 0; out['orm'][y:y+px, x:x+px] = q
+        # some sources leave the occlusion channel black
+        if p['orm']: q = A(p['orm']).copy(); q[..., 0] = np.maximum(q[..., 0], 70) if p['has_ao'] and q[..., 0].max() > 30 else 255; q[..., 2] = q[..., 2] if p['has_ao'] else 0; out['orm'][y:y+px, x:x+px] = q
     print('atlas', atlas, 'full to %.0f %%' % (100 * cur / (E / unit) ** 2)); [Image.fromarray(v).save(f'{work}/{atlas}.{k}.png', compress_level=1) for k, v in out.items()]
 flat = {a: bpy.data.materials.new(a) for a in EDGE}
 for ob, mats, atlas in parts:
