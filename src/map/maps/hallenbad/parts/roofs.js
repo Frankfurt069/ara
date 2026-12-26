@@ -27,6 +27,6 @@ export function build(ctx, L) {
   }
   for (const x of [x0, x1]) { clear.push([[x, Y, z0], [x, Y, z1], [x, top, zm]]); b.span(m, x - 0.03, x + 0.03, Y, top, zm - 0.03, zm + 0.03); }
   // Gutter inside the south windows, rain pipe down the frame beside the leak
-  b.pipe('paintGrey', [[2.6, h.height, -7.4], [2.6, h.upperY + 0.02, -7.4]], 0.055, { seg: 10 });
+  b.pipe('paintGrey', [[2.6, h.height, -7.4], [2.6, 0.02, -7.4]], 0.055, { seg: 10 });
   return b.done({ objects: [glazing(ctx, clear, { name: 'hallenbad roof glass' }), glazing(ctx, dark, { name: 'hallenbad roof glass, overgrown', dark: true })] });
 }

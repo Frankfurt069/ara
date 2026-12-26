@@ -12,12 +12,14 @@ const RULES = [
   [/^textures\/.*\/(4k|8k)\//, null], [/^textures\/[^/]+\/(color)\.webp$/, pic(512, 80)], [/^textures\/[^/]+\/(normal|orm)\.webp$/, pic(512, 76)],
   [/^models\/weapons\/[^/]+\/tex\/[^/]+\/1k\/orm[^/]*\.webp$/, pic(512)], [/^models\/weapons\/[^/]+\/tex\/[^/]+\/1k\/[^/]+\.webp$/, null],
   [/^models\/(equipment|attachments|arms)\/.*\/(1k|2k)\/[^/]+\.webp$/, pic(512)], [/^models\/arms\/.*\.webp$/, pic(1024)],
+  [/^models\/characters\/(man|kit_\w+)\.glb$/, null], [/^models\/characters\/textures\/2k\/(base|kit)_\w\/color\.webp$/, pic(1024)], // soldiers: small files with levels of detail, phones start at the second level
   [/^models\/characters\/textures\/(2k|shared)\/.*\.webp$/, pic(512)],
   [/^models\/weapons\/([^/]+)\/\1\.glb$/, glb(16000)], [/^models\/weapons\/.*\.tp\.glb$/, glb(1800, 0.04)], [/^models\/characters\/gear_\w+\.glb$/, glb(3600, 0.04)], [/^models\/characters\/[^/]+\.glb$/, glb(2000, 0.04)],
   [/^models\/arms\/.*\.glb$/, null], [/^models\/(equipment|attachments)\/.*\.glb$/, glb(5000, 0.03)], // the arms bring their own light model
   [/^hdri\/.*puresky.*\.hdr$/, { kind: 'hdr', edge: 1024 }], [/^hdri\/.*\.hdr$/, { kind: 'hdr', edge: 512 }],
   [/^fx\/explosion\/(blast)\.[^/]*2k\.webp$/, pic(1024)], [/^fx\/explosion\/marks\.[^/]*2k\.webp$/, pic(512)],
   [/^maps\/[^/]+\/textures\/.*\/color\.webp$/, pic(512, 80)], [/^maps\/[^/]+\/textures\/.*\.webp$/, pic(512, 76)], [/^maps\/[^/]+\/(models|props)\/.*\.webp$/, pic(512, 78)],
+  [/^maps\/gerbergasse\/props\/props\.glb$/, { ...glb(10000, 0.03), seams: 0.16 }],
   [/^fx\/.*\.ktx2$/, null],
   [/^vista\/[^/]+\/[^/]*\.webp$/, pic(1024)],
   [/^audio\/.*\.ogg$/, { kind: 'sound' }],
@@ -39,6 +41,9 @@ const MAKE = {
     io ??= await reader(); const doc = await io.read(src), before = count(doc); await doc.transform(dedup({ keepUniqueNames: true }), weld());
     // Simplified in steps, because the small parts reach their limit long before the large ones.
     for (let i = 0, error = rule.error / 4; i < 4 && count(doc) > rule.tris * 1.08; i++, error *= 1.8) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: rule.tris / count(doc), error, lockBorder: false }));
+    // Scans with a thousand texture islands do not get smaller that way. Here edges may close over the seams: a little blur in the picture, far fewer triangles.
+    if (rule.seams && count(doc) > rule.tris * 1.08) { const k = rule.tris / count(doc), seen = new Set(); for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) { const x = p.getIndices(), at = p.getAttribute('POSITION'); if (!x || seen.has(x)) continue; seen.add(x);
+      const v = new Float32Array(at.getCount() * 3), e = []; for (let i = 0; i < at.getCount(); i++) v.set(at.getElement(i, e), i * 3); const want = Math.max(24, Math.round(x.getCount() * k / 3)) * 3; if (want < x.getCount()) x.setArray(MeshoptSimplifier.simplify(new Uint32Array(x.getArray()), v, 3, want, rule.seams, ['Permissive', 'Prune'])[0]); } }
     await doc.transform(prune({ keepLeaves: true, keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium' })); await io.write(out, doc); return `${Math.round(before)} -> ${Math.round(count(doc))} triangles`;
   },
 };

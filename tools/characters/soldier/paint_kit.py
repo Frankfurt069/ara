@@ -26,7 +26,7 @@ def base_colour(q, look):
     """Linear colour of a piece. a: black, dark green and grey gear. f: coyote and sand."""
     l, name, mat = q['label'], q['name'], q['mat']; enemy = look == 'a'
     if mat == 'brass': return (.42, .27, .10)
-    if l == 'shellhull': return (.23, .030, .020) if enemy else (.05, .09, .16)
+    if l == 'shellhull': return (.42, .045, .028) if enemy else (.05, .09, .16)
     if name in ('can', 'canp') and mat == 'paint': return (.085, .090, .080)
     if name == 'bottle': return (.050, .056, .045) if enemy else (.20, .16, .11)
     if name == 'patch' or q['src'] == 'g' and name == 'sanpatch': return (.12, .018, .014) if enemy else (.030, .135, .330)
@@ -37,9 +37,9 @@ def base_colour(q, look):
     if l.startswith('scarf'): return (.150, .148, .105) if enemy else (.40, .33, .22)
     if name == 'roll': return (.060, .066, .046) if enemy else (.24, .19, .125)
     if mat in ('polymer', 'coat', 'paint'): return (.032, .034, .030) if enemy else (.145, .108, .068)
-    if mat == 'webbing': return (.030, .032, .026) if enemy else (.185, .140, .088)
-    if mat in ('loop', 'velcro'): return (.036, .038, .030) if enemy else (.200, .155, .100)
-    return (.044, .047, .038) if enemy else (.235, .180, .112)
+    if mat == 'webbing': return (.044, .046, .036) if enemy else (.185, .140, .088)
+    if mat in ('loop', 'velcro'): return (.052, .054, .042) if enemy else (.200, .155, .100)
+    return (.066, .069, .053) if enemy else (.235, .180, .112)
 def colours(look):
     for i, q in enumerate(info):
         m = span(i)

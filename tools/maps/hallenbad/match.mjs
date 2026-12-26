@@ -1,0 +1,14 @@
+// tools/test/heavy.sh node tools/maps/hallenbad/match.mjs <outDir> [query]   Five rounds of "Schichtdienst" in the real game without drawing: enemies walk and shoot, then fall. Exit code 1 on any error.
+import { createRequire } from 'node:module'; import { createServer } from 'vite'; import fs from 'node:fs';
+const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright'), [out, q = 'quality=low'] = process.argv.slice(2), t0 = Date.now(), say = (...x) => console.log(((Date.now() - t0) / 1000).toFixed(0).padStart(3), ...x); let bad = 0; fs.mkdirSync(out, { recursive: true });
+const s = await createServer({ cacheDir: `${fs.realpathSync(out)}/.vite`, server: { port: 0, host: '127.0.0.1', hmr: false, watch: null }, logLevel: 'error' }); await s.listen(); const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+try {
+  const pg = await br.newPage({ viewport: { width: 480, height: 270 } }); pg.setDefaultTimeout(150000); pg.on('console', (m) => { if (m.type() === 'error') { bad++; say('[error]', m.text().slice(0, 300)); } }); pg.on('pageerror', (e) => { bad++; say('page error', e.message); });
+  await pg.goto(`http://127.0.0.1:${s.httpServer.address().port}/?map=hallenbad&autostart=1&mode=wellen&god=1&${q}`); await pg.waitForFunction(() => window.__ARA?.ready); say('ready');
+  await pg.evaluate(() => { window.drew = __ARA.renderer.render; __ARA.renderer.render = () => {}; window.far = 0; window.last = new Map(); }); let round = 0, since = Date.now(); const until = Date.now() + 200000;
+  while (Date.now() < until) {
+    const r = await pg.evaluate(() => { const e = __ARA.ai?.enemies ?? []; for (const x of e) { const p = x.position ?? x.pos ?? x.root?.position; if (!p) continue; const k = x.id ?? x, l = last.get(k); if (l) far = Math.max(far, Math.hypot(p.x - l[0], p.z - l[2])); else last.set(k, [p.x, p.y, p.z]); } const h = __ARA.mode.hud; return { round: h?.round, phase: h?.phase, n: e.length, left: h?.enemiesLeft, zones: [...new Set(e.map((x) => { const p = x.position ?? x.pos ?? x.root?.position; return p && __ARA.world.zoneAt(p); }))].join('/'), errors: __ARA.errors.length, state: __ARA.state, far }; });
+    if (r.round !== round) { round = r.round; since = Date.now(); say(JSON.stringify(r)); } if (r.round > 5) break; if (r.n && Date.now() - since > 9000) { say(`round ${round}: ${r.n} in ${r.zones}, walked up to ${r.far.toFixed(1)} m`); await pg.evaluate(() => __ARA.debug.killAll()); } await pg.waitForTimeout(700);
+  }
+  const e = await pg.evaluate(() => __ARA.errors); say(round > 5 ? 'ok   five rounds' : `FAIL only round ${round}`, JSON.stringify(e).slice(0, 600)); if (round <= 5 || e.length) bad++;
+} catch (e) { say('FAIL', e.message.slice(0, 400)); bad++; } finally { await br.close(); await s.close(); fs.rmSync(`${out}/.vite`, { recursive: true, force: true }); } process.exit(bad ? 1 : 0);

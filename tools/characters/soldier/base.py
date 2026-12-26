@@ -60,7 +60,7 @@ def clear(X, t, gap, top=9):
     return X
 for i, p in enumerate(X):
     if abs(p[0]) < .20 and 1.0 < p[2] < 1.47:
-        q, n, f, d = st.find_nearest(Vector(p)); lim = .0125
+        q, n, f, d = st.find_nearest(Vector(p)); lim = .0085
         if d > lim: X[i] = np.array(q + (Vector(p) - q) * (lim / d))
 X = laplace(X, edges(ja), 2, .5, (np.abs(X[:, 0]) < .2) * 1.); X = clear(X, tt, .005, 1.05); X = laplace(X, edges(ja), 2, .5, X[:, 2] < 1.06); X = clear(X, tt, .003, 1.05); set_coords(ja, X)
 bm = bmesh.new(); bm.from_mesh(ja.data); e = [x for x in bm.edges if x.is_boundary]                       # turned-in hem at the waist, cuffs and collar
@@ -89,17 +89,28 @@ wob = np.array([mnoise.noise(Vector((p[0] * 18, p[1] * 18, p[2] * 70))) for p in
 eyes.data.uv_layers.active.name = 'UVMap'; setmat(eyes, 9)
 for o, g in ((tr, 0), (ja, 0), (boots['r'], 1), (boots['l'], 1), (g2, 2), (h2, 3), (eyes, 3)): o.data.attributes.new('grp', 'INT', 'FACE').data.foreach_set('value', np.full(len(o.data.polygons), g, np.int32))
 # ---------------------------------------------------------------- light meshes, weights, unwrap
+def stiffen(o):
+    """Cloth under the plates moves with the plates (same rule as in export.py), boots never lose their foot."""
+    names = [b.name for b in rig.data.bones]; Wt = np.zeros((len(o.data.vertices), len(names))); vg = [g.name for g in o.vertex_groups]
+    for v in o.data.vertices:
+        for g in v.groups: Wt[v.index, names.index(vg[g.group])] = g.weight
+    X = coords(o)
+    if 'boot' in o.name: bad = Wt.sum(1) < .5; Wt[bad] = 0; Wt[bad, names.index(('ball_' if False else 'foot_') + o.name[-1])] = 1; print('boot points without weight', bad.sum())
+    else: k = ss(.165, .125, np.abs(X[:, 0])) * ss(1.10, 1.17, X[:, 2]) * ss(1.50, 1.44, X[:, 2]) * .92; pl = np.zeros(len(names)); pl[names.index('spine_02')] = .3; pl[names.index('spine_03')] = .7; Wt = Wt * (1 - k[:, None]) + pl * k[:, None]
+    write_weights(o, Wt, names)
 def low(ob, n, name): o = copy(ob, name); return decimate(o, n)
-hi = [tr, ja, boots['r'], boots['l'], g2, h2, eyes]; tgt = [3900, 4300, 1700, 1700, 2900, 1500, 260]; lo = [low(o, n, 'lo_' + o.name) for o, n in zip(hi, tgt)]; print([(o.name, len(tris(o))) for o in lo])
+hi = [tr, ja, boots['r'], boots['l'], g2, h2, eyes]; tgt = [3900, 5700, 1700, 1700, 2900, 1500, 260]; lo = [low(o, n, 'lo_' + o.name) for o, n in zip(hi, tgt)]; print([(o.name, len(tris(o))) for o in lo])
 for o in lo:
     n = o.name
+    if n == 'lo_jacket':                                                       # nobody sees the cloth below the plates
+        X = coords(o); hid = ((np.abs(X[:, 0]) < .124) & (X[:, 2] > 1.178) & (X[:, 2] < np.where(np.abs(X[:, 0]) < .055, 1.412, 1.445))) | ((np.abs(X[:, 0]) < .19) & (X[:, 2] > 1.185) & (X[:, 2] < 1.278)); bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(hid[v.index] for v in f.verts)], context='FACES'); bm.to_mesh(o.data); bm.free()
     if n == 'lo_eyes': rigid(o, rig, 'head'); continue
     for u in list(o.data.uv_layers): o.data.uv_layers.remove(u)
     o.data.uv_layers.new(name='UVMap')
-    if 'boot' in n: transfer_weights(full, o, rig, [x + '_' + n[-1] for x in ('calf', 'foot', 'ball')])
+    if 'boot' in n: transfer_weights(full, o, rig, [x + '_' + n[-1] for x in ('calf', 'foot', 'ball')]); stiffen(o)
     elif 'head' in n: transfer_weights(full, o, rig, ['head', 'neck_01', 'spine_03', 'clavicle_l', 'clavicle_r'])
     elif 'gloves' in n: transfer_weights(full, o, rig)
-    else: transfer_weights(full, o, rig, [b.name for b in rig.data.bones if not b.name.startswith(('hand', 'thumb', 'index', 'middle', 'ring', 'pinky', 'head', 'foot', 'ball'))]); soften_weights(o, h, 5)
+    else: transfer_weights(full, o, rig, [b.name for b in rig.data.bones if not b.name.startswith(('hand', 'thumb', 'index', 'middle', 'ring', 'pinky', 'head', 'foot', 'ball'))]); soften_weights(o, h, 5); n == 'lo_jacket' and stiffen(o)
     if n in ('lo_trousers', 'lo_jacket'): U.unwrap(o, U.face_regions(o, h), rig)
     else: U.smart(o, 72 if 'head' in n else 66)
 scale = {'lo_trousers': 1, 'lo_jacket': 1.05, 'lo_boot_r': 1.05, 'lo_boot_l': 1.05, 'lo_gloves': 1.25, 'lo_head': 1.7, 'lo_eyes': 1.6}

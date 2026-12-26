@@ -9,7 +9,7 @@ def build(m):
     m.node('aim_rail', (0, -100, AX), 'fit_rail'); m.node('aim_mini', (0, -300, 17), 'fit_mini'); H = 'housing_rail'
     foot(m, H, -19, 19, 8.5, bolts=(0,), sfx='r')
     # saddle: waisted block between clamp and tube, with pockets
-    side = rnd([(-17, 7), (-19, 11), (-14.5, 17), (-15, 24.4), (17, 24.4), (16.5, 17), (18, 11), (16, 7)], [0, 2, 4, 1, 1, 4, 2, 0]); b = prism(side, 'x', -9.2, 9.2); b = cut(b, join([prism(rnd([(-10, 11), (11, 11), (8.5, 17.8), (-8, 17.8)], 1.5), 'x', s * 7.0, s * 12) for s in (-1, 1)])); sd = m.add(H, bevel(b, 0.7, 3), 'anodised', wear=1.0, label='saddle')
+    side = rnd([(-17, 7), (-19, 11), (-14.5, 17), (-15, 24.4), (17, 24.4), (16.5, 17), (18, 11), (16, 7)], [0, 2, 4, 1, 1, 4, 2, 0]); b = prism(side, 'x', -9.2, 9.2); b = cut(b, join([prism(rnd([(-10, 11), (11, 11), (8.5, 17.8), (-8, 17.8)], 1.5), 'x', s * 7.0, s * 12) for s in (-1, 1)])); b = cut(b, cyl(-40, 40, 16.5, 'y', (0, 0, AX), 64)); sd = m.add(H, bevel(b, 0.5, 2, 50), 'anodised', wear=1.0, label='saddle')
     for s in (-1, 1): m.add(H, screw((s * 6.9, 7.4 * s, 14.2), (s, 0, 0), 2.2, 1.1, 'torx'), 'steel', dens=1.2, tp=False, twin='saddlescrew')
     # tube: opens slightly to the front so that its wall stays thin in the aimed view
     prof = [(-29, 14.7), (-29, 16.2), (-27.8, 17.0), (-20, 17.0), (-19, 16.6), (-17.6, 16.6), (-16.6, 17.0), (20.0, 17.6), (21, 17.0), (22.4, 17.0), (23.4, 18.2), (35, 18.4), (36, 17.6), (36, 16.0), (30, 16.0), (-18, 15.2), (-26, 14.9)]

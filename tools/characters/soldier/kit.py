@@ -32,6 +32,11 @@ def cull(ob, trees, reach=.09):
         if seen < 4: dead.append(i)
     if dead and len(dead) < len(T): bm = bmesh.new(); bm.from_mesh(ob.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in dead], context='FACES'); bm.to_mesh(ob.data); bm.free()
     return len(dead)
+def shade_group(tag, i, own):
+    """Who may darken whom: things that are never worn together must not."""
+    if tag == 'h': return 2 if i in CUPS else 1
+    if tag == 'x': return 3 if own.startswith('cap') else 4 if own.startswith('boonie') else 5 if own.startswith('mask') else 6 if own.startswith('scarf') else 7 if own.startswith('ammo') else 8 if own.startswith('shell') else 9
+    return 10 if i in PACK else 11 if i in ROLL else 12 if i in RADIO | PTT else 13 if i in MAGS else 0
 reset(); los, his, info = [], [], []
 P0, N0, F0, G0 = [], [], [], []
 for tag, path, org in SRCS:
@@ -49,10 +54,10 @@ for tag, path, org in SRCS:
         u, first, inv = np.unique(np.round(P, 2), axis=0, return_index=True, return_inverse=True); V = P[first] / 1000; F = inv.reshape(-1, 3); ok = (F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2]); F, Nn = F[ok], N.reshape(-1, 3, 3)[ok]
         if not len(F): continue
         area = .5 * np.linalg.norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]), axis=1).sum() * 1e4; n = len(info)
-        big = l in ('body_1',) or own.startswith(('cap', 'boonie', 'mask_b', 'scarf')); c = 2.5 * (2.2 if big else 1.5 if tag == 'h' else 1.7 if l in ('antenna', 'mag', 'can', 'radio') else .75 if l in ('lining', 'pull', 'bungee', 'zipcord') else 1.05 if own.startswith('shell') else 1); want = int(min(len(F), max(8, c * area ** .66)))
+        big = l in ('body_1',) or own.startswith(('cap', 'boonie', 'mask_b', 'scarf')); c = 2.5 * (2.2 if big else (2.6 if 8 <= i <= 48 else 1.6) if tag == 'h' else 1.7 if l in ('antenna', 'mag', 'can', 'radio') else .75 if l in ('lining', 'pull', 'bungee', 'zipcord') else 1.05 if own.startswith('shell') else 1); want = int(min(len(F), max(8, c * area ** .66)))
         o = make(f'p{n}', V, F); lo = decimate(o, want) if want < len(F) * .95 else o; f = len(lo.data.polygons); dens = .4 if l in ('lining',) else .5 if own.startswith('scarf') or l == 'roll' else .75 if l in ('pack', 'bagb') else 1.3 if tag == 'h' or own.startswith(('cap', 'boonie', 'mask')) else .9 if l in ('bagb', 'pack') else 1.0
-        los.append(lo); lo['who'] = json.dumps(who); lo['core'] = len(who) == 6; lo['dens'] = dens; f = 0
-        base = sum(len(x) for x in P0); P0.append(V); F0.append(F + base); N0.append(Nn.reshape(-1, 3)); G0.append(np.full(len(F), 0, np.int32))
+        los.append(lo); g0 = shade_group(tag, i, own); lo['who'] = json.dumps(who); lo['core'] = len(who) == 6; lo['dens'] = dens; lo['aog'] = g0; f = 0
+        base = sum(len(x) for x in P0); P0.append(V); F0.append(F + base); N0.append(Nn.reshape(-1, 3)); g0 = shade_group(tag, i, own); G0.append(np.full(len(F), g0, np.int32))
         info.append(dict(src=tag, i=i, label=own, name=l, mat=p['mat'], color=p['color'], rule=rule, kinds=who, area=float(area), tris=len(tris(lo)), centre=((P.min(0) + P.max(0)) / 2).tolist()))
 tm = BT.FromPolygons(MV.tolist(), MF.tolist()); cv, cf, b0 = [], [], 0
 for o in los:
@@ -60,13 +65,13 @@ for o in los:
 tc = BT.FromPolygons(np.concatenate(cv).tolist(), np.concatenate(cf).tolist()); cut = 0
 for n, o in enumerate(los):
     own = [] if o['core'] else [BT.FromPolygons(coords(o).tolist(), tris(o).tolist())]; cut += cull(o, [tm, tc] + own); info[n]['tris'] = len(tris(o)); f = len(o.data.polygons)
-    for nme, t, v in (('pid', 'INT', n), ('mat', 'INT', n), ('dens', 'FLOAT', o['dens']), ('grp', 'INT', 0)): o.data.attributes.new(nme, t, 'FACE').data.foreach_set('value', np.full(f, v, np.int32 if t == 'INT' else np.float32))
+    for nme, t, v in (('pid', 'INT', n), ('mat', 'INT', n), ('dens', 'FLOAT', o['dens']), ('grp', 'INT', 0), ('aog', 'INT', o['aog'])): o.data.attributes.new(nme, t, 'FACE').data.foreach_set('value', np.full(f, v, np.int32 if t == 'INT' else np.float32))
 print('hidden faces removed', cut)
 json.dump(info, open(W + '/pieces.json', 'w')); print(len(info), 'pieces', {k: sum(q['tris'] for q in info if k in q['kinds']) for k in KINDS}, 'union', sum(q['tris'] for q in info), 'm2', sum(q['area'] for q in info) / 1e4); print(sorted(((q['tris'], q['label'], q['i']) for q in info), reverse=True)[:14])
-hi = make('kit_hi', np.concatenate(P0), np.concatenate(F0)); hi.data.attributes.new('grp', 'INT', 'FACE').data.foreach_set('value', np.concatenate(G0)); hi.data.normals_split_custom_set(unit(np.concatenate(N0)).tolist())
+hi = make('kit_hi', np.concatenate(P0), np.concatenate(F0)); hi.data.attributes.new('aog', 'INT', 'FACE').data.foreach_set('value', np.concatenate(G0)); hi.data.attributes.new('grp', 'INT', 'FACE').data.foreach_set('value', np.zeros(len(hi.data.polygons), np.int32)); hi.data.normals_split_custom_set(unit(np.concatenate(N0)).tolist())
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in los]; bpy.context.view_layer.objects.active = los[0]; bpy.ops.object.join(); kit = los[0]; kit.name = 'kit'
 for u in list(kit.data.uv_layers): kit.data.uv_layers.remove(u)
-kit.data.uv_layers.new(name='UVMap'); U.smart(kit, 60, .001)
+kit.data.uv_layers.new(name='UVMap'); U.smart(kit, 82, 0)
 bpy.ops.object.select_all(action='DESELECT'); kit.select_set(True); bpy.context.view_layer.objects.active = kit; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
 a = np.zeros(len(kit.data.loops) * 2); u = kit.data.uv_layers['UVMap'].data; u.foreach_get('uv', a); dn = np.zeros(len(kit.data.polygons)); kit.data.attributes['dens'].data.foreach_get('value', dn); lt = np.zeros(len(dn), int); kit.data.polygons.foreach_get('loop_total', lt); u.foreach_set('uv', (a.reshape(-1, 2) * np.repeat(dn, lt)[:, None]).ravel())
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=.0009, rotate=True, shape_method='AABB' if '--fast' in sys.argv else 'CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT'); print('atlas metres', U.texel_metres(kit)); kit.data.shade_smooth()

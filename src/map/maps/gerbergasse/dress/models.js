@@ -9,9 +9,9 @@ const cache = new WeakMap();
 export function models(ctx) { const key = ctx.map.materials; if (!cache.has(key)) cache.set(key, load(ctx)); return cache.get(key); }
 
 async function load(ctx) {
-  const kit = ctx.map, forms = new Map(), scene = await kit.model(`${DIR}props.glb`); if (!scene) return { put: () => false, has: () => false };
-  scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isMesh) { const name = o.name || o.parent.name; forms.set(name.replace(/^([a-z]+\d?)(\d)$/, (s, a, n) => (/^(fern|flowers|grass|nettles|weeds)$/.test(a) ? `${a}.${n}` : s)), split(o)); } });
-  for (const name of NAMES) kit.materials.set(name, surface(ctx, name), name === 'green' ? 'dirt' : 'wood');
+  const kit = ctx.map, forms = new Map(), light = new Map(), read = (scene, into) => { scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isMesh) { const name = o.name || o.parent.name; into.set(name.replace(/^([a-z]+\d?)(\d)$/, (s, a, n) => (/^(fern|flowers|grass|nettles|weeds)$/.test(a) ? `${a}.${n}` : s)), split(o)); } }); };
+  const [scene, far] = await Promise.all([kit.model(`${DIR}props.glb`), kit.model(`${DIR}props.lo.glb`)]); if (!scene) return { put: () => false, has: () => false, flush() {} }; read(scene, forms); if (far) read(far, light);
+  for (const name of NAMES) kit.materials.set(name, surface(ctx, name), name === 'green' ? 'dirt' : 'wood'); for (const name of ['props', 'props2']) kit.materials.set(`${name}.far`, kit.materials.get(name), 'wood');
   let fine = kit.builder();
   return {
     /** Adds the batches of all models placed so far to `out`. */
@@ -20,12 +20,15 @@ async function load(ctx) {
       for (const [k, list] of all) out.set(k, list); fine = kit.builder();
     },
     has: (name) => forms.has(name), names: () => [...forms.keys()],
+    // Two versions lie at the same place: the full one near the eye, `.far` with a third of the triangles beyond (dress/seen.js). Phones only get the light one.
     put(b, name, matrix, tint = [1, 1, 1], o = {}) {
-      const list = forms.get(name); if (!list) return false;
-      for (const [mat, geo] of list) { const g = fine.add(mat, geo, { collide: false, uv: false, matrix, ...o }), n = g.attributes.position.count, c = new Uint8Array(n * 4), v = [...tint.map((x) => Math.max(0, Math.min(255, Math.round(x * 127)))), 255]; for (let i = 0; i < n; i++) c.set(v, i * 4); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); }
-      return true;
+      const list = forms.get(name), lo = light.get(name); if (!list) return false; if (ctx.mobile) return place(lo ?? list, matrix, tint, o); if (lo) place(lo.map(([mat, geo]) => [`${mat}.far`, geo]), matrix, tint, o); return place(list, matrix, tint, o);
     },
   };
+  function place(list, matrix, tint, o) {
+      for (const [mat, geo] of list) { const g = fine.add(mat, geo, { collide: false, uv: false, matrix, ...o }), n = g.attributes.position.count, c = new Uint8Array(n * 4), v = [...tint.map((x) => Math.max(0, Math.min(255, Math.round(x * 127)))), 255]; for (let i = 0; i < n; i++) c.set(v, i * 4); g.setAttribute('color', new THREE.BufferAttribute(c, 4, true)); }
+      return true;
+  }
 }
 
 /** Plain float triangles in metres, cut into the halves of the atlas. */

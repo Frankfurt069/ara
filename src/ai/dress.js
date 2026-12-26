@@ -18,6 +18,8 @@ function dyed(material, team) {
 /** Puts a soldier into the colour of the team. Returns a function that gives the kit back: soldiers come from a pool. */
 export function dress(root, team) {
   if (!CLOTH[team]) return null;
+  const c = root?.userData.character; // the soldiers have a look of their own for friends: sand with blue bands
+  if (c?.wear && c.meshes?.some((m) => m.userData.looks)) { c.wear(team === 'own' ? 'f' : 'a'); return () => c.wear('a'); }
   const worn = [];
   root?.traverse((o) => { if (!o.isMesh || Array.isArray(o.material)) return; const m = dyed(o.material, team); if (m) { worn.push([o, o.material, m]); o.material = m; } });
   return () => { for (const [mesh, before, m] of worn) if (mesh.material === m) mesh.material = before; };

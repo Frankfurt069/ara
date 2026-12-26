@@ -11,5 +11,5 @@ export const look = {
   },
   minimap: { range: 26, storey: 2.4 },
   plan: { labels: { Kassenhalle: [-15.4, 2.6, 90], Umkleiden: [0, -9.8], Schwimmhalle: [0, 6.3], Duschen: [14.6, -3.4, 90], Aufsicht: [15.6, 4.2, 90], Technikgang: [0, 10] } },
-  menu: { hero: { x: -9.2, z: -4.7, yaw: 0.92 }, camera: { x: -12.6, y: 1.1, z: -7.3, fov: 34, intro: 0.5 }, look: { y: 0.9 }, frame: 0.655 },
+  menu: { hero: { x: -9.2, z: -4.7, yaw: 0.92 }, camera: { x: -12.35, y: 1.1, z: -7.05, fov: 34, intro: 0.3 }, look: { y: 0.9 }, frame: 0.655 },
 };

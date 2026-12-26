@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { pose } from '../../../builder.js';
 import { reseed, rnd, vary } from '../arch/shapes.js';
+import { poster } from './posters.js';
 import { kit, bottle, sack } from './recipes.js';
 const H = Math.PI / 2, PI = Math.PI;
 
@@ -31,12 +32,17 @@ const THINGS = [
   ['basket', 11.0, -4.2, 0.2, 1.6, 'loft'], ['stool', 19.0, 9.9, 1, 1, 'loft'], ['ladder', 21.9, -0.6, H, 1.2, 'loft'], ['bucket', 10.6, 8.6, 1, 1, 'loft'], ['broom', 10.35, 9.4, H, 1, 'loft', { rx: 0.09 }], ['lantern', 19.5, -4.4, 0.4, 1, 'loft'],
 ];
 
+// Bills on walls and doors: [cell, x, height, z, turn, width, tilt]
+const BILLS = [['notice', -8.785, 1.35, -2.25, H, 0.4, 0.02], ['market', -8.785, 1.35, 1.75, H, 0.42], ['notice', 9.785, 1.4, 3.0, -H, 0.4, -0.03], ['leather', 9.785, 1.35, 2.45, -H, 0.42], ['notice', 5.6, 1.4, -14.715, PI, 0.4], ['leather', 6.1, 1.35, -14.715, PI, 0.42, 0.02], ['notice', -18.75, 1.4, -14.715, PI, 0.4, 0.03], ['inn', -21.05, 1.3, -14.715, PI, 0.34], ['notice', -23.215, 1.4, -7.3, -H, 0.4], ['concert', -23.215, 1.35, -7.85, -H, 0.42, -0.02], ['cat', 23.215, 1.4, 0.7, H, 0.32, 0.04], ['notice', 23.215, 1.4, 0.2, H, 0.4], ['cat', -5.75, 1.45, 5.785, PI, 0.32, 0.03], ['notice', -13.95, 1.4, 5.785, PI, 0.4], ['concert', -16.07, 1.4, -3.2, H, 0.42], ['inn', -16.31, 1.45, -13.2, -H, 0.4], ['notice', 22.785, 1.4, 4.4, -H, 0.4]];
+
 export function dressing(ctx, L, b, M, plain) { // models go into the fine cells of dress/models.js by themselves
   reseed(4711); const world = new THREE.Matrix4(), W = kit(b, world, M, plain, 4711), floor = (x, z) => { for (const h of Object.values(L.buildings)) if (h.floorY != null) { const [x0, x1, z0, z1] = h.footprint; if (x > x0 && x < x1 && z > z0 && z < z1) return h.floorY; } return L.groundY(x, z); };
-  for (const [name, x, z, ry, s, y = 0, o = {}] of THINGS) if (!o.hide) W.model(name, x, y === 'loft' ? 3.6 : floor(x, z) + y, z, ry, s, o);
+  for (const [name, x, z, ry, s, y = 0, o = {}] of THINGS) if (!o.hide && !(plain && /^(pottedplant|chandelier|lantern|boots|can|rock|trunk|manhole)$/.test(name))) W.model(name, x, y === 'loft' ? 3.6 : floor(x, z) + y, z, ry, s, o);
+  for (const [name, x, z, ry, s, y = 0] of THINGS) if (name === 'picture' && s > 0.1) { const n = Math.sin(ry), c = Math.cos(ry); poster(W, x * 7 % 2 > 1 || z < -10 ? 'print1' : 'print2', x + n * 0.006, floor(x, z) + y + 0.03 * s, z + c * 0.006, ry, 0.53 * s); }
+  for (const [name, x, y, z, ry, w, tilt = 0] of BILLS) poster(W, name, x, floor(x, z) + y, z, ry, w, { tilt });
   greens(ctx, L, W, plain); ivy(b, W, L, plain); if (!plain) litter(L, W);
   // Rows of bottles behind the bar, coats and hides on hooks
-  const q = W.sub(-16.14, 1.32, -11.7, -H); for (const y of [0, 0.42]) { q.wood(0, y, -0.02, 2.4, 0.03, 0.2, { mat: 'timber' }); for (const x of [-1, 0, 1]) q.wood(x, y - 0.14, -0.03, 0.03, 0.14, 0.16, { mat: 'timber' }); for (let i = 0; i < (plain ? 8 : 19); i++) { const x = -1.12 + i * 2.25 / (plain ? 8 : 19); if (rnd() < 0.85) (i % 6 === 4 ? q.model('goblet', x, y + 0.03, -0.02, i, 0.62) : bottle(q, x, y + 0.03, -0.02 + rnd(-0.03, 0.03), rnd(0.85, 1.05), i)); } }
+  const q = W.sub(-16.33, 1.32, -11.7, -H); for (const y of [0, 0.42]) { q.wood(0, y, -0.02, 2.4, 0.03, 0.2, { mat: 'timber' }); for (const x of [-1, 0, 1]) q.wood(x, y - 0.14, -0.03, 0.03, 0.14, 0.16, { mat: 'timber' }); for (let i = 0; i < (plain ? 8 : 19); i++) { const x = -1.12 + i * 2.25 / (plain ? 8 : 19); if (rnd() < 0.85) (i % 6 === 4 ? q.model('goblet', x, y + 0.03, -0.02, i, 0.62) : bottle(q, x, y + 0.03, -0.02 + rnd(-0.03, 0.03), rnd(0.85, 1.05), i)); } }
 }
 
 /** Grass, weeds, nettles and ferns where a wall meets the ground and no foot steps. */
@@ -44,7 +50,7 @@ function greens(ctx, L, W, plain) {
   const doors = [], feet = [], open = (x, z, r) => x > L.bounds.x0 + 0.2 && x < L.bounds.x1 - 0.2 && z > L.bounds.z0 + 0.2 && z < L.bounds.z1 - 0.2 && !L.blocks.some((k) => x > k.x0 - r && x < k.x1 + r && z > k.z0 - r && z < k.z1 + r) && !Object.values(L.buildings).some((h) => h.floorY != null && x > h.footprint[0] - 0.2 - r && x < h.footprint[1] + 0.2 + r && z > h.footprint[2] - 0.2 - r && z < h.footprint[3] + 0.2 + r);
   for (const w of [...L.perimeter, ...Object.values(L.buildings).flatMap((h) => (h.walls ?? []).filter((v) => !v.upper))]) { for (const [a, c, lo] of w.openings ?? []) if (lo < 0.3) doors.push(w.axis === 'x' ? [(a + c) / 2, w.at] : [w.at, (a + c) / 2]); for (const s of [-1, 1]) feet.push([w.axis, w.at + s * ((w.t ?? 0.4) / 2 + 0.12), w.from, w.to]); }
   for (const k of L.blocks) for (const f of k.front) feet.push(f === 'n' || f === 's' ? ['x', f === 'n' ? k.z0 - 0.14 : k.z1 + 0.14, k.x0, k.x1] : ['z', f === 'w' ? k.x0 - 0.14 : k.x1 + 0.14, k.z0, k.z1]);
-  let n = 0; for (const [axis, at, from, to] of feet) for (let s = from + rnd(0.1, 0.8); s < to; s += rnd(0.6, 2.4) * (plain ? 3 : 1)) {
+  let n = 0; for (const [axis, at, from, to] of feet) for (let s = from + rnd(0.1, 0.8); s < to; s += rnd(0.6, 2.4) * (plain ? 6 : 1)) {
     const [x, z] = axis === 'x' ? [s, at] : [at, s]; if (!open(x, z, 0.02) || doors.some(([a, c]) => Math.hypot(a - x, c - z) < 1.35)) continue; const y = L.groundY(x, z), yard = z > 11.3, ditch = y < -1.2, r = rnd(); n++;
     if (ditch && r < 0.5) W.model(`fern.${Math.floor(rnd(0, 4))}`, x, y - 0.02, z, rnd(0, 6), rnd(0.6, 1)); else if ((yard || ditch) && r < 0.68) for (let i = 0; i < 2; i++) W.model(`nettles.${[0, 1, 4, 5][Math.floor(rnd(0, 4))]}`, x + rnd(-0.15, 0.15), y, z + rnd(-0.05, 0.05), rnd(0, 6), rnd(2.2, 3.6)); else if (r < 0.8) W.model(`grass.${Math.floor(rnd(0, 6))}`, x, y - 0.01, z, rnd(0, 6), rnd(0.55, yard ? 1.5 : 0.95)); else W.model(`weeds.${Math.floor(rnd(0, 5))}`, x, y - 0.005, z, rnd(0, 6), rnd(0.8, 1.5));
   }
@@ -55,9 +61,9 @@ function greens(ctx, L, W, plain) {
 const IVY = [['z', -9.0 + 0.2, 1.6, 0, 1.1, 5.4, 1], ['z', 10 - 0.2, 9.4, 0, 2.2, 5.2, -1], ['x', 17.6 + 0.22, -14.5, -1.9, 3.4, 2.2, 1], ['x', 17.6 + 0.22, 8.8, -1.9, 2.6, 2.2, 1], ['z', -23 + 0.22, 12.6, -0.6, 2, 2.3, 1], ['x', 21.4, -18.6, -1.9, 2.8, 6, -1], ['x', 21.4, 7.6, -1.9, 3.2, 6.6, -1], ['x', 11 + 0.02, 9.2, -0.6, 1.4, 5.6, 1]];
 function ivy(b, W, L, plain) {
   for (const [axis, face, mid, y0, w, h, out] of IVY) {
-    const pos = [], nor = [], n = Math.round(w * h * (plain ? 40 : 230)), V = (u, v, o) => (axis === 'x' ? [mid + u, y0 + v, face + out * o] : [face + out * o, y0 + v, mid + u]);
+    const pos = [], nor = [], n = Math.round(w * h * (plain ? 30 : 150)), V = (u, v, o) => (axis === 'x' ? [mid + u, y0 + v, face + out * o] : [face + out * o, y0 + v, mid + u]);
     const stems = Array.from({ length: Math.ceil(w * 2.2) }, () => ({ u: rnd(-w / 2, w / 2) * 0.55, a: rnd(-0.45, 0.45), h: h * rnd(0.45, 1), f: rnd(1, 3), p: rnd(0, 6) })), along = (s, v) => s.u + s.a * v * 0.6 + 0.14 * Math.sin(v * s.f + s.p);
-    for (let i = 0; i < n; i++) { const s = stems[Math.floor(rnd(0, stems.length))], v = s.h * Math.sqrt(rnd(0, 1)) , spread = 0.1 + 0.42 * (1 - v / s.h) , u = along(s, v) + rnd(-1, 1) * spread * Math.sqrt(rnd()), o = 0.02 + rnd(0, 0.1) * (1 - v / h * 0.5), k = rnd(0.035, 0.075) * (plain ? 2 : 1), t = rnd(-0.9, 0.9), c = Math.cos(t), si = Math.sin(t), tilt = rnd(0.2, 0.8);
+    for (let i = 0; i < n; i++) { const s = stems[Math.floor(rnd(0, stems.length))], v = s.h * Math.sqrt(rnd(0, 1)) , spread = 0.1 + 0.42 * (1 - v / s.h) , u = along(s, v) + rnd(-1, 1) * spread * Math.sqrt(rnd()), o = 0.02 + rnd(0, 0.1) * (1 - v / h * 0.5), k = rnd(0.045, 0.09) * (plain ? 2 : 1), t = rnd(-0.9, 0.9), c = Math.cos(t), si = Math.sin(t), tilt = rnd(0.2, 0.8);
       const p = (x, y) => V(u + (x * c - y * si) * k, v + (x * si + y * c) * k, o - y * k * tilt * 0.5), shape = [[0, 0.9], [-0.85, 0.35], [-0.5, -0.55], [0, -1.15], [0.5, -0.55], [0.85, 0.35]].map(([x, y]) => p(x, y)), N = V(rnd(-0.4, 0.4), 0.5 + rnd(-0.2, 0.3), 1).map((q, j) => q - V(0, 0, 0)[j]), l = Math.hypot(...N) || 1, nn = N.map((q) => q / l);
       for (const [a, d, e] of [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 5]]) { pos.push(...shape[a], ...shape[d], ...shape[e]); nor.push(...nn, ...nn, ...nn); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); b.add('leaf', g, { collide: false });

@@ -19,7 +19,7 @@ export const DRAW = {
   winkel(g, n) { const c = n / 2; g.lineWidth = n * 0.012; g.beginPath(); g.moveTo(c - n * 0.05, c + n * 0.06); g.lineTo(c, c); g.lineTo(c + n * 0.05, c + n * 0.06); g.stroke(); for (let i = 1; i < 5; i++) { const w = n * (0.05 - i * 0.008), y = c + n * (0.06 + i * 0.075); g.fillRect(c - w, y, w * 2, n * 0.006); } g.fillRect(n * 0.02, c - n * 0.003, n * 0.28, n * 0.006); g.fillRect(n * 0.7, c - n * 0.003, n * 0.28, n * 0.006); },
   strich(g, n) { const c = n / 2, t = Math.max(1.5, n * 0.0022); g.fillRect(0, c - t / 2, c - n * 0.012, t); g.fillRect(c + n * 0.012, c - t / 2, c, t); g.fillRect(c - t / 2, c + n * 0.012, t, c); g.fillRect(c - t / 2, 0, t, c - n * 0.012); g.beginPath(); g.arc(c, c, t * 1.1, 0, 7); g.fill(); for (let i = 1; i < 10; i++) { const l = n * (i % 5 ? 0.009 : 0.018), d = i * n * 0.045; for (const s of [-1, 1]) { g.fillRect(c + s * d - t / 2, c - l, t, l * 2); g.fillRect(c - l, c + s * d - t / 2, l * 2, t); } } for (const [x, y, w, h] of [[0, c - t * 2, n * 0.05, t * 4], [n * 0.95, c - t * 2, n * 0.05, t * 4], [c - t * 2, n * 0.95, t * 4, n * 0.05]]) g.fillRect(x, y, w, h); },
   // For 1x and 6x: a dot in a broken circle finds near targets fast, the fine scale inside serves at 6x.
-  kreis(g, n) { const c = n / 2; DRAW.strich(g, n); g.clearRect(c - n * 0.035, c - n * 0.035, n * 0.07, n * 0.07); g.beginPath(); g.arc(c, c, n * 0.0075, 0, 7); g.fill(); g.lineWidth = n * 0.013; g.lineCap = 'butt'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(c, c, n * 0.105, (i + 0.14) * Math.PI / 2, (i + 0.86) * Math.PI / 2); g.stroke(); } },
+  kreis(g, n) { const c = n / 2; DRAW.strich(g, n); g.clearRect(c - n * 0.035, c - n * 0.035, n * 0.07, n * 0.07); g.beginPath(); g.arc(c, c, n * 0.0075, 0, 7); g.fill(); g.lineWidth = n * 0.008; g.lineCap = 'butt'; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(c, c, n * 0.105, (i + 0.14) * Math.PI / 2, (i + 0.86) * Math.PI / 2); g.stroke(); } },
 };
 function picture(ctx, draw, n) {
   const key = `${draw}|${n}`; if (pictures.has(key)) return pictures.get(key); const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = 'round'; draw(g, n);
@@ -50,7 +50,7 @@ export function createOptic(part, ctx, options = {}) {
 function ringOf(node, mark) { const g = mark.geometry; g.computeBoundingBox(); mark.updateMatrix(); const b = g.boundingBox.clone().applyMatrix4(mark.matrix), c = b.getCenter(new THREE.Vector3()), o = makeShade((b.max.x - b.min.x) / 2, c.z + 0.001); o.position.x = c.x; o.position.y = c.y; node.add(o); return o; }
 /** Black ring that hides everything beside the ocular of a scope; r = radius of the glass. */
 export function makeShade(r, z) {
-  const g = new THREE.RingGeometry(1, 4, 96, 3), p = g.attributes.position, c = new Float32Array(p.count * 4), at = [0.96, 1.02, 1.3, 14], dark = [0, 0.8, 1, 1];
+  const g = new THREE.RingGeometry(1, 4, 96, 3), p = g.attributes.position, c = new Float32Array(p.count * 4), at = [0.96, 1.01, 1.05, 14], dark = [0, 0.85, 1, 1];
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), k = Math.round(Math.hypot(x, y)) - 1, s = (at[k] * r) / (k + 1); p.setXY(i, x * s, y * s); c[i * 4 + 3] = dark[k]; } g.setAttribute('color', new THREE.BufferAttribute(c, 4));
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ name: 'scope shade', vertexColors: true, transparent: true, depthWrite: false, fog: false })); m.name = 'shade'; m.position.z = z; m.renderOrder = 4; return m;
 }

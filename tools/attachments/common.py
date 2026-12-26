@@ -32,9 +32,9 @@ def foot(m, node, y0, y1, h=8.0, w=14.2, waist=None, lever=True, bolts=(0,), mat
 def turret(m, node, at, axis, r=8.5, h=9, boss=10, cap='coin', ticks=40, base=4.0, label='turret', wear=1.3, up=(0, 0, 1)):
     """Adjuster on a boss: skirt with scale, knurled drum, coin slot or plain top. `at` = where it leaves the tube."""
     A = Vector(axis).normalized(); P = Vector(at)
-    m.add(node, orient(lathe([(-0.4 if boss < 11 else -3, 0), (-0.4 if boss < 11 else -3, boss), (base * 0.5, boss), (base * 0.75, boss - 0.7), (base, boss - 0.9), (base, 0)], 48, axis='z', r=0.35, rn=2), P, A), 'anodised', wear=0.9, label=label + '_boss')
-    m.add(node, orient(lathe([(0, 0), (0, r + 0.25), (h * 0.24, r + 0.25), (h * 0.27, r - 0.6), (h * 0.33, r - 0.6), (h * 0.33, 0)], 56, axis='z', r=[0,.18,.18,0,0,0], rn=2), P + A * (base + 0.15), A), 'anodised', wear=wear, brush=None, dens=1.3, label=label + '_skirt')
-    m.add(node, knurl(P + A * (base + 0.1 + h * 0.3), A, r, h * 0.7, 1.75, 0.45, 0.75), 'anodised', wear=wear + 0.2, dens=1.3, label=label + '_knurl')
+    m.add(node, orient(lathe([(-0.4 if boss < 11 else -3, 0), (-0.4 if boss < 11 else -3, boss), (base * 0.5, boss), (base * 0.75, boss - 0.7), (base, boss - 0.9), (base, 0)], 48, axis='z', r=0.35, rn=1), P, A), 'anodised', wear=0.9, label=label + '_boss')
+    m.add(node, orient(lathe([(0, 0), (0, r + 0.25), (h * 0.24, r + 0.25), (h * 0.27, r - 0.6), (h * 0.33, r - 0.6), (h * 0.33, 0)], 48, axis='z', r=[0,.18,.18,0,0,0], rn=1), P + A * (base + 0.15), A), 'anodised', wear=wear, brush=None, dens=1.3, label=label + '_skirt')
+    m.add(node, knurl(P + A * (base + 0.1 + h * 0.3), A, r, h * 0.7, 2.0, 0.5, 0.75), 'anodised', wear=wear + 0.2, dens=1.3, label=label + '_knurl')
     if cap == 'coin':
         t = lathe([(0, 0), (0, r - 1.4), (0.7, r - 1.9), (0.7, 0)], 48, axis='z'); t = cut(t, box((0, 0, 0.8), (r * 1.9, 1.5, 1.0))); m.add(node, orient(turn(t, 'Z', 28), P + A * (base + h - 0.05), A), 'steel_dark', wear=1.3, dens=1.2, tp=False, label=label + '_top')
     return P + A * (base + h + 0.65)
@@ -66,15 +66,16 @@ def scopering(m, node, y, w, r, h0, col=11.0, ears=5.6, mat='anodised', sfx=''):
     R = r + 3.3; o = cyl(y - w / 2, y + w / 2, R, 'y', (0, 0, AX), 56); o = union(o, prism(rect(0, AX, 2 * (R + ears) - 2, 10.0, 1.2), 'y', y - w / 2 + 0.7, y + w / 2 - 0.7)); c = prism(rnd([(-col, h0 - 1), (-col, h0 + 2), (-col + 2.2, h0 + 6), (-col + 1.2, AX - r * 0.45), (col - 1.2, AX - r * 0.45), (col - 2.2, h0 + 6), (col, h0 + 2), (col, h0 - 1)], [0, 1, 4, 0, 0, 4, 1, 0]), 'y', y - w / 2 + 1.5, y + w / 2 - 1.5); o = union(o, c)
     o = cut(o, cyl(y - w, y + w, r + 0.06, 'y', (0, 0, AX), 56), box((0, y, AX), (4 * R, w * 2, 0.9))); p = m.add(node, bevel(o, 0.35, 1), mat, wear=1.2, label='ring' + sfx)
     for s in (-1, 1):
-        for d in (-1, 1): m.add(node, screw((s * (R + ears - 5.0), y + d * w * 0.26, AX + 4.95), (0, 0, 1), 2.0, 1.5, 'torx', n=28), 'steel', wear=1.3, dens=1.2, tp=False, twin='ringscrew')
+        for d in (-1, 1): m.add(node, screw((s * (R + ears - 5.0), y + d * w * 0.26, AX + 4.95), (0, 0, 1), 2.0, 1.5, 'torx', n=18), 'steel', wear=1.3, dens=1.2, tp=False, twin='ringscrew')
     return p
 def objective(m, y, r, ri, depth=16):
     """Front lens deep in the bell, stepped black bore behind it."""
-    m.node('lens_front', (0, 0, 0), 'tube', moves=True); m.add('lens_front', lens((0, y, AX), ri, ri * 0.16, (0, 1, 0), 56, 5), 'glass')
+    m.node('lens_front', (0, 0, 0), 'tube', moves=True); m.add('lens_front', lens((0, y, AX), ri, ri * 0.16, (0, 1, 0), 48, 3), 'glass')
 def ocular(m, yb, eye, r, relief, n=64):
     """Everything that stays in the picture while aiming: the eyepiece ring, the reticle in it and the eye point."""
     m.node('ocular', moves=True); m.node('reticle', moves=True); m.node('aim', (0, yb - relief, AX))
-    m.add('ocular', lathe([(yb, eye + 1.0), (yb, r - 0.6), (yb + 1.0, r + 0.2), (yb + 5, r + 0.2), (yb + 6, r - 0.5), (yb + 14.5, r - 0.5), (yb + 14.5, eye - 0.6), (yb + 5.6, eye - 0.6), (yb + 4.4, eye + 0.3)], n, (0, 0, AX), 'y', closed=True, r=[.3, .4, .5, .4, .2, 0, 0, 0, .3], rn=2), 'rubber', wear=0.8, dens=1.3, label='eyecup')
+    m.add('ocular', lathe([(yb, eye + 1.0), (yb, r - 0.6), (yb + 1.0, r + 0.2), (yb + 5, r + 0.2), (yb + 6, r - 0.5), (yb + 8, r - 0.5), (yb + 8, eye + 0.9), (yb + 5.6, eye + 0.4), (yb + 5.4, eye - 0.25), (yb + 4.2, eye - 0.25), (yb + 3.9, eye + 0.4)], n, (0, 0, AX), 'y', closed=True, r=[.3, .4, .5, .4, .2, 0, 0, 0, 0, 0, 0], rn=2), 'rubber', wear=0.8, dens=1.3, label='eyecup')
+    m.add('tube', lathe([(yb + 7.7, r - 2.4), (yb + 7.7, r - 0.5), (yb + 14.5, r - 0.5), (yb + 14.5, r - 2.4)], n, (0, 0, AX), 'y', closed=True), 'rubber', wear=0.8, label='eyecup_sleeve')
     m.add('reticle', disc(eye, yb + 4.9, n=96), 'reticle')
 def numbers(m, piece, y, r, items, h=2.0, start=90, step=24, up=(0, 1, 0), color=IVORY):
     """Row of figures around the tube axis."""
@@ -82,9 +83,9 @@ def numbers(m, piece, y, r, items, h=2.0, start=90, step=24, up=(0, 1, 0), color
 def drum(m, node, at, axis, r, h, label, text, up, rows=30):
     """Tall target turret: scale with ticks and figures below, knurled grip above, lock ring at the foot."""
     A = Vector(axis).normalized(); P = Vector(at); u = Vector(up)
-    m.add(node, orient(lathe([(-4, 0), (-4, r + 1.6), (2.2, r + 1.6), (3.0, r + 0.9), (3.0, 0)], 56, axis='z', r=[0, 0, .4, .3, 0], rn=2), P, A), 'anodised', label=label + '_seat')
-    s = m.add(node, orient(lathe([(0, 0), (0, r), (h * 0.42, r), (h * 0.46, r - 0.7), (h * 0.5, r - 0.7), (h * 0.5, 0)], 64, axis='z', r=[0, .2, .2, 0, 0, 0], rn=2), P + A * 3.2, A), 'anodised', wear=1.1, dens=1.5, label=label + '_scale')
-    m.add(node, knurl(P + A * (3.2 + h * 0.47), A, r + 0.2, h * 0.53, 1.8, 0.45, 0.8), 'anodised', wear=1.6, dens=1.2, label=label + '_grip'); c = m.add(node, orient(lathe([(0, 0), (0, r - 1.2), (0.7, r - 1.8), (0.7, 0)], 48, axis='z'), P + A * (3.15 + h), A), 'steel_dark', wear=1.3, brush=None, dens=1.4, label=label + '_top')
+    m.add(node, orient(lathe([(-4, 0), (-4, r + 1.6), (2.2, r + 1.6), (3.0, r + 0.9), (3.0, 0)], 48, axis='z', r=[0, 0, .4, .3, 0], rn=1), P, A), 'anodised', label=label + '_seat')
+    s = m.add(node, orient(lathe([(0, 0), (0, r), (h * 0.42, r), (h * 0.46, r - 0.7), (h * 0.5, r - 0.7), (h * 0.5, 0)], 56, axis='z', r=[0, .2, .2, 0, 0, 0], rn=1), P + A * 3.2, A), 'anodised', wear=1.1, dens=1.5, label=label + '_scale')
+    m.add(node, knurl(P + A * (3.2 + h * 0.47), A, r + 0.2, h * 0.53, 2.0, 0.5, 0.8), 'anodised', wear=1.6, dens=1.2, label=label + '_grip'); c = m.add(node, orient(lathe([(0, 0), (0, r - 1.2), (0.7, r - 1.8), (0.7, 0)], 36, axis='z'), P + A * (3.15 + h), A), 'steel_dark', wear=1.3, brush=None, dens=1.4, label=label + '_top')
     w = u.cross(A)
     for i in range(12):
         a = 2 * PI * i / 12; v = u * math.cos(a) + w * math.sin(a); m.mark(marks.text(str(i), 1.7), P + A * (3.2 + h * 0.29) + v * r, v, up=A, kind='engrave', color=IVORY, on=s, wrap=r)

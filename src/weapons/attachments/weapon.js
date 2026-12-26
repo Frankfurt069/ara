@@ -55,7 +55,7 @@ export class Weapon {
   }
   #put(a, content, file = null) {
     const d = ATTACHMENTS[a], cat = CATEGORIES[d.kind], g = new THREE.Group(), size = this.data.fit[d.kind], old = this.mounted.get(a); g.name = `att_${a}`; g.visible = false; if (old) this.#drop(a);
-    const sizes = []; content.traverse((o) => { if (/^fit_/.test(o.name)) sizes.push(o); this.#mesh(o); }); const right = sizes.find((o) => o.name === `fit_${size}`) ?? (sizes.length ? sizes[0] : null); for (const o of sizes) if (o !== right) o.removeFromParent();
+    const sizes = []; content.traverse((o) => { if (/^fit_(?!.*_mesh)/.test(o.name)) sizes.push(o); this.#mesh(o); }); const right = sizes.find((o) => o.name === `fit_${size}`) ?? (sizes.length ? sizes[0] : null); for (const o of sizes) if (o !== right) o.removeFromParent();
     // Names are unique in a glTF file, so nodes of a size end in it: aim_mini, muzzle_s.
     g.add(content); const by = {}, end = right ? right.name.slice(3) : null; g.traverse((o) => { if (o === g || !o.name) return; const n = end && o !== right && o.name.endsWith(end) ? o.name.slice(0, -end.length) : o.name; by[n] ??= o; });
     const part = { id: a, kind: d.kind, view: this.view, weapon: this, node: g, by, file, extra: [], find: (n) => by[n] ?? null }, socket = this.sockets[a === 'kimme' ? 'rear' : cat.socket]; socket.add(g);

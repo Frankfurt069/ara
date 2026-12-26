@@ -4,6 +4,7 @@
 //   K.lathe(mat, [[r, y]...], x, y, z, o)   K.cyl(mat, a, b, r, o)       turned and round pieces
 import * as THREE from 'three';
 import { pose } from '../../../builder.js';
+import { poster } from './posters.js';
 import { block, vary, rnd, reseed } from '../arch/shapes.js';
 const H = Math.PI / 2, T = Math.PI * 2;
 export const PALE = [1.05, 1, 0.94], OLD = [0.72, 0.68, 0.64], DARK = [0.62, 0.55, 0.5], CUT = [1.35, 1.2, 0.95], JUTE = [0.62, 0.48, 0.3], HIDE = [1, 1, 1], RED = [0.42, 0.07, 0.05], WHITE = [1.05, 1.02, 0.95], GREEN = [0.13, 0.25, 0.15];
@@ -47,7 +48,7 @@ function smoothNormals(g) { // common normals at common places
   for (let i = 0; i < p.count; i++) { const v = sum.get(key(i)), l = v.length(); if (l > 1e-9) n.set([v.x / l, v.y / l, v.z / l], i * 3); else n.set([0, 1, 0], i * 3); } g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
 }
 /** Outline of a hide: neck above, four legs, flanks. Half width at height v in 0..1. */
-const flank = (v) => { const leg = (c, w, k) => k * Math.exp(-(((v - c) / w) ** 2)); return (0.34 + 0.05 * Math.sin(v * 9) + leg(0.12, 0.075, 0.17) + leg(0.8, 0.07, 0.15)) * Math.min(1, Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.86) / 0.14) ** 2 * 0.8))) * Math.min(1, 0.55 + v * 6); };
+const flank = (v) => { const leg = (c, w, k) => k * Math.exp(-(((v - c) / w) ** 2)); return (0.34 + 0.05 * Math.sin(v * 9) + leg(0.1, 0.06, 0.2) - leg(0.3, 0.12, 0.04) + leg(0.8, 0.055, 0.2)) * Math.min(1, Math.sqrt(Math.max(0, 1 - Math.max(0, (v - 0.86) / 0.14) ** 2 * 0.8))) * Math.min(1, 0.55 + v * 6); };
 export const HIDES = [[1.05, 0.95, 0.85], [0.8, 0.72, 0.6], [1.5, 1.6, 1.7], [1.25, 1.2, 1.1], [0.62, 0.5, 0.42]];
 /** A hide that hangs in the x-y plane, w wide, h high, lower edge at y. */
 export function hangingHide(K, x, y, z, w, h, { tint = HIDES[0], wave = 0.025, seed = 1 } = {}) { const s = seed * 1.7; sheet(K, 'leather', K.plain ? 6 : 14, K.plain ? 7 : 18, (u, v) => { const f = flank(v) * (1 + 0.06 * Math.sin(v * 23 + s)); return [x + (u - 0.5) * 2 * f * w, y + v * h + 0.02 * Math.sin(u * 7 + s), z + wave * Math.sin(u * 5 + v * 7 + s) + wave * 0.5 * Math.sin(v * 15 + u * 3)]; }, { tint, tile: 1.3 }); }
@@ -82,7 +83,7 @@ export const RECIPES = {
   figure(K) { // the pillar with four lions and the master of the guild
     K.lathe('sandstone', [[0.74, -0.7], [0.74, 0.12], [0.68, 0.18], [0.6, 0.22], [0.56, 0.3], [0.56, 0.86], [0.62, 0.92], [0.7, 0.98], [0.72, 1.02], [0.72, 1.12], [0.6, 1.16], [0, 1.18]], 0, 0, 0, { seg: 8, ry: Math.PI / 8 });
     for (let i = 0; i < 4; i++) { const a = i * H, x = Math.sin(a), z = Math.cos(a); K.model('lion', x * 0.52, 0.34, z * 0.52, a, 1.05, { tint: [2.1, 1.75, 1.3] }); K.cyl('hoop', [x * 0.62, 0.46, z * 0.62], [x * 0.78, 0.42, z * 0.78], 0.022, { seg: 10 }); }
-    K.model('statue', 0, 1.16, 0, 0.5, [0.92, 1.0, 0.92], { tint: [1.5, 1.4, 1.2] });
+    K.model('statue', 0, 1.16, 0, 0.5, [0.92, 1.0, 0.92], { tint: [0.75, 0.78, 0.7] });
   },
   roundbench(K) { for (let r = 0; r < 4; r++) for (let i = 0; i < 12; i++) { const a = (i + 0.5) * T / 12, R = 0.86 + r * 0.155; K.wood(Math.sin(a) * R, 0.43, Math.cos(a) * R, 2 * R * Math.tan(Math.PI / 12) - 0.012, 0.045, 0.14, { ry: a, tint: OLD, c: 0.01 }); } for (let i = 0; i < 12; i += 2) { const a = i * T / 12, q = K.sub(0, 0, 0, a); q.wood(0, 0.38, 1.1, 0.06, 0.05, 0.62, { mat: 'timber' }); for (const z of [0.86, 1.32]) q.wood(0, 0, z, 0.07, 0.38, 0.07, { mat: 'timber' }); } },
   stall(K, { p, w, d }) {
@@ -102,6 +103,10 @@ export const RECIPES = {
     K.wood(0, 1.86, D / 2 + 0.44, W - 0.1, 0.03, 0.95, { mat: 'paint', tint: cream, rx: 0.42 }); for (const s of [-1, 1]) K.cyl('hoop', [s * (W / 2 - 0.12), 1.6, D / 2], [s * (W / 2 - 0.12), 1.72, D / 2 + 0.8], 0.012, { seg: 6 });
     K.cyl('hoop', [-W / 2 + 0.2, 2.02, -0.2], [W / 2 - 0.2, 2.02, -0.2], 0.014, { seg: 6 }); if (!K.plain) for (let i = 0; i < 7; i++) { const x = -1 + i * 0.32, l = 0.24 + (i % 3) * 0.05; K.lathe('sausage', [[0, 0], [0.028, 0.02], [0.036, l * 0.5], [0.028, l - 0.02], [0, l]], x, 2 - l, -0.2, { seg: 8, shadow: false }); } K.model('enamel', 0.9, 1.23, 0.45, 0.4); K.model('bowl', -0.6, 1.23, 0.5); K.wood(0.1, 1.2, D / 2 + 0.08, 0.42, 0.03, 0.26, { tint: CUT }); K.model('hatchet.001', 0.1, 1.24, D / 2 + 0.05, 0.4, 1, { rz: H });
     for (const z of [-0.18, 0.18]) K.wood(-w / 2 - 0.32, 0.4, z, 0.9, 0.06, 0.06, { mat: 'timber', rz: 0.22, ry: z * 0.5 });
+  },
+  column(K, { h }) { // advertising column: rendered drum on a stone foot, zinc roof with a knob
+    const r = 0.57, green = [0.2, 0.32, 0.26]; K.lathe('sandstone', [[0.65, 0], [0.65, 0.22], [0.62, 0.28], [r + 0.01, 0.34]]); K.lathe('limeWhite', [[r, 0.3], [r, h - 0.5]], 0, 0, 0, { seg: K.plain ? 16 : 40, tint: [0.72, 0.72, 0.68] }); K.lathe('paint', [[r, h - 0.54], [r + 0.06, h - 0.5], [r + 0.07, h - 0.34], [r + 0.14, h - 0.3], [r + 0.16, h - 0.24], [r + 0.1, h - 0.2], [0.42, h - 0.02], [0.16, h + 0.14], [0.08, h + 0.2], [0.09, h + 0.28], [0, h + 0.34]], 0, 0, 0, { seg: K.plain ? 16 : 40, tint: green }); K.lathe('paint', [[r + 0.006, 0.36], [r + 0.03, 0.38], [r + 0.03, 0.44], [r + 0.006, 0.46]], 0, 0, 0, { seg: K.plain ? 16 : 40, tint: green });
+    const list = ['market', 'concert', 'notice', 'leather', 'inn', 'cat', 'notice', 'market', 'concert', 'inn', 'leather', 'notice']; for (let i = 0; i < 12; i++) { const top = i % 2, a = Math.floor(i / 2) * T / 6 + (top ? 0.12 : 0) + rnd(-0.04, 0.04); poster(K, list[i], 0, top ? 1.5 + rnd(-0.03, 0.05) : 0.62 + rnd(-0.03, 0.06), 0, a, 0.52 + rnd(-0.04, 0.03), { radius: r + 0.004 + i * 0.0004, tilt: rnd(-0.02, 0.02) }); }
   },
   planter(K, { p }) { for (const x of [-0.49, 0.49]) K.model('planter3', x, 0, 0, x > 0 ? 0 : Math.PI, [1.05, 1.08, 1.08]); const n = K.plain ? 3 : 7; for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 1.75 / n; K.model(`flowers.${3 + ((i * 3 + Math.floor(Math.abs(p.x))) % 5)}`, x, 0.84, rnd(-0.14, 0.14), rnd(0, 6), rnd(1.25, 1.7), { tint: i % 2 ? [1, 1, 1] : [1.15, 0.8, 1.2] }); } if (!K.plain) for (const x of [-0.8, 0.02, 0.78]) K.model(x > 0.5 ? 'fern.0' : 'fern.3', x, 0.82, rnd(-0.1, 0.1), rnd(0, 6), 0.85); if (p.z < -7 || p.x < -20) K.model('can', 1.2, 0, 0.2, 0.7); },
   crate(K, { p }) {

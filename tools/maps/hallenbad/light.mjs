@@ -11,7 +11,7 @@ const ALBEDO = { Technikgang: [0.34, 0.33, 0.31], Duschen: [0.2, 0.42, 0.41], Ka
 const hit = new Int32Array(N * RAYS).fill(-1), own = new Float32Array(N * 3), hits = [], up = V(0, 1, 0), q = V(0, 0, 0); let count = 0;
 const direct = (p, n, zone) => { // sun and lamps on a surface, as light handed on
   const e = [0, 0, 0], k = n.dot(sunDir); if (k > 0) { q.copy(p).addScaledVector(n, 0.03); let free = !world.raycast(q, sunDir, 60); if (!free) { const h = world.raycast(q, sunDir, 60); if (roof(h.point)) { free = !world.raycast(h.point.addScaledVector(sunDir, 0.6), sunDir, 60); } } if (free) for (let c = 0; c < 3; c++) e[c] += [sun.r, sun.g, sun.b][c] * k * 0.6; }
-  for (const l of L.lamps) { const d = V(l.x, l.y - 0.2, l.z).sub(p), r = d.length(), m = d.dot(n) / r; if (r > (l.range ?? 10) || m <= 0 || world.zoneAt({ x: l.x, y: l.y - 0.3, z: l.z }) !== zone) continue; const col = new THREE.Color(l.color), f = l.intensity * m / Math.max(0.2, r * r) * (1 - (r / l.range) ** 4) ** 2; e[0] += col.r * f; e[1] += col.g * f; e[2] += col.b * f; } return e.map((v) => v / Math.PI);
+  for (const l of L.lamps) { const d = V(l.x, l.y - 0.2, l.z).sub(p), r = d.length(), m = d.dot(n) / r; if (r > (l.range ?? 10) || m <= 0 || world.zoneAt({ x: l.x, y: l.y - 0.3, z: l.z }) !== zone) continue; const col = new THREE.Color(l.color), f = l.intensity * (l.kind === 'emergency' ? 0.3 : 0.8) * m / Math.max(0.2, r * r) * (1 - (r / l.range) ** 4) ** 2; e[0] += col.r * f; e[1] += col.g * f; e[2] += col.b * f; } return e.map((v) => v / Math.PI);
 };
 const hitCell = [], hitLight = [], hitAlbedo = [];
 for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {

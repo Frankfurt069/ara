@@ -5,7 +5,7 @@ export function build(ctx, L) {
   const b = bench(ctx), rnd = b.random('windows'), shapes = [];
   for (const w of wallsOf(L)) for (const [a, c, lo, hi, kind] of w.openings) {
     if (kind !== 'window') continue; const { axis, at, y, t } = w, Y = y + lo, T = y + hi, wide = c - a, tall = T - Y, inside = !w.outer && w.mat === 'tileWhite', n = Math.max(1, Math.round(wide / 1.07)), F = 0.055, off = at + (w.outer || w.upper ? 0.04 * Math.sign(at || 1) : 0), m = inside ? 'paintGrey' : 'paintWhite';
-    const bar = (s0, s1, y0, y1, d = 0.035) => b.along(axis, m, s0, s1, y0, y1, off - d, off + d, { bevel: 0.006 });
+    const bar = (s0, s1, y0, y1, d = 0.035) => b.along(axis, m, s0, s1, y0, y1, off - d, off + d);
     bar(a, c, Y, Y + F); bar(a, c, T - F, T); bar(a, a + F, Y + F, T - F); bar(c - F, c, Y + F, T - F);
     const rows = tall > 2 ? [Y + F, Y + tall * 0.72, T - F] : [Y + F, T - F]; if (rows.length > 2) bar(a + F, c - F, rows[1] - 0.025, rows[1] + 0.025, 0.03);
     for (let i = 1; i < n; i++) { const s = a + wide * i / n; bar(s - 0.025, s + 0.025, Y + F, T - F, 0.03); }

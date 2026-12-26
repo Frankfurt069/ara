@@ -1,1 +1,0 @@
-import{n,t}from"./optic-K7zIkoGU.js";var e={model:!0,third:!0,sets:{main:2048},create:(e,r)=>n(e,r,{draw:t.winkel,extent:.045,mag:3,size:1024,color:0xff2a14,gain:4})};export{e as default};

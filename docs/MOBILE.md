@@ -27,14 +27,27 @@ Same address as on the computer. A phone or tablet is recognised in `src/mobile/
 | `shapes.js` | the map builder without rounded edges |
 | `options.js` | the settings page: touch instead of mouse and keys |
 | `lamps.js`, `blobs.js` | two moving lamps, spots under soldiers |
-| `touch.js` | stick, buttons, looking, help with aiming |
+| `touch.js`, `layout.js` | stick, buttons, looking, help with aiming; places and sizes of the buttons |
+| `pace.js`, `sound.js` | even picture rate, little sound memory |
 | `frame.js` | landscape hint, fullscreen and landscape lock (Android), screen stays awake, pause when the app is left |
 | `mobile.css` | sizes and places of buttons, HUD and menus |
 
-Settings of the phone: `settings.phone = { look: 1, assist: true, haptics: true }`. New starts use 60 pictures a second as the goal, aiming by tap and a field of view of 80.
+Settings of the phone: `settings.phone = { look, lookY, swift, sprintLock, assist, haptics, fireLeft, size, alpha, layout }`, all on the page Einstellungen, Touch; aiming has its own `settings.adsSensitivity`. New starts use 60 pictures a second as the goal, aiming by tap and a field of view of 80.
 
 ## Controls
-Left half: stick under the thumb, pushed far forward = sprint. Right half: look; a quick swipe turns further. The fire button also turns the view while the thumb slides. Second fire button on the left. Aim and crouch switch on and off with a tap. Grenades: hold, turn, let go. Near a visible soldier the view turns slower and follows a little.
+Left part: stick under the thumb, pushed far forward = sprint, pushed on to the lock and let go = keeps running until the stick is touched. Right part: look; a quick swipe turns further (`swift`). The fire button also turns the view while the thumb slides. Second fire button on the left. Aim and crouch switch on and off with a tap. Grenades: hold, turn, let go. Near a visible soldier the view turns slower and follows a little.
+Places and sizes are written for a picture 390 points high in `mobile.css` (`--x`, `--y`, `--s`); `layout.js` scales them with `--k` (also `--thumb` on the root, so the HUD keeps clear) and lets the player move and resize every button.
+
+## Even pictures, memory, leaving and coming back
+- `pace.js` skips beats of 90 to 144 Hz screens, so 60 or 30 come evenly. Below 42 pictures for 20 s at the lowest resolution it changes the goal to 30, once.
+- `render.js` builds the shaders of everything new in the menu and at the start of a match. The test fails when a shader is built later.
+- `sound.js`: one channel, half the sample rate for surroundings, voices and distant bangs, fewer variants, own weapon sounds only for the two weapons carried, unheard files are given back above 50 MB.
+- At most 3 GB of memory, or a lost picture during the last day: 512 px pictures and fewer pixels (`thin()` in `index.js`).
+- `frame.js`: leaving the app, turning upright, the back button and leaving fullscreen pause the match. iPhones get a tip about the home screen once.
 
 ## Test
 `tools/test/heavy.sh node tools/test/phone.mjs <built site> <outDir>`: about 80 s, exit code 1 when something fails. It uses real touch events with several fingers. It cannot show frame rate, heat, Safari or the feel of the controls.
+
+`tools/test/heavy.sh node tools/mobile/screens.mjs <built site> <outDir> 740x340,930x430,1024x768 menu,modes,settings,touch,edit,loadout,play,pause,death`: pictures of all screens in several sizes and a list of what is cut off, too small to hit or to read, with draws, triangles and sound memory. `QUERY="map=gerbergasse"` chooses the map.
+
+Small copies of models must keep their material names: the glass of a sight is found by its name (`keepUniqueNames` in `tools/mobile/build.mjs`).

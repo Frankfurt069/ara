@@ -15,10 +15,16 @@ async function material(ctx, rig, name, lite) {
   for (const t of [color, normal, orm]) if (t) ctx.renderer.initTexture(t); return rig.look ? finalMaterial(ctx, m, { kind: 'soft' }) : m; // the final look only where its lights are set up as well
 }
 
+/** The model ends in the middle of the upper arm. When a hand is raised that open end came into the picture, so the last part is drawn out to the shoulder. */
+function longSleeve(mesh) {
+  const g = mesh.geometry, k = mesh.name.endsWith('_l') ? 'l' : 'r', sk = mesh.skeleton, at = (n) => { const i = sk.bones.findIndex((b) => b.name === n); return i < 0 ? null : new THREE.Vector3().setFromMatrixPosition(sk.boneInverses[i].clone().invert()); };
+  const elbow = at(`lowerarm_${k}`), along = at(`upperarm_${k}`); if (g.userData.long || !elbow || !along || !mesh.name.startsWith('sleeve')) return; g.userData.long = true; along.sub(elbow).normalize();
+  const p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { const t = v.fromBufferAttribute(p, i).sub(elbow).dot(along) - 0.12; if (t > 0) { v.fromBufferAttribute(p, i).addScaledVector(along, t * 1.6); p.setXYZ(i, v.x, v.y, v.z); } } p.needsUpdate = true;
+}
 export async function create(w, ctx) {
   const rig = w.rig, lite = ctx.mobile || ctx.settings.quality === 'low', [gltf, glove, sleeve] = await Promise.all([ctx.assets.gltf(`models/arms/arms${lite ? '.lo' : ''}.glb`), material(ctx, rig, 'glove', lite), material(ctx, rig, 'sleeve', lite)]), root = gltf.scene; root.name = 'arms';
   const glass = new THREE.MeshStandardMaterial({ color: 0x0c1416, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.14, envMapIntensity: 2, depthWrite: false }); glass.name = 'arms glass';
-  root.traverse((o) => { if (!o.isMesh) return; const n = o.material.name; o.material = n === 'glove' ? glove : n === 'sleeve' ? sleeve : glass; o.frustumCulled = o.castShadow = o.receiveShadow = false; if (o.material === glass) { o.renderOrder = 2; o.visible = !lite; } });
+  root.traverse((o) => { if (!o.isMesh) return; if (o.isSkinnedMesh) longSleeve(o); const n = o.material.name; o.material = n === 'glove' ? glove : n === 'sleeve' ? sleeve : glass; o.frustumCulled = o.castShadow = o.receiveShadow = false; if (o.material === glass) { o.renderOrder = 2; o.visible = !lite; } });
   // Upper arm: hands/ik.js bends it at the elbow hinge while the forearm rolls with the hand, which would wring the sleeve at the elbow. The upper arm is
   // hardly seen, so it takes over the roll of the forearm: as in the rest pose, only swung to its new direction. Shoulder, elbow and hand stay where they are.
   const bone = {}, qf = new THREE.Quaternion(), qu = new THREE.Quaternion(), qs = new THREE.Quaternion(), to = new THREE.Vector3(), from = new THREE.Vector3(); root.traverse((o) => { if (o.isBone) bone[o.name] = o; });

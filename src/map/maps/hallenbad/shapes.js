@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { materials } from './surface/materials.js';
 import { pose } from '../../builder.js';
 const quiet = { collide: false };
+// On phones only these cast a shadow, and every material stays one mesh.
+const CASTS = new Set(['hbForm', 'hbPaint', 'hbFloor', 'concreteDark', 'paintGrey', 'paintTeal', 'tileTeal', 'hbSheet', 'hbCarton']);
 export const mid = (a, b) => (a + b) / 2;
 
 export function bench(ctx) {
@@ -33,7 +35,7 @@ export function bench(ctx) {
     }
   };
   const result = b.result;
-  b.done = (extra) => { const all = new Map(); for (const [key, list] of b.batches) { const [mat, , , cast] = key.split('|'), k = `${mat}|0|0|${plain ? 1 : cast}`; all.set(k, [...(all.get(k) ?? []), ...list]); } b.batches = all; return result.call(b, { colliders: 'base', ...extra }); };
+  b.done = (extra) => { const all = new Map(); for (const [key, list] of b.batches) { const [mat, , , cast] = key.split('|'), k = `${mat}|0|0|${plain ? (CASTS.has(mat) ? 1 : 0) : cast}`; all.set(k, [...(all.get(k) ?? []), ...list]); } b.batches = all; return result.call(b, { colliders: 'base', ...extra }); };
   return b;
 }
 /** A box with cut edges. The cuts carry the normals of the faces beside them, so the edge catches light like a round one. */

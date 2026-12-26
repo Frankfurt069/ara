@@ -15,7 +15,7 @@ export function createLayout(ctx, pad, buttons) {
   function store(n, v) { const r = (x) => Math.round(x); (p().layout ??= {})[n] = { x: r(v.x), y: r(v.y), s: r(v.s) }; apply(); }
   function size(by) { if (!chosen) return; const v = read(chosen); v.s = Math.min(130, Math.max(36, v.s + by)); store(chosen, v); }
   const on = {
-    pointerdown(e) { if (!done || bar.contains(e.target)) return; e.stopImmediatePropagation(); const n = e.target.closest?.('[data-touch]')?.dataset.touch; if (!n || FIXED.has(n)) { choose(null); return; } choose(n); drag = { id: e.pointerId, n, at: read(n), x: e.clientX, y: e.clientY }; try { pad.setPointerCapture(e.pointerId); } catch { /* finger is gone */ } },
+    pointerdown(e) { if (!done) return; e.stopImmediatePropagation(); const n = e.target.closest?.('[data-touch]')?.dataset.touch; if (!n || FIXED.has(n)) { choose(null); return; } choose(n); drag = { id: e.pointerId, n, at: read(n), x: e.clientX, y: e.clientY }; try { pad.setPointerCapture(e.pointerId); } catch { /* finger is gone */ } },
     pointermove(e) { if (!done) return; e.stopImmediatePropagation(); if (drag?.id !== e.pointerId) return; const k = factor(), { n, at } = drag, half = at.s / 2, dx = (e.clientX - drag.x) / k * (LEFT.has(n) ? 1 : -1), dy = (drag.y - e.clientY) / k; store(n, { s: at.s, x: Math.min(innerWidth / k - half, Math.max(half, at.x + dx)), y: Math.min(innerHeight / k - half, Math.max(half, at.y + dy)) }); },
     pointerup(e) { if (!done) return; e.stopImmediatePropagation(); if (drag?.id === e.pointerId) drag = null; },
   }; on.pointercancel = on.pointerup;
@@ -24,7 +24,7 @@ export function createLayout(ctx, pad, buttons) {
     if (done) return; done = finished ?? (() => {}); home = { parent: pad.parentNode, next: pad.nextSibling, hidden: pad.hidden };
     const make = (text, fn, cls = 'btn btn--plain') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.onclick = fn; return b; }; bar = document.createElement('div'); bar.className = 'touch__bar'; title = document.createElement('p');
     const less = make('Kleiner', () => size(-6)), more = make('Größer', () => size(6)); less.dataset.size = more.dataset.size = ''; bar.append(title, less, more, make('Standard', () => { p().layout = {}; apply(); choose(null); }), make('Fertig', close, 'btn'));
-    pad.append(bar); ctx.ui.layers.top.append(pad); pad.classList.add('is-edit'); pad.hidden = false; buttons.plate.hidden = false; choose(null);
+    ctx.ui.layers.top.append(pad, bar); /* the bar stands beside the pad: the pad swallows every tap */ pad.classList.add('is-edit'); pad.hidden = false; buttons.plate.hidden = false; choose(null);
   }
   function close() { if (!done) return; const f = done; done = null; drag = null; choose(null); bar.remove(); pad.classList.remove('is-edit'); pad.hidden = home.hidden; home.parent.insertBefore(pad, home.next); ctx.ui.prefs.commit(() => {}); f(); }
   addEventListener('resize', apply); ctx.events.on('settings:changed', apply); apply();

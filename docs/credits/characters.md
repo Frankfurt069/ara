@@ -7,3 +7,7 @@
 
 Uniform and boots start from the CC0 helper surface of the base mesh. No code of MakeHuman or MPFB (AGPL/GPL) is used, only the data files.
 The makehuman-assets repository (skins, clothes) was not reachable from the build session and is not used.
+
+## New soldiers (26 Dec, tools/characters/soldier)
+Body shape, skeleton, weights and helper surface for the cloth: MakeHuman / MPFB data as above (CC0 1.0). Skin round the eyes and eye picture: painted for ARA from the same CC0 sources (tools/characters/body).
+Cloth simulation, pockets, boots, gloves, balaclava, vest, pouches, armour, helmet, headset, cap, hat, scarf, respirator, camouflage and all textures: own work, no scans or foreign models.
