@@ -87,7 +87,7 @@ void main(){
   vec2 q = vQuad * 2.6 + vInfo.w * 60.; float t = vAnim.w * 3.;
   vec2 o = vec2(fxNoise(q + vec2(0., -t)) + .5 * fxNoise(q * 2.3 + vec2(3., -t * 1.7)), fxNoise(q.yx + vec2(9., -t)) + .5 * fxNoise(q.yx * 2.3 + vec2(5., -t * 1.7))) - .75;
   gl_FragColor = vec4(o * m * .02, 0., 0.); return;
-#endif
+#else
 #ifdef GLOW
   float x = abs(vQuad.x), y = abs(vQuad.y), core = exp(-x * x * 7.) * (1. - smoothstep(.55, 1., y)) * (1. - x * x * x * x); // soft streak or dot
   float a = vColor.a * core * softFade(vZ, .06), fog = exp(-uFogDensity * uFogDensity * vZ * vZ);
@@ -117,5 +117,7 @@ void main(){
   float fog = exp(-uFogDensity * uFogDensity * vZ * vZ);
   vec3 c = base * lit; c = mix(uFogColor, c, fog) + glow * fog;
   gl_FragColor = vec4(c * cover, cover * (1. - vInfo.x));
+#endif
+${GLSL.finish}
 #endif
 }`;

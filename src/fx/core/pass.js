@@ -23,7 +23,7 @@ void main(){
 }`;
 export class FxPass extends Pass {
   constructor(ctx, core) {
-    super('Fx'); this.ctx = ctx; this.core = core; this.needsDepthTexture = true; this.needsSwap = false; this.warm = false;
+    super('Fx'); this.ctx = ctx; this.core = core; this.needsDepthTexture = true; this.needsSwap = false; this.warm = false; this.idle = 0; // pictures since the last call
     const target = (o) => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, ...o });
     this.soft = target({ minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.haze = target({ format: THREE.RGFormat }); this.w = this.h = 1; this.clearColor = new THREE.Color();
     const u = core.uniforms, uniforms = { uDepth: u.uDepth, uHasDepth: u.uHasDepth, uReversed: u.uReversed, uProj: u.uProj, uRes: { value: new THREE.Vector2(1, 1) }, uSoft: { value: this.soft.texture }, uHaze: { value: this.haze.texture }, uScene: { value: null }, uSoftRes: { value: new THREE.Vector2(1, 1) }, uHasSoft: { value: 1 } };
@@ -42,7 +42,7 @@ export class FxPass extends Pass {
     this.core.uniforms.uRes.value.set(target?.width ?? this.w, target?.height ?? this.h); r.setRenderTarget(target); if (clear) r.clear(true, false, false); r.render(this.core.layers[layer], this.ctx.camera);
   }
   render(r, input, output) {
-    const c = this.core, first = !this.warm; c.beginDraw(first); const soft = c.busy('soft'), sharp = c.busy('sharp'), haze = c.tier.distort && c.busy('distort'); this.needsSwap = false;
+    this.idle = 0; const c = this.core, first = !this.warm; c.beginDraw(first); const soft = c.busy('soft'), sharp = c.busy('sharp'), haze = c.tier.distort && c.busy('distort'); this.needsSwap = false;
     if (soft || sharp || haze) {
       this.warm = true; syncLighting(this.ctx, c.uniforms, this.ctx.camera, c.flash); c.uniforms.uReversed.value = r.state.buffers.depth.getReversed() ? 1 : 0;
       const auto = r.autoClear, alpha = r.getClearAlpha(), shadow = r.shadowMap.autoUpdate; r.getClearColor(this.clearColor); r.autoClear = false; r.shadowMap.autoUpdate = false; r.setClearColor(0, 0);
@@ -60,6 +60,7 @@ export class FxPass extends Pass {
 }
 /** Puts the pass into the composer owned by ctx.render, before the viewmodel. Safe to call every frame. */
 export function attachPass(ctx, pass) {
+  if (ctx.safeLevel > 1) return false; // the simple picture owns a composer but never runs it
   const comp = ctx.render?.composer; if (!comp?.passes || comp.passes.includes(pass)) return !!comp;
   let i = comp.passes.findIndex((p) => /viewmodel/i.test(p.name)); if (i < 0) i = comp.passes.findLastIndex((p) => /N8AO|GTAO|SSAO|RenderPass/i.test(`${p.name}${p.constructor.name}`)) + 1;
   if (i < 1) i = Math.min(1, comp.passes.length); comp.addPass(pass, i); return true;

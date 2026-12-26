@@ -144,6 +144,12 @@ Origin = the point that sits on the socket. Pivots are empties here too.
 | `zweibein` | `leg_l`, `leg_r`, folded in rest position, pivots at the hinge |
 | `laser`, `lampe` | `beam` where the light leaves, -Z along the beam |
 
+### State of 26 Dec: all finished
+- `kurz lang gross` are made at run time from the weapon's own `std_barrel` and `std_magazine` (`derive.js`, one line of numbers per gun). They keep textures and finishes and cost no download. A file announced in `arms/<id>/parts.js` still wins.
+- `leicht schwer schnell` are shared models. `seat` in an attachment's `index.js` corrects place, angle and size per gun; `keeps: true` leaves the standard part visible.
+- Laser dot, beam and lamp cone: `emitters.js`, called from `src/weapons/index.js`. One spot light exists from the start (not on phones). Action `light` (L) switches them.
+- Look at any fit: `tools/attachments/fits.mjs` (contact sheet), `ingame.mjs`, `loadout.mjs`. After a changed model run `node tools/arms/grips.mjs`.
+
 ### Finishes
 `werk` (as made, signs of use), `sand` (sand-coloured paint over it, chipped at edges and grips), `salz` (bleached and rusted by sea air). Every gun has all three. Only maps that differ get own files: `color.sand.webp`, `orm.salz.webp`. Shared attachments keep their colour.
 

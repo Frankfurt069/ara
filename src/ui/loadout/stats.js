@@ -54,6 +54,7 @@ export function effects(id, a) {
   if (next.reserve !== base.reserve) out.push({ text: `Reserve ${next.reserve} statt ${base.reserve}`, good: next.reserve > base.reserve });
   if (next.stats.sprintOut !== base.stats.sprintOut) out.push({ text: `${next.stats.sprintOut < base.stats.sprintOut ? 'Schneller' : 'Langsamer'} schussbereit nach dem Sprint`, good: next.stats.sprintOut < base.stats.sprintOut });
   if (next.suppressed) out.unshift({ text: 'Leiser Schuss, kein Mündungsfeuer', good: true });
+  if (next.stats.lamp) out.unshift({ text: 'Licht für dunkle Räume', good: true }); if (next.stats.laser) out.push({ text: 'Roter Punkt zeigt, wohin du triffst', good: true });
   return out.sort((x, y) => y.good - x.good);
 }
 

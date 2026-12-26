@@ -5,7 +5,7 @@ fs.mkdirSync(out, { recursive: true }); const s = await createServer({ cacheDir:
 try {
   const pg = await br.newPage({ viewport: { width, height } }); pg.setDefaultTimeout(200000); pg.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver|parallel_shader/.test(m.text())) console.log(`[${m.type()}]`, m.text().slice(0, 300)); }); pg.on('pageerror', (e) => console.log('page error', e.message));
   await pg.addInitScript(() => localStorage.setItem('ara.settings.v1', JSON.stringify({ dynamicResolution: false, ...JSON.parse(localStorage.getItem('ara.settings.v1') || '{}') })));
-  await pg.goto(`http://127.0.0.1:${s.httpServer.address().port}/?map=gerbergasse&autostart=1&god=1&${q}`); await pg.waitForFunction(() => window.__ARA?.ready); await pg.addStyleTag({ content: 'body * { visibility: hidden !important } canvas { visibility: visible !important }' });
+  await pg.goto(`http://127.0.0.1:${s.httpServer.address().port}/?map=gerbergasse&autostart=1&god=1&${q}`); await pg.waitForFunction(() => window.__ARA?.ready); await pg.addStyleTag({ content: 'body * { visibility: hidden !important } canvas:not(.map canvas) { visibility: visible !important }' });
   await pg.evaluate(() => { const v = __ARA.weapons?.viewmodelScene; if (v) v.visible = false; const A = __ARA; if (A.ai) { A.ai.clear?.(); A.ai.spawn = () => null; } });
   for (const v of list.split(',').join(' ').includes('@') ? list.split(';') : list.split(',')) {
     const [name, p, l] = v.split('@'); await pg.evaluate(([n, p, l]) => { const w = __ARA.world.layout.views[n], num = (t) => t.split(',').map(Number); __ARA.ai?.clear?.(); __ARA.debug.view(p ? num(p) : w[0], l ? num(l) : w[1]); }, [name, p, l]);

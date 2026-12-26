@@ -16,6 +16,12 @@ export function createUniforms() {
 }
 
 export const GLSL = {
+  // End of every fx shader. Drawn straight to the screen (phones, start levels 2 and 3) the colour needs tone mapping; into a target of the picture chain both includes do nothing.
+  finish: /* glsl */ `
+  float fxA = gl_FragColor.a > .004 ? gl_FragColor.a : 1.; gl_FragColor.rgb = max(gl_FragColor.rgb, vec3(0.)) / fxA;
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  gl_FragColor.rgb *= fxA;`,
   // sceneViewZ(): positive distance along the view axis of the opaque scene at this pixel.
   depth: /* glsl */ `
 uniform highp sampler2D uDepth; uniform vec2 uRes; uniform float uHasDepth, uReversed; uniform mat4 uProj;

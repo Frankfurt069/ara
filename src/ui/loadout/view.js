@@ -3,6 +3,12 @@ import { createModels } from './models.js';
 import { createScene } from './scene.js';
 import { createSilhouettes } from './silhouettes.js';
 import { createSheet } from './sheet.js';
+import { FINISHES } from '../../weapons/attachments/index.js';
+import { finishMaps } from '../../weapons/attachments/registry.js';
+// What sits in a place when no attachment is chosen: the factory part, or nothing.
+const BARE = { muzzle: 'Standard', barrel: 'Standard', magazine: 'Standard', stock: 'Standard', under: 'Ohne', side: 'Ohne', canted: 'Ohne', optic: 'Offene Visierung' };
+/** Finishes with own textures; a weapon without them shows no choice. */
+const paints = (id) => Object.keys(FINISHES).filter((f) => f === 'werk' || finishMaps(id, f, 'main').length);
 
 const LINES = {
   falk7: 'Ruhig auf mittlere Entfernung, ohne echte Schwäche.', wespe9: 'Schnell im Anschlag und stark auf kurze Entfernung.', brecher12: 'Aus der Nähe reicht oft ein Schuss. Danach musst du durchladen.',
@@ -40,7 +46,8 @@ export function createView(ui, kit) {
   function values() { const list = kit.parts(viewed); specs.show(sheet(viewed, list), list.length ? sheet(viewed) : null, list.length ? 'Wirkung der Aufsätze' : ''); }
   function state() {
     const c = kit.carried, list = kit.parts(viewed); for (const [id, r] of rack) { const on = id === c.primary || id === c.secondary; r.viewed(id === viewed); r.carried(on); r.b.setAttribute('aria-pressed', String(on)); r.b.toggleAttribute('data-first', id === viewed); }
-    for (const [a, b] of options) b.setAttribute('aria-pressed', String(list.includes(a))); for (const [k, m] of marks) { const a = list.find((x) => attachment(x).kind === k); m.on(!!a); m.text(a ? attachment(a).name : m.label); m.part = a; const t = tabs.get(k); if (t) { t.on(!!a); t.text(a ? attachment(a).name : 'Frei'); } }
+    for (const [a, b] of options) b.setAttribute('aria-pressed', String(list.includes(a))); for (const [k, m] of marks) { const a = list.find((x) => attachment(x).kind === k); m.on(!!a); m.text(a ? attachment(a).name : m.label); m.part = a; const t = tabs.get(k); if (t) { t.on(!!a); t.text(a === 'kimme' ? 'Kimme' : a ? attachment(a).name : BARE[k] ?? 'Ohne'); } }
+    const f = tabs.get('finish'); if (f) { const now = kit.finish(viewed); f.on(now !== 'werk'); f.text(FINISHES[now].name); for (const [a, b] of options) if (a in FINISHES) b.setAttribute('aria-pressed', String(a === now)); }
   }
   function choose(id) { kit.carry(id); if (id !== viewed) { view(id); document.activeElement?.blur?.(); rack.get(id).b.focus({ preventScroll: true }); } preview = null; state(); values(); }
   function view(id) {
@@ -51,11 +58,15 @@ export function createView(ui, kit) {
 const now = h('span', { class: 'slot__now' }), t = h('button', { type: 'button', role: 'tab', class: 'slot', 'aria-controls': 'lo-parts', 'data-sfx': 'click', onclick: () => { pick(id, g.kind); state(); } }, h('span', { class: 'slot__name' }, g.label), now);
       tabs.set(g.kind, { el: t, text: textSlot(now), on: flagSlot(t, 'is-on'), options: g.options }); t.addEventListener('pointerenter', () => marks.get(g.kind)?.near(true)); t.addEventListener('pointerleave', () => marks.get(g.kind)?.near(false));
     }
+    if (paints(id).length > 1) { const now = h('span', { class: 'slot__now' }), t = h('button', { type: 'button', role: 'tab', class: 'slot', 'aria-controls': 'lo-parts', 'data-sfx': 'click', onclick: () => { pick(id, 'finish'); state(); } }, h('span', { class: 'slot__name' }, 'Lackierung'), now); tabs.set('finish', { el: t, text: textSlot(now), on: flagSlot(t, 'is-on'), options: paints(id) }); }
     strip.replaceChildren(...[...tabs.values()].map((t) => t.el)); pick(id, tabs.has(slot) ? slot : list[0]?.kind); clearTimeout(late); late = setTimeout(() => { wait.hidden = false; }, 500); const mine = id;
     scene.setWeapon(id, kit.parts(id)).catch((e) => { console.error('[loadout]', e); ui.notice('Das Modell konnte nicht geladen werden.', 'warn'); }).then(() => { if (viewed === mine) { clearTimeout(late); wait.hidden = true; } }); requestAnimationFrame(measure);
   }
   /** Shows the attachments of one place. Only one place is open at a time, so every card has room for its text. */
-  function pick(id, kindId) { if (!kindId) { row.replaceChildren(); return; } slot = kindId; options.clear(); for (const [k, t] of tabs) t.el.setAttribute('aria-selected', String(k === kindId)); row.replaceChildren(...tabs.get(kindId).options.map((a) => option(id, kindId, a))); row.setAttribute('aria-label', attachment(tabs.get(kindId).options[0]) ? marks.get(kindId).label : ''); }
+  function pick(id, kindId) { if (!kindId) { row.replaceChildren(); return; } slot = kindId; options.clear(); for (const [k, t] of tabs) t.el.setAttribute('aria-selected', String(k === kindId)); if (kindId === 'finish') { row.replaceChildren(...tabs.get(kindId).options.map((f) => paint(id, f))); row.setAttribute('aria-label', 'Lackierung'); return; } row.replaceChildren(...tabs.get(kindId).options.map((a) => option(id, kindId, a))); row.setAttribute('aria-label', attachment(tabs.get(kindId).options[0]) ? marks.get(kindId).label : ''); }
+  function paint(id, f) {
+    const b = h('button', { type: 'button', class: 'part', 'data-sfx': 'click', onclick: () => { kit.paint(id, f); scene.model?.weapon.setFinish(f).catch((e) => console.warn('[loadout] finish', e)); state(); } }, h('span', { class: 'part__name' }, FINISHES[f].name, icon('check')), h('span', { class: 'part__text' }, FINISHES[f].text)); options.set(f, b); return b;
+  }
   function option(id, kindId, a) {
     const all = effects(id, a), pick = [all.find((e) => e.good), all.find((e) => !e.good)].filter(Boolean);
     const b = h('button', { type: 'button', class: 'part', 'data-sfx': 'click', title: all.map((e) => e.text).join('\n'), onclick: () => { scene.equip(kit.toggle(id, a)); state(); values(); } }, h('span', { class: 'part__name' }, attachment(a).name, icon('check')), pick.map((e) => h('span', { class: `part__effect ${e.good ? 'is-good' : 'is-bad'}` }, e.text)));

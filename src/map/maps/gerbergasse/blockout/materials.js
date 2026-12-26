@@ -39,6 +39,7 @@ export function materials(ctx) {
   for (const [name, { set, tile, kind, side }] of Object.entries(BASE)) {
     const texture = own(tile), def = { set, tile, metalness: 0 }, under = kind === 'lime' && (([color, normal]) => ({ color, normal }))(['color', 'normal'].map((f) => assets.texture(`${OWN}brick/${f}.webp`, { srgb: f === 'color', repeat: +(BUILDER_TILE / BASE.brickwork.tile).toFixed(3) })));
     const m = ctx.mobile ? assets.hooks?.call?.('materials', 'build', name, def, { ...assets, texture }) ?? buildSurface(name, def, { texture }) : buildOld({ set, kind, texture, under, ratio: tile / BASE.brickwork.tile, detail: ctx.tier?.detail !== false });
+    if (ctx.mobile && /^(soft|cloth|jute|boards|paint|planks|timber|glazed)$/.test(name)) m.normalMap = null; // phone: saves 12 MB, the grain is in the colour
     m.name = `alt ${name}`; m.vertexColors = true; m.color.setScalar(RANGE); if (side) m.side = side; shared[name] = m; kit.materials.set(`=${name}`, m, 'concrete');
   }
   // ctx.map.material(name) is for own meshes, which have no colour per vertex: the same surface with the colour in the material.
@@ -61,6 +62,9 @@ function compressed(ctx) {
   const { ktx2 } = library, plain = ktx2.loadAsync.bind(ktx2); ktx2.loadAsync = (url, progress) => (url.includes(OWN) ? ktx2Loader(ctx.renderer).loadAsync(url, progress) : plain(url, progress));
 }
 
+/** Normals in 4 (phone) or 8 bytes instead of 12: a fifth less memory for the walls and props. */
+function pack(g, mobile) { const n = g.attributes.normal, F = mobile ? 127 : 32767; if (n.itemSize !== 3) return; const a = new (mobile ? Int8Array : Int16Array)(n.count * 4); for (let i = 0; i < n.count; i++) { a[i * 4] = Math.round(n.getX(i) * F); a[i * 4 + 1] = Math.round(n.getY(i) * F); a[i * 4 + 2] = Math.round(n.getZ(i) * F); } g.setAttribute('normal', new THREE.BufferAttribute(a, 4, true)); }
+
 // The builder of this map. Names of MIX become their shared material plus a colour per vertex. The houses reach a little over the edge of the map: without the four quarters
 // every material would get extra 30 m cells out there. On a phone edges stay square and one batch carries both the pieces with and without a shadow.
 const frugal = (make, mobile) => () => {
@@ -78,6 +82,7 @@ const frugal = (make, mobile) => () => {
   if (mobile) b.box = (mat, x, y, z, w, h, d, o) => box.call(b, mat, x, y, z, w, h, d, { ...o, bevel: 0 });
   // Details go into cells of their own ("m<column>|m<row>"), which dress/seen.js hides where walls stand in front of them; walls, roofs and floors stay in four quarters.
   b.result = (extra) => { const all = new Map(); for (const [key, list] of b.batches) { const [mat, x, z, cast] = key.split('|'), put = (k, g) => { if (!all.has(k)) all.set(k, []); all.get(k).push(...g); }; if (DETAIL.test(mat)) for (const g of list) put(`${mat}|${cellOf(g, mobile)}|1`, [g]); else put(`${mat}|${x < 0 ? -1 : 0}|${z < 0 ? -1 : 0}|${mobile ? 1 : cast}`, list); } for (const [key, list] of [...all]) { if (mobile || key[0] !== '=' || !DETAIL.test(key.split('|')[0])) continue; const n = (l) => l.reduce((t, g) => t + g.attributes.position.count, 0), far = list.map((g) => g.userData.far ?? g), saved = n(list) - n(far); if (saved > 12000 && saved > n(list) * 0.35) { const mat = key.split('|')[0]; mats.set(`${mat}.far`, mats.get(mat), 'wood'); all.set(key.replace('|', '.far|'), far); } }
+    const packed = new Set(); for (const list of all.values()) for (const g of list) if (!packed.has(g)) { packed.add(g); pack(g, mobile); }
     b.batches = all; return result.call(b, extra); };
   return b;
 };

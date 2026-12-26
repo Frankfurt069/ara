@@ -3,6 +3,7 @@
 export const TIPS = [
   'Drück im Sprint {crouch}, dann rutschst du in die nächste Deckung.',
   '{jump} bringt dich auch über Mauern: Lauf auf die Kante zu und drück die Taste, du kletterst von selbst.',
+  '{light} schaltet Laser oder Waffenlampe aus und wieder ein.',
   'Lade mit {reload} nach, bevor das Magazin leer ist. Das geht schneller als mit leerer Waffe.',
   'Panzerplatten wachsen nicht nach. Setz mit {plate} eine neue ein, sobald du in Deckung bist.',
   'Halte {grenade} gedrückt, um die Granate zurückzuhalten. Der Zünder läuft schon in deiner Hand.',

@@ -67,6 +67,7 @@ void main(){
   lit += vec3(1., .36, .08) * hot * hot * cool * .8; // the fire lights the dust around it
   float fog = exp(-uFogDensity * uFogDensity * vInfo.x * vInfo.x); vec3 col = mix(uFogColor, base * lit, fog);
   gl_FragColor = vec4(col * cover + glowing(hot, cool) * fog, cover);
+${GLSL.finish}
 }`;
 
 // The pressure front: bends the picture behind it for a few frames. uShock: centre, birth; uShape: end radius, seconds, strength, unused.

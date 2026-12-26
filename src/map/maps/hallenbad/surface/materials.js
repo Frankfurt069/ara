@@ -55,7 +55,7 @@ export function materials(ctx) {
   for (const [name, [o, surface]] of Object.entries(PLAIN)) put(name, new THREE.MeshStandardMaterial(o), surface);
   for (const [name, [set, tile, tint, surface, roughness = 1, side = 0]] of Object.entries(SCANS)) put(name, ctx.mobile ? phone(name, set, tile, new THREE.Color(tint)) : new THREE.MeshStandardMaterial({ ...three(texture(set, tile)), color: tint, roughness, side, metalness: 0 }), surface);
   kit.materials.get('hbForm').shadowSide = THREE.FrontSide; // the far side of the walls casts, so no sun creeps in along the floor
-  if (!ctx.mobile) { sheeting(kit.materials.get('hbSheet')); cardboard(kit.materials.get('hbCarton')); dry(kit.materials.get('hbDry')); for (const [name, rust] of [['hbWhite', 0.55], ['hbRed', 0.8], ['hbTeal', 0.3], ['hbOchre', 0.2]]) worn(kit.materials.get(name), rust); const reel = layout.props.find((p) => p.kind === 'coverreel'); if (reel) bubbles(kit.materials.get('hbFoil'), [0.66, reel.z]); }
+  if (!ctx.mobile) { if (ctx.settings?.quality !== 'low') sheeting(kit.materials.get('hbSheet')); cardboard(kit.materials.get('hbCarton')); dry(kit.materials.get('hbDry')); for (const [name, rust] of [['hbWhite', 0.55], ['hbRed', 0.8], ['hbTeal', 0.3], ['hbOchre', 0.2]]) worn(kit.materials.get(name), rust); const reel = layout.props.find((p) => p.kind === 'coverreel'); if (reel) bubbles(kit.materials.get('hbFoil'), [0.66, reel.z]); }
   put('hbGlass', glass(ctx), 'glass');
   return kit;
 }

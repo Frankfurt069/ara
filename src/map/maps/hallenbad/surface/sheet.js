@@ -63,12 +63,12 @@ export function water(m, { top, deep: [x, y], slope }) {
 /** Painted sheet metal and laminate after years in chlorine air: runs of rust and dirt, scratches, chalky fading, spots down to the primer. rust: 0 laminate .. 1 steel */
 export function worn(m, rust = 1) {
   m.onBeforeCompile = (s) => {
-    PLACE(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSP, vSN; ${NOISE('pn')}`)
+    PLACE(s); s.uniforms.uRust = { value: rust }; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSP, vSN; uniform float uRust; ${NOISE('pn')}`)
       .replace('#include <map_fragment>', /* glsl */`float pl = dot(texture2D(map, vMapUv).rgb, vec3(.333)), pa = pn(vSP * 1.9) * .6 + pn(vSP * 5.3) * .4, pb = pn(vSP * 13.) * .6 + pn(vSP * 47.) * .4, run = pn(vec3(vSP.x * 21., vSP.y * .8, vSP.z * 21.)) * .6 + pn(vec3(vSP.x * 63., vSP.y * 2.1, vSP.z * 63.)) * .4, up = smoothstep(.6, .9, abs(vSN.y));
 float chip = smoothstep(.70, .735, pa * .42 + pb * .58), halo = smoothstep(.60, .70, pa * .42 + pb * .58) * (1. - chip), dirt = clamp(smoothstep(.5, .85, run * .7 + pa * .3) * (1. - up) + up * smoothstep(.3, .7, pa * .5 + pb * .5) * .8, 0., 1.), scratch = smoothstep(.80, .86, pn(vec3(vSP.x * 9. + vSP.y * 60., vSP.y * 7. - vSP.x * 5., vSP.z * 9. + vSP.y * 47.))) * smoothstep(.45, .65, pa);
 diffuseColor.rgb *= (.78 + pl * .4) * mix(.82, 1.1, pa); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .5, .2))) * 1.25, .1 + .25 * smoothstep(.45, .75, pa)); diffuseColor.rgb *= mix(vec3(1.), vec3(.46, .39, .29), dirt * .7);
-diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.38, .36, .32), vec3(.16, .07, .032) * (.6 + pb), ${rust.toFixed(2)}), chip * .92); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.8, .5, .32), halo * ${(0.7 * rust).toFixed(2)}); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + .06, scratch * .45);`)
+diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.38, .36, .32), vec3(.16, .07, .032) * (.6 + pb), uRust), chip * .92); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.8, .5, .32), halo * uRust * .7); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + .06, scratch * .45);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness * .8 + dirt * .3 + chip * .45 - scratch * .05, .08, 1.);');
   };
-  m.customProgramCacheKey = () => `hallenbad-worn-${rust.toFixed(2)}`; return m;
+  m.customProgramCacheKey = () => 'hallenbad-worn'; return m;
 }

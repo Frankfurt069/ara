@@ -6,6 +6,8 @@
 | `textures/{board,sack,rubble,leaves,plywood,leather}` | Poly Haven: rough_wood, hessian_230, rubble, dry_decay_leaves, plywood, fabric_leather_01 | CC0 1.0 |
 | `textures/{tile,mosaic,screed,paint,flake,form,floor}` | made with `tools/maps/hallenbad/textures.py`: tiles calculated; plaster, concrete and glaze use the Poly Haven scans concrete_floor_damaged_01, concrete_wall_008, cracked_concrete_wall, plastered_wall_04, scuffed_cement | own work, CC0 1.0 |
 | `signs.webp` | own words and layout, `tools/maps/hallenbad/signs.py`, font Inter Display | own work, font SIL OFL 1.1 |
+| print on `models/cement_bag.glb` | own words over the Poly Haven picture, `tools/maps/hallenbad/bag.py`, `bag.mjs` | CC0 1.0, font Inter SIL OFL 1.1 |
+| `probe.webp` | picture of our own hall, `tools/maps/hallenbad/probe.mjs` | own work |
 | `light.bin` | own calculation, `tools/maps/hallenbad/light.mjs` | own work |
 
 Floor plan, architecture, furniture, machines and scaffold are own geometry in code (`src/map/maps/hallenbad`).

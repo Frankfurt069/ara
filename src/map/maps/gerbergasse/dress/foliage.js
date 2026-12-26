@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { rnd, reseed } from '../arch/shapes.js';
 const T = Math.PI * 2, known = new WeakSet();
 export function foliageMaterial(ctx) {
-  const mats = ctx.map.materials; if (known.has(mats)) return; known.add(mats); const m = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0, alphaTest: 0.42, vertexColors: true }); m.name = 'foliage'; m.color.setRGB(1.9, 1.75, 1.5); mats.set('foliage', m, 'dirt'); if (!ctx.renderer) return;
+  const mats = ctx.map.materials; if (known.has(mats)) return; known.add(mats); const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.55, alphaTest: 0.42, vertexColors: true }); m.name = 'foliage'; if (ctx.mobile) m.color.setRGB(1.7, 1.55, 1.4); else m.color.setRGB(2.3, 2.05, 1.7); mats.set('foliage', m, 'dirt'); if (!ctx.renderer) return;
   const dot = new THREE.DataTexture(new Uint8Array([52, 74, 24, 255]), 1, 1); dot.colorSpace = THREE.SRGBColorSpace; dot.needsUpdate = true; m.map = dot; // until the picture is there
   new THREE.TextureLoader().loadAsync(`${import.meta.env?.BASE_URL ?? '/'}maps/gerbergasse/foliage.webp`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ctx.mobile ? 2 : 8; t.name = 'foliage'; m.map = t; }, (e) => console.warn('[map] foliage', e?.message ?? e));
 }
@@ -17,7 +17,7 @@ function cards(b, matrix) {
       const nor = pts.map((q) => { N.set(...normal(q)); const l = N.length(); return l > 1e-4 ? N.multiplyScalar(1 / l).toArray() : [0, 1, 0]; });
       for (let i = 0; i < cut; i++) { const a = i * 2; for (const t of [[a, a + 1, a + 3], [a, a + 3, a + 2], [a, a + 3, a + 1], [a, a + 2, a + 3]]) for (const k of t) { p.push(...pts[k]); n.push(...nor[k]); u.push(...uv[k]); c.push(...tint, 1); } }
     },
-    done() { if (!p.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('color', new THREE.Uint8BufferAttribute(c.map((x) => Math.round(Math.min(1, x) * 255)), 4, true)); b.add('foliage', g, { collide: false, uv: false, matrix }); },
+    done() { if (!p.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); b.add('foliage', g, { collide: false, uv: false, matrix }).setAttribute('color', new THREE.Uint8BufferAttribute(c.map((x) => Math.round(Math.min(1, x) * 255)), 4, true)); /* add() keeps only position, normal and uv */ },
   };
 }
 const pose = (x, y, z, dir, roll) => { const Y = new THREE.Vector3(...dir).normalize(), h = Math.abs(Y.y) > 0.95 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0), X = new THREE.Vector3().crossVectors(h, Y).normalize().applyAxisAngle(Y, roll), Z = new THREE.Vector3().crossVectors(X, Y); return new THREE.Matrix4().makeBasis(X, Y, Z).setPosition(x, y, z); };

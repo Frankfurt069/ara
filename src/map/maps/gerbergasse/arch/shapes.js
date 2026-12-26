@@ -18,11 +18,11 @@ export class Mesher { // triangles with their own normals and picture coordinate
 }
 
 /** A block w x h x d around its centre with chamfered edges and soft normals: 44 triangles, 12 without a chamfer. open: leaves out the side against the wall (-z). */
-export function block(w, h, d, c = 0.012, open = false) {
-  const ou = rnd(0, 9), ov = rnd(0, 9), g = chamfered(w, h, d, Math.min(c, w / 3, h / 3, d / 3), open, ou, ov); if (c > 0.0015 || Math.min(w, h, d) < THIN) g.userData.lo = () => chamfered(w, h, d, 0, open, ou, ov, true); return g; // lo: the same block for the far view (blockout/materials.js), without its thin edges
+export function block(w, h, d, c = 0.012, open = false, thin = 0) { // thin: phone, edges narrower than this are left out
+  const ou = rnd(0, 9), ov = rnd(0, 9), g = chamfered(w, h, d, Math.min(c, w / 3, h / 3, d / 3), open, ou, ov, thin); if (c > 0.0015 || Math.min(w, h, d) < THIN) g.userData.lo = () => chamfered(w, h, d, 0, open, ou, ov, THIN); return g; // lo: the same block for the far view (blockout/materials.js), without its thin edges
 }
 const THIN = 0.027;
-function chamfered(w, h, d, c, open, ou, ov, lite = false) {
+function chamfered(w, h, d, c, open, ou, ov, lite = 0) {
   const H = [w / 2, h / 2, d / 2], pos = [], nor = [], uv = [], long = w >= h && w >= d ? 0 : h >= d ? 1 : 2;
   const corner = (s, axis) => [0, 1, 2].map((k) => s[k] * (H[k] - (k === axis ? 0 : c))), unit = (s, axis) => [0, 1, 2].map((k) => (k === axis ? s[k] : 0));
   const map = (p, axis) => { const o = [0, 1, 2].filter((k) => k !== axis), v = o.includes(long) ? long : o[1], u = o.find((k) => k !== v); return [(p[u] + ou + axis * 0.37) / TILE, (p[v] + ov) / TILE]; };
@@ -31,7 +31,7 @@ function chamfered(w, h, d, c, open, ou, ov, lite = false) {
     const e = [0, 1, 2].map((k) => P[1][k] - P[0][k]), f = [0, 1, 2].map((k) => P[2][k] - P[0][k]), x = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], out = x[0] * (N[0][0] + N[1][0] + N[2][0]) + x[1] * (N[0][1] + N[1][1] + N[2][1]) + x[2] * (N[0][2] + N[1][2] + N[2][2]);
     const order = P.length === 3 ? (out > 0 ? [0, 1, 2] : [0, 2, 1]) : out > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]; for (const i of order) { pos.push(...P[i]); nor.push(...N[i]); uv.push(...map(P[i], axisUv)); }
   };
-  for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const [p, q] = [0, 1, 2].filter((k) => k !== a); if (lite && 2 * Math.min(H[p], H[q]) < THIN) continue; const S = (x, y) => { const r = [0, 0, 0]; r[a] = s; r[p] = x; r[q] = y; return r; }; face([[S(-1, -1), a], [S(1, -1), a], [S(1, 1), a], [S(-1, 1), a]], a); }
+  for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const [p, q] = [0, 1, 2].filter((k) => k !== a); if (2 * Math.min(H[p], H[q]) < lite) continue; const S = (x, y) => { const r = [0, 0, 0]; r[a] = s; r[p] = x; r[q] = y; return r; }; face([[S(-1, -1), a], [S(1, -1), a], [S(1, 1), a], [S(-1, 1), a]], a); }
   if (c > 0.0015) {
     for (let e = 0; e < 3; e++) { const [p, q] = [0, 1, 2].filter((k) => k !== e); for (const x of [-1, 1]) for (const y of [-1, 1]) { const S = (z) => { const r = [0, 0, 0]; r[e] = z; r[p] = x; r[q] = y; return r; }; if (open && ((p === 2 && x < 0) || (q === 2 && y < 0))) continue; face([[S(-1), p], [S(1), p], [S(1), q], [S(-1), q]], p); } }
     for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of open ? [1] : [-1, 1]) face([[[x, y, z], 0], [[x, y, z], 1], [[x, y, z], 2]], 0);
@@ -47,7 +47,7 @@ function chamfered(w, h, d, c, open, ou, ov, lite = false) {
 export function frame(b, m, plain = false, square = false) {
   const add = (mat, g, o = {}) => b.add(mat, g, { collide: false, uv: false, ...o, matrix: o.at ? m.clone().multiply(o.at) : m });
   // Nobody comes close to what lies above 3.9 m: no chamfers there.
-  const put = (mat, u, v, w, du, dv, dw, { c = 0.012, tint, k = 0.14, rx = 0, ry = 0, rz = 0, open = true, shadow = true } = {}) => add(mat, block(du, dv, dw, plain || square || m.elements[13] + v > 3.9 ? 0 : c, open && !rx && !ry), { at: pose(u, v + dv / 2, w + dw / 2, rx, ry, rz), tint: vary(tint, k), shadow });
+  const put = (mat, u, v, w, du, dv, dw, { c = 0.012, tint, k = 0.14, rx = 0, ry = 0, rz = 0, open = true, shadow = true } = {}) => add(mat, block(du, dv, dw, plain || square || m.elements[13] + v > 3.9 ? 0 : c, open && !rx && !ry, plain ? 0.05 : 0), { at: pose(u, v + dv / 2, w + dw / 2, rx, ry, rz), tint: vary(tint, k), shadow });
   /** A beam between two points of the front, lying on it. */
   const beam = (mat, [u0, v0], [u1, v1], w, wide, dw, o = {}) => { const L = Math.hypot(u1 - u0, v1 - v0); return put(mat, mid(u0, u1), mid(v0, v1) - L / 2, w, wide, L, dw, { ...o, rz: Math.atan2(-(u1 - u0), v1 - v0) }); };
   /** A profile [[w, v], ...] from the lower edge outwards and up, pulled along u. mitre: how far each end grows with w, 1 where the moulding turns around a corner of the house. */

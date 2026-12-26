@@ -3,7 +3,7 @@ import { createUniforms } from './shared.js';
 import { Sheets } from './sheets.js';
 import { ParticleSystem } from './particles.js';
 import { Recipe, Emitters, UP, DOWN } from './recipe.js';
-import { FlashLights } from './lighting.js';
+import { FlashLights, syncLighting } from './lighting.js';
 import { tierOf } from './quality.js';
 const CAPACITY = { soft: 1024, sharp: 2048, view: 256, distort: 64 };
 /** Owns the layers, particle systems, sheets and shared uniforms. Everything a recipe or the draw pass needs. */
@@ -37,5 +37,7 @@ export class Engine {
   clear() { for (const s of this.systems.values()) s.clear(); this.emitters.clear(); }
   /** Without a composer the layers are drawn as part of the scene: no soft edges, but nothing is missing. */
   drawInScene() { this.uniforms.uHasDepth.value = 0; for (const n of ['soft', 'sharp']) this.ctx.scene.add(this.layers[n]); for (const s of this.systems.values()) s.material.depthTest = true; }
+  /** What the draw pass does before drawing, for the same layers inside the scene. */
+  syncScene() { const u = this.uniforms, r = this.ctx.renderer; for (const s of this.systems.values()) if (s.mesh.visible) { syncLighting(this.ctx, u, this.ctx.camera, this.flash); r.getDrawingBufferSize(u.uRes.value); u.uReversed.value = r.state.buffers.depth.getReversed() ? 1 : 0; return; } }
 }
 const isShown = (o) => o.isMesh && o.visible;

@@ -2,7 +2,7 @@
 // Everything exists from the start and is only switched, so no shader changes while playing. The spot light is left out on phones and in the plain
 // start levels; there a soft bright disc on the lit surface stands in for it. Key: action "light" (L) switches the device on and off.
 import * as THREE from 'three';
-const RED = new THREE.Color(1, 0.05, 0.02), WARM = new THREE.Color(1, 0.93, 0.8), REACH = 60, LAMP = { power: 850, angle: 0.31, penumbra: 0.55, reach: 42 };
+const RED = new THREE.Color(1, 0.012, 0.012), WARM = new THREE.Color(1, 0.93, 0.8), REACH = 60, LAMP = { power: 850, angle: 0.31, penumbra: 0.55, reach: 42 };
 /** Round spot that fades to its edge; brightness sits in the vertices, no picture needed. */
 function spot(rings, color) {
   const n = 28, pos = [0, 0, 0], col = [color.r * rings[0][1], color.g * rings[0][1], color.b * rings[0][1]], idx = [];

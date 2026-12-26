@@ -9,6 +9,10 @@
   "2k": {
    "a": "base_smoke.a.2k.webp",
    "b": "base_smoke.b.2k.webp"
+  },
+  "1k": {
+   "a": "base_smoke.a.1k.webp",
+   "b": "base_smoke.b.1k.webp"
   }
  }
 }

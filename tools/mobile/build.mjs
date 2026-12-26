@@ -19,6 +19,7 @@ const RULES = [
   [/^hdri\/.*puresky.*\.hdr$/, { kind: 'hdr', edge: 1024 }], [/^hdri\/.*\.hdr$/, { kind: 'hdr', edge: 512 }],
   [/^fx\/explosion\/(blast)\.[^/]*2k\.webp$/, pic(1024)], [/^fx\/explosion\/marks\.[^/]*2k\.webp$/, pic(512)],
   [/^maps\/[^/]+\/textures\/.*\/color\.webp$/, pic(512, 80)], [/^maps\/[^/]+\/textures\/.*\.webp$/, pic(512, 76)], [/^maps\/[^/]+\/(models|props)\/.*\.webp$/, pic(512, 78)],
+  [/^maps\/gerbergasse\/(posters|foliage|signs)\.webp$/, pic(512, 82)], [/^maps\/gerbergasse\/props\/props\.lo\.glb$/, null], // already light, made smaller the barrels lose their staves
   [/^maps\/gerbergasse\/props\/props(\.lo)?\.glb$/, { ...glb(10000, 0.03), seams: 0.16 }],
   [/^fx\/.*\.ktx2$/, null],
   [/^vista\/[^/]+\/[^/]*\.webp$/, pic(1024)],
