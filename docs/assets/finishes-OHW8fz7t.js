@@ -1,1 +1,0 @@
-var e={sand:{main:[`color`,`orm`]},salz:{main:[`color`,`orm`]}};export{e as default};

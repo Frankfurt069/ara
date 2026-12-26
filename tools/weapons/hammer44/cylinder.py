@@ -35,6 +35,6 @@ def ejector(m):
     m.add('ejector', knurl((0, 121.6, A), (0, 1, 0), 3.7, 9.6, 1.05, 0.32, 0.9), DARK, wear=1.2, dens=1.2, label='rod_head'); m.add('ejector', lathe([(131, 0), (131, 1.9), (132.4, 1.9), (133.0, 1.2), (133.0, 0)], 24, (0, 0, A)), 'steel', tp=False, label='rod_tip')
 def rounds(m):
     for i in range(6):
-        x, z = chamber(i); case, bullet, primer = cartridge('44', (x, CY0 - 1.05, z), (0, 1, 0), 40)
+        x, z = chamber(i); case, bullet, primer = cartridge('44', (x, CY0 - 1.05, z), (0, 1, 0), 30)
         k = m.add('rounds', case, 'brass', twin='case', brush='ry', wear=0.6, dens=1.25, tp=False, label=f'case{i}'); m.add('rounds', primer, 'brass', twin='primer', wear=0.6, dens=1.25, color=(.62, .50, .30), tp=False, label=f'primer{i}'); m.add('bullets', bullet, 'copper', twin='bullet', brush='ry', wear=0.7, tp=False, label=f'bullet{i}')
         if not i: m.mark(marks.text('.44 ARA', 1.15, 0.12), (x, CY0 - 1.05, z + 4.4), (0, -1, 0), kind='engrave', depth=0.1, on=k)

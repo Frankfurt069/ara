@@ -1,1 +1,0 @@
-export{t as RECIPES,n as build,r as line,i as simple}from"./props-lNW35_Ix.js";

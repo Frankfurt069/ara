@@ -47,6 +47,7 @@ def bevel(o, w=.6, seg=2, ang=35, only=None):
     """The kit's bevel. One very short edge holds back the width of all others, so on a warning short edges are pulled together, then edges that end
     in a cramped corner are left out. A warning that remains names the line that asked for it."""
     import io, sys, contextlib; from kit import geo
+    seg = 1 if w <= .75 else min(seg, 2)          # weighted normals and the painted rounding make one step look round
     keep = o.data.copy(); f = sys._getframe(1); f = f.f_back if f.f_code.co_name == 'bevel_at' else f; last = ''; lim = math.radians(ang)
     roomy = lambda k: (lambda e: (only is None or only(e)) and e.calc_length() > w * k and all(q.calc_length() > w * k for v in e.verts for q in v.link_edges))
     for short, o2 in ((0, only), (.4, only), (.9, only), (.4, roomy(1.05)), (.9, roomy(1.3)), (.9, roomy(2.2))):
@@ -84,10 +85,10 @@ def tris(o):
     """Triangulate now, so that turned copies keep the same triangles (needed for twin)."""
     import bmesh
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.triangulate(bm, faces=bm.faces, quad_method='FIXED', ngon_method='BEAUTY'); bm.to_mesh(o.data); bm.free(); return o
-def rivet(at, axis, r=2.4, h=.9, n=12):
+def rivet(at, axis, r=2.4, h=.9, n=16):
     """Pressed rivet head."""
     from kit import orient, lathe
-    return orient(lathe([(-.6, r), (.05, r), (h * .45, r * .9), (h * .8, r * .62), (h, 0)], n, axis='z'), at, axis)
+    return orient(lathe([(-.6, r), (.05, r), (h * .5, r * .88), (h * .86, r * .56), (h, 0)], n, axis='z'), at, axis)
 def stud(at, axis, r=2.6, h=.8, n=18):
     """End of a cross pin with a turned dish, light version of the kit's pin()."""
     from kit import orient, lathe
@@ -101,6 +102,14 @@ def light(fn, *a, **k):
     import sys; q = sys.modules[fn.__module__]; old = q.bevel; q.bevel = lambda o, w=.6, seg=2, *r, **s: old(o, w, 1, *r, **s)
     try: return fn(*a, **k)
     finally: q.bevel = old
+def slit(P, d=2e-3):
+    """Outline with an opening joined to it by a double edge: pull the two sides apart a hair, so that every point lies on the outline once."""
+    from mathutils import Vector
+    n = len(P); key = [(round(p.x, 3), round(p.y, 3)) for p in P]; out = []
+    for i, p in enumerate(P):
+        if key.count(key[i]) < 2: out.append(p); continue
+        a, b = (p - P[i - 1]), (P[(i + 1) % n] - p); m = Vector((-a.y, a.x)).normalized() + Vector((-b.y, b.x)).normalized(); out.append(p + (m.normalized() * d if m.length > 1e-4 else Vector((0, 0))))
+    return out
 def whole(o):
     """Flat faces with several openings are sometimes filled wrongly when they are cut into triangles (black or missing areas). Finds them by their area and
     orientation and cuts them with another method. Returns (faces repaired, faces left wrong)."""
@@ -109,9 +118,9 @@ def whole(o):
         b = bmesh.new(); g = b.faces.new([b.verts.new(v.co) for v in f.verts]); g.normal_update(); a = g.calc_area(); bmesh.ops.triangulate(b, faces=[g], ngon_method=how); b.normal_update(); s = sum(q.calc_area() for q in b.faces); t = any(q.normal.dot(f.normal) < .5 for q in b.faces if q.calc_area() > 1e-3); b.free(); return abs(s - a) < a * 1e-3 + .01 and not t
     bm = bmesh.new(); bm.from_mesh(o.data); bm.normal_update(); bad = [f for f in bm.faces if len(f.verts) > 8 and not ok(f, 'BEAUTY')]; clip = [f for f in bad if ok(f, 'EAR_CLIP')]; rest = [f for f in bad if f not in clip]; lay = bm.faces.layers.int.get('hint'); left = 0
     for f in rest:
-        n = f.normal.copy(); u = n.orthogonal().normalized(); w = n.cross(u); vs = list(f.verts); P = [Vector((v.co.dot(u), v.co.dot(w))) for v in vs]; _, _, F, ov, _, _ = delaunay_2d_cdt(P, [], [list(range(len(P)))], 1, 1e-6, True); T = [[ov[i][0] if ov[i] else None for i in t] for t in F]
+        n = f.normal.copy(); u = n.orthogonal().normalized(); w = n.cross(u); vs = list(f.verts); P = [Vector((v.co.dot(u), v.co.dot(w))) for v in vs]; P = slit(P); _, _, F, ov, _, _ = delaunay_2d_cdt(P, [], [list(range(len(P)))], 1, 1e-6, True); T = [[ov[i][0] if ov[i] else None for i in t] for t in F]
         ar = sum(abs((P[t[1]] - P[t[0]]).cross(P[t[2]] - P[t[0]])) / 2 for t in T if None not in t)
-        if any(None in t or len(set(t)) < 3 for t in T) or abs(ar - f.calc_area()) > ar * 1e-3 + .01: left += 1; continue
+        if any(None in t or len(set(t)) < 3 for t in T) or abs(ar - f.calc_area()) > ar * 3e-3 + .03: left += 1; print('   bad face', o.name, [round(v, 1) for v in f.calc_center_median()], 'n', [round(v, 2) for v in n], 'area', round(f.calc_area(), 2), 'cdt', round(ar, 2), len(f.verts)); continue
         h = f[lay] if lay else 0; bmesh.ops.delete(bm, geom=[f], context='FACES_ONLY')
         for t in T:
             try: g = bm.faces.new([vs[i] for i in t])

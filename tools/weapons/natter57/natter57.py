@@ -43,5 +43,5 @@ def flat(load):
     return go
 if __name__ == '__main__':
     from kit import bake, glb, paint; from types import SimpleNamespace as NS; Model.load = flat(Model.load); bake.tangents = glb.tangents = steady(bake.tangents); paint.load = even(paint.load); glb.write = light(glb.write); full = glb.run
-    def slim(m, o): full(m, o); lean(m, std_muzzle_mesh=.25, std_barrel_mesh=.4, bolt_mesh=1.4, foregrip_mesh=1.2, mag_spring_mesh=1.6); lean(NS(work=m.work, out=m.out, id='parts/gross'), 13000, mag_spring_mesh=1.6)
+    def slim(m, o): full(m, o); lean(m, small=.3, std_muzzle_mesh=.2, std_barrel_mesh=.2, bolt_mesh=1.2, mag_spring_mesh=1.6); lean(NS(work=m.work, out=m.out, id='parts/gross'), 14500, mag_spring_mesh=1.6)
     glb.run = slim; M.run(build)

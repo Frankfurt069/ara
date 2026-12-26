@@ -20,5 +20,7 @@ def nodes(m):
     m.sock('sock_side', (0, 126, 52.2), 'body', rot('Z', 0)); m.sock('sock_mag', (0, CY0, A), 'cylinder'); m.sock('hand_r', (0, 0, 0), 'body', rot('Y', 90)); m.sock('hand_l', (-19, 12, -10), 'body', rot('Y', -90))
 def build(m):
     nodes(m); frame.frame(m); frame.crane(m); frame.latch(m); front.barrel(m); front.nut_(m); cylinder.cylinder(m); cylinder.ejector(m); cylinder.rounds(m); furniture.grips(m); furniture.hammer(m); furniture.trigger_(m); furniture.sights(m); furniture.strap(m)
-M = Model('hammer44', density=9)
-if __name__ == '__main__': M.run(build)
+M = Model('hammer44', density=9, out=os.environ.get('OUT_DIR'))        # OUT_DIR: work in another folder, then move model and textures in place together
+if __name__ == '__main__':
+    from kit import glb; from leanparts import lean; full = glb.run      # what the eye is close to stays rounder
+    glb.run = lambda m, o: (full(m, o), lean(m, sight_mesh=.5, cylinder_mesh=.6, std_muzzle_mesh=.4, std_barrel_mesh=.7, hammer_mesh=.7, small=.4)); M.run(build)

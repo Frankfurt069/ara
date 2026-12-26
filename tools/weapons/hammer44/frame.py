@@ -9,7 +9,7 @@ def crane_outline(g=0.0):
     p = arc(PX, PZ, hub, 300, 222 if g else 182, 10) + ([(-L, PZ - 3.4)] if g else []); e = arc(PX, PZ, far, 112 if g else 97.3, 80, 8); return p + [(-L, e[0][1])] * (1 if g else 0) + e + arc(0, A, neck, 78, -22, 16)
 def frame(m):
     o = prism(profile(), 'x', -W, W); o = bevel(o, 3.0, 5, 0.5, only=lambda e: all((v.co.y < -3.4 and v.co.z > 37 or v.co.z > TOP - .01) and abs(abs(v.co.x) - W) < 0.01 for v in e.verts) and e.verts[0].co.x * e.verts[1].co.x > 0, warn=False)
-    shield = lathe([(8, 0), (8, 6.0), (9.6, 10.2), (12.6, 14.0), (15.4, 19.2), (17.6, 21.4), (SHIELD, 21.4), (SHIELD, 0)], 96, (0, 0, A), r=[0, 1, 4, 9, 3.0, 2.4, 0, 0], rn=6)
+    shield = lathe([(9.2, 0), (9.2, 8.6), (10.4, 13.2), (12.7, 17.2), (15.9, 20.2), (19.6, 21.4), (SHIELD, 21.4), (SHIELD, 0)], 96, (0, 0, A), r=[0, 0, 7, 7, 7, 5, 0, 0], rn=5)     # domed, stays clear of the latch
     o = union(o, shield)
     win = prism(rnd([(SHIELD, 47), (WIN, 47), (WIN, UNDER), (SHIELD, UNDER)], [0, 0, 2.6, 1.6]), 'x', -40, 40)
     o = cut(o, win, cyl(SHIELD, WIN, CR + 0.75, 'y', (0, 0, A), 96))
@@ -31,7 +31,7 @@ def frame(m):
     o = bevel(o, 1.35, 4, 40, only=guard_, warn=False); o = tidy(o, 0.45, 2, 33, warn=False)
     f = m.add('body', o, STEEL_, wear=0.8, label='frame', rough=0.06, brush='y')
     # serrated back strap, set 0.4 mm proud of the tang
-    P = [p for p in BACK if -49.6 < p[1] < 39.5]; n = 9; sec = [(-6.35, -3.4), (6.35, -3.4), (6.35, -0.9), (5.9, -0.2)] + [(x, 0.4 - 0.014 * x * x - d) for k in range(n) for x, d in [(5.2 - 10.4 * k / (n - 1) + 0.52 * q, dd) for q, dd in ((1, .42), (.45, 0), (-.45, 0), (-1, .42))]] + [(-5.9, -0.2), (-6.35, -0.9)]
+    P = [p for p in BACK if -49.6 < p[1] < 39.5]; n = 9; sec = [(-6.35, -3.4), (6.35, -3.4), (6.35, -0.5), (5.95, 0.14)] + [(x, 0.62 - 0.008 * x * x - d) for k in range(n) for x, d in [(5.2 - 10.4 * k / (n - 1) + 0.52 * q, dd) for q, dd in ((1, .42), (.45, 0), (-.45, 0), (-1, .42))]] + [(-5.95, 0.14), (-6.35, -0.5)]
     rings = []
     for i, (y, z) in enumerate(P): t = (Vector(P[min(i + 1, len(P) - 1)]) - Vector(P[max(i - 1, 0)])).normalized(); rings.append([(u, y + v * t.y, z - v * t.x) for u, v in sec])
     m.add('body', bevel(loft(rings), 0.12, 1, 60, warn=False), STEEL_, wear=0.9, rough=0.06, brush='z', smooth=40, label='backstrap')
@@ -42,12 +42,12 @@ def frame(m):
     # side plate on the right with its screws, hinge pins, crane screw
     seam = smooth2([(-33.4, 46.5), (-25, 57), (-14, 66.5), (-2, 71.5), (8, 69), (13, 60), (18, 50), (28, 45), (36, 40), (37, 33), (28, 30.8), (18, 29.6)], 6); y0, z0 = -40, 25
     m.mark(marks.lines([[(y - y0, z - z0) for y, z in seam]], 85, 52, 0.17), (W, y0 + 42.5, z0 + 26), (1, 0, 0), kind='engrave', depth=0.22, on=f, color=INK, reach=0.6)
-    for y, z in ((-25.5, 50.5), (9.6, 62.0), (30.0, 34.6)): m.add('body', screw((W - 0.02, y, z), (1, 0, 0), 2.5, 0.35, 'slot', 'cap', turned=int(y * 37) % 180), 'steel_dark', wear=1.1, brush='rx', dens=1.2, tp=False)
+    for y, z in ((-25.5, 50.5), (-9.6, 63.6), (30.0, 34.6)): m.add('body', screw((W - 0.02, y, z), (1, 0, 0), 2.5, 0.35, 'slot', 'cap', turned=int(y * 37) % 180), 'steel_dark', wear=1.1, brush='rx', dens=1.2, tp=False)
     m.add('body', screw((W - 0.02, 68.5, 37.6), (1, 0, 0), 2.6, 0.4, 'slot', 'cap', turned=70), 'steel_dark', wear=1.1, brush='rx', dens=1.2, tp=False)
     for s in (-1, 1): m.add('body', pin((s * W, HAM[0], HAM[1]), (s, 0, 0), 2.1, 0.25, False), 'steel_dark', brush='rx', wear=1.2)
     m.add('body', pin((-W, TRIG[0], TRIG[1]), (-1, 0, 0), 1.7, 0.25, False), 'steel_dark', brush='rx', wear=1.2)
-    m.mark(marks.text('H44-01977', 2.3), (W, 51, 36.0), (1, 0, 0), kind='engrave', depth=0.16, on=f, color=INK); m.mark(marks.crystal(9.5, 0.04), (W, 3.4, 58.8), (1, 0, 0), kind='engrave', depth=0.2, on=f, color=INK)
-    m.mark(marks.text('ARA WERK SALZKUESTE', 1.6), (-W, 49, 36.0), (-1, 0, 0), kind='engrave', depth=0.14, on=f, color=INK)
+    m.mark(marks.text('H44-01977', 2.6, .115), (W, 51, 36.0), (1, 0, 0), kind='engrave', depth=0.16, on=f, color=INK); m.mark(marks.crystal(9.5, 0.04), (W, 3.4, 58.8), (1, 0, 0), kind='engrave', depth=0.2, on=f, color=INK)
+    m.mark(marks.text('ARA WERK SALZKUESTE', 2.0, .115), (-W, 50.5, 36.0), (-1, 0, 0), kind='engrave', depth=0.2, on=f, color=INK)
     return f
 def crane(m):
     o = prism(crane_outline(), 'y', WIN - 0.9, FRONT - 0.25); o = bevel(o, 0.45, 2, 40)
@@ -55,6 +55,6 @@ def crane(m):
     m.add('crane', o, STEEL_, wear=0.9, brush='z', rough=0.05, label='crane'); m.add('crane', lathe([(FRONT - 0.7, 0), (FRONT - 0.7, 1.2), (FRONT - 1.0, 1.9), (FRONT - 3, 1.9)], 28, (PX, 0, PZ)), 'steel_dark', brush='ry', tp=False, label='crane_pin')
 def latch(m):
     """Thumb piece that frees the cylinder: slides forward."""
-    p = rnd([(-6.5, 55.8), (5.4, 56.6), (9.6, 60.2), (9.0, 65.4), (3.0, 67.6), (-7.4, 66.2), (-9.0, 60.5)], [2.6, 2.4, 2.4, 2.4, 2.6, 3, 3], 5); o = prism(p, 'x', -W - 4.0, -W + 0.4)
-    o = slices(o, 1, np.arange(-8, 9.6, 1.3)); bend(o, lambda x, y, z: (x + (1.9 * ((y + 1.5) / 10) ** 2 if x < -W - 1 and y > -1.5 else 0) - (0.7 * max(0, 1 - ((y + 5) / 4) ** 2) if x < -W - 1 else 0), y, z)); o = tidy(o, 0.55, 3, 45, warn=False)
-    r = m.add('release', o, DARK, wear=1.2, dens=1.25, label='latch'); r.pattern('checker', rnd([(-6.6, 57.6), (4.6, 58.2), (7.4, 60.8), (6.9, 64.4), (2.4, 65.8), (-6.4, 64.6), (-7.4, 60.8)], 1.4), 'x', 1.15, 0.34, border=0.5, side=-1)
+    p = rnd([(-6.5, 55.8), (5.4, 56.6), (9.6, 60.2), (9.0, 65.4), (3.0, 67.6), (-7.4, 66.2), (-9.0, 60.5)], [2.6, 2.4, 2.4, 2.4, 2.6, 3, 3], 5); p = [(y - 2.6, z) for y, z in p]; o = prism(p, 'x', -W - 4.0, -W + 0.4)
+    o = slices(o, 1, np.arange(-10.6, 7, 1.3)); bend(o, lambda x, y, z: (x + (1.9 * ((y + 4.1) / 10) ** 2 if x < -W - 1 and y > -4.1 else 0) - (0.7 * max(0, 1 - ((y + 7.6) / 4) ** 2) if x < -W - 1 else 0), y, z)); o = tidy(o, 0.55, 3, 45, warn=False)
+    r = m.add('release', o, DARK, wear=1.2, dens=1.25, label='latch'); r.pattern('checker', rnd([(y - 2.6, z) for y, z in ((-6.6, 57.6), (4.6, 58.2), (7.4, 60.8), (6.9, 64.4), (2.4, 65.8), (-6.4, 64.6), (-7.4, 60.8))], 1.4), 'x', 1.15, 0.34, border=0.5, side=-1)

@@ -15,7 +15,7 @@ def body(m):
     o = cut(o, join([px(stad(112.5 + i * 7.4, 66, 3.6, 10, 3, 4), s, 25.5, 40) for i in range(3) for s in (-1, 1)]))
     o = cut(o, cyl(y1 - 3, y1 + 4, 14.8, 'y', (0, 0, B), 56))
     bevel_at(o, .5, lambda x, y, z: abs(x) > 23.0 and z > 60, 2, 40); bevel_at(o, .5, lambda x, y, z: y < -5 and z > 84 and abs(x) < 24.6, 2, 40)
-    o, inn = split(o, lambda c, n: (abs(c.x) < 23.6 and c.y < 136.5 and c.z < 84) or (abs(c.x) < 24.1 and 84 < c.z < 110.7 and c.y < 62.8 and c.y > -16)); u = m.add('body', o, 'anodised', wear=.8, dens=1.15, label='upper'); m.add('body', inn, 'anodised', wear=.4, dens=.25, tp=False, label='upper_in')
+    o, inn = split(o, lambda c, n: (abs(c.x) < 23.6 and c.y < 136.5 and c.z < 84) or (abs(c.x) < 24.1 and 84 < c.z < 110.7 and c.y < 62.8 and c.y > -16)); u = m.add('body', o, 'anodised', wear=.5, dens=1.15, label='upper'); m.add('body', inn, 'anodised', wear=.4, dens=.25, tp=False, label='upper_in')
     m.add('body', rail(-7.8, 136.0, TOP, first=slot(-6), base=5.6), 'anodised', wear=.65, dens=1.35, label='rail')
     r = rail(72, 127.4, 0, first=slot(2), base=3.8); m.add('body', move(turn(r, 'Y', 90), (34.4, 0, 97.4)), 'anodised', wear=.65, dens=.9, label='siderail')
     for y in (slot(2), slot(6)): m.add('body', screw((31.6, y, 97.4), (1, 0, 0), 2.4, .8, 'torx', 'button'), 'steel_dark', twin='rs', tp=False)
@@ -24,7 +24,7 @@ def body(m):
     # nose: ring nut, guide rod ends, barrel lock
     a = (0, 0, B); m.add('body', bevel(cut(orient(gear((0, 0, 0), (0, 0, 1), 14.2, 7.5, 14, 1.5, .4), (0, 135.5, B), (0, 1, 0)), cyl(130, 150, 9.6, 'y', a, 48)), .3, 1, warn=False), 'phosphate', brush='ry', wear=1.1, dens=.9, label='barrelnut')
     m.add('body', prism([(x, z) for x, z in rnd([(-22, 56), (22, 56), (23.4, 66), (23.4, 83.4), (-23.4, 83.4), (-23.4, 66)], 1)], 'y', 124, 135.6), 'phosphate', dens=.6, label='noseplate')
-    for s in (-1, 1): m.add('body', lathe([(134, 0), (134, 4.2), (138.8, 4.2), (138.8, 2.4), (137, 2), (137, 0)], 28, (s * 15.6, 0, 79.6), r=.4), 'steel', brush='ry', dens=.9, tp=False, label='rodend')
+    for s in (-1, 1): m.add('body', lathe([(137, 0), (137, 4.2), (138.6, 4.2), (138.9, 3.9), (138.9, 2.4), (137.4, 2.1), (137.4, 0)], 24, (s * 15.6, 0, 79.6)), 'steel', brush='ry', dens=.9, tp=False, label='rodend')
     m.mark(marks.text('S-NR 57-002318', 2.4), (-28, 108, 87.4), (-1, 0, 0), kind='laser', on=u); m.mark(marks.code(6.5, seed=57), (28, -8, 84.4), (1, 0, 0), kind='laser', on=u)
     for k in (-4, 0, 4): m.mark(marks.text(str(k // 4 + 2), 2.5, .12), (0, slot(k) + P / 2, TOP), (0, 0, 1), (0, 1, 0), kind='print', color=(.55, .53, .48), wear=1.2)
     return u
@@ -37,11 +37,11 @@ def charge(m):
         m.add('charge', screw((s * 44.8, 91.8, 78), (s, 0, 0), 2.6, .5, 'hex', 'button'), 'steel', twin='chs', dens=1.1, tp=False)
 def barrel(m):
     m.node('std_barrel', (0, SEAT, B), 'body'); a = (0, 0, B)
-    m.add('std_barrel', lathe([(SEAT - 8, 0), (SEAT - 8, 9.4), (149, 9.4), (150.5, 8.4), (158, 8.4), (159, 9.2), (161, 9.2), (162, 8.4), (SHOULDER - 6, 8.4), (SHOULDER - 5, 9), (SHOULDER, 9), (SHOULDER, 0)], 56, a, r=[0, 0, .5, .4, .3, .3, .3, .3, .3, .3, .4, 0]), 'nitride', brush='ry', wear=.8, dens=1.1, label='barrel')
-    m.add('std_barrel', thread(SHOULDER - 1, 200, 6.35, 1.3, n=28, at=a), 'steel', dens=1.0, tp=False, label='thread'); m.add('std_barrel', lathe([(196, 0), (196, 5.5), (200.6, 5.5), (200.6, 3.6), (199.6, 2.85), (182, 2.85), (182, 0)], 44, a, r=[0, 0, .8, .4, 0, 0, 0], rn=4), 'steel', brush='ry', label='crown')
+    m.add('std_barrel', lathe([(SEAT - 8, 0), (SEAT - 8, 9.4), (149, 9.4), (150.5, 8.4), (158, 8.4), (158.8, 9.2), (161.2, 9.2), (162, 8.4), (SHOULDER - 6, 8.4), (SHOULDER - 5.2, 9), (SHOULDER - .3, 9), (SHOULDER, 8.6), (SHOULDER, 0)], 44, a), 'nitride', brush='ry', wear=.8, dens=1.1, label='barrel', smooth=30)
+    m.add('std_barrel', lathe([(SHOULDER - 1, 0), (SHOULDER - 1, 6.2), (196.5, 6.2), (196.5, 5.5), (200.2, 5.5), (200.6, 5.1), (200.6, 3.6), (199.6, 2.85), (184, 2.85), (184, 0)], 36, a), 'steel', brush='ry', dens=.8, label='thread', smooth=30)      # always covered: flash hider or another muzzle device
     m.mark(marks.text('5.7x28', 2.4), (-8.4, 170.6, B), (-1, 0, 0), kind='laser')
 def hider(m):
     """Birdcage of its own: six slanted slots, closed underneath, stepped ring behind."""
     m.node('std_muzzle', (0, SHOULDER, B), 'body'); a = (0, 0, B)
-    o = lathe([(186.2, 0), (186.2, 10.2), (187.4, 11), (196, 11), (197.4, 10), (199, 10), (200.4, 11.2), (227.4, 11.2), (MUZZLE, 9.6), (MUZZLE, 6.6), (228, 6), (226.6, 7.4), (204, 7.4), (202, 5), (202, 0)], 44, a, r=[0, .4, .5, .5, .3, .3, .5, 1, .5, .3, .2, .2, .4, 0, 0]); o = cut(o, join([turn(move(prism(stad(0, 0, 4.2, 19, 4.5, 5), 'z', 3, 16), (0, 214, B)), 'Y', g, a) for g in (0, 52, 104, 256, 308)]), join([box((s * 14.0, 191.6, B), (8, 7, 30)) for s in (-1, 1)]))
-    m.add('std_muzzle', bevel(o, .4, 2), 'nitride', wear=1.0, dens=1.1, brush='ry', dirt=1.4, label='flashhider')
+    o = lathe([(186.2, 0), (186.2, 10.3), (187, 11), (196.2, 11), (197.4, 9.9), (199, 9.9), (200.3, 11.2), (227.6, 11.2), (229.2, 10.6), (MUZZLE, 9.2), (MUZZLE, 6.7), (229.2, 6.1), (227.4, 6.1), (226.4, 7.4), (204, 7.4), (202, 5), (202, 0)], 44, a); o = cut(o, join([turn(move(prism(stad(0, 0, 4.2, 19, 4.5, 5), 'z', 3, 16), (0, 214, B)), 'Y', g, a) for g in (0, 52, 104, 256, 308)]), join([box((s * 14.0, 191.6, B), (8, 7, 30)) for s in (-1, 1)]))
+    m.add('std_muzzle', bevel(o, .35, 1, 62), 'nitride', smooth=32, wear=1.0, dens=1.1, brush='ry', dirt=1.4, label='flashhider')

@@ -17,7 +17,6 @@ def shell(m):
     o = cut(o, join(sides(lambda s: px(win, s, 8, 40)))); o = cut(o, join(sides(lambda s: px(pan, s, 22.2, 40)))); o = cut(o, join(sides(lambda s: px(stad(68, 78, 70, 7), s, 13, 40))))
     o = cut(o, join(sides(lambda s: px(circle(-243, 66, 7.4, 32), s, 17, 40))))
     o = cut(o, join([px(stad(-206 - i * 7.2, 66, 3.6, 17, -7, 4), s, 21.8, 40) for i in range(4) for s in (-1, 1)]))
-    o = cut(o, box((0, -240, 105.6), (1.0, 60, 2.6)))                 # seam of the two halves on the comb
     bevel_at(o, .55, lambda x, y, z: (abs(x) > 21.0 and z > 57 and y < 100) or (z < 27 and -174 < y < -128 and abs(x) < 15) or (z < 36 and 25 < y < 70 and abs(x) < 6), 2, 40)
     spots = []
     for y, z in ((-56, 49.5), (-187, 49), (-254, 86), (-255, -16), (98, 45.5)):
@@ -27,11 +26,12 @@ def shell(m):
     nose, front, mid, back, heel = slices(o, ('y', 107.5), ('y', -28.5), ('y', -112), ('z', 32)); k = [m.add('body', q, 'polymer', color=SHELL, wear=.85, dens=d, label=l) for q, d, l in ((nose, .8, 'chassis_nose'), (front, .8, 'chassis_front'), (mid, .95, 'chassis_mid'), (back, 1.0, 'chassis_back'), (heel, .8, 'chassis_heel'))]; m.add('body', inn, 'polymer', color=BLK, wear=.3, dens=.18, tp=False, label='chassis_in')
     # screws that hold the two halves, in raised bosses
     for p, n in spots:
-            m.add('body', orient(lathe([(-1.9, 3.4), (-1.9, 4.4), (-.4, 4.4), (-.4, 3.4)], 22, axis='z', closed=True), p, n), 'steel_dark', twin='bossring', dens=1.0, tp=False, label='bossring'); m.add('body', screw(p - n * 1.7, n, 2.75, .8, 'torx', 'button'), 'steel', twin='shellscrew', wear=1.2, dens=1.1, tp=False, label='shellscrew')
+            m.add('body', orient(lathe([(-1.9, 3.4), (-1.9, 4.4), (-.4, 4.4), (-.4, 3.4)], 20, axis='z', closed=True), p, n), 'steel_dark', twin='bossring', dens=1.0, tp=False, label='bossring'); m.add('body', screw(p - n * 1.7, n, 2.75, .8, 'torx', 'button'), 'steel', twin='shellscrew', wear=1.2, dens=1.1, tp=False, label='shellscrew')
     for s in (-1, 1): m.add('body', qd((s * 22.9, -243, 66), (s, 0, 0), 7.3, 4.8, 5, 30), 'steel_dark', twin='qd', dens=1.1, wear=1.2, label='qd')
     # steel frame of the case chute
     f = cut(prism(rect(0, -151, 27.4, 43.4, 3.6), 'z', 22.6, 30), prism(rect(0, -151, 22.6, 38.6, 2.4), 'z', 0, 60)); m.add('body', bevel(f, .6, 2), 'phosphate', wear=1.2, dens=.7, label='chute')
     m.mark(marks.text('NATTER 57', 7.2, .10), (-22.2, -68, 71), (-1, 0, 0), depth=.24, color=(.55, .53, .46), on=k); m.mark(marks.text('KAL. 5.7x28   NR 57-002318', 2.5), (-22.2, -68, 63.0), (-1, 0, 0), depth=.16, color=(.30, .29, .26), on=k)
+    m.mark(marks.stripe(.8, 40), (0, -241, 105), (0, 0, 1), (0, 1, 0), kind='engrave', depth=.45, on=k)      # seam of the two halves on the comb
     m.mark(marks.crystal(13), (22.2, -50, 69), (1, 0, 0), depth=.24, color=(.55, .53, .46), on=k); m.mark(marks.text('NATTER 57\nSALZWERK', 3.6), (22.2, -80, 69), (1, 0, 0), depth=.2, color=(.40, .39, .34), on=k)
     m.mark(marks.symbol('warn', 6), (-17.6, -150, 33.5), (-1, 0, -.21), depth=.15, on=k); m.mark(marks.symbol('arrow', 5), (-23.5, -205, 80), (-1, 0, 0), depth=.15, color=(.55, .53, .46), on=k)
     for s in (-1, 1):
@@ -55,7 +55,7 @@ def controls(m):
     m.node('safety', (0, 4.5, 49), 'body', moves=True)
     for s in (-1, 1):
         x = 23.5 - 8 * .21; ln = 13.5
-        hub = lathe([(-3, 0), (-3, 6.6), (2.6, 6.6), (3.6, 5.5), (3.6, 0)], 40, axis='z', r=.5); lv = loft([[(u, v, z) for u, v in rnd([(-4, -1), (-4.6, ln - 3), (-3, ln), (3, ln), (4.6, ln - 3), (4, -1)], 1.6, 4)] for z in (.6, 5.2)])
+        hub = lathe([(-1, 0), (-1, 6.6), (2.9, 6.6), (3.6, 5.9), (3.6, 0)], 32, axis='z'); lv = loft([[(u, v, z) for u, v in rnd([(-4, -1), (-4.6, ln - 3), (-3, ln), (3, ln), (4.6, ln - 3), (4, -1)], 1.6, 4)] for z in (.6, 5.2)])
         lv = cut(lv, turn(box((0, 4, 8.8), (30, 44, 6)), 'X', 6, (0, 9, 6))); bevel(lv, .6, 2); lv = cut(lv, join([box((0, ln - 2.6 - i * 2.2, 6.1), (14, 1.0, 2.4)) for i in range(4)]))
         for q, lab in ((hub, 'selhub'), (lv, 'selector')):
             q = turn(q, 'Z', 180); q = move(q, Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))); q = turn(q, 'X', 90)
@@ -74,7 +74,7 @@ def bolt(m):
     m.node('bolt', (0, -150, B), 'body'); a = (0, 0, B)
     c = lathe([(-206, 0), (-206, 11.6), (-204, 13), (FACE - 7, 13), (FACE - 5.4, 11.4), (FACE, 11.4), (FACE, 7), (FACE - 1.2, 6.6), (FACE - 1.2, 0)], 40, a, r=[0, .6, .6, .5, .3, .5, .3, 0, 0]); c = cut(c, join([box((s * 13.4, -168 + i * 5, B), (3, 2.2, 9)) for i in range(5) for s in (-1, 1)]), join([box((s * 13.2, -190, B - 5), (2.2, 32, 3)) for s in (-1, 1)])); m.add('bolt', bevel(c, .35, 2), 'steel', wear=1.0, brush='ry', dens=.8, label='bolt')
     for s in (-1, 1): m.add('bolt', bevel(box((s * 11.2, -140, B + 5.6), (4, 21, 3.4)), .5, 2), 'steel_dark', tp=False, label='extractor')
-    m.add('body', lathe([(-126.6, 4), (-126.6, 13.4), (-114, 13.4), (-112, 11), (-92, 11), (-92, 4)], 56, a, closed=True, r=.6), 'steel', brush='ry', tp=False, dens=.6, label='trunnion'); m.add('body', join([cyl(-248, -120, 2.1, 'y', (s * 9.4, 0, B - 9), 16) for s in (-1, 1)]), 'steel', brush='ry', tp=False, dens=.4, label='rods')
+    m.add('body', lathe([(-126.6, 4), (-126.6, 13.4), (-114, 13.4), (-112, 11), (-92, 11), (-92, 4)], 30, a, closed=True), 'steel', brush='ry', tp=False, dens=.6, label='trunnion'); m.add('body', join([cyl(-248, -120, 2.1, 'y', (s * 9.4, 0, B - 9), 16) for s in (-1, 1)]), 'steel', brush='ry', tp=False, dens=.4, label='rods')
 def foregrip(m):
     """Folds forward and up under the barrel. Rest pose: down, locked."""
     x, y0, z0 = FOLD

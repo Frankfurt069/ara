@@ -1,1 +1,0 @@
-export{n as oneMesh}from"./shapes-BrG2pu0g.js";
