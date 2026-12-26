@@ -1,0 +1,12 @@
+# Clothing of the four operators
+`cloth.blend`: `rig` and `cloth_<leader|assault|heavy|scout>_<f|a>` (f = own team, a = Salzwacht). One mesh, one material, one UV set `atlas` per man; `_f` and `_a` have the same mesh. Skinned to the ARA rig, at most 4 bones a vertex, modelled in the rest pose of body.blend. Contains shirt, sleeves, trousers with knee pads, boots, gloves and bare forearms (18 k triangles). Only a head and gear are missing.
+Textures 2048 in `tex/`: `cloth_<operator>_color_f.png`, `_color_a.png` (sRGB), `_normal.png` (green up), `_orm.png` (occlusion, roughness, metal; metal .4 = skin, as the shader of the game wants it), `_id.png` (slot numbers of PALETTE.md). Normal and orm are the same for both teams. Atlas edge = about 2.0 m (1 mm a texel): use weave 0.045 / atlas 2.0 in SLOT of src/characters/materials.js.
+Face attribute `part`: 1 shirt, 2 long sleeves, 3 rolled sleeves, 4 forearms, 5 full gloves, 6 short gloves, 7 trousers with pads, 8 plain trousers, 9 tan boots, 10 black boots. Faces under the carrier (part 1) may be deleted.
+Normals are baked for tangents from screen derivatives, as three.js does it without a tangent attribute: export the GLB WITHOUT tangents and keep the smooth normals.
+
+Rebuild: `src/fold.py <part>` (own cloth solver, numbers below) -> `src/all.sh` (shape, bake, paint, finish; numpy, no queue, 8 minutes; `nobake` paints only). Pictures: `view.py` (Blender, through heavy.sh), quick ones without a renderer: `src/dots.py out.png leader_f_up`.
+fold: trousers_pads grow=.08, trousers_plain grow=.065 hold=.007, sleeves_long grow=.09, sleeves_rolled grow=.06, shirt_torso grow=.08.
+Colours: PALETTE.md, palette.py. Tint gear: `tint.py`. All four sets as webp q88: 6.7 MB.
+Sources: shapes and fold normals from Microsoft Rocketbox (MIT, see ../body/README.md); camouflage "Salzbruch", colours, dirt and marks are our own. The pictures with flags, badges and pixel camouflage are read for skin, glove and boot grain only.
+`src/nbake.py` replaces a Blender bake; its raw maps (bake/*.npy, 1 GB) are deleted, so run `src/all.sh` once without `nobake` before painting again.
+Known: the shirt hem shows 5 to 10 mm over the waistband in strong bends (belt at z 1.09 to 1.13 covers it); the shoulder seam is a little ragged close to the neck (carrier strap covers it); 1 mm a texel, so threads need the weave detail of the game's shader; plain trousers of the scout are nearly symmetric. One detail level only.

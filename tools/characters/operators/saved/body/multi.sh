@@ -1,0 +1,3 @@
+#!/bin/bash
+# several test.py calls in one queue slot: multi.sh "args" "args" ...
+cd "$(dirname "$0")"; for a in "$@"; do /tmp/claude-0/s/922367658858/scratchpad/venv/bin/python -I "$PWD/test.py" $a 2>&1 | grep -E 'Error|line |assert'; done

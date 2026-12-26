@@ -1,0 +1,4 @@
+#!/bin/bash
+P="timeout 200 /tmp/claude-0/s/922367658858/scratchpad/venv/bin/python -I -W ignore /tmp/claude-0/s/922367658858/scratchpad/work/operators/headgear/../body/test.py out=/tmp/claude-0/s/922367658858/scratchpad/work/operators/headgear/shots"
+$P parts=long,-head_goatee,head_goatee_slim "add=/tmp/claude-0/s/922367658858/scratchpad/work/operators/headgear/headgear.blend:helmet_cut,helmet_rails,helmet_shroud,helmet_pads,helmet_strap,counterweight,strobe,headset,headset_boom,headset_cable,headset_arm,nvg,glasses,glasses_lens,glove_guard,ptt,radio,radio_pouch" poses=fire@1,crouch@1,run@0.45,reload@0.7 name=p1 size=1280x480
+$P parts=rolled,-head_beard,head_stubble_slim "add=/tmp/claude-0/s/922367658858/scratchpad/work/operators/headgear/headgear.blend:cap,headset_band,headset,headset_boom,headset_cable,glove_guard,ptt,radio,radio_pouch,watch" views=rifle pose=fire@1 size=900x540

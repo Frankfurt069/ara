@@ -1,0 +1,503 @@
+{
+ "layout": {
+  "helmet_cut": {
+   "rect": [
+    0.0,
+    0.355324,
+    0.37244,
+    0.247084
+   ],
+   "tris": 1012
+  },
+  "helmet_rails": {
+   "rect": [
+    0.0,
+    0.6207,
+    0.194655,
+    0.099353
+   ],
+   "tris": 220
+  },
+  "helmet_shroud": {
+   "rect": [
+    0.490433,
+    0.865993,
+    0.111319,
+    0.098572
+   ],
+   "tris": 304
+  },
+  "helmet_pads": {
+   "rect": [
+    0.189869,
+    0.927168,
+    0.068903,
+    0.067175
+   ],
+   "tris": 280
+  },
+  "helmet_strap": {
+   "rect": [
+    0.820169,
+    0.821172,
+    0.142961,
+    0.13489
+   ],
+   "tris": 412
+  },
+  "helmet_cover": {
+   "rect": [
+    0.426467,
+    0.350973,
+    0.397151,
+    0.226518
+   ],
+   "tris": 1012
+  },
+  "counterweight": {
+   "rect": [
+    0.876042,
+    0.658487,
+    0.085603,
+    0.162686
+   ],
+   "tris": 156
+  },
+  "strobe": {
+   "rect": [
+    0.0,
+    0.903494,
+    0.108492,
+    0.079652
+   ],
+   "tris": 100
+  },
+  "headset": {
+   "rect": [
+    0.662426,
+    0.784562,
+    0.157743,
+    0.147007
+   ],
+   "tris": 314
+  },
+  "headset_arm": {
+   "rect": [
+    0.108492,
+    0.903494,
+    0.081376,
+    0.068106
+   ],
+   "tris": 158
+  },
+  "headset_boom": {
+   "rect": [
+    0.490433,
+    0.817946,
+    0.146531,
+    0.048048
+   ],
+   "tris": 286
+  },
+  "headset_cable": {
+   "rect": [
+    0.0,
+    0.602407,
+    0.200308,
+    0.018293
+   ],
+   "tris": 120
+  },
+  "nvg": {
+   "rect": [
+    0.662426,
+    0.577491,
+    0.213617,
+    0.207072
+   ],
+   "tris": 796
+  },
+  "cap": {
+   "rect": [
+    0.426467,
+    0.0,
+    0.400862,
+    0.350973
+   ],
+   "tris": 896
+  },
+  "headset_band": {
+   "rect": [
+    0.876042,
+    0.453939,
+    0.084845,
+    0.204548
+   ],
+   "tris": 220
+  },
+  "helmet_full": {
+   "rect": [
+    0.0,
+    0.0,
+    0.426467,
+    0.355324
+   ],
+   "tris": 1100
+  },
+  "goggles": {
+   "rect": [
+    0.37244,
+    0.577491,
+    0.289985,
+    0.240455
+   ],
+   "tris": 520
+  },
+  "glasses_lens": {
+   "rect": [
+    0.342175,
+    0.922001,
+    0.102252,
+    0.077999
+   ],
+   "tris": 96
+  },
+  "glasses": {
+   "rect": [
+    0.342175,
+    0.817946,
+    0.148258,
+    0.104055
+   ],
+   "tris": 256
+  },
+  "radio": {
+   "rect": [
+    0.0,
+    0.720053,
+    0.192617,
+    0.183441
+   ],
+   "tris": 240
+  },
+  "radio_pouch": {
+   "rect": [
+    0.192617,
+    0.792869,
+    0.149558,
+    0.134299
+   ],
+   "tris": 116
+  },
+  "ptt": {
+   "rect": [
+    0.827328,
+    0.0,
+    0.099295,
+    0.237354
+   ],
+   "tris": 440
+  },
+  "glove_guard": {
+   "rect": [
+    0.827328,
+    0.237354,
+    0.171639,
+    0.216585
+   ],
+   "tris": 672
+  },
+  "watch": {
+   "rect": [
+    0.200308,
+    0.602407,
+    0.130842,
+    0.190461
+   ],
+   "tris": 352
+  }
+ },
+ "scale": 0.8014862976036966,
+ "info": [
+  [
+   "helmet_cut",
+   "shell",
+   396
+  ],
+  [
+   "helmet_cut",
+   "rim",
+   132
+  ],
+  [
+   "helmet_rails",
+   "rail",
+   136
+  ],
+  [
+   "helmet_shroud",
+   "plate",
+   112
+  ],
+  [
+   "helmet_shroud",
+   "bungee",
+   56
+  ],
+  [
+   "helmet_pads",
+   "pads",
+   168
+  ],
+  [
+   "helmet_strap",
+   "front",
+   36
+  ],
+  [
+   "helmet_strap",
+   "rear",
+   36
+  ],
+  [
+   "helmet_strap",
+   "chin",
+   36
+  ],
+  [
+   "helmet_strap",
+   "nape",
+   48
+  ],
+  [
+   "helmet_strap",
+   "cup",
+   40
+  ],
+  [
+   "helmet_strap",
+   "buckle",
+   36
+  ],
+  [
+   "helmet_cover",
+   "cover",
+   396
+  ],
+  [
+   "helmet_cover",
+   "rim",
+   132
+  ],
+  [
+   "counterweight",
+   "pouch",
+   36
+  ],
+  [
+   "counterweight",
+   "cable",
+   52
+  ],
+  [
+   "strobe",
+   "body",
+   60
+  ],
+  [
+   "headset",
+   "cushion",
+   64
+  ],
+  [
+   "headset",
+   "cup",
+   114
+  ],
+  [
+   "headset_arm",
+   "arm",
+   92
+  ],
+  [
+   "headset_boom",
+   "boom",
+   164
+  ],
+  [
+   "headset_cable",
+   "cable",
+   64
+  ],
+  [
+   "nvg",
+   "tube",
+   278
+  ],
+  [
+   "nvg",
+   "bridge",
+   180
+  ],
+  [
+   "cap",
+   "crown",
+   288
+  ],
+  [
+   "cap",
+   "band",
+   108
+  ],
+  [
+   "cap",
+   "brim",
+   70
+  ],
+  [
+   "headset_band",
+   "band",
+   56
+  ],
+  [
+   "headset_band",
+   "fork",
+   68
+  ],
+  [
+   "helmet_full",
+   "cover",
+   440
+  ],
+  [
+   "helmet_full",
+   "rim",
+   132
+  ],
+  [
+   "goggles",
+   "frame",
+   120
+  ],
+  [
+   "goggles",
+   "lens",
+   48
+  ],
+  [
+   "goggles",
+   "strap",
+   88
+  ],
+  [
+   "goggles",
+   "joint",
+   24
+  ],
+  [
+   "glasses_lens",
+   "lens",
+   48
+  ],
+  [
+   "glasses",
+   "brow",
+   100
+  ],
+  [
+   "glasses",
+   "arm",
+   40
+  ],
+  [
+   "radio",
+   "case",
+   88
+  ],
+  [
+   "radio",
+   "antenna",
+   60
+  ],
+  [
+   "radio_pouch",
+   "pouch",
+   68
+  ],
+  [
+   "ptt",
+   "box",
+   132
+  ],
+  [
+   "ptt",
+   "curl",
+   115
+  ],
+  [
+   "glove_guard",
+   "knuckles",
+   64
+  ],
+  [
+   "glove_guard",
+   "index_01",
+   24
+  ],
+  [
+   "glove_guard",
+   "index_02",
+   24
+  ],
+  [
+   "glove_guard",
+   "middle_01",
+   24
+  ],
+  [
+   "glove_guard",
+   "middle_02",
+   24
+  ],
+  [
+   "glove_guard",
+   "ring_01",
+   24
+  ],
+  [
+   "glove_guard",
+   "ring_02",
+   24
+  ],
+  [
+   "glove_guard",
+   "pinky_01",
+   24
+  ],
+  [
+   "glove_guard",
+   "pinky_02",
+   24
+  ],
+  [
+   "glove_guard",
+   "thumb_02",
+   24
+  ],
+  [
+   "glove_guard",
+   "cuff",
+   96
+  ],
+  [
+   "watch",
+   "strap",
+   64
+  ],
+  [
+   "watch",
+   "case",
+   128
+  ]
+ ]
+}

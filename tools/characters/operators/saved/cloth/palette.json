@@ -1,0 +1,658 @@
+{
+ "ops": {
+  "1": "leader",
+  "2": "assault",
+  "3": "heavy",
+  "4": "scout"
+ },
+ "teams": {
+  "f": "own team",
+  "a": "Salzwacht (enemies)"
+ },
+ "slots": {
+  "0": {
+   "name": "none",
+   "rough": [
+    0.8,
+    0.9
+   ],
+   "metal": 0,
+   "use": "free texels"
+  },
+  "1": {
+   "name": "cordura_main",
+   "rough": [
+    0.8,
+    0.92
+   ],
+   "metal": 0,
+   "use": "carrier, chest rig, belt: matte nylon 1000D"
+  },
+  "2": {
+   "name": "cordura_second",
+   "rough": [
+    0.8,
+    0.92
+   ],
+   "metal": 0,
+   "use": "pouches that differ from the carrier, dump pouch, backpack"
+  },
+  "3": {
+   "name": "webbing",
+   "rough": [
+    0.7,
+    0.84
+   ],
+   "metal": 0,
+   "use": "MOLLE bands, straps, slings: a little smoother and lighter than cordura"
+  },
+  "4": {
+   "name": "elastic",
+   "rough": [
+    0.76,
+    0.88
+   ],
+   "metal": 0,
+   "use": "shock cord, elastic loops, cummerbund"
+  },
+  "5": {
+   "name": "polymer_black",
+   "rough": [
+    0.42,
+    0.62
+   ],
+   "metal": 0,
+   "use": "buckles, radio, headset cups, goggle frame; scratches rougher and lighter"
+  },
+  "6": {
+   "name": "polymer_team",
+   "rough": [
+    0.45,
+    0.65
+   ],
+   "metal": 0,
+   "use": "magazines, holster, hard knuckles, knee pad caps in the team colour"
+  },
+  "7": {
+   "name": "metal_painted",
+   "rough": [
+    0.45,
+    0.62
+   ],
+   "metal": 0,
+   "use": "NVG shroud, helmet bolts; paint, edges show slot 8"
+  },
+  "8": {
+   "name": "metal_bare",
+   "rough": [
+    0.28,
+    0.45
+   ],
+   "metal": 1,
+   "use": "worn edges, snap hooks, magazine lips"
+  },
+  "9": {
+   "name": "rubber",
+   "rough": [
+    0.62,
+    0.8
+   ],
+   "metal": 0,
+   "use": "soles, cable jackets, PTT, ear cushions"
+  },
+  "10": {
+   "name": "helmet_shell",
+   "rough": [
+    0.55,
+    0.72
+   ],
+   "metal": 0,
+   "use": "painted shell with fine grain"
+  },
+  "11": {
+   "name": "helmet_cover",
+   "rough": [
+    0.84,
+    0.94
+   ],
+   "metal": 0,
+   "use": "fabric cover, uses the camouflage"
+  },
+  "12": {
+   "name": "rail",
+   "rough": [
+    0.48,
+    0.62
+   ],
+   "metal": 0,
+   "use": "helmet rails"
+  },
+  "13": {
+   "name": "lens",
+   "rough": [
+    0.05,
+    0.12
+   ],
+   "metal": 0,
+   "use": "ballistic glasses, goggles; dust makes it .35 at the rim"
+  },
+  "14": {
+   "name": "foam",
+   "rough": [
+    0.88,
+    0.96
+   ],
+   "metal": 0,
+   "use": "pads inside helmet and carrier, microphone windscreen"
+  },
+  "15": {
+   "name": "leather",
+   "rough": [
+    0.55,
+    0.75
+   ],
+   "metal": 0,
+   "use": "glove palm, boot"
+  },
+  "16": {
+   "name": "knit",
+   "rough": [
+    0.88,
+    0.97
+   ],
+   "metal": 0,
+   "use": "balaclava, cap, half mask"
+  },
+  "17": {
+   "name": "scarf",
+   "rough": [
+    0.88,
+    0.96
+   ],
+   "metal": 0,
+   "use": "shemagh ground"
+  },
+  "18": {
+   "name": "scarf_mark",
+   "rough": [
+    0.88,
+    0.96
+   ],
+   "metal": 0,
+   "use": "shemagh pattern"
+  },
+  "19": {
+   "name": "accent",
+   "rough": [
+    0.72,
+    0.86
+   ],
+   "metal": 0,
+   "use": "THE team colour: arm band, helmet band, marker strip. The only saturated colour"
+  },
+  "20": {
+   "name": "tourniquet",
+   "rough": [
+    0.7,
+    0.82
+   ],
+   "metal": 0,
+   "use": "tourniquet band and windlass, black or orange-brown"
+  },
+  "21": {
+   "name": "chemlight",
+   "rough": [
+    0.25,
+    0.4
+   ],
+   "metal": 0,
+   "use": "chem light tube"
+  },
+  "22": {
+   "name": "velcro",
+   "rough": [
+    0.92,
+    0.98
+   ],
+   "metal": 0,
+   "use": "loop fields"
+  },
+  "23": {
+   "name": "patch_mark",
+   "rough": [
+    0.8,
+    0.9
+   ],
+   "metal": 0,
+   "use": "own signs: thin bars and numbers, never flags or logos"
+  },
+  "24": {
+   "name": "cap",
+   "rough": [
+    0.84,
+    0.94
+   ],
+   "metal": 0,
+   "use": "cap fabric"
+  },
+  "25": {
+   "name": "hood",
+   "rough": [
+    0.86,
+    0.95
+   ],
+   "metal": 0,
+   "use": "hood of the scout"
+  },
+  "30": {
+   "name": "jersey",
+   "rough": [
+    0.82,
+    0.93
+   ],
+   "metal": 0,
+   "use": "shirt torso"
+  },
+  "31": {
+   "name": "camo",
+   "rough": [
+    0.82,
+    0.93
+   ],
+   "metal": 0,
+   "use": "sleeves, trousers, helmet cover: pattern, see CAMO"
+  },
+  "32": {
+   "name": "trousers",
+   "rough": [
+    0.82,
+    0.93
+   ],
+   "metal": 0,
+   "use": "plain combat trousers"
+  },
+  "33": {
+   "name": "pad_shell",
+   "rough": [
+    0.46,
+    0.66
+   ],
+   "metal": 0,
+   "use": "knee pad caps"
+  },
+  "34": {
+   "name": "boot",
+   "rough": [
+    0.6,
+    0.82
+   ],
+   "metal": 0,
+   "use": "boot leather and suede"
+  },
+  "35": {
+   "name": "glove",
+   "rough": [
+    0.72,
+    0.88
+   ],
+   "metal": 0,
+   "use": "glove cloth"
+  },
+  "40": {
+   "name": "keep",
+   "rough": [
+    0,
+    0
+   ],
+   "metal": 0,
+   "use": "left as it is painted (skin, eyes, teeth)"
+  }
+ },
+ "color": {
+  "f": {
+   "1": {
+    "cordura_main": "7A684B",
+    "cordura_second": "565B45",
+    "webbing": "77684C",
+    "elastic": "3F4136",
+    "polymer_black": "26282A",
+    "polymer_team": "6E6048",
+    "metal_painted": "34363A",
+    "metal_bare": "8E8C86",
+    "rubber": "242527",
+    "helmet_shell": "6A6750",
+    "helmet_cover": "6F6B52",
+    "rail": "2B2D2E",
+    "lens": "3A3428",
+    "foam": "202123",
+    "leather": "6E573C",
+    "knit": "4A4B3E",
+    "scarf": "A08F6C",
+    "scarf_mark": "4B4F40",
+    "accent": "2F5788",
+    "tourniquet": "1F2022",
+    "chemlight": "7FA6B8",
+    "velcro": "4E503F",
+    "patch_mark": "B7AE95",
+    "cap": "6F6248",
+    "hood": "565A44",
+    "jersey": "5C6049",
+    "trousers": "85775A",
+    "pad_shell": "4A4536",
+    "boot": "7C6446",
+    "glove": "5B543F"
+   },
+   "2": {
+    "cordura_main": "555A44",
+    "cordura_second": "6E6048",
+    "webbing": "606550",
+    "elastic": "3F4136",
+    "polymer_black": "26282A",
+    "polymer_team": "4B4E3E",
+    "metal_painted": "34363A",
+    "metal_bare": "8E8C86",
+    "rubber": "242527",
+    "helmet_shell": "565A46",
+    "helmet_cover": "6F6B52",
+    "rail": "2B2D2E",
+    "lens": "3A3428",
+    "foam": "202123",
+    "leather": "6E573C",
+    "knit": "4A4B3E",
+    "scarf": "A08F6C",
+    "scarf_mark": "4B4F40",
+    "accent": "2F5788",
+    "tourniquet": "1F2022",
+    "chemlight": "7FA6B8",
+    "velcro": "4E503F",
+    "patch_mark": "B7AE95",
+    "cap": "6F6248",
+    "hood": "565A44",
+    "jersey": "7F7256",
+    "trousers": "6B6A50",
+    "pad_shell": "4A4536",
+    "boot": "6A583F",
+    "glove": "3E4034"
+   },
+   "3": {
+    "cordura_main": "665A43",
+    "cordura_second": "4C503E",
+    "webbing": "77684C",
+    "elastic": "3F4136",
+    "polymer_black": "26282A",
+    "polymer_team": "6E6048",
+    "metal_painted": "34363A",
+    "metal_bare": "8E8C86",
+    "rubber": "242527",
+    "helmet_shell": "5D5A44",
+    "helmet_cover": "6F6B52",
+    "rail": "2B2D2E",
+    "lens": "3A3428",
+    "foam": "202123",
+    "leather": "6E573C",
+    "knit": "2E302B",
+    "scarf": "A08F6C",
+    "scarf_mark": "4B4F40",
+    "accent": "2F5788",
+    "tourniquet": "1F2022",
+    "chemlight": "7FA6B8",
+    "velcro": "4E503F",
+    "patch_mark": "B7AE95",
+    "cap": "6F6248",
+    "hood": "565A44",
+    "jersey": "50543F",
+    "trousers": "585C46",
+    "pad_shell": "45443A",
+    "boot": "3A332A",
+    "glove": "34352E"
+   },
+   "4": {
+    "cordura_main": "4F543F",
+    "cordura_second": "7A684B",
+    "webbing": "5C614B",
+    "elastic": "3F4136",
+    "polymer_black": "26282A",
+    "polymer_team": "6E6048",
+    "metal_painted": "34363A",
+    "metal_bare": "8E8C86",
+    "rubber": "242527",
+    "helmet_shell": "6A6750",
+    "helmet_cover": "6F6B52",
+    "rail": "2B2D2E",
+    "lens": "3A3428",
+    "foam": "202123",
+    "leather": "6E573C",
+    "knit": "4A4B3E",
+    "scarf": "6C7058",
+    "scarf_mark": "4B4F40",
+    "accent": "2F5788",
+    "tourniquet": "1F2022",
+    "chemlight": "7FA6B8",
+    "velcro": "4E503F",
+    "patch_mark": "B7AE95",
+    "cap": "5A5D48",
+    "hood": "565A44",
+    "jersey": "8C7F62",
+    "trousers": "7A7055",
+    "pad_shell": "4A4536",
+    "boot": "7C6446",
+    "glove": "5B543F"
+   }
+  },
+  "a": {
+   "1": {
+    "cordura_main": "2B2D2F",
+    "cordura_second": "3B3D3F",
+    "webbing": "35383A",
+    "elastic": "242628",
+    "polymer_black": "1F2123",
+    "polymer_team": "34373A",
+    "metal_painted": "2C2E31",
+    "metal_bare": "85847F",
+    "rubber": "202123",
+    "helmet_shell": "3A3D40",
+    "helmet_cover": "3C3F41",
+    "rail": "242628",
+    "lens": "2A2622",
+    "foam": "1C1D1F",
+    "leather": "332E29",
+    "knit": "26282A",
+    "scarf": "8C6D3A",
+    "scarf_mark": "2A2A29",
+    "accent": "9C7128",
+    "tourniquet": "1D1E20",
+    "chemlight": "B08A3C",
+    "velcro": "2A2C2E",
+    "patch_mark": "8F887A",
+    "cap": "303234",
+    "hood": "34373A",
+    "jersey": "26282B",
+    "trousers": "46484A",
+    "pad_shell": "26282A",
+    "boot": "2A2826",
+    "glove": "2B2D2F"
+   },
+   "2": {
+    "cordura_main": "262829",
+    "cordura_second": "303234",
+    "webbing": "35383A",
+    "elastic": "242628",
+    "polymer_black": "1F2123",
+    "polymer_team": "34373A",
+    "metal_painted": "2C2E31",
+    "metal_bare": "85847F",
+    "rubber": "202123",
+    "helmet_shell": "303336",
+    "helmet_cover": "3C3F41",
+    "rail": "242628",
+    "lens": "2A2622",
+    "foam": "1C1D1F",
+    "leather": "332E29",
+    "knit": "26282A",
+    "scarf": "84683A",
+    "scarf_mark": "2A2A29",
+    "accent": "9C7128",
+    "tourniquet": "1D1E20",
+    "chemlight": "B08A3C",
+    "velcro": "2A2C2E",
+    "patch_mark": "8F887A",
+    "cap": "303234",
+    "hood": "34373A",
+    "jersey": "3A3D40",
+    "trousers": "3E4143",
+    "pad_shell": "26282A",
+    "boot": "2A2826",
+    "glove": "2B2D2F"
+   },
+   "3": {
+    "cordura_main": "393C3F",
+    "cordura_second": "292B2D",
+    "webbing": "44474A",
+    "elastic": "242628",
+    "polymer_black": "1F2123",
+    "polymer_team": "34373A",
+    "metal_painted": "2C2E31",
+    "metal_bare": "85847F",
+    "rubber": "202123",
+    "helmet_shell": "2B2D30",
+    "helmet_cover": "3C3F41",
+    "rail": "242628",
+    "lens": "2A2622",
+    "foam": "1C1D1F",
+    "leather": "332E29",
+    "knit": "26282A",
+    "scarf": "84683A",
+    "scarf_mark": "2A2A29",
+    "accent": "9C7128",
+    "tourniquet": "1D1E20",
+    "chemlight": "B08A3C",
+    "velcro": "2A2C2E",
+    "patch_mark": "8F887A",
+    "cap": "303234",
+    "hood": "34373A",
+    "jersey": "232527",
+    "trousers": "2B2D30",
+    "pad_shell": "26282A",
+    "boot": "1F1F1F",
+    "glove": "2B2D2F"
+   },
+   "4": {
+    "cordura_main": "303234",
+    "cordura_second": "4A4234",
+    "webbing": "35383A",
+    "elastic": "242628",
+    "polymer_black": "1F2123",
+    "polymer_team": "34373A",
+    "metal_painted": "2C2E31",
+    "metal_bare": "85847F",
+    "rubber": "202123",
+    "helmet_shell": "3A3D40",
+    "helmet_cover": "3C3F41",
+    "rail": "242628",
+    "lens": "2A2622",
+    "foam": "1C1D1F",
+    "leather": "332E29",
+    "knit": "26282A",
+    "scarf": "84683A",
+    "scarf_mark": "2A2A29",
+    "accent": "9C7128",
+    "tourniquet": "1D1E20",
+    "chemlight": "B08A3C",
+    "velcro": "2A2C2E",
+    "patch_mark": "8F887A",
+    "cap": "4C4334",
+    "hood": "3A3936",
+    "jersey": "4A4338",
+    "trousers": "4A4B4A",
+    "pad_shell": "26282A",
+    "boot": "2A2826",
+    "glove": "2B2D2F"
+   }
+  }
+ },
+ "camo": {
+  "f": {
+   "1": [
+    "8D8061",
+    "6A6849",
+    "4C4F39",
+    "2F3127",
+    "A89A78"
+   ],
+   "2": [
+    "74725A",
+    "575C44",
+    "7E6C4D",
+    "2C2F26",
+    "978B6D"
+   ],
+   "3": [
+    "5E624B",
+    "4A4E3B",
+    "6A5E45",
+    "2A2C25",
+    "7C765B"
+   ],
+   "4": [
+    "93866A",
+    "74705A",
+    "5B5D46",
+    "3A392E",
+    "B0A383"
+   ]
+  },
+  "a": {
+   "1": [
+    "4A4D4F",
+    "36393B",
+    "5D5A52",
+    "1E2022",
+    "6E6A5E"
+   ],
+   "2": [
+    "3F4244",
+    "2C2F31",
+    "565450",
+    "1A1C1E",
+    "666356"
+   ],
+   "3": [
+    "303335",
+    "25272A",
+    "40423F",
+    "17191B",
+    "50504A"
+   ],
+   "4": [
+    "4B4C4B",
+    "35373A",
+    "5C4C36",
+    "1F2021",
+    "6B6357"
+   ]
+  }
+ },
+ "wear": {
+  "1": {
+   "sleeves": "camo",
+   "trousers": "trousers"
+  },
+  "2": {
+   "sleeves": "camo",
+   "trousers": "camo"
+  },
+  "3": {
+   "sleeves": "trousers",
+   "trousers": "trousers"
+  },
+  "4": {
+   "sleeves": "jersey",
+   "trousers": "camo"
+  }
+ },
+ "dust": {
+  "f": "9C8C6E",
+  "a": "7E786C"
+ },
+ "mud": "3E342A"
+}
