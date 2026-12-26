@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
+import { ktx2Loader } from '../compressed.js';
 import { TextureManifest } from './textureManifest.js';
 // Texture library: a call returns a THREE.Texture at once; the picture arrives later in the size of the active tier.
 // WebP is decoded off the main thread. KTX2 is transcoded in workers and stays compressed on the GPU.
@@ -10,7 +10,7 @@ const placeholder = (url) => { const image = new ImageData(1, 1); image.data.set
 export class TextureLibrary {
   constructor(renderer, base, tier, manifest = new TextureManifest()) {
     this.renderer = renderer; this.base = base; this.tier = tier; this.manifest = manifest; this.records = new Map(); this.queue = []; this.running = 0; this.done = 0; this.total = 0; this.waiting = []; this.onProgress = null;
-    this.ktx2 = new KTX2Loader().detectSupport(renderer); this.maxSize = renderer.capabilities.maxTextureSize; this.maxAniso = renderer.capabilities.getMaxAnisotropy();
+    this.ktx2 = ktx2Loader(renderer); /* the loader with our transcoder; the one of three.js cannot read the files */ this.limit = null; /* a map may hold single pictures smaller: (url) => longest edge */ this.maxSize = renderer.capabilities.maxTextureSize; this.maxAniso = renderer.capabilities.getMaxAnisotropy();
   }
   get(url, { srgb = false, repeat } = {}) {
     const key = `${url}|${srgb}|${repeat ?? ''}`; let rec = this.records.get(key); if (rec) return rec.texture;
@@ -18,11 +18,11 @@ export class TextureLibrary {
     if (srgb) texture.colorSpace = THREE.SRGBColorSpace; if (repeat) Array.isArray(repeat) ? texture.repeat.set(...repeat) : texture.repeat.setScalar(repeat); texture.needsUpdate = true;
     // A clone (own repeat or offset) must receive the picture as well, even when it was made before loading finished.
     rec = { url, texture, clones: [], size: 0, file: null, job: 0 }; const clone = texture.clone.bind(texture);
-    texture.clone = () => { const c = clone(); if (texture.isCompressedTexture) c.isCompressedTexture = true; rec.clones.push(c); return c; };
+    texture.clone = () => { const c = clone(); if (texture.isCompressedTexture) c.isCompressedTexture = true; rec.clones.push(c); if (rec.freed) this.#enqueue(rec); return c; };
     this.records.set(key, rec); this.#enqueue(rec); return texture;
   }
   /** Loads every texture again in the size of another tier. Texture objects stay the same, so materials do not change. */
-  setTier(tier) { const changed = tier.textureSize !== this.tier.textureSize; this.tier = tier; for (const rec of this.records.values()) { for (const t of [rec.texture, ...rec.clones]) { const a = Math.min(tier.anisotropy, this.maxAniso); if (t.anisotropy !== a) { t.anisotropy = a; t.dispose(); t.needsUpdate = true; } } if (changed) this.#enqueue(rec); } }
+  setTier(tier) { const changed = tier.textureSize !== this.tier.textureSize; this.tier = tier; for (const rec of this.records.values()) { for (const t of [rec.texture, ...rec.clones]) { const a = Math.min(tier.anisotropy, this.maxAniso); if (t.anisotropy !== a) { t.anisotropy = a; if (!rec.freed) { t.dispose(); t.needsUpdate = true; } } } if (changed || rec.freed) this.#enqueue(rec); } }
   get progress() { return this.total ? this.done / this.total : 1; }
   /** Resolves when nothing is loading any more, or after `timeout` milliseconds. */
   settled(timeout = 60000) { if (this.done === this.total) return Promise.resolve(true); return new Promise((ok) => { const t = setTimeout(() => ok(false), timeout); this.waiting.push(() => { clearTimeout(t); ok(true); }); }); }
@@ -37,7 +37,7 @@ export class TextureLibrary {
     }
   }
   async #load(rec, job) {
-    const size = Math.min(this.tier.textureSize, this.maxSize); let error;
+    const size = Math.min(this.tier.textureSize, this.maxSize, this.limit?.(rec.url) ?? Infinity); let error;
     for (const file of this.manifest.candidates(rec.url, size)) {
       try { const data = file.endsWith('.ktx2') ? await this.#compressed(file, size) : await this.#picture(file, size); if (job === rec.job) this.#fill(rec, data, file); else data.close?.(); return; } catch (e) { error = e; }
     }
@@ -58,9 +58,11 @@ export class TextureLibrary {
       if (data.compressed) { t.isCompressedTexture = true; t.mipmaps = data.mips; t.format = data.format; t.type = data.type; t.generateMipmaps = false; t.minFilter = data.minFilter; }
       else { t.isCompressedTexture = false; t.mipmaps = []; t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; }
     }
+    // Blocks that are on the card are not kept a second time in main memory; whoever needs them again loads the file again.
+    rec.freed = false; rec.texture.onUpdate = data.compressed && !rec.clones.length ? () => { rec.texture.onUpdate = null; if (rec.clones.length) return; for (const m of data.mips) { m.bytes = m.data.byteLength; m.data = null; } rec.freed = true; } : null;
     rec.texture.image = data.compressed ? { width: data.width, height: data.height } : data; for (const t of all) t.needsUpdate = true;
     rec.size = Math.max(data.width, data.height); rec.file = file; old?.close?.();
   }
   /** Rough GPU memory of all map textures in bytes. */
-  get bytes() { let n = 0; for (const { texture: t } of this.records.values()) n += t.isCompressedTexture ? t.mipmaps.reduce((s, m) => s + m.data.byteLength, 0) : t.image.width * t.image.height * 4 * 1.333; return n; }
+  get bytes() { let n = 0; for (const { texture: t } of this.records.values()) n += t.isCompressedTexture ? t.mipmaps.reduce((s, m) => s + (m.data?.byteLength ?? m.bytes), 0) : t.image.width * t.image.height * 4 * 1.333; return n; }
 }

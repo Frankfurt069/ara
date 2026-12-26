@@ -1,0 +1,15 @@
+// tools/test/heavy.sh node tools/maps/salzwerk/pack.mjs [--all] [--only letters,paint/]   Makes the 1K pictures of every surface the Salzwerk uses as KTX2: a quarter of the graphics memory of WebP.
+// Out: public/maps/salzwerk/packed/<set>.<map>.ktx2 and src/map/salzwerk/packed.json, the list for the texture library (src/map/salzwerk/materials.js decides who may be larger than 1K).
+// Files that exist and are newer than their picture are kept, so a second run after a new surface takes seconds. --all makes them again.
+import fs from 'node:fs'; import path from 'node:path'; import sharp from 'sharp'; import { encode } from '../../compress/basis.mjs'; import { open, root } from './world.mjs';
+const a = process.argv.slice(2), all = a.includes('--all'), only = a.includes('--only') ? a[a.indexOf('--only') + 1].split(',') : null, dir = 'maps/salzwerk/packed', list = `${root}/src/map/salzwerk/packed.json`, files = {};
+const { pictures, manifest, close } = await open('high'), urls = [...new Set([...pictures.values()].map((e) => e.url))].filter((u) => /^(maps|textures)\//.test(u) && !u.includes('#') && !/puddles/.test(u)); await close(); // the puddles are made again with every new light
+const HOW = { color: { srgb: true, mode: 'xubc7', quality: 40, effort: 1 }, normal: { normal: true, mode: 'xubc7', quality: 40, effort: 1 }, orm: { mode: 'etc1s', quality: 190, effort: 1 }, letters: { mode: 'xubc7', quality: 70, effort: 1 }, papers: { srgb: true, mode: 'xubc7', quality: 50, effort: 1 } };
+fs.mkdirSync(`${root}/public/${dir}`, { recursive: true }); let sum = 0;
+for (const url of urls.sort()) {
+  const key = url.replace(/\.webp$/, ''), map = path.basename(key), name = `${dir}/${key.replace(/^textures\//, '').replace(/^maps\/(\w+)\/(textures\/)?/, (_, m) => `${m.slice(0, 1)}-`).replace(/\//g, '.')}.ktx2`, out = `${root}/public/${name}`, from = manifest.candidates(url, 2048).find((f) => f.endsWith('.webp') && fs.existsSync(`${root}/public/${f}`)); if (!from) { console.log('no picture', url); continue; }
+  const src = `${root}/public/${from}`, meta = await sharp(src).metadata(), k = Math.min(1, 1024 / Math.max(meta.width, meta.height)), w = Math.round((meta.width * k) / 4) * 4, h = Math.round((meta.height * k) / 4) * 4; files[key] = [[name, Math.max(w, h)]];
+  if ((all || !fs.existsSync(out) || fs.statSync(out).mtimeMs < fs.statSync(src).mtimeMs) && (!only || only.some((o) => key.includes(o)))) { const t = Date.now(), data = await sharp(src).resize(w, h, { kernel: 'lanczos3', fit: 'fill' }).flip().ensureAlpha().raw().toBuffer(); fs.writeFileSync(out, await encode({ data, width: w, height: h }, HOW[map] ?? HOW.color)); console.log(name, w, h, (fs.statSync(out).size / 1024).toFixed(0), 'KB', ((Date.now() - t) / 1000).toFixed(1), 's'); }
+  if (fs.existsSync(out)) sum += fs.statSync(out).size;
+}
+fs.writeFileSync(`${list}.new`, JSON.stringify(files, null, 1) + '\n'); fs.renameSync(`${list}.new`, list); console.log(Object.keys(files).length, 'pictures', (sum / 1e6).toFixed(1), 'MB'); process.exit();

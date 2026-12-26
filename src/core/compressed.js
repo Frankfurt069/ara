@@ -62,7 +62,8 @@ export async function loadTexture(url, renderer, { srgb = false, flipY = false, 
   if (!texture) { texture = await new THREE.TextureLoader().loadAsync(BASE + url); texture.flipY = flipY; }
   texture.name = url; texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; texture.wrapS = texture.wrapT = wrap; texture.anisotropy = Math.min(anisotropy, renderer.capabilities.getMaxAnisotropy()); texture.needsUpdate = true; return texture;
 }
-function trim(texture, edge) {
+/** Leaves out the mip levels above `edge`. */
+export function trim(texture, edge) {
   while (texture.mipmaps.length > 1 && Math.max(texture.mipmaps[0].width, texture.mipmaps[0].height) > edge) texture.mipmaps.shift();
   texture.image.width = texture.mipmaps[0].width; texture.image.height = texture.mipmaps[0].height; return texture;
 }
